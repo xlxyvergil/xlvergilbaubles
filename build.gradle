@@ -4,6 +4,8 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
+    // Mixin：生成 refmap + 把配置登记进 manifest（与 tcclib/build.gradle 同版本）
+    id 'org.spongepowered.mixin' version '0.7.+'
 }
 
 version = mod_version
@@ -71,6 +73,20 @@ dependencies {
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
     // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:8996993")
+
+    // Mixin 注解处理器：生成 xlvergilbaubles.refmap.json（official 名 → SRG 名映射表）
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // MixinExtras：当前 mixin 未用，但保持与 tcclib 一致，避免下游扩展时缺类
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))
+    compileOnly("io.github.llamalad7:mixinextras-forge:0.5.3")
+}
+
+// Mixin 接线：refmap 名、配置文件名、manifest 的 MixinConfigs 三处必须逐字一致。
+// mixin 按配置名原样去类路径找资源，写错只会静默不加载，不报错。
+mixin {
+    add sourceSets.main, 'xlvergilbaubles.refmap.json'
+    config 'META-INF/xlvergilbaubles.mixins.json'
 }
 
 // Java 源码里含中文注释，必须显式 UTF-8，否则中文 Windows 下按 GBK 读会报 illegal character。
@@ -100,6 +116,8 @@ jar {
         attributes([
             "Specification-Title": mod_id,
             "Implementation-Version": project.version,
+            // 与 mixin { config } 里的配置名逐字一致
+            "MixinConfigs": "META-INF/xlvergilbaubles.mixins.json",
         ])
     }
     finalizedBy 'reobfJar'

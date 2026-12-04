@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.xlxyvergil.xlvergilbaubles.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "xlvergilbaubles.refmap.json",
+  "mixins": [
+    "FluidWalkMixin",
+    "ImaginaryDeathDropMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
