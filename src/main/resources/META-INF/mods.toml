@@ -24,10 +24,12 @@ ordering="NONE"
 side="BOTH"
 
 # tcclib：属性 / 伤害 / 工具助手来源于它，硬依赖
+# 区间与 jarJar 内嵌区间 [0.1.0,1.0.0) 逐字一致：玩家另行安装 1.0.0+ 时不会被本模组静默采用，
+# 避免「内嵌的旧版 + 玩家装的新版」两份 tcclib 同时上类路径。
 [[dependencies.xlvergilbaubles]]
 modId="tcclib"
 mandatory=true
-versionRange="[0.1.0,)"
+versionRange="[0.1.0,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 
@@ -56,10 +58,11 @@ ordering="NONE"
 side="BOTH"
 
 # Fused Critical Core（modId: fusedcritical）：暴击联动，硬依赖
+# 区间与 jarJar 内嵌的 1.0.3 对齐；上限 2.0.0 是格式变动警戒线。
 [[dependencies.xlvergilbaubles]]
 modId="fusedcritical"
 mandatory=true
-versionRange="[1.0,)"
+versionRange="[1.0.3,2.0.0)"
 ordering="AFTER"
 side="BOTH"
 
