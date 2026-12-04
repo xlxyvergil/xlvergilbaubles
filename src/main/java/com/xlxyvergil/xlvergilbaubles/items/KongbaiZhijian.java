@@ -50,13 +50,18 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
  *       {@code ResolveRules} 语义逐条一致：规则里的 {@code slot} 是<b>被联动饰品</b>所在槽位，
  *       {@code curio} 是该槽里必须戴着的物品；空白之键自身永不参与匹配）；</li>
  *   <li>把命中的规则换算成目标属性上的修饰符（{@link #applyValue}）；</li>
- *   <li>卸下 / 重载时按名称前缀扫掉自己挂过的全部修饰符（{@link #clearLinkModifiers}）。</li>
+ *   <li>真正施加时先按 {@code xlvergilbaubles.link.} 前缀摘掉自己挂过的全部修饰符，再按当前
+ *       规则表重新声明（{@link #applySideEffects}）；卸下 / 重载时同样按前缀清空
+ *       （{@link #clearLinkModifiers}）。</li>
  * </ol>
  *
- * <p><b>为什么不按 UUID 精确删：</b>声明收集模式（{@code AttributeHelper.isCollecting()}）下
- * {@code removeModifier} 直接 return，而 {@code rebuildEffects} 的既有语义是「先 removeModifiers
- * 再 applyDeclaredEffects」。只有按 {@code xlvergilbaubles.link.} 前缀扫描才能保证任何调用顺序
- * 都不会留下孤儿修饰符（旧版「快照 ∪ 当前表」的并集清理在新框架里没有落点）。</p>
+ * <p><b>为什么清理按名称前缀扫、且只发生在非收集模式：</b>声明收集模式
+ * （{@code AttributeHelper.isCollecting()}）下 {@code removeModifier} 直接 return，收集阶段只能
+ * 「声明」。而 {@code applyDeclaredEffects} 的既有语义是「先按账本差集撤销、再写入」——账本只能
+ * 撤掉「本轮声明里仍有同 UUID」的那部分，上一轮规则表里有、这一轮被数据包删掉的规则，UUID 不再
+ * 出现在声明里，账本也就不知道要撤哪一条。只有「先按前缀全清、再按当前表声明」才能把删掉的
+ * 规则真正清干净，所以该动作放在 {@link #applySideEffects}（{@code BaseCurioItem} 只在真正写入
+ * 实体时调用它），不会破坏收集模式的整体替换。</p>
  */
 public class KongbaiZhijian extends BaseCurioItem {
 
@@ -110,11 +115,26 @@ public class KongbaiZhijian extends BaseCurioItem {
 
     @Override
     protected void declareModifiers(LivingEntity entity, ItemStack stack) {
-        // 收集模式由 applyDeclaredEffects 统一整体替换，此时绝不能做「先清后加」：
-        // 清理会把上一轮已生效的修饰符删掉，而收集模式又不会重新写回实体。
-        if (!AttributeHelper.isCollecting()) {
-            clearLinkModifiers(entity);
+        // 收集模式只能声明：这里不允许出现任何 remove/clear（收集模式的 removeModifier 是空操作，
+        // 而且会把上一轮已生效的修饰符误删）。真正落地时的「先清后加」在 applySideEffects 里做。
+        for (CurioLinkData link : resolveRules(entity)) {
+            applyValue(entity, link);
         }
+    }
+
+    /**
+     * 真正写入实体后执行：先清掉本模组前缀的全部联动修饰符，再按当前规则表重新声明。
+     *
+     * <p>这就是「数据包里被删掉的规则也能清掉」的落点：账本差集只知道本轮声明过的 UUID，
+     * 前缀扫描才认得出上一轮留下、这一轮已不存在的规则。{@code BaseCurioItem} 只在
+     * {@code applyDeclaredEffects} 的非收集分支末尾调用本方法。</p>
+     */
+    @Override
+    protected void applySideEffects(LivingEntity entity, ItemStack stack) {
+        if (entity == null || entity.level().isClientSide) {
+            return;
+        }
+        clearLinkModifiers(entity);
         for (CurioLinkData link : resolveRules(entity)) {
             applyValue(entity, link);
         }
@@ -129,7 +149,9 @@ public class KongbaiZhijian extends BaseCurioItem {
      * 按名称前缀扫掉本模组联动施加的全部修饰符。
      *
      * <p>遍历属性注册表而不是「规则表 ∪ 快照」：规则被数据包改过、或者上一轮解析到的属性
-     * 与这一轮不同，前缀扫描都能扫干净；代价是一次全属性表遍历（只在佩戴/卸下/重载时发生）。</p>
+     * 与这一轮不同，前缀扫描都能扫干净；代价是一次全属性表遍历（只在真正施加/卸下/重载时发生）。
+     * 唯一调用方是非收集模式的 {@link #applySideEffects} 与 {@link #removeModifiers}，
+     * 收集模式下不会走到这里（{@code rebuildEffects} 的 removeModifiers 也在收集模式之外）。</p>
      */
     private static void clearLinkModifiers(@Nullable LivingEntity entity) {
         if (entity == null) {
