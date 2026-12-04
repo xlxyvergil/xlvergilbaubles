@@ -1,0 +1,196 @@
+package com.xlxyvergil.xlvergilbaubles.client.jei;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.xlxyvergil.tcclib.client.VariantSubtypeInterpreter;
+import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
+import com.xlxyvergil.xlvergilbaubles.util.CollapseCrystalData;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.registries.RegistryObject;
+
+import javax.annotation.Nullable;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 本模组自己的 JEI 插件（每个模组一份，不跨模组共用）。
+ *
+ * <p><b>只注册展示类配方：</b>崩坏结晶合成是 {@code CustomRecipe}，它的输入组合有 2^24 种，
+ * 不可能穷举成 JEI 配方；旧工程的做法就是把「结晶 + 该组 12 种素材 → 终章」摆出来给玩家看，
+ * 这里照旧，两条展示配方（真我组 / 黑渊组）。</p>
+ *
+ * <p><b>子类型解释器：</b>26 个宿主物品共用 id、靠 NBT 变体区分，不注册解释器时 JEI 会按
+ * 「物品 + 全量 NBT」当子类型，同一变体换个附魔就成另一个条目。共用库的
+ * {@link VariantSubtypeInterpreter} 把子类型收敛成变体 id；结晶则按锁定组 + 记录数区分。</p>
+ *
+ * <p><b>素材列表为什么直接读 classpath 的 tag JSON：</b>JEI 在 {@code registerRecipes} 阶段注册条目，
+ * 此时客户端 tag 绑定可能还没做完（尤其 {@code /reload} 后的第一帧），走
+ * {@code stack.is(tag)} 会拿到空表。旧工程注释里写明了这个坑，这里沿用同一套读法。</p>
+ */
+@JeiPlugin
+public final class XlvbJeiPlugin implements IModPlugin {
+
+    /** 空白之键：切片规格要求「已存在才注册子类型」，本工程尚未搬入该物品（tcc_kb 标签为空）。 */
+    private static final ResourceLocation KONGBAI_ZHIJIAN = Xlvergilbaubles.id("kongbai_zhijian");
+
+    /** 1.20.1 的数据包目录是 {@code tags/items}；保留 {@code tags/item} 回退以便将来升 1.21 不用改。 */
+    private static final String[] TRUE_SELF_TAG_PATHS = {
+            "data/xlvergilbaubles/tags/items/true_self_materials.json",
+            "data/xlvergilbaubles/tags/item/true_self_materials.json"
+    };
+    private static final String[] HEIYUAN_TAG_PATHS = {
+            "data/xlvergilbaubles/tags/items/heiyuan_baihua_materials.json",
+            "data/xlvergilbaubles/tags/item/heiyuan_baihua_materials.json"
+    };
+
+    @Override
+    public ResourceLocation getPluginUid() {
+        return Xlvergilbaubles.id("jei");
+    }
+
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        // 26 个宿主物品：保留未注册的变体条目（无 NBT 的宿主物品仍然可搜）
+        for (RegistryObject<Item> host : XlItems.orderedHosts()) {
+            VariantSubtypeInterpreter.register(registration, host.get());
+        }
+        // 空白之键还没注册，跳过（不能凭空造物品）
+        BuiltInRegistries.ITEM.getOptional(KONGBAI_ZHIJIAN)
+                .ifPresent(item -> VariantSubtypeInterpreter.register(registration, item));
+        // 崩坏结晶：按锁定组 + 记录数区分（专用解释器，不能用变体解释器——结晶没有变体定义）
+        registration.registerSubtypeInterpreter(XlItems.COLLAPSE_CRYSTAL.get(),
+                CollapseCrystalSubtypeInterpreter.INSTANCE);
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        registration.addRecipeCategories(
+                new CollapseCrystalRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+        // 展示配方要读变体定义（终章 stack），世界还没建好时定义一定没同步到位
+        Level level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        registration.addRecipes(CollapseCrystalRecipeCategory.TYPE, buildCollapseRecipes());
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        // 合成在工作台里做，但玩家关心的是「这物品能拿去合什么」，催化剂用结晶本身
+        registration.addRecipeCatalyst(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get()),
+                CollapseCrystalRecipeCategory.TYPE);
+    }
+
+    /** 两条展示配方：真我组 → 真我，黑渊组 → 黑渊白花。终章变体解析失败就跳过该条并在日志里点名。 */
+    private static List<CollapseCrystalRecipe> buildCollapseRecipes() {
+        List<CollapseCrystalRecipe> recipes = new ArrayList<>(2);
+        addIfValid(recipes, "zhen_wo", TRUE_SELF_TAG_PATHS, XlItems.ZHEN_WO.get());
+        addIfValid(recipes, "heiyuan_baihua", HEIYUAN_TAG_PATHS, XlItems.HEIYUAN_BAIHUA.get());
+        return recipes;
+    }
+
+    private static void addIfValid(List<CollapseCrystalRecipe> recipes, String variantPath,
+                                   String[] tagPaths, Item host) {
+        ItemStack output = VariantStacks.of(host, Xlvergilbaubles.id(variantPath).toString());
+        if (output.isEmpty()) {
+            Xlvergilbaubles.LOGGER.debug("JEI：终章变体 {} 尚未同步，跳过该展示配方", variantPath);
+            return;
+        }
+        List<ItemStack> materials = readMaterials(tagPaths);
+        if (materials.isEmpty()) {
+            Xlvergilbaubles.LOGGER.debug("JEI：{} 的素材 tag 读不到条目，跳过该展示配方", variantPath);
+            return;
+        }
+        recipes.add(new CollapseCrystalRecipe(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get()),
+                materials, output));
+    }
+
+    /**
+     * 读模组自带的 tag JSON 并按 id 解析成物品栈（不依赖客户端 tag 绑定是否已完成）。
+     *
+     * @param resourcePaths 依次尝试的 classpath 路径
+     * @return 解析成功且已注册的物品栈；全部路径都读不到时返回空表（不是 {@code null}）
+     */
+    private static List<ItemStack> readMaterials(String... resourcePaths) {
+        for (String path : resourcePaths) {
+            InputStream stream = XlvbJeiPlugin.class.getResourceAsStream("/" + path);
+            if (stream == null) {
+                continue;
+            }
+            try (InputStream input = stream) {
+                JsonElement root = JsonParser.parseReader(
+                        new InputStreamReader(input, StandardCharsets.UTF_8));
+                if (!root.isJsonObject()) {
+                    Xlvergilbaubles.LOGGER.debug("JEI：素材表 {} 不是 JSON 对象", path);
+                    continue;
+                }
+                JsonElement values = root.getAsJsonObject().get("values");
+                if (values == null || !values.isJsonArray()) {
+                    Xlvergilbaubles.LOGGER.debug("JEI：素材表 {} 没有 values 数组", path);
+                    continue;
+                }
+                List<ItemStack> stacks = new ArrayList<>();
+                for (JsonElement value : values.getAsJsonArray()) {
+                    String id = materialId(value);
+                    // tag 引用（"#..."）不展开：本模组的两份素材表都是扁平物品 id
+                    if (id == null || id.startsWith("#")) {
+                        Xlvergilbaubles.LOGGER.debug("JEI：跳过不支持的 tag 条目 {}（{}）", value, path);
+                        continue;
+                    }
+                    ResourceLocation location = ResourceLocation.tryParse(id);
+                    if (location == null) {
+                        Xlvergilbaubles.LOGGER.debug("JEI：素材 id 非法 {}（{}）", id, path);
+                        continue;
+                    }
+                    Optional<Item> item = BuiltInRegistries.ITEM.getOptional(location);
+                    if (item.isEmpty()) {
+                        Xlvergilbaubles.LOGGER.debug("JEI：素材 id 无注册项 {}（{}）", id, path);
+                        continue;
+                    }
+                    stacks.add(new ItemStack(item.get()));
+                }
+                if (!stacks.isEmpty()) {
+                    return stacks;
+                }
+            } catch (Exception exception) {
+                Xlvergilbaubles.LOGGER.debug("JEI：读取素材表 {} 失败", path, exception);
+            }
+        }
+        return List.of();
+    }
+
+    @Nullable
+    private static String materialId(JsonElement value) {
+        if (value.isJsonPrimitive()) {
+            return value.getAsString();
+        }
+        if (value.isJsonObject()) {
+            JsonObject object = value.getAsJsonObject();
+            JsonElement id = object.get("id");
+            return id == null ? null : id.getAsString();
+        }
+        return null;
+    }
+}

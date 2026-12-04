@@ -416,5 +416,15 @@
   "message.xlvergilbaubles.skill.cooldown": "On cooldown: %1$s s remaining",
   "message.xlvergilbaubles.skill.need_pistol": "Requires a pistol in hand",
   "message.xlvergilbaubles.skill.no_target": "No teammates or maids in range",
-  "message.xlvergilbaubles.skill.activated": "Skill activated (%1$s targets)"
+  "message.xlvergilbaubles.skill.activated": "Skill activated (%1$s targets)",
+
+  "item.xlvergilbaubles.collapse_crystal": "§dCollapse Crystal",
+  "tooltip.xlvergilbaubles.collapse_crystal.usage": "§7Keep in inventory. Consumed when attempting to remove a curio from Fire Moth or Divine Key slots",
+  "tooltip.xlvergilbaubles.collapse_crystal.progress_true_self": "§dTrue Self record: %1$s/%2$s",
+  "tooltip.xlvergilbaubles.collapse_crystal.progress_heiyuan": "§dHeiyuan Baihua record: %1$s/%2$s",
+  "tooltip.xlvergilbaubles.collapse_crystal.select_group": "§7Once first crafted with a Divine Key or Fire Moth, it locks to that group.",
+
+  "jei.xlvergilbaubles.category.collapse": "Collapse Crystal Synthesis",
+  "jei.xlvergilbaubles.collapse.complete": "Materials %1$s/%2$s",
+  "jei.xlvergilbaubles.collapse.hint": "Consumed on unequip"
 }

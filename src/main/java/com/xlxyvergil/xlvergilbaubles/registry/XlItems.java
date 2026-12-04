@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.registry;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
+import com.xlxyvergil.xlvergilbaubles.items.CollapseCrystal;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
@@ -113,6 +114,21 @@ public final class XlItems {
                     () -> new WangshiDeHuanmeng(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> HEIYUAN_BAIHUA =
             ITEMS.register("heiyuan_baihua", () -> new HeiyuanBaihua(new Item.Properties().stacksTo(1)));
+
+    // ---------------------------------------------------------------- 消耗品（不是变体宿主）
+
+    /**
+     * 崩坏结晶（合成终章饰品的钥匙）。
+     *
+     * <p><b>刻意不写进 {@link #orderedHosts()}：</b>那个列表是「26 个变体宿主」，创造页填充、
+     * 客户端变体谓词、JEI 子类型解释器都按它遍历；结晶没有变体定义，混进去会让变体工具链
+     * 去查一个不存在的变体。</p>
+     *
+     * <p>stack 上限 1：结晶体本身带 NBT 进度，堆叠会互相覆盖；也不设稀有度 —— 稀有度由
+     * 「是否集满」等外部信息表达，写死会与终章的 {@code LibRarities} 档位语义打架。</p>
+     */
+    public static final RegistryObject<Item> COLLAPSE_CRYSTAL =
+            ITEMS.register("collapse_crystal", () -> new CollapseCrystal(new Item.Properties().stacksTo(1)));
 
     private XlItems() {
     }

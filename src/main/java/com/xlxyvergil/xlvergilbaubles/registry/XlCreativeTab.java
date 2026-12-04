@@ -108,6 +108,11 @@ public final class XlCreativeTab {
         for (SeriesFill fill : SERIES_FILLS) {
             VariantTabExpander.registerStacks(key(), () -> buildSeriesStacks(fill));
         }
+        // 崩坏结晶排在 26 个系列之后：它是消耗品，不属于任何一个系列链。同样走供应商，
+        // 这样 /reload 后条目不会消失（TabFillingRegistry 每次页面重开重新求值）。
+        // 干净栈（无 NBT）：创造页给的是没记录过任何素材的初始形态。
+        VariantTabExpander.registerStacks(key(),
+                () -> List.of(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get())));
     }
 
     private static List<ItemStack> buildSeriesStacks(SeriesFill fill) {

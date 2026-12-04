@@ -107,6 +107,18 @@ repositories {
         url = uri("https://xlxyvergil.github.io/fusedcrit-core/")
         content { includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}") }
     }
+    // JEI 官方 maven（BlameJared 托管；Progwml6 的 dvs1 地址已迁到这里）
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+    // JEI 备用镜像（modmaven.dev 仍保留 mezz.jei 的 1.20.1 产物；BlameJared 偶发 502）
+    maven {
+        name = 'ModMaven'
+        url = 'https://modmaven.dev'
+        content { includeGroup 'mezz.jei' }
+    }
 }
 
 dependencies {
@@ -132,6 +144,12 @@ dependencies {
 
     // Mixin 注解处理器：生成 xlvergilbaubles.refmap.json（official 名 → SRG 名映射表）
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // JEI：common-api + forge-api 只在编译期（客户端 JEI 插件在 client 包里，服务端不会加载），
+    // 完整 mod 只在 dev 运行期注入 —— 发布 jar 不携带、也不声明硬依赖。
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
+    runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
     // MixinExtras：当前 mixin 未用，但保持与 tcclib 一致，避免下游扩展时缺类
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))

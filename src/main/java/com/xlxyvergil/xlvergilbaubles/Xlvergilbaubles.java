@@ -10,6 +10,7 @@ import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlDefinitionReloadListener;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
+import com.xlxyvergil.xlvergilbaubles.recipe.XlRecipes;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
@@ -67,6 +68,11 @@ public class Xlvergilbaubles {
         // 26 个变体饰品宿主与创造页
         XlItems.register(modBus);
         XlCreativeTab.register(modBus);
+
+        // 崩坏结晶的自定义配方类型。必须在数据包装载之前进 DeferredRegister —— 配方 JSON 里的
+        // "type": "xlvergilbaubles:collapse_crystal_craft" 在 ReloadableResourceManager 同步
+        // 加载时就要求序列化器已注册，晚一步整个数据包会以「Unknown recipe serializer」失败。
+        XlRecipes.register(modBus);
 
         // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb 保持旧 id，只换注册方）
         modBus.addListener(Xlvergilbaubles::intermodStuff);

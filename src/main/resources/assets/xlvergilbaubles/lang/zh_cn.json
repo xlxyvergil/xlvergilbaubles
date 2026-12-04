@@ -416,5 +416,15 @@
   "message.xlvergilbaubles.skill.cooldown": "技能冷却中：还需 %1$s 秒",
   "message.xlvergilbaubles.skill.need_pistol": "需要手持手枪才能发动",
   "message.xlvergilbaubles.skill.no_target": "范围内没有可作用的队友或女仆",
-  "message.xlvergilbaubles.skill.activated": "技能已发动（%1$s 个目标）"
+  "message.xlvergilbaubles.skill.activated": "技能已发动（%1$s 个目标）",
+
+  "item.xlvergilbaubles.collapse_crystal": "§d崩坏结晶",
+  "tooltip.xlvergilbaubles.collapse_crystal.usage": "§7放在背包中，尝试取下逐火之蛾或神之键槽位的饰品时消耗一个",
+  "tooltip.xlvergilbaubles.collapse_crystal.progress_true_self": "§d逐火之蛾「真我」记录：%1$s/%2$s",
+  "tooltip.xlvergilbaubles.collapse_crystal.progress_heiyuan": "§d黑渊白花记录：%1$s/%2$s",
+  "tooltip.xlvergilbaubles.collapse_crystal.select_group": "§7与神之键或逐火之蛾首次合成后，将锁定为该组收集。",
+
+  "jei.xlvergilbaubles.category.collapse": "崩坏结晶合成",
+  "jei.xlvergilbaubles.collapse.complete": "素材 %1$s/%2$s 种",
+  "jei.xlvergilbaubles.collapse.hint": "取下饰品时消耗"
 }
