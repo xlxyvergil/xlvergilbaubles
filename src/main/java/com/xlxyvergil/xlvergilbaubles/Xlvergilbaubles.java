@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles;
 
 import com.xlxyvergil.tcclib.net.VariantSync;
 import com.xlxyvergil.tcclib.registry.LibRarities;
+import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
@@ -57,6 +58,12 @@ public class Xlvergilbaubles {
 
         // 效果注册：本切片只挂虚数两件，其余 18 件在 tcclib
         XlMobEffects.register(modBus);
+
+        // 效果保护：把本模组的命名空间登记进 tcclib 的守卫集合（「哪些效果受保护」的唯一判据）。
+        // 不登记就只有 tcclib 自己的效果受保护 —— xlvb 的 imaginary_collapse / imaginary_infection
+        // 会同时逃过「直接改表」与「按名移除」两条路径（三层保护见 LibEffectGuard 类文档）。
+        // 必须早于任何效果施加/移除，放在注册处最自然；registerNamespace 幂等。
+        LibEffectGuard.registerNamespace(Xlvergilbaubles.MODID);
 
         // 变体稀有度：minecraft:rare / minecraft:epic 需要在启用阶段之前登记进 LibRarities，
         // 否则 CurioVariantItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）

@@ -7,6 +7,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.event.HeavenFireBleedingSettlementEvent;
+import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.capability.XlPlayerDataCapability;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
@@ -18,6 +19,7 @@ import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -158,6 +160,44 @@ public final class XlvbMiscEvents {
             return;
         }
         event.setResult(Event.Result.DENY);
+    }
+
+    /**
+     * 效果保护的第二层：拒绝「批量移除」路径把受保护效果清掉。
+     *
+     * <p><b>三层保护的分工</b>（与 tcclib {@code LibEffectGuard} 的文档同一口径）：</p>
+     * <ul>
+     *   <li>按名移除 {@code removeEffect} → {@code mixin/LivingEntityEffectProtectionMixin}（HEAD 取消）。</li>
+     *   <li>取表再删 / 清空 → tcclib 的 {@code GuardedEffectMap}（本模组的命名空间需先在主类构造器里登记，
+     *       见 {@code LibEffectGuard#registerNamespace}）。</li>
+     *   <li>批量路径（{@code removeAllEffects}、牛奶桶、{@code /effect clear}）→ <b>本方法</b>：
+     *       原版顺序是 post(Remove) → onEffectRemoved → iterator.remove()，只有在这一步取消，
+     *       属性才不会被先清、实例却还留在表里。</li>
+     * </ul>
+     *
+     * <p><b>为什么取 HIGHEST</b>：批量移除一旦被别的监听先放行就来不及了；
+     * {@code Applicable} 那一档的 HIGHEST 已被 {@link #onEffectApplicable} 占用，但两者是不同事件，不冲突。</p>
+     *
+     * <p><b>死亡放行</b>：与 {@code GuardedEffectMap#protect} 的条件一致（{@code isDeadOrDying} 时不管），
+     * 否则遗体清不干净、复活（{@code PlayerEvent.Clone}）会带着一身的锁定效果。</p>
+     *
+     * <p><b>自然到期不经过这里</b>（走 {@code MobEffectEvent.Expired}），所以不会出现「效果永远消不掉」。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onEffectRemove(MobEffectEvent.Remove event) {
+        LivingEntity entity = event.getEntity();
+        if (entity == null || entity.level().isClientSide || entity.isDeadOrDying()) {
+            return;
+        }
+        MobEffect effect = event.getEffect();
+        if (effect == null || !LibEffectGuard.isProtectedEffect(effect)) {
+            return;
+        }
+        // 只拦「还在生效」的实例：duration 已 <= 0 的属于到期/即将到期，放行更安全
+        MobEffectInstance instance = event.getEffectInstance();
+        if (instance != null && instance.getDuration() > 0) {
+            event.setCanceled(true);
+        }
     }
 
     // ------------------------------------------------------------------ 钓鱼 / 掉落
