@@ -1,9 +1,9 @@
 {
-  "series": "dizang_tdk",
-  "tier": 3,
-  "modelPredicateValue": 2.0,
-  "icon": "xlvergilbaubles:dizang_yuhun",
-  "slot": "tcc_tdk",
-  "rarity": "tcclib:rift",
-  "translationKey": "item.xlvergilbaubles.yuhun_shixian"
+    "series":  "dizang_tdk",
+    "tier":  3,
+    "modelPredicateValue":  3,
+    "icon":  "xlvergilbaubles:dizang_yuhun",
+    "slot":  "tcc_tdk",
+    "rarity":  "tcclib:rift",
+    "translationKey":  "item.xlvergilbaubles.yuhun_shixian"
 }

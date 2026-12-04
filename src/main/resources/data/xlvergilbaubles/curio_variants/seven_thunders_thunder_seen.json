@@ -1,10 +1,10 @@
 {
-  "series": "seven_thunders_tdk",
-  "tier": 2,
-  "modelPredicateValue": 1.0,
-  "icon": "xlvergilbaubles:seven_thunders",
-  "slot": "tcc_tdk",
-  "rarity": "minecraft:epic",
-  "translationKey": "item.xlvergilbaubles.seven_thunders_thunder_seen",
-  "evolutionTarget": "judgement_key"
+    "series":  "seven_thunders_tdk",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:seven_thunders",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.seven_thunders_thunder_seen",
+    "evolutionTarget":  "judgement_key"
 }

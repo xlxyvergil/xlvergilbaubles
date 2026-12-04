@@ -1,10 +1,10 @@
 {
-  "series": "sheying_tdk",
-  "tier": 1,
-  "modelPredicateValue": 0.0,
-  "icon": "xlvergilbaubles:wangshi_de_sheying",
-  "slot": "tcc_tdk",
-  "rarity": "minecraft:rare",
-  "translationKey": "item.xlvergilbaubles.wangshi_de_sheying",
-  "evolutionTarget": "si_zhi_yi"
+    "series":  "sheying_tdk",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:wangshi_de_sheying",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.wangshi_de_sheying",
+    "evolutionTarget":  "si_zhi_yi"
 }

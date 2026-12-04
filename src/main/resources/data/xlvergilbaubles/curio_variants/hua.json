@@ -1,10 +1,10 @@
 {
-  "series": "hua_3rd",
-  "tier": 1,
-  "modelPredicateValue": 0.0,
-  "icon": "xlvergilbaubles:hua",
-  "slot": "tcc_3rd",
-  "rarity": "minecraft:rare",
-  "translationKey": "item.xlvergilbaubles.hua",
-  "evolutionTarget": "duchen_zhi_yu"
+    "series":  "hua_3rd",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:hua",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.hua",
+    "evolutionTarget":  "duchen_zhi_yu"
 }

@@ -1,10 +1,10 @@
 {
-  "series": "hua_3rd",
-  "tier": 2,
-  "modelPredicateValue": 1.0,
-  "icon": "xlvergilbaubles:hua",
-  "slot": "tcc_3rd",
-  "rarity": "minecraft:epic",
-  "translationKey": "item.xlvergilbaubles.duchen_zhi_yu",
-  "evolutionTarget": "fusheng"
+    "series":  "hua_3rd",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:hua",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.duchen_zhi_yu",
+    "evolutionTarget":  "fusheng"
 }

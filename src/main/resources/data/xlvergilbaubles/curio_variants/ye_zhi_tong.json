@@ -1,10 +1,10 @@
 {
-  "series": "huanmeng_tdk",
-  "tier": 2,
-  "modelPredicateValue": 1.0,
-  "icon": "xlvergilbaubles:wangshi_de_huanmeng",
-  "slot": "tcc_tdk",
-  "rarity": "minecraft:epic",
-  "translationKey": "item.xlvergilbaubles.ye_zhi_tong",
-  "evolutionTarget": "la_zhi_yan"
+    "series":  "huanmeng_tdk",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:wangshi_de_huanmeng",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.ye_zhi_tong",
+    "evolutionTarget":  "la_zhi_yan"
 }

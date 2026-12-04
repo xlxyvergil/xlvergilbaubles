@@ -1,10 +1,10 @@
 {
-  "series": "eden_3rd",
-  "tier": 2,
-  "modelPredicateValue": 1.0,
-  "icon": "xlvergilbaubles:eden",
-  "slot": "tcc_3rd",
-  "rarity": "minecraft:epic",
-  "translationKey": "item.xlvergilbaubles.cuiyao_zhi_ge",
-  "evolutionTarget": "huangjin"
+    "series":  "eden_3rd",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:eden",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.cuiyao_zhi_ge",
+    "evolutionTarget":  "huangjin"
 }

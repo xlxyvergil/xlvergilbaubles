@@ -1,10 +1,10 @@
 {
-  "series": "wanwu_tdk",
-  "tier": 2,
-  "modelPredicateValue": 1.0,
-  "icon": "xlvergilbaubles:wanwu_xiumian",
-  "slot": "tcc_tdk",
-  "rarity": "minecraft:epic",
-  "translationKey": "item.xlvergilbaubles.tingzhi_zhijian",
-  "evolutionTarget": "yinguo_zhuanlun"
+    "series":  "wanwu_tdk",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:wanwu_xiumian",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.tingzhi_zhijian",
+    "evolutionTarget":  "yinguo_zhuanlun"
 }

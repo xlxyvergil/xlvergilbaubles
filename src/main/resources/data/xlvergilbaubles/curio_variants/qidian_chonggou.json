@@ -1,9 +1,9 @@
 {
-  "series": "eden_tdk",
-  "tier": 3,
-  "modelPredicateValue": 2.0,
-  "icon": "xlvergilbaubles:eden_star",
-  "slot": "tcc_tdk",
-  "rarity": "tcclib:rift",
-  "translationKey": "item.xlvergilbaubles.qidian_chonggou"
+    "series":  "eden_tdk",
+    "tier":  3,
+    "modelPredicateValue":  3,
+    "icon":  "xlvergilbaubles:eden_star",
+    "slot":  "tcc_tdk",
+    "rarity":  "tcclib:rift",
+    "translationKey":  "item.xlvergilbaubles.qidian_chonggou"
 }

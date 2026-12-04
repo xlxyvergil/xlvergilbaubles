@@ -1,10 +1,10 @@
 {
-  "series": "su_3rd",
-  "tier": 1,
-  "modelPredicateValue": 0.0,
-  "icon": "xlvergilbaubles:su",
-  "slot": "tcc_3rd",
-  "rarity": "minecraft:rare",
-  "translationKey": "item.xlvergilbaubles.su",
-  "evolutionTarget": "juezhe"
+    "series":  "su_3rd",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:su",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.su",
+    "evolutionTarget":  "juezhe"
 }

@@ -1,10 +1,10 @@
 {
-  "series": "qianjie_tdk",
-  "tier": 2,
-  "modelPredicateValue": 1.0,
-  "icon": "xlvergilbaubles:qianjie_yicheng",
-  "slot": "tcc_tdk",
-  "rarity": "minecraft:epic",
-  "translationKey": "item.xlvergilbaubles.yongjie_zhijian",
-  "evolutionTarget": "shijie_fanyan"
+    "series":  "qianjie_tdk",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:qianjie_yicheng",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.yongjie_zhijian",
+    "evolutionTarget":  "shijie_fanyan"
 }

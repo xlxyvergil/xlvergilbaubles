@@ -1,10 +1,10 @@
 {
-  "series": "griseo_3rd",
-  "tier": 2,
-  "modelPredicateValue": 1.0,
-  "icon": "xlvergilbaubles:griseo",
-  "slot": "tcc_3rd",
-  "rarity": "minecraft:epic",
-  "translationKey": "item.xlvergilbaubles.huishi_zhijuan",
-  "evolutionTarget": "fanxing"
+    "series":  "griseo_3rd",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:griseo",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.huishi_zhijuan",
+    "evolutionTarget":  "fanxing"
 }

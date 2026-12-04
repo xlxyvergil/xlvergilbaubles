@@ -1,9 +1,9 @@
 {
-  "series": "pado_3rd",
-  "tier": 3,
-  "modelPredicateValue": 2.0,
-  "icon": "xlvergilbaubles:pado_philipis",
-  "slot": "tcc_3rd",
-  "rarity": "tcclib:rift",
-  "translationKey": "item.xlvergilbaubles.kongmeng"
+    "series":  "pado_3rd",
+    "tier":  3,
+    "modelPredicateValue":  3,
+    "icon":  "xlvergilbaubles:pado_philipis",
+    "slot":  "tcc_3rd",
+    "rarity":  "tcclib:rift",
+    "translationKey":  "item.xlvergilbaubles.kongmeng"
 }

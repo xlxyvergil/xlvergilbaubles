@@ -1,9 +1,9 @@
 {
-  "series": "kuqiu_tdk",
-  "tier": "special",
-  "modelPredicateValue": 2.0,
-  "icon": "xlvergilbaubles:wangshi_de_kuqiu",
-  "slot": "tcc_tdk",
-  "rarity": "tcclib:rift",
-  "translationKey": "item.xlvergilbaubles.shenen_jiejie"
+    "series":  "kuqiu_tdk",
+    "tier":  "special",
+    "modelPredicateValue":  3,
+    "icon":  "xlvergilbaubles:wangshi_de_kuqiu",
+    "slot":  "tcc_tdk",
+    "rarity":  "tcclib:rift",
+    "translationKey":  "item.xlvergilbaubles.shenen_jiejie"
 }

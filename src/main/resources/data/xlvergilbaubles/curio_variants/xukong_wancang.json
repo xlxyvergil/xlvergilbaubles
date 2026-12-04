@@ -1,10 +1,10 @@
 {
-  "series": "xukong_tdk",
-  "tier": 1,
-  "modelPredicateValue": 0.0,
-  "icon": "xlvergilbaubles:xukong_wancang",
-  "slot": "tcc_tdk",
-  "rarity": "minecraft:rare",
-  "translationKey": "item.xlvergilbaubles.xukong_wancang",
-  "evolutionTarget": "qishi_zhijian"
+    "series":  "xukong_tdk",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:xukong_wancang",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.xukong_wancang",
+    "evolutionTarget":  "qishi_zhijian"
 }

@@ -1,10 +1,10 @@
 {
-  "series": "sheying_tdk",
-  "tier": 2,
-  "modelPredicateValue": 1.0,
-  "icon": "xlvergilbaubles:wangshi_de_sheying",
-  "slot": "tcc_tdk",
-  "rarity": "minecraft:epic",
-  "translationKey": "item.xlvergilbaubles.si_zhi_yi",
-  "evolutionTarget": "shesha"
+    "series":  "sheying_tdk",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:wangshi_de_sheying",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.si_zhi_yi",
+    "evolutionTarget":  "shesha"
 }
