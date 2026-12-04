@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -153,14 +154,54 @@ public final class XlAchievementMatcher {
         if (conditions == null) {
             return true;
         }
-        for (String curio : conditions.equippedCurios()) {
-            if (!hasEquipped(player, curio)) {
-                return false;
-            }
+        if (!matchesEquippedCurios(player, conditions)) {
+            return false;
         }
         if (conditions.dimension() != null) {
             ResourceKey<Level> target = dimensionKey(conditions.dimension());
             if (target == null || player.level().dimension() != target) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * {@code biome_visit}：佩戴 + <b>已到访</b>过的维度。
+     *
+     * <p>与 {@link #matchesStatBiomeConditions} 的唯一差异是 {@code dimension} 的语义：轮询类判的是
+     * 「现在就在这个维度」，而 {@code biome_visit} 的维度是里程碑条件，判的是「曾经去过」——数据里
+     * {@code qianjie_yicheng_grant} 要 {@code minecraft:the_nether}、
+     * {@code qianjie_to_yongjie_zhijian} 要 {@code minecraft:the_end}，指的是目的地而不是当前落脚点。
+     * 佩戴（{@code equippedCurios}）这一段两条路径共用同一个实现，避免出现
+     * 「{@code continue} 只作用于内层循环」那类静默失效。</p>
+     */
+    public static boolean matchesBiomeVisitConditions(Player player, XlAchievementDefinition def) {
+        XlAchievementDefinition.Conditions conditions = def.conditions();
+        if (conditions == null) {
+            return true;
+        }
+        if (!matchesEquippedCurios(player, conditions)) {
+            return false;
+        }
+        if (conditions.dimension() == null) {
+            return true;
+        }
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return false;
+        }
+        return XlAchievementMachine.hasVisitedDimension(serverPlayer, conditions.dimension());
+    }
+
+    /**
+     * {@code equippedCurios} 校验：任一未佩戴即 false。
+     *
+     * <p>刻意不用 {@code for (...) { if (缺失) continue; }} 的写法——那种写法在「缺失」分支里
+     * {@code continue} 只跳过内层循环，调用方照旧计数，等于没校验。</p>
+     */
+    private static boolean matchesEquippedCurios(Player player, XlAchievementDefinition.Conditions conditions) {
+        for (String curio : conditions.equippedCurios()) {
+            if (!hasEquipped(player, curio)) {
                 return false;
             }
         }

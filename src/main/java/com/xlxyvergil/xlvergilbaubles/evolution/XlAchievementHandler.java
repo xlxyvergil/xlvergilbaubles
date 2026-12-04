@@ -286,6 +286,11 @@ public final class XlAchievementHandler {
     /**
      * {@code biome_visit}：数据里两种写法都出现过——写 {@code biome} 的查群系到访表，
      * 只写 {@code dimension} 的查维度到访表（旧工程同款）。
+     *
+     * <p>条件校验（佩戴 + 维度到访）统一交给
+     * {@link XlAchievementMatcher#matchesBiomeVisitConditions}：旧写法在这里手写
+     * {@code for (String curio : list) { if (!hasEquipped(...)) continue; }}，那个 {@code continue}
+     * 只作用于内层循环，外层照旧往下走，等于没校验饰品。</p>
      */
     private static void pollBiomeTrigger(ServerPlayer player) {
         for (XlAchievementDefinition def : XlAchievementDefinitions.byTrigger(
@@ -297,23 +302,15 @@ public final class XlAchievementHandler {
             if (conditions == null) {
                 continue;
             }
-            for (String curio : conditions.equippedCurios()) {
-                if (!XlAchievementMatcher.hasEquipped(player, curio)) {
-                    continue;
-                }
-            }
-            if (!XlAchievementMatcher.matchesStatBiomeConditions(player, def)) {
-                // 维度条件写成「已到访」而不是「当前就在」：数据里 biome_visit 的维度指的是目的地
-                if (conditions.dimension() == null
-                        || !XlAchievementMachine.hasVisitedDimension(player, conditions.dimension())) {
-                    continue;
-                }
+            if (!XlAchievementMatcher.matchesBiomeVisitConditions(player, def)) {
+                continue;
             }
             boolean matched;
             if (conditions.biome() != null) {
                 matched = XlAchievementMachine.hasVisitedBiome(player, conditions.biome());
             } else if (conditions.dimension() != null) {
-                matched = XlAchievementMachine.hasVisitedDimension(player, conditions.dimension());
+                // 维度到访已由 matchesBiomeVisitConditions 判过；这里保留分支是为了与 biome 分支对称
+                matched = true;
             } else {
                 matched = false;
             }
