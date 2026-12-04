@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import com.xlxyvergil.tcclib.api.items.IFluidWalk;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.DistExecutor;
@@ -59,12 +61,28 @@ import top.theillusivec4.curios.api.SlotContext;
  * <p><b>NBT 键 {@code tcc_zhen_wo_barrier} 保持旧名不改</b>：结界剩余 tick 存在物品上，
  * 改键等于让已开界的老存档在升级后瞬间失去结界。</p>
  */
-public class ZhenWo extends XlBoundCurioItem {
+public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
 
     /** 系列 id，与变体 JSON 的 series 一致。 */
     public static final String SERIES = "finale_3rd";
     /** 本类唯一变体 id。 */
     public static final String VARIANT_ID = "zhen_wo";
+
+    /**
+     * 真我佩戴者可在水面与岩浆表面行走（旧 {@code ZhenWo.canStandOnFluid} 无条件 {@code true}）。
+     *
+     * <p>这条在拆分时被漏掉了：{@code items\ZhenWo} 当时只 {@code extends XlBoundCurioItem}，
+     * 没有 {@code implements IFluidWalk}，而 {@code FluidWalkHelper} 只认这个接口，
+     * 于是「行走」能力静默消失、tooltip 却仍在展示 {@code water_walk}/{@code lava_walk}。
+     * 同族另外两处是对的（{@code Aponia} 水、{@code Kosma} 岩浆），只有终章这件漏了。</p>
+     *
+     * <p>照旧实现返回常量 {@code true}（而不是判 {@code FluidTags}）：旧代码对任何流体都放行，
+     * 改成只认水/岩浆会让装了模组流体的整合包里出现新的行为差异。</p>
+     */
+    @Override
+    public boolean canStandOnFluid(LivingEntity wearer, FluidState state) {
+        return true;
+    }
 
     // ------------------------------------------------------------------ 修饰符 UUID（派生，禁止字面量）
 
