@@ -251,6 +251,35 @@ public class SevenThunders extends XlBoundCurioItem {
     }
 
     /**
+     * 佩戴者所戴档位的「开镜蓄力到达满增幅所需秒数」（{@code aimTimeToMax}）。
+     *
+     * <p><b>为什么单独开一个出口</b>：{@link #computeAimAmp} 在客户端直接返回 0
+     * （服务端权威的数值不该在客户端算），而 HUD 只需要这个<b>配置值</b>来画条。
+     * 本方法不判侧、不判枪种，取不到档位（未佩戴 / 无效变体）返回 0。
+     * 数值来源仍是 {@link XlvbConfig} 的文件项，不读不写任何新键。</p>
+     */
+    public static double aimTimeToMax(@Nullable LivingEntity entity) {
+        Profile profile = profileOfWearer(entity);
+        if (profile == null) {
+            return 0.0D;
+        }
+        return Math.max(0.0D, profile.aimTimeToMax().getAsDouble());
+    }
+
+    /**
+     * 佩戴者档位的 {@code aimTimeToMax} 在配置里的 TOML 路径（{@code "judgement_key.aimTimeToMax"}）。
+     *
+     * <p>变体档案的 {@code variantId} 与配置文件里的段名一致（{@code seven_thunders} /
+     * {@code seven_thunders_thunder_seen} / {@code judgement_key}），所以路径可以由档案直接拼出来，
+     * 不需要在客户端另抄一张表。未佩戴时返回 {@code null}，调用方据此跳过同步值读取。</p>
+     */
+    @Nullable
+    public static String aimTimeToMaxConfigPath(@Nullable LivingEntity entity) {
+        Profile profile = profileOfWearer(entity);
+        return profile == null ? null : profile.variantId() + ".aimTimeToMax";
+    }
+
+    /**
      * T3 的枪伤转虚数判定 —— 旧 {@code JudgementKey.onGunHurtPre} 的条件。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由

@@ -29,7 +29,7 @@ import java.util.Optional;
 public final class XlvbNet {
 
     /** 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "4";
+    public static final String PROTOCOL_VERSION = "5";
 
     /** 通道名（{@code xlvergilbaubles:main}）。 */
     private static final String CHANNEL_PATH = "main";
@@ -92,6 +92,11 @@ public final class XlvbNet {
         CHANNEL.registerMessage(nextMessageId++, SyncAchievementProgressS2CPacket.class,
                 SyncAchievementProgressS2CPacket::encode, SyncAchievementProgressS2CPacket::decode,
                 SyncAchievementProgressS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // 渡鸦蓄力清零（本包把 PROTOCOL_VERSION 提到 5）：无载荷，命中后让客户端 HUD 归零
+        CHANNEL.registerMessage(nextMessageId++, ResetRavenChargeS2CPacket.class,
+                ResetRavenChargeS2CPacket::encode, ResetRavenChargeS2CPacket::decode,
+                ResetRavenChargeS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
         Xlvergilbaubles.LOGGER.debug("Registered {} network packets on channel {}", nextMessageId, CHANNEL_PATH);
     }
@@ -213,6 +218,18 @@ public final class XlvbNet {
     public static int encodeRadius(double radius) {
         double clamped = Math.max(0.0D, Math.min(radius, SyncZhenWoBarrierS2CPacket.MAX_RADIUS));
         return (int) Math.round(clamped * 100.0D);
+    }
+
+    /**
+     * 通知客户端「蓄力已清零」（服务端 {@code AimChargeTracker#clear} 之后调用）。
+     *
+     * <p>只发给本人：蓄力是纯本地 HUD 状态，旁观者看不到别人的蓄力条。</p>
+     */
+    public static void sendResetRavenCharge(@Nullable ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ResetRavenChargeS2CPacket());
     }
 
     // ================================================================== C2S 发送

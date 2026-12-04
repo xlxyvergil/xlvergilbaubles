@@ -14,9 +14,11 @@ import com.xlxyvergil.xlvergilbaubles.items.WangshiDeHuanmeng;
 import com.xlxyvergil.xlvergilbaubles.items.WangshiDeSheying;
 import com.xlxyvergil.xlvergilbaubles.items.WanwuXiumian;
 import com.xlxyvergil.xlvergilbaubles.items.XukongWancang;
+import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
 import com.xlxyvergil.xlvergilbaubles.util.SplashMagic;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -176,6 +178,11 @@ public final class XlvbGunEvents {
         if (attacker instanceof Player player) {
             aimTicks = AimChargeTracker.chargeTicks(player);
             AimChargeTracker.clear(player);
+            // 服务端已清零，客户端 HUD 必须同步归零：不发这一包，本地还会继续画到满。
+            // 只有真的蓄过力才发（aimTicks == 0 说明本来就是个空条，没必要占一个包）。
+            if (aimTicks > 0 && player instanceof ServerPlayer serverPlayer) {
+                XlvbNet.sendResetRavenCharge(serverPlayer);
+            }
         }
 
         // 1. 天火审判：三档命中后效（审判 / 天启 / 无尽）
