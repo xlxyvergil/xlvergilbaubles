@@ -1,5 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles;
 
+import com.xlxyvergil.tcclib.net.VariantSync;
 import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
@@ -14,6 +15,7 @@ import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.common.Mod;
@@ -93,6 +95,12 @@ public class Xlvergilbaubles {
         modBus.addListener(XlvbNetSync::onConfigReload);
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogin);
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogout);
+
+        // 变体定义（服务端 → 客户端，按命名空间）：OnDatapackSyncEvent 同时覆盖玩家登录与 /reload，
+        // 客户端拿不到定义时变体物品会渲染成紫黑缺贴图格、tooltip 报「数据缺失」、创造页为空。
+        // 必须用 addListener(Class, Consumer) 的重载 —— 裸 lambda 在泛型擦除下推断不出事件类型。
+        MinecraftForge.EVENT_BUS.addListener((OnDatapackSyncEvent e) ->
+                VariantSync.onDatapackSync(e, "xlvergilbaubles"));
 
         LOGGER.info("Xlvergil's BH3 Baubles initialising");
     }
