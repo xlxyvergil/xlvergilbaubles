@@ -1,5 +1,6 @@
 {
   "series": "huanmeng_tdk",
+  "tier": 3,
   "modelPredicateValue": 2.0,
   "icon": "xlvergilbaubles:wangshi_de_huanmeng",
   "slot": "tcc_tdk",

@@ -1,5 +1,6 @@
 {
   "series": "imer_tdk",
+  "tier": 1,
   "modelPredicateValue": 0.0,
   "icon": "xlvergilbaubles:imer",
   "slot": "tcc_tdk",

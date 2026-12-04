@@ -1,5 +1,6 @@
 {
   "series": "xukong_tdk",
+  "tier": 2,
   "modelPredicateValue": 1.0,
   "icon": "xlvergilbaubles:xukong_wancang",
   "slot": "tcc_tdk",

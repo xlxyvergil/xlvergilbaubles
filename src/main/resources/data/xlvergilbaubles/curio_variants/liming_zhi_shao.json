@@ -1,5 +1,6 @@
 {
   "series": "kosma_3rd",
+  "tier": 2,
   "modelPredicateValue": 1.0,
   "icon": "xlvergilbaubles:kosma",
   "slot": "tcc_3rd",

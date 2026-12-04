@@ -1,5 +1,6 @@
 {
   "series": "eden_3rd",
+  "tier": 2,
   "modelPredicateValue": 1.0,
   "icon": "xlvergilbaubles:eden",
   "slot": "tcc_3rd",

@@ -1,5 +1,6 @@
 {
   "series": "wanwu_tdk",
+  "tier": 2,
   "modelPredicateValue": 1.0,
   "icon": "xlvergilbaubles:wanwu_xiumian",
   "slot": "tcc_tdk",

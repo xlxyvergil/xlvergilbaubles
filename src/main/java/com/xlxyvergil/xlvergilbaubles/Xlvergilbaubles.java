@@ -1,15 +1,14 @@
 package com.xlxyvergil.xlvergilbaubles;
 
 import com.xlxyvergil.tcclib.registry.LibRarities;
+import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.registry.KeyTierRegistry;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
+import com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.common.Mod;
@@ -53,10 +52,9 @@ public class Xlvergilbaubles {
         // 否则 CurioVariantItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
         LibRarities.declare();
 
-        // 档位表 key_tiers：AddReloadListenerEvent 没有实现 IModBusEvent，必须挂 game bus——
-        // 挂 mod bus 会永远收不到且不报错。档位是本 mod 独有的规则，不进 tcclib。
-        MinecraftForge.EVENT_BUS.addListener(
-                (AddReloadListenerEvent event) -> KeyTierRegistry.onAddReloadListener(event));
+        // 档位已并入每份变体 JSON 的 tier 字段。共用库不认识这个字段，所以由本模组提供
+        // 变体定义的构造方式（子类 XlBoundVariantDefinition），必须早于数据包重载。
+        VariantDatapackSource.setDefinitionFactory(XlBoundVariantDefinition::parse);
 
         // 26 个变体饰品宿主与创造页
         XlItems.register(modBus);

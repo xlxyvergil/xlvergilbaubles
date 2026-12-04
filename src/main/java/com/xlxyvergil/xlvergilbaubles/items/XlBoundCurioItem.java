@@ -14,7 +14,7 @@ import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.tcclib.variant.VariantModifier;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.registry.KeyTierRegistry;
+import com.xlxyvergil.xlvergilbaubles.registry.KeyTier;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -53,7 +53,7 @@ import top.theillusivec4.curios.api.type.capability.ICurio.DropRule;
  *
  * <p><b>禁用清单</b>（本类内一律不出现）：{@code TccItems}、{@code com.xlxyvergil.tcc.} 的任何
  * import、硬编码档位数字、对具体饰品类（{@code Xiora}/{@code ZhenWo}…）的 {@code instanceof}。
- * 档位一律经 {@link KeyTierRegistry#tierOf(ItemStack)} 查表。</p>
+ * 档位一律经 {@link KeyTier#tierOf(ItemStack)} 现读变体 JSON 的 {@code tier} 字段。</p>
  */
 public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
 
@@ -243,28 +243,28 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 当前档位是否允许直接卸下（无需崩坏结晶）。
      *
-     * <p>档位来自本 mod 私有的 {@code data/<ns>/key_tiers/<任意名>.json}（经 {@link KeyTierRegistry}）。
-     * {@link KeyTierRegistry.KeyTier#NONE} 是两种截然不同的情况，必须分开处理：</p>
+     * <p>档位来自变体 JSON 的 {@code tier} 字段（经 {@link KeyTier}）。
+     * {@link KeyTier#NONE} 是两种截然不同的情况，必须分开处理：</p>
      * <ol>
-     *   <li><b>档位表整体没装载</b>（数据包缺失 / JSON 坏 / 结构不对）：视为一次环境事故，<b>放行卸下</b>——
+     *   <li><b>变体定义整体没装载</b>（数据包缺失 / JSON 坏）：视为一次环境事故，<b>放行卸下</b>——
      *       一次环境错误不该把全部神之键永久锁死；</li>
-     *   <li><b>表正常但该变体没登记</b>：沿用旧行为<b>保守锁住</b>（宁可锁住，也不让玩家绕过崩坏结晶
+     *   <li><b>定义正常但该变体的 tier 缺失或非法</b>：沿用旧行为<b>保守锁住</b>（宁可锁住，也不让玩家绕过崩坏结晶
      *       白嫖一次卸下），同时 warn 一次把数据缺口暴露出来。</li>
      * </ol>
      */
     protected static boolean isTierRemovable(ItemStack stack) {
-        return switch (KeyTierRegistry.tierOf(stack)) {
+        return switch (KeyTier.tierOf(stack)) {
             case T1 -> XlvbConfig.TIER1_CURIO_REMOVABLE.get();
             case T2 -> XlvbConfig.TIER2_CURIO_REMOVABLE.get();
             case T3 -> XlvbConfig.TIER3_CURIO_REMOVABLE.get();
             case SPECIAL -> XlvbConfig.SPECIAL_CURIO_REMOVABLE.get();
             case NONE -> {
-                // 表整体没装载（数据包缺失/JSON 坏）：开闸。一次环境错误不该把全部神之键永久锁死。
-                if (KeyTierRegistry.isTableEmpty()) {
+                // 变体定义整体没装载（数据包缺失/JSON 坏）：开闸。一次环境错误不该把全部神之键永久锁死。
+                if (KeyTier.isTableEmpty()) {
                     yield true;
                 }
-                // 表正常但这个变体没登记：保守锁住（旧行为），并 warn 一次把数据缺口暴露出来。
-                KeyTierRegistry.warnUnknownVariant(stack);
+                // 定义正常但这个变体没有合法 tier：保守锁住（旧行为），并 warn 一次把数据缺口暴露出来。
+                KeyTier.warnUnknownVariant(stack);
                 yield false;
             }
         };

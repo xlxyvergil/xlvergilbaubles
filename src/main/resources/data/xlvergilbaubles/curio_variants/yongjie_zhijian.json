@@ -1,5 +1,6 @@
 {
   "series": "qianjie_tdk",
+  "tier": 2,
   "modelPredicateValue": 1.0,
   "icon": "xlvergilbaubles:qianjie_yicheng",
   "slot": "tcc_tdk",
