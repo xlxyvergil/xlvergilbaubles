@@ -56,6 +56,11 @@ public final class XlvbEvents {
         gameBus.register(XlvbMeleeEvents.class);
         // 节拍域：PlayerTickEvent / ServerTickEvent
         gameBus.register(XlvbTickEvents.class);
+        // 刷新域：CurioChange/Equip/Unequip、LivingEquipmentChange、MobEffect Added/Remove/Expired
+        // → 脏标记 → ServerTickEvent(END) 冲销，补齐「派生属性随底层属性变化重算」的接线缺口。
+        gameBus.register(XlvbRefreshEvents.class);
+        // 空白之键出手对齐：LivingHurt / EntityHurtByGunEvent.Pre（NORMAL），按源属性当前值重写联动修饰符。
+        gameBus.register(XlvbKongbaiSyncEvents.class);
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
         gameBus.register(XlvbMiscEvents.class);
         // 铁砧域：AnvilUpdateEvent（进化的唯一入口：已绑定源饰品 + 进化材料 → 目标变体）

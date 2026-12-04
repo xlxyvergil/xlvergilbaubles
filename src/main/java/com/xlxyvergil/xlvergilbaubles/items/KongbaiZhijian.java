@@ -276,6 +276,38 @@ public class KongbaiZhijian extends BaseCurioItem {
     }
 
     /**
+     * 攻击/命中时把联动修饰符对齐到「源属性当前值」（旧 {@code KongbaiZhijian#recalculate} 的等价实现）。
+     *
+     * <p><b>为什么需要它</b>：联动规则的数值是从源属性读出来的，而源属性会被完全不相关的东西改写
+     * （药水、装备、其它饰品、外部模组的临时 buff）。这些改写没有任何事件会通知到本模组，
+     * 靠「事件驱动重算」永远追不齐；旧工程的做法是在玩家出手那一刻就地重算一遍——
+     * 便宜、及时，且只在佩戴空白之键时发生。</p>
+     *
+     * <p><b>为什么不写声明缓存</b>：本方法只在非收集模式下运行，直接落到
+     * {@link #applyValue} → {@code AttributeHelper#applyModifier}，后者对新旧 (amount, operation)
+     * 做相等判断，一样就跳过。所以一次「什么都没变」的出手只有几次属性读，不产生任何属性写，
+     * 不会引起属性重算或客户端同步（这就是本路径的节流，不需要额外的 tick 去重）。</p>
+     *
+     * <p><b>为什么不用 {@code refreshEffects}</b>：那会先 {@code removeModifiers}
+     * （扫全属性表清前缀）再全量重声明，代价是「每 hit 一次全属性表遍历」。这里只重算规则表里的
+     * 条目，且规则表被数据包换掉时 {@link CurioLinkRegistry} 自己会调 {@link #refreshOnline}，
+     * 所以不存在「规则变了但缓存是旧表」的问题（旧工程因此才需要快照陈旧判断）。</p>
+     */
+    public static void recalculate(@Nullable LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide) {
+            return;
+        }
+        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+                stack -> stack.getItem() instanceof KongbaiZhijian);
+        if (worn.isEmpty()) {
+            return;
+        }
+        for (CurioLinkData link : resolveRules(entity)) {
+            applyValue(entity, link);
+        }
+    }
+
+    /**
      * 数据包重载后刷新在线玩家身上已佩戴的空白之键。
      *
      * <p>由 {@link CurioLinkRegistry#apply} 在服务端线程调用；没有服务端实例（纯客户端、

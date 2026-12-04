@@ -83,6 +83,11 @@ minecraft {
             if (providers.gradleProperty('xlvb_achtest').getOrElse('false') == 'true') {
                 property 'xlvb.selftest.achievements', 'true'
             }
+            // 派生属性重算链无头自测（src/debug/XlvbDerivedSelfTest）：Kalpas 虚数抗性 → MAX_HEALTH
+            // 的因果验证，跑完自动停服务器。入口：gradlew -Pxlvb_derivedtest=true runServer。
+            if (providers.gradleProperty('xlvb_derivedtest').getOrElse('false') == 'true') {
+                property 'xlvb.selftest.derived', 'true'
+            }
         }
         gameTestServer {
             workingDirectory project.file('run')
