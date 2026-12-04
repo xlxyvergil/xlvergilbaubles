@@ -34,6 +34,26 @@ public final class XlAchievementMachine {
     /** 每份 advancement 里唯一那条条件键（与生成脚本写死的键名一致）。 */
     private static final String STEP_CRITERION = "step_1";
 
+    /**
+     * 「佩戴时长」统计键的前缀：{@code xlvergilbaubles:play_time_<变体 id>}。
+     *
+     * <p>无后缀的 {@code xlvergilbaubles:play_time} 表示<b>总游戏时长</b>，这里带后缀的表示
+     * <b>佩戴该饰品的时长</b>。旧工程只认 {@code tcc:} 前缀，而数据写的是 {@code xlvergilbaubles:}
+     * 前缀 → 旧版这条成就的进度恒 0（缺陷，不是语义要求，见 evolution-chain-audit §9-G）。</p>
+     */
+    public static final String WORN_TIME_KEY_PREFIX = "play_time_";
+
+    /**
+     * 佩戴时长的累计周期（tick），必须与调用方
+     * {@code XlvbTickEvents} 的 20 tick 轮询周期一致；每次累计 {@link #WORN_TIME_DELTA}，
+     * 使计数单位与原版 {@code play_time} 一致（1 = 1 tick），否则 {@code criteria_count=432000}
+     * 会被解读成 120 小时而不是 6 小时。
+     */
+    public static final int WORN_TIME_POLL_TICKS = 20;
+
+    /** 每次轮询给佩戴时长累加的 tick 数（= 轮询周期，保证单位是 tick 不漂移）。 */
+    public static final int WORN_TIME_DELTA = WORN_TIME_POLL_TICKS;
+
     private XlAchievementMachine() {
     }
 
@@ -177,8 +197,10 @@ public final class XlAchievementMachine {
      * 读一个统计键的值。
      *
      * <ul>
-     *   <li>本模组命名空间（{@code xlvergilbaubles:xxx}）= 自己记账的计数器；</li>
-     *   <li>{@code play_time_*} 系列映射到原版 {@code play_time}（单位 tick）；</li>
+     *   <li>{@code xlvergilbaubles:play_time}（无后缀）= 原版总游戏时长 {@code Stats.PLAY_TIME}（tick）；</li>
+     *   <li>{@code xlvergilbaubles:play_time_<variant>}（带后缀）= <b>佩戴该饰品的时长</b>，
+     *       走本模组自己的计数器（{@link #accumulateWornTime} 累加），单位同样是 tick；</li>
+     *   <li>本模组命名空间的其它键 = 自己记账的计数器；</li>
      *   <li>其它走原版 {@code CUSTOM_STAT} 表。</li>
      * </ul>
      */
@@ -191,9 +213,11 @@ public final class XlAchievementMachine {
             return 0;
         }
         if (rl.getNamespace().equals(Xlvergilbaubles.MODID)) {
-            if (rl.getPath().startsWith("play_time")) {
+            if (rl.getPath().equals("play_time")) {
                 return player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
             }
+            // 带物品后缀的 play_time_* 与其它自定义计数器走同一份账本：
+            // 「佩戴时长」不是原版统计能表达的语义，硬映射到总时长等于把两条成就挤到同一个数上。
             return counter(player, statId);
         }
         ResourceLocation canonical = BuiltInRegistries.CUSTOM_STAT.get(rl);
@@ -202,6 +226,79 @@ public final class XlAchievementMachine {
             return 0;
         }
         return player.getStats().getValue(Stats.CUSTOM.get(canonical));
+    }
+
+    /** 统计键是否是「佩戴某饰品时长」形态（{@code xlvergilbaubles:play_time_<变体>}）。 */
+    public static boolean isWornTimeStat(@Nullable String statId) {
+        ResourceLocation rl = statId == null ? null : ResourceLocation.tryParse(statId);
+        return rl != null
+                && rl.getNamespace().equals(Xlvergilbaubles.MODID)
+                && rl.getPath().startsWith(WORN_TIME_KEY_PREFIX)
+                && rl.getPath().length() > WORN_TIME_KEY_PREFIX.length();
+    }
+
+    /**
+     * 从「佩戴时长」统计键解出饰品变体 id（{@code xlvergilbaubles:play_time_qishi_zhijian}
+     * → {@code xlvergilbaubles:qishi_zhijian}）；不是该形态时返回 {@code null}。
+     */
+    @Nullable
+    public static String wornTimeVariantOf(@Nullable String statId) {
+        if (!isWornTimeStat(statId)) {
+            return null;
+        }
+        ResourceLocation rl = ResourceLocation.tryParse(statId);
+        return Xlvergilbaubles.MODID + ":" + rl.getPath().substring(WORN_TIME_KEY_PREFIX.length());
+    }
+
+    /**
+     * 累计「佩戴时长」：对每条 {@code play_time} 定义，若它对应的饰品正被佩戴，就给该统计键
+     * 加上 {@link #WORN_TIME_DELTA} 个 tick。
+     *
+     * <p>调用方是 {@code XlAchievementHandler.onPlayerTick}（每 {@link #WORN_TIME_POLL_TICKS} tick
+     * 一次），故 delta 取轮询周期本身，累加值与真实经过的 tick 数一致。</p>
+     */
+    public static void accumulateWornTime(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        for (XlAchievementDefinition definition : XlAchievementDefinitions
+                .byTrigger(XlAchievementDefinition.TRIGGER_PLAY_TIME)) {
+            XlAchievementDefinition.Conditions conditions = definition.conditions();
+            String stat = conditions == null ? null : conditions.stat();
+            String variant = wornTimeVariantOf(stat);
+            if (variant == null) {
+                // 无后缀的 play_time 是原版总时长，不需要累加；其它异常形态同理跳过。
+                continue;
+            }
+            if (!XlAchievementMatcher.hasEquipped(player, variant)) {
+                continue;
+            }
+            addCounter(player, stat, WORN_TIME_DELTA);
+        }
+    }
+
+    /**
+     * 玩家死亡后清零「佩戴时长」累计。
+     *
+     * <p>语义按「一条命内佩戴了多久」计量（旧版 {@code CurioPlaytimeTracker} 在死亡时重置每条饰品的
+     * 佩戴计时），换维度不重置。只处理带后缀的 {@code play_time_*} 键：无后缀的
+     * {@code play_time} 是原版总时长，归原版统计表管，不该被本方法改写。</p>
+     *
+     * @param player 死亡后的玩家（{@code PlayerEvent.Clone} 的 {@code replacement}）；为空时直接返回
+     */
+    public static void resetWornTimeOnDeath(@Nullable ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        for (XlAchievementDefinition definition : XlAchievementDefinitions
+                .byTrigger(XlAchievementDefinition.TRIGGER_PLAY_TIME)) {
+            XlAchievementDefinition.Conditions conditions = definition.conditions();
+            String stat = conditions == null ? null : conditions.stat();
+            if (!isWornTimeStat(stat)) {
+                continue;
+            }
+            setCounter(player, stat, 0);
+        }
     }
 
     // ------------------------------------------------------------------ 群系 / 维度

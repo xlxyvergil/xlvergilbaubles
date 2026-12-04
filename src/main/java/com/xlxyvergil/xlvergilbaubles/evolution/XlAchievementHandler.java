@@ -259,6 +259,8 @@ public final class XlAchievementHandler {
             return;
         }
         XlAchievementMachine.recordCurrentBiome(player);
+        // 佩戴时长先累加再轮询：否则本轮 tick 戴上的饰品要等下一个周期才计入
+        XlAchievementMachine.accumulateWornTime(player);
         pollTrigger(player, XlAchievementDefinition.TRIGGER_STAT_POLLING);
         pollTrigger(player, XlAchievementDefinition.TRIGGER_PLAY_TIME);
         pollBiomeTrigger(player);
