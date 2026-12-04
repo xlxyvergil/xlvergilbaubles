@@ -192,7 +192,7 @@ public final class XlEvolutionExecutor {
      * 重写在同一玩家身上是空操作，却会把 {@code BoundPlayerName} 一并覆盖（换名字/离线档案时可能写空），
      * 属于自找的失败面。旧 {@code AnvilEvolutionHandler:55-59} 也是整份 {@code tag.copy()}。</p>
      *
-     * @param bind 数据字段 {@code bindToPlayer} 的取值；为兼容既有 {@code evolves.json} 保留形参，当前不使用
+     * @param bind 数据字段 {@code bindToPlayer} 的取值；为兼容既有配置文件保留形参，当前不使用
      */
     private static ItemStack buildTarget(ItemStack source, @Nullable String toVariant, boolean bind,
             ServerPlayer player) {

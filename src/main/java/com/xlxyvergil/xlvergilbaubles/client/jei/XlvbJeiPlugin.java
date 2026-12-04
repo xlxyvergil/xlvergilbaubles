@@ -49,7 +49,7 @@ import java.util.Optional;
 @JeiPlugin
 public final class XlvbJeiPlugin implements IModPlugin {
 
-    /** 空白之键：切片规格要求「已存在才注册子类型」，本工程尚未搬入该物品（tcc_kb 标签为空）。 */
+    /** 空白之键：没有变体定义（不写 {@code curio_variants/}），注册它的子类型解释器只会得到 NONE，纯为成组。 */
     private static final ResourceLocation KONGBAI_ZHIJIAN = Xlvergilbaubles.id("kongbai_zhijian");
 
     /** 1.20.1 的数据包目录是 {@code tags/items}；保留 {@code tags/item} 回退以便将来升 1.21 不用改。 */
@@ -73,7 +73,7 @@ public final class XlvbJeiPlugin implements IModPlugin {
         for (RegistryObject<Item> host : XlItems.orderedHosts()) {
             VariantSubtypeInterpreter.register(registration, host.get());
         }
-        // 空白之键还没注册，跳过（不能凭空造物品）
+        // 空白之键已注册（tcc_kb 唯一占用者），但它没有变体定义，解释器只会返 NONE
         BuiltInRegistries.ITEM.getOptional(KONGBAI_ZHIJIAN)
                 .ifPresent(item -> VariantSubtypeInterpreter.register(registration, item));
         // 崩坏结晶：按锁定组 + 记录数区分（专用解释器，不能用变体解释器——结晶没有变体定义）
@@ -109,11 +109,11 @@ public final class XlvbJeiPlugin implements IModPlugin {
     }
 
     /**
-     * 进化路径展示配方：{@code data/xlvergilbaubles/achievements/evolves.json} 的每条主链一条
-     * （带成就 id），每条 {@code linked} 联动再一条（无独立成就）。
+     * 进化路径展示配方：合并后的 {@code achievement_definitions.json} 里每条 {@code reward.type = evolve}
+     * 一条（带成就 id），每条 {@code linkedEvolves} 联动再一条（无独立成就），共 48 条。
      *
-     * <p>解析与「变体 id → 宿主物品」的反查都在 {@link EvolutionRecipeSource} 里，
-     * 与崩坏结晶类别读 tag JSON 一样走 classpath（联机时客户端拿不到服务端的 reload listener 数据）。</p>
+     * <p>解析与「变体 id → 宿主物品」的反查都在 {@link EvolutionRecipeSource} 里：优先用服务端下发的
+     * 只读快照，未同步时退回 jar 内种子。</p>
      */
     private static List<EvolutionRecipe> evolutionRecipes() {
         return EvolutionRecipeSource.build();

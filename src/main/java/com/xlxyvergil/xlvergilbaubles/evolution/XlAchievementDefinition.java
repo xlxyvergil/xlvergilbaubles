@@ -12,7 +12,9 @@ import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * 一条成就定义，对应 {@code data/xlvergilbaubles/achievements/definitions.json} 里的一个条目。
+ * 一条成就定义，对应 {@code config/xlvergilbaubles/achievement_definitions.json}（旧版单文件形态）
+ * 里的一个条目；文件由 {@code XlAchievementDataStore} 释放/读取，进化链就写在它自己的
+ * {@code reward} 里。
  *
  * <p>字段与旧工程 {@code AchievementDefinitions.AchievementDef} 一一对应，只有两处刻意不同：</p>
  * <ul>
@@ -240,8 +242,9 @@ public record XlAchievementDefinition(
      * 奖励。
      *
      * @param type             {@code grant}（发放饰品）/ {@code evolve}（饰品进化）
-     * @param item             grant 时是要发的饰品；evolve 时是进化<b>源</b>（必须已佩戴才算数）
-     * @param to               evolve 的目标变体
+     * @param item             grant 时是要发的饰品；evolve 时是进化<b>源</b>的变体 id（人读标识，
+     *                         实际产物由 {@code VariantStacks.of(宿主, 变体id)} 造栈）
+     * @param to               evolve 的目标变体 id
      * @param overflowMode     背包满时的处理方式（{@code INVENTORY_THEN_DROP}）
      * @param bindToPlayer     是否把结果绑定给玩家
      * @param linkedEvolves    evolve 的联动：主链达成时，另一条链的同档饰品也一起进化

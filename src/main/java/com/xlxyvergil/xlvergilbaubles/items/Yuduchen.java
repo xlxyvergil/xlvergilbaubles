@@ -275,8 +275,10 @@ public class Yuduchen extends XlBoundCurioItem {
      * {@code MOVEMENT_SPEED × -1.0}，且没有任何移除路径 —— 目标会永久不能移动（含玩家）。
      * 新实现改为限时缓速（默认 VI 级 / 5 秒），等级与时长可配置，战斗结束后自然衰减。</p>
      *
-     * <p>TODO(S5)：旧工程定身时的粒子/音效提示随 {@code SpeedZeroHelper} 一起没搬；
-     * S5 若做统一的 {@code ControlHelper}，本方法改为调它即可（签名保持不变）。</p>
+     * <p><b>旧版没有表现层</b>：{@code OLD/util/SpeedZeroHelper.java} 全文只有一条属性修饰符
+     * （{@code MOVEMENT_SPEED × -1.0, MULTIPLY_TOTAL}），既不播粒子也不播音效；
+     * 旧 {@code items/curios/bound/Yuduchen.java} 亦无任何 {@code Particle}/{@code Sound} 调用
+     * （逐行 grep 0 命中）。因此这里不补表现层，不是遗漏。</p>
      */
     private static void applyStop(LivingEntity target, Profile profile) {
         int amplifier = Math.max(0, (int) Math.round(profile.slownessAmplifier().getAsDouble()));

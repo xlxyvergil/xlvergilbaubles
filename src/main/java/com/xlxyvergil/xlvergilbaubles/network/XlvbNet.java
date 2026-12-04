@@ -27,7 +27,7 @@ import java.util.Optional;
 public final class XlvbNet {
 
     /** 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "2";
+    public static final String PROTOCOL_VERSION = "3";
 
     /** 通道名（{@code xlvergilbaubles:main}）。 */
     private static final String CHANNEL_PATH = "main";
@@ -80,6 +80,11 @@ public final class XlvbNet {
                 SyncCurioLinksS2CPacket::encode, SyncCurioLinksS2CPacket::decode,
                 SyncCurioLinksS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
+        // 成就/进化定义下发（本包把 PROTOCOL_VERSION 提到 3）
+        CHANNEL.registerMessage(nextMessageId++, SyncAchievementDefinitionsS2CPacket.class,
+                SyncAchievementDefinitionsS2CPacket::encode, SyncAchievementDefinitionsS2CPacket::decode,
+                SyncAchievementDefinitionsS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         Xlvergilbaubles.LOGGER.debug("Registered {} network packets on channel {}", nextMessageId, CHANNEL_PATH);
     }
 
@@ -128,6 +133,31 @@ public final class XlvbNet {
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new SyncCurioLinksS2CPacket(payload, SyncCurioLinksS2CPacket.FORMAT_VERSION));
+    }
+
+    /**
+     * 把整份「成就 / 进化定义」JSON 发给单个玩家（服务端权威定义表的唯一出口）。
+     *
+     * <p>未加载（{@code json == null}）时<b>不</b>发空包：客户端自己的快照/种子仍然可用，
+     * 发一份空定义表会把 JEI 的进化路径清空，比不同步更糟。</p>
+     */
+    public static void sendAchievements(@Nullable ServerPlayer player, @Nullable String json) {
+        if (player == null) {
+            return;
+        }
+        if (json == null || json.isBlank()) {
+            Xlvergilbaubles.LOGGER.warn("Skip achievement definition sync to {}: nothing loaded yet",
+                    player.getGameProfile().getName());
+            return;
+        }
+        if (json.length() > SyncAchievementDefinitionsS2CPacket.MAX_JSON_LENGTH) {
+            Xlvergilbaubles.LOGGER.warn(
+                    "Skip achievement definition sync to {}: payload {} chars exceeds limit {}",
+                    player.getGameProfile().getName(), json.length(), SyncAchievementDefinitionsS2CPacket.MAX_JSON_LENGTH);
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new SyncAchievementDefinitionsS2CPacket(json, SyncAchievementDefinitionsS2CPacket.FORMAT_VERSION));
     }
 
     /**

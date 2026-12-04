@@ -13,12 +13,12 @@ import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * 成就定义的运行期注册表，由 {@link XlDefinitionReloadListener} 在每次数据包重载时整体替换。
+ * 成就定义的运行期注册表，由 {@link XlAchievementDataStore} 在装载 config 文件时整体替换。
  *
  * <p><b>为什么是静态而不是实例</b>：触发点散落在事件分派层（击杀、钓鱼、合成、轮询……），
  * 那 些位置拿不到监听器实例。旧工程同样用静态表，这里保持一致。</p>
  *
- * <p><b>线程模型</b>：只在数据包重载（服务端主线程）里整体替换，注入用
+ * <p><b>线程模型</b>：只在服务端主线程（服务器启动 / 登录 / {@code /reload}）里整体替换，注入用
  * {@link #apply(List)} 里「先建新表、再整体换引用」，读方永远看到一张完整的表。</p>
  */
 public final class XlAchievementDefinitions {

@@ -332,7 +332,8 @@
       "reward": {
         "type": "evolve",
         "item": "xlvergilbaubles:heaven_fire_judgment",
-        "to": "xlvergilbaubles:heaven_fire_apocalypse"
+        "to": "xlvergilbaubles:heaven_fire_apocalypse",
+        "bindToPlayer": false
       }
     },
     "xlvergilbaubles:summer_to_brahma": {
@@ -373,7 +374,8 @@
       "reward": {
         "type": "evolve",
         "item": "xlvergilbaubles:summer_beach",
-        "to": "xlvergilbaubles:brahma_beasts"
+        "to": "xlvergilbaubles:brahma_beasts",
+        "bindToPlayer": false
       }
     },
     "xlvergilbaubles:brahma_to_salvation": {
@@ -424,7 +426,8 @@
         ],
         "autoAchievements": [
           "xlvergilbaubles:heaven_fire_apocalypse_endless"
-        ]
+        ],
+        "bindToPlayer": false
       }
     },
     "xlvergilbaubles:heaven_fire_apocalypse_endless": {

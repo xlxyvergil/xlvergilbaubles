@@ -7,7 +7,7 @@ import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
-import com.xlxyvergil.xlvergilbaubles.evolution.XlDefinitionReloadListener;
+import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementDataStore;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
@@ -89,10 +89,11 @@ public class Xlvergilbaubles {
         // XlvbEvents.register 内部挂到 game 总线 —— 保持「事件接线只有一个入口」。
         XlCapabilityEvents.register(modBus);
 
-        // S6 成就/进化数据包监听器。AddReloadListenerEvent 不是 IModBusEvent，只能挂 game bus；
-        // 必须晚于 VariantDatapackSource.setDefinitionFactory —— 本监听器解析 evolves.json 时
-        // 会按变体 id 反查宿主物品，变体工厂没落地就查不到（整条进化链静默失效）。
-        MinecraftForge.EVENT_BUS.addListener(XlDefinitionReloadListener::onAddReloadListener);
+        // S6 成就 / 进化定义：数据源已从数据包搬到 config 目录
+        // （config/xlvergilbaubles/achievement_definitions.json，jar 内种子首启释放）。
+        // 不再走 AddReloadListenerEvent —— 那份文件不属于数据包，重载时机由 XlAchievementDataStore
+        // 自己挂 OnDatapackSyncEvent 控制。ServerAboutToStartEvent 保证专服（无玩家）也出装载日志。
+        MinecraftForge.EVENT_BUS.addListener(XlAchievementDataStore::onServerAboutToStart);
 
         // 空白之键联动规则：同样是 AddReloadListenerEvent（game bus），挂在上面那条之后 ——
         // 规则表只依赖物品注册表，与进化链解析互不影响，顺序上放在后面便于日志排查。
@@ -121,6 +122,13 @@ public class Xlvergilbaubles {
 
         // 空白之键联动规则同步：同一个 OnDatapackSyncEvent（登录 + /reload 都覆盖）。
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onDatapackSync);
+
+        // 成就 / 进化定义的下发：OnDatapackSyncEvent 覆盖登录与 /reload（/reload 时 getPlayer()==null
+        // 会先重读 config 文件），PlayerLoggedInEvent 再补一次 —— 两者同 tick 由去重表保证只发一份。
+        MinecraftForge.EVENT_BUS.addListener(XlAchievementDataStore::onDatapackSync);
+        MinecraftForge.EVENT_BUS.addListener(XlAchievementDataStore::onPlayerLogin);
+        // 下线清去重表，避免重连后 UUID + tick 恰好撞上被误判成「刚发过」
+        MinecraftForge.EVENT_BUS.addListener(XlAchievementDataStore::onPlayerLogout);
 
         LOGGER.info("Xlvergil's BH3 Baubles initialising");
     }

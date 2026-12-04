@@ -183,7 +183,7 @@ public class EvolutionRecipeCategory implements IRecipeCategory<EvolutionRecipe>
         return width;
     }
 
-    /** 遍历 evolves.json 里的全部成就，取「成就：<名称>」最宽的一行。 */
+    /** 遍历合并后定义表里的全部成就，取「成就：<名称>」最宽的一行。 */
     private static int widestAchievementLine(Font font) {
         int widest = 0;
         for (String achievementId : EvolutionRecipeSource.achievementIds()) {
