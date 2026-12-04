@@ -7,6 +7,10 @@
   "mixins": [
     "FluidWalkMixin",
     "ImaginaryDeathDropMixin",
+    "LivingEntityEffectProtectionMixin",
+    "MobEffectInstanceDurationAccessor",
+    "QiXiZheBiMixin",
+    "QiXiZheBiTargetingMixin",
     "RaidMixin"
   ],
   "client": [],
