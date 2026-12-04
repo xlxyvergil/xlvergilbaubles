@@ -32,5 +32,7 @@ public final class XlClientInit {
                 .map(RegistryObject::get)
                 .toArray(Item[]::new);
         TcclibClient.registerVariantModels(event, hosts);
+        // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
+        XlvbTooltipExtension.register();
     }
 }

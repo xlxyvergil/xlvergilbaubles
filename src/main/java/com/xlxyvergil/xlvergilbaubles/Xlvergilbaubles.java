@@ -6,6 +6,8 @@ import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlDefinitionReloadListener;
+import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
+import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
@@ -76,6 +78,15 @@ public class Xlvergilbaubles {
         // 必须晚于 VariantDatapackSource.setDefinitionFactory —— 本监听器解析 evolves.json 时
         // 会按变体 id 反查宿主物品，变体工厂没落地就查不到（整条进化链静默失效）。
         MinecraftForge.EVENT_BUS.addListener(XlDefinitionReloadListener::onAddReloadListener);
+
+        // S8 网络层：通道与包注册（幂等，重复调用无副作用）。必须早于下面的同步触发点接线，
+        // 否则 PlayChannelHandler 还没注册，登录事件里发第一个包就会抛「missing channel」。
+        XlvbNet.register();
+        // 配置同步触发点：① ModConfigEvent 属 mod 总线（只在本模组那份 SPEC 重载时发出）；
+        // ② 登录/退出属 game 总线。离线玩家天然不在 getPlayers() 里，无需额外判定。
+        modBus.addListener(XlvbNetSync::onConfigReload);
+        MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogin);
+        MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogout);
 
         LOGGER.info("Xlvergil's BH3 Baubles initialising");
     }

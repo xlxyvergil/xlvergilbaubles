@@ -1,0 +1,144 @@
+package com.xlxyvergil.xlvergilbaubles.network;
+
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import javax.annotation.Nullable;
+import java.util.Optional;
+
+/**
+ * 本模组唯一的网络通道：{@code xlvergilbaubles:main}。
+ *
+ * <p>协议版本由常量 {@link #PROTOCOL_VERSION} 自管，两端不一致时 Forge 会在握手阶段
+ * 直接拒连（{@code newSimpleChannel} 的第 3/4 个参数就是两侧的版本比对谓词），
+ * 因此包里不需要再带「通道版本」。包里携带的是 <b>载荷格式版本</b>
+ * {@link SyncXlvbConfigS2CPacket#FORMAT_VERSION}，用于让客户端在新旧服务端混搭时
+ * 丢弃看不懂的配置文本，而不是解析出半套值。</p>
+ *
+ * <p>方向划分：{@code S2C} 只有真我结界状态与整份 TOML 配置；{@code C2S} 只有
+ * 「按下技能键」这类**意图**，真正的效果一律由服务端复核后执行（见
+ * {@link ActivateZhenWoBarrierC2SPacket} / {@link EdenSeriesSkillC2SPacket}）。</p>
+ */
+public final class XlvbNet {
+
+    /** 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。 */
+    public static final String PROTOCOL_VERSION = "1";
+
+    /** 通道名（{@code xlvergilbaubles:main}）。 */
+    private static final String CHANNEL_PATH = "main";
+
+    /** 与 tcclib 同一种写法：SimpleChannel 自带事件驱动收发，无需另建 channel 实现。 */
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(Xlvergilbaubles.MODID, CHANNEL_PATH),
+            () -> PROTOCOL_VERSION,
+            PROTOCOL_VERSION::equals,
+            PROTOCOL_VERSION::equals);
+
+    /** 包 id 自增游标；Forge 要求同一通道内 id 不重复且两侧完全一致。 */
+    private static int nextMessageId;
+    /** 幂等标记：{@link #register()} 只能真正执行一次（其它切片重复调用也无害）。 */
+    private static boolean initialized;
+
+    private XlvbNet() {
+    }
+
+    /**
+     * 注册全部包。幂等；由主类构造器调用一次。
+     *
+     * <p>顺序即包 id：一旦发布过就不能再调整顺序，新增包只能追加到末尾并同步提升
+     * {@link #PROTOCOL_VERSION}。</p>
+     */
+    public static synchronized void register() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+
+        // ---- S2C ----
+        CHANNEL.registerMessage(nextMessageId++, SyncXlvbConfigS2CPacket.class,
+                SyncXlvbConfigS2CPacket::encode, SyncXlvbConfigS2CPacket::decode,
+                SyncXlvbConfigS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(nextMessageId++, SyncZhenWoBarrierS2CPacket.class,
+                SyncZhenWoBarrierS2CPacket::encode, SyncZhenWoBarrierS2CPacket::decode,
+                SyncZhenWoBarrierS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // ---- C2S ----
+        CHANNEL.registerMessage(nextMessageId++, ActivateZhenWoBarrierC2SPacket.class,
+                ActivateZhenWoBarrierC2SPacket::encode, ActivateZhenWoBarrierC2SPacket::decode,
+                ActivateZhenWoBarrierC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(nextMessageId++, EdenSeriesSkillC2SPacket.class,
+                EdenSeriesSkillC2SPacket::encode, EdenSeriesSkillC2SPacket::decode,
+                EdenSeriesSkillC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        Xlvergilbaubles.LOGGER.debug("Registered {} network packets on channel {}", nextMessageId, CHANNEL_PATH);
+    }
+
+    // ================================================================== S2C 发送
+
+    /**
+     * 把整份 TOML 文本发给单个玩家（配置同步的唯一出口）。
+     *
+     * <p>超长（&gt; {@link SyncXlvbConfigS2CPacket#MAX_TOML_LENGTH}）或空文本在这里就丢掉并
+     * warning：宁可让客户端停留在旧视图，也不发一个必然触发解码异常、把玩家踢下线的包。</p>
+     */
+    public static void sendConfig(@Nullable ServerPlayer player, @Nullable String toml) {
+        if (player == null) {
+            return;
+        }
+        if (toml == null || toml.isBlank()) {
+            Xlvergilbaubles.LOGGER.warn("Skip config sync to {}: empty TOML payload", player.getGameProfile().getName());
+            return;
+        }
+        if (toml.length() > SyncXlvbConfigS2CPacket.MAX_TOML_LENGTH) {
+            Xlvergilbaubles.LOGGER.warn(
+                    "Skip config sync to {}: TOML payload {} chars exceeds limit {}",
+                    player.getGameProfile().getName(), toml.length(), SyncXlvbConfigS2CPacket.MAX_TOML_LENGTH);
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new SyncXlvbConfigS2CPacket(toml, SyncXlvbConfigS2CPacket.FORMAT_VERSION));
+    }
+
+    /**
+     * 向「正在追踪该佩戴者的人 + 佩戴者本人」广播结界状态。
+     *
+     * <p>用 {@code TRACKING_ENTITY_AND_SELF} 而不是只发给自己：结界是可见的世界特效，
+     * 旁观者也要立刻看到/看到它消失，否则要等下一次状态变化才同步。</p>
+     */
+    public static void broadcastBarrier(ServerPlayer wearer, int remainingTicks, double radius) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> wearer),
+                new SyncZhenWoBarrierS2CPacket(wearer.getId(), remainingTicks, encodeRadius(radius)));
+    }
+
+    /** 把某个佩戴者的结界状态只发给一个接收者（登录补发用，避免 O(n²) 广播）。 */
+    public static void syncBarrierTo(ServerPlayer receiver, ServerPlayer wearer, int remainingTicks, double radius) {
+        if (receiver == null || wearer == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> receiver),
+                new SyncZhenWoBarrierS2CPacket(wearer.getId(), remainingTicks, encodeRadius(radius)));
+    }
+
+    /** 半径（格）→ 百分之一格的整数（VarInt 友好；0.01 格精度对渲染足够）。 */
+    public static int encodeRadius(double radius) {
+        double clamped = Math.max(0.0D, Math.min(radius, SyncZhenWoBarrierS2CPacket.MAX_RADIUS));
+        return (int) Math.round(clamped * 100.0D);
+    }
+
+    // ================================================================== C2S 发送
+
+    /** 客户端按键：请求服务端执行真我结界（服务端会复核佩戴与激活状态）。 */
+    public static void requestZhenWoBarrier() {
+        CHANNEL.sendToServer(new ActivateZhenWoBarrierC2SPacket());
+    }
+
+    /** 客户端按键：请求服务端执行伊甸系列光环（服务端会复核佩戴/枪械/冷却）。 */
+    public static void requestEdenSkill() {
+        CHANNEL.sendToServer(new EdenSeriesSkillC2SPacket());
+    }
+}
