@@ -45,8 +45,10 @@ import net.minecraft.world.phys.AABB;
  *
  * <p><b>行为要点</b>：虚数抗性常驻（{@code 1.0 + 成长进度}）；枪械伤害按配置比例削弱（基乘算法，
  * 默认 -80%）；手枪限制下可用 {@link #applyAura} 给半径内玩家与女仆刷一层随机正面效果 ——
- * 旧实现是外部 tick 分派器 + {@code ServerLevel.getEntitiesOfClass}，本类只暴露静态入口
- * {@link #applyAura} 与节奏 {@link #auraCooldownTicks}，<b>不加任何静态监听器</b>。</p>
+ * 旧 {@code Eden}（141 行）<b>没有 {@code curioTick}</b>，光环只由按键处理器
+ * {@code event/EdenSeriesSkillHandler} 触发；本工程沿用这条唯一路径（{@code EdenSeriesSkillC2SPacket}
+ * → {@link #applyAura}），本类只暴露静态入口 {@link #applyAura} 与冷却 {@link #auraCooldownTicks}，
+ * <b>不加任何静态监听器，也不挂 tick 自动施放</b>。</p>
  */
 public class Eden extends XlBoundCurioItem {
 
@@ -178,8 +180,10 @@ public class Eden extends XlBoundCurioItem {
     /**
      * 给半径内的玩家与女仆施加<b>同一个</b>随机正面效果，返回实际受益者数量（0 = 没触发/没佩戴）。
      *
-     * <p>旧的静态监听器已折叠成这个纯静态入口，由 S5 的饰品节奏分派器在服务端按
-     * {@link #auraCooldownTicks} 的间隔调用。判定顺序与旧 {@code Eden.applyAura}（96-116 行）逐条一致：</p>
+     * <p>纯静态入口，<b>唯一调用点是按键路径</b>（{@code network/EdenSeriesSkillC2SPacket#activate}）；
+     * tick 侧不再自动调用 —— 旧 {@code Eden} 没有 {@code curioTick}，光环只由旧
+     * {@code event/EdenSeriesSkillHandler} 按键触发，也没有「佩戴瞬间白送一次」的语义，
+     * 所以本工程不保留任何自动首放。判定顺序与旧 {@code Eden.applyAura}（旧类:96-116）逐条一致：</p>
      * <ol>
      *   <li>佩戴者身上戴着本系列某一档；</li>
      *   <li>佩戴者主手是手枪（{@code matchesRestriction} 的静态复刻）；</li>
@@ -223,7 +227,10 @@ public class Eden extends XlBoundCurioItem {
         return applied;
     }
 
-    /** 光环节奏（tick）：给 S5 分派器用；无效变体返回 0（= 不分派）。 */
+    /**
+     * 冷却 tick 数（配置秒 × 20）：按键路径把它写进玩家 persistentData 的
+     * {@code xlvergilbaubles_eden_skill_next}，这是<b>唯一</b>一把冷却键；无效变体返回 0。
+     */
     public static int auraCooldownTicks(ItemStack stack) {
         Profile profile = profileOf(stack);
         return profile == null ? 0 : Math.max(1, profile.cooldownSeconds().getAsInt() * 20);

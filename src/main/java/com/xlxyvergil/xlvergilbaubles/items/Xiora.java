@@ -44,7 +44,8 @@ import top.theillusivec4.curios.api.SlotContext;
  *
  * <p><b>行为要点</b>：护甲与移速只在「手持狙击枪」时生效（{@code matchesRestrictionEitherHand}，
  * 旧行为），虚数抗性常驻；气息遮蔽按配置间隔刷新，且同样要求手持狙击枪；
- * T3 额外每 200 tick 给一次再生。周期逻辑写在 {@code curioTick} —— 库的
+ * T3 额外每 200 tick 给一次再生，<b>再生同样在持枪门槛之后</b>（不持狙不回血，旧实现同）。
+ * 周期逻辑写在 {@code curioTick} —— 库的
  * {@code applySideEffects} 只在装备/属性重建时跑一次，不是每 tick。</p>
  */
 public class Xiora extends XlBoundCurioItem {
@@ -185,6 +186,19 @@ public class Xiora extends XlBoundCurioItem {
         }
     }
 
+    /**
+     * 武器限制：狙击枪（旧 {@code Xiora.java:60-63} / {@code Raven.java:61-64} /
+     * {@code IslandBoomRaven.java:62-65} 三档都是 {@code List.of("sniper")}）。
+     *
+     * <p>这条限制是 {@code matchesRestriction} / {@code matchesRestrictionEitherHand} 的唯一数据源：
+     * 父类默认返回 {@code null}，判定会退化成「恒 true」。本类原来漏了这处覆盖，
+     * 等于护甲/移速/气息遮蔽/再生全部不受持狙门槛约束 —— 补上才与旧实现等价。</p>
+     */
+    @Override
+    public List<String> getWeaponTypeRestriction() {
+        return List.of("sniper");
+    }
+
     /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
     private static String nameOf(Profile profile, String suffix) {
         return "xlvergilbaubles." + profile.variantId() + "." + suffix;
@@ -193,9 +207,11 @@ public class Xiora extends XlBoundCurioItem {
     // ================================================================== 周期性效果（tick 通道）
 
     /**
-     * 周期副作用：T3 每 200 tick 一次再生；三档都在「手持狙击枪」时按配置间隔刷新气息遮蔽。
+     * 周期副作用：三档都在「手持狙击枪」时按配置间隔刷新气息遮蔽；T3 另外每 200 tick 一次再生。
      *
-     * <p>顺序与旧实现一致：先再生（无武器要求），再过武器门槛刷气息遮蔽。
+     * <p>顺序照抄旧 {@code IslandBoomRaven.curioTick}（旧类:78 武器门槛 → :81 气息遮蔽 → :87 再生）：
+     * 门槛在最前，不持狙击枪直接早退，气息遮蔽与再生都不刷新（旧类:77-78 原注释：
+     * 「前置：主手或副手任一持有狙击枪，气息遮蔽与生命恢复才续期；切走后不再刷新、自然到期」）。
      * 分钟换算刻意写成 {@code 2 * 60 * 20}（旧代码原样，2 分钟 = 2400 tick）。</p>
      */
     @Override
@@ -208,10 +224,8 @@ public class Xiora extends XlBoundCurioItem {
         if (profile == null) {
             return;
         }
-        if (profile.hasRegen() && entity.tickCount % 200 == 0) {
-            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 2 * 60 * 20,
-                    profile.regenAmplifier().getAsInt(), false, false, true));
-        }
+        // 握枪门槛必须排在再生之前：旧 IslandBoomRaven.curioTick:78 不满足就直接 return，
+        // 再生在旧类:87 位于门槛之后，所以不持狙/不持枪时不回血。此处顺序与旧类逐条一致。
         if (!matchesRestrictionEitherHand(entity)) {
             return;
         }
@@ -219,6 +233,10 @@ public class Xiora extends XlBoundCurioItem {
         if (entity.tickCount % interval == 0) {
             entity.addEffect(new MobEffectInstance(LibMobEffects.QI_XI_ZHE_BI.get(),
                     profile.invisDuration().getAsInt(), 0, false, false, true));
+        }
+        if (profile.hasRegen() && entity.tickCount % 200 == 0) {
+            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 2 * 60 * 20,
+                    profile.regenAmplifier().getAsInt(), false, false, true));
         }
     }
 

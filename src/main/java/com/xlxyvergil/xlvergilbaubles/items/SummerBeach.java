@@ -44,8 +44,8 @@ import top.theillusivec4.curios.api.SlotContext;
  *
  * <p><b>行为要点</b>：虚数抗性常驻（{@code calculateTotalResistance(1, tag)}）；
  * T3 的击退抗性只在手持手枪时生效（条件不成立时声明 0.0）；T3 每 200 tick 续期抗性提升
- * （amp 读配置），持手枪时也走同一配置键；减伤由 S5 的 mitigation
- * 分派器调用 {@link #retainFactor} 现算。本类不加任何静态监听器。</p>
+ * （amp 读配置，<b>不要求持枪</b> —— 旧 Salvation.java:146 明写「移出枪械判定」）；减伤由 S5 的
+ * mitigation 分派器调用 {@link #retainFactor} 现算。本类不加任何静态监听器。</p>
  */
 public class SummerBeach extends XlBoundCurioItem {
 
@@ -204,26 +204,16 @@ public class SummerBeach extends XlBoundCurioItem {
         }
     }
 
-    /**
-     * T3 的持枪侧效：手持手枪时追加一次抗性提升，amp 与 {@link #curioTick} 同源。
+    /*
+     * 抗性提升的唯一入口就是上面的 curioTick（无条件、每 200 tick 续期）。
      *
-     * <p>必须先调 {@code super.applySideEffects}，否则父类的变体属性修饰符（数据包定义）
-     * 不会写入。T1/T2 只走父类逻辑。</p>
+     * 这里刻意不再覆盖 applySideEffects：旧 Salvation.java:146 的注释
+     * 「抗性提升：只要装备即生效，移出枪械判定」明确要求不含枪械条件，旧版也只有
+     * onPlayerTick（旧类:141-152）这一条续期路径。本类曾在这里加过一条
+     * 「持手枪时额外加抗性」的覆盖，属于无中生有（会让持枪玩家多拿一次瞬间 buff），已删除；
+     * 删掉后继承父类实现，父类照样按 VariantModifier 施加变体属性，装备/切枪行为不变，
+     * 不需要一个只调 super 的空壳。
      */
-    @Override
-    public void applySideEffects(LivingEntity entity, ItemStack stack) {
-        super.applySideEffects(entity, stack);
-        if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
-            return;
-        }
-        Profile profile = profileOf(stack);
-        if (profile == null || !profile.salvation() || !matchesRestriction(entity)) {
-            return;
-        }
-        // 与 curioTick 共用同一配置键 salvation.resistanceLevel，默认值 2 保持与旧实现一致
-        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2 * 60 * 20,
-                profile.resistanceLevel().getAsInt(), false, false, true));
-    }
 
     // ================================================================== 减伤（S5 分派用）
 
