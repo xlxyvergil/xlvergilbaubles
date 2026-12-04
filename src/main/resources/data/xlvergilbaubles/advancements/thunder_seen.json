@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:xiora_mission",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:seven_thunders"
+      "item": "xlvergilbaubles:seven_thunders",
+      "nbt": "{tcc_variant:\"seven_thunders_thunder_seen\",tcc_series:\"seven_thunders_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.thunder_seen.title"

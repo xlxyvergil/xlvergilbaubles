@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:pado_philipis_to_lueji_zhi_shou",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wangshi_de_huanmeng"
+      "item": "xlvergilbaubles:wangshi_de_huanmeng",
+      "nbt": "{tcc_variant:\"ye_zhi_tong\",tcc_series:\"huanmeng_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wangshi_de_huanmeng_to_ye_zhi_tong.title"

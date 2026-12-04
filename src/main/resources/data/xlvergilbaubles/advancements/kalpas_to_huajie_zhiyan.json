@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:imer_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:kalpas"
+      "item": "xlvergilbaubles:kalpas",
+      "nbt": "{tcc_variant:\"huajie_zhiyan\",tcc_series:\"kalpas_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.kalpas_to_huajie_zhiyan.title"

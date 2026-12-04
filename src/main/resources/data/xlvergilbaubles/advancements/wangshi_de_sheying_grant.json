@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:mebius_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wangshi_de_sheying"
+      "item": "xlvergilbaubles:wangshi_de_sheying",
+      "nbt": "{tcc_variant:\"wangshi_de_sheying\",tcc_series:\"sheying_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wangshi_de_sheying_grant.title"

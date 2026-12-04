@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:zhen_wo_series",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:kosma"
+      "item": "xlvergilbaubles:kosma",
+      "nbt": "{tcc_variant:\"kosma\",tcc_series:\"kosma_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.kosma_grant.title"

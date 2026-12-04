@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:zhen_wo_series",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:seven_thunders"
+      "item": "xlvergilbaubles:seven_thunders",
+      "nbt": "{tcc_variant:\"seven_thunders\",tcc_series:\"seven_thunders_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.my_island.title"

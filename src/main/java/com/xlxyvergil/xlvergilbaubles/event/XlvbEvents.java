@@ -5,7 +5,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 /**
  * S5 事件分派层的总入口。
  *
- * <p>本类只做一件事：把四个按事件域拆开的分派类挂到 Forge 游戏总线上。
+ * <p>本类只做一件事：把五个按事件域拆开的分派类挂到 Forge 游戏总线上。
  * 本工程不使用 {@code @Mod.EventBusSubscriber} 注解（与 {@link XlvbImaginaryHandler}
  * 之外的历史风格保持一致，便于在构造器里显式控制注册顺序），所以由
  * {@link com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles} 的构造器显式调用
@@ -29,7 +29,7 @@ public final class XlvbEvents {
     }
 
     /**
-     * 把 S5 的四个分派类注册到 Forge 游戏总线。
+     * 把 S5 的四个分派类与 S6 的铁砧分派类注册到 Forge 游戏总线。
      *
      * <p>必须在 curios 槽位注册（IMC）之后调用：分派器里用
      * {@code CurioSearchHelper} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
@@ -51,5 +51,7 @@ public final class XlvbEvents {
         gameBus.register(XlvbTickEvents.class);
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
         gameBus.register(XlvbMiscEvents.class);
+        // 铁砧域：AnvilUpdateEvent（进化的唯一入口：已绑定源饰品 + 进化材料 → 目标变体）
+        gameBus.register(XlvbAnvilEvents.class);
     }
 }

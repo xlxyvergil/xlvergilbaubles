@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:hua_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:yuduchen"
+      "item": "xlvergilbaubles:yuduchen",
+      "nbt": "{tcc_variant:\"yuduchen\",tcc_series:\"yuduchen_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.yuduchen_grant.title"

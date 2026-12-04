@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:wangshi_de_huanmeng_to_ye_zhi_tong",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:pado_philipis"
+      "item": "xlvergilbaubles:pado_philipis",
+      "nbt": "{tcc_variant:\"kongmeng\",tcc_series:\"pado_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.lueji_zhi_shou_to_kongmeng.title"

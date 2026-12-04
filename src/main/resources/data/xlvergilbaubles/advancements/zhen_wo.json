@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:zhen_wo"
+      "item": "xlvergilbaubles:zhen_wo",
+      "nbt": "{tcc_variant:\"zhen_wo\",tcc_series:\"finale_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.zhen_wo.title"

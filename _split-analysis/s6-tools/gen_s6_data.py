@@ -43,27 +43,50 @@ def dump(obj, path):
         f.write("\n")
 
 
-# ---------------------------------------------------------------- 变体 -> 宿主物品
+# ---------------------------------------------------------------- 变体 -> 宿主物品 / 系列
 variants = {}
 for name in sorted(os.listdir(NEW_VAR)):
     if not name.endswith(".json"):
         continue
     vid = name[:-5]
     data = load(os.path.join(NEW_VAR, name))
-    variants[vid] = data.get("icon", "").split(":")[-1]
+    variants[vid] = {
+        "host": data.get("icon", "").split(":")[-1],
+        "series": data.get("series") or "",
+    }
 
 print("变体数 =", len(variants))
-unmapped = [k for k, v in variants.items() if not v]
+unmapped = [k for k, v in variants.items() if not v["host"]]
 if unmapped:
     warnings.append("变体缺少 icon（无法定位宿主物品）: " + ", ".join(unmapped))
+no_series = [k for k, v in variants.items() if not v["series"]]
+if no_series:
+    warnings.append("变体缺少 series（无法写 tcc_series）: " + ", ".join(no_series))
 
 
 def host_item_of(variant_path):
     """变体 path -> 宿主物品 id（新命名空间）。取不到返回 None。"""
-    host = variants.get(variant_path)
+    host = variants.get(variant_path, {}).get("host")
     if not host:
         return None
     return f"{MODID}:{host}"
+
+
+def icon_of(variant_path):
+    """变体 path -> advancement 的 display.icon 对象（带变体 NBT，模型谓词才会取到正确档位）。
+
+    <p>NBT 用 SNBT 字符串写法（1.20.1 的 ItemStack JSON 里 `nbt` 就是字符串）。
+    `tcc_variant` 只写 path：模型谓词经 `VariantNbt.read` → `VariantDatapackSource.get(String)`
+    解析，不带命名空间时按 path 跨源唯一匹配，与真实物品里写的全 id 等效。</p>
+    """
+    nbt = None
+    series = variants.get(variant_path, {}).get("series") or ""
+    if series:
+        nbt = '{tcc_variant:"%s",tcc_series:"%s"}' % (variant_path, series)
+    icon = {"item": host_item_of(variant_path)}
+    if nbt:
+        icon["nbt"] = nbt
+    return icon
 
 
 # ---------------------------------------------------------------- 1. advancements
@@ -94,15 +117,17 @@ for name in adv_files:
         if isinstance(icon, dict) and "item" in icon:
             raw_item = icon["item"]
             path = raw_item.split(":")[-1]
-            host = host_item_of(path)
-            if host is None:
-                # 非变体物品：新工程没有 soldier_basic_tag（旧 T0 材料未迁移），根节点改指本模组物品当图标
-                if path == "soldier_basic_tag":
-                    host = f"{MODID}:heiyuan_baihua"
-                else:
-                    host = f"{MODID}:{path}"
-                icon_fallbacks.append((name, raw_item, host))
-            nd["icon"] = {"item": host}
+            if path in variants:
+                # 变体物品：宿主 id + 变体 NBT（否则模型谓词取默认值 0.0，贴图永远是最低档）
+                nd["icon"] = icon_of(path)
+            elif path == "soldier_basic_tag":
+                # 根节点旧图标是 tcc 的 T0 材料，拆分后不在本工程；按 S6 裁决改指本模组的
+                # 终章变体 xiora（必须带变体 NBT，否则整棵树的根图标是模型默认档）
+                nd["icon"] = icon_of("xiora")
+                icon_fallbacks.append((name, raw_item, f"{MODID}:xiora"))
+            else:
+                nd["icon"] = {"item": f"{MODID}:{path}"}
+                icon_fallbacks.append((name, raw_item, f"{MODID}:{path}"))
         elif icon is not None:
             nd["icon"] = icon
         if "title" in disp:
@@ -156,6 +181,15 @@ def rewrite_item(old_id):
     return f"{MODID}:{path}"
 
 
+def rewrite_effect(old_id):
+    """旧 tcc 的 mob effect -> 共用库 tcclib 的同名 effect（18 件效果拆在 tcclib）。"""
+    if not isinstance(old_id, str):
+        return old_id
+    if old_id.startswith("tcc:"):
+        return "tcclib:" + old_id.split(":", 1)[1]
+    return old_id
+
+
 def rewrite_cond(cond):
     if not isinstance(cond, dict):
         return cond
@@ -163,6 +197,8 @@ def rewrite_cond(cond):
     for k, v in cond.items():
         if k == "equippedCurios" and isinstance(v, list):
             out[k] = [rewrite_item(x) for x in v]
+        elif k == "requiredEffects" and isinstance(v, list):
+            out[k] = [rewrite_effect(x) for x in v]
         elif k == "kills" and isinstance(v, list):
             ks = []
             for kill in v:
@@ -253,6 +289,11 @@ for adv_id, d in new_defs.items():
         "from": rw.get("item"),
         "to": rw.get("to"),
         "bindToPlayer": bool(rw.get("bindToPlayer", False)),
+        # 铁砧语义：右槽必须是干净（无 NBT）的进化材料；只写 path，跨命名空间按 path 匹配，
+        # 这样晶体由谁注册都不影响本工程（硬写命名空间会变成隐性跨 mod 依赖）
+        "material": "collapse_crystal",
+        # 旧 AnvilEvolutionHandler 硬要求左槽已绑定给合成者，故显式写死，便于数据侧审阅
+        "requireBound": True,
     }
     if rw.get("linkedEvolves"):
         entry["linked"] = rw["linkedEvolves"]

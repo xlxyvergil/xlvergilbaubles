@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:kosma_to_liming_zhi_shao",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:dizang_yuhun"
+      "item": "xlvergilbaubles:dizang_yuhun",
+      "nbt": "{tcc_variant:\"qinshi_zhijian\",tcc_series:\"dizang_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.dizang_yuhun_to_qinshi_zhijian.title"

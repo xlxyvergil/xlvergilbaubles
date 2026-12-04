@@ -1,7 +1,8 @@
 {
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:heiyuan_baihua"
+      "item": "xlvergilbaubles:xiora",
+      "nbt": "{tcc_variant:\"xiora\",tcc_series:\"raven_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.tcc_root.title"

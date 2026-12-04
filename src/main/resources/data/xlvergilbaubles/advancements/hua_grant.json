@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:zhen_wo_series",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:hua"
+      "item": "xlvergilbaubles:hua",
+      "nbt": "{tcc_variant:\"hua\",tcc_series:\"hua_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.hua_grant.title"

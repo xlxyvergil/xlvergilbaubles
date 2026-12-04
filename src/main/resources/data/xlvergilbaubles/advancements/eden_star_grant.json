@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:eden_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:eden_star"
+      "item": "xlvergilbaubles:eden_star",
+      "nbt": "{tcc_variant:\"eden_star\",tcc_series:\"eden_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.eden_star_grant.title"

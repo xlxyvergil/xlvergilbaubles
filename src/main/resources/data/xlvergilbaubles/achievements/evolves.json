@@ -4,19 +4,25 @@
       "achievement": "xlvergilbaubles:thunder_seen",
       "from": "xlvergilbaubles:seven_thunders",
       "to": "xlvergilbaubles:seven_thunders_thunder_seen",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:xiora_to_raven",
       "from": "xlvergilbaubles:xiora",
       "to": "xlvergilbaubles:raven",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:raven_to_island",
       "from": "xlvergilbaubles:raven",
       "to": "xlvergilbaubles:island_boom_raven",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:seven_thunders_thunder_seen",
@@ -31,19 +37,25 @@
       "achievement": "xlvergilbaubles:judgment_to_apocalypse",
       "from": "xlvergilbaubles:heaven_fire_judgment",
       "to": "xlvergilbaubles:heaven_fire_apocalypse",
-      "bindToPlayer": false
+      "bindToPlayer": false,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:summer_to_brahma",
       "from": "xlvergilbaubles:summer_beach",
       "to": "xlvergilbaubles:brahma_beasts",
-      "bindToPlayer": false
+      "bindToPlayer": false,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:brahma_to_salvation",
       "from": "xlvergilbaubles:brahma_beasts",
       "to": "xlvergilbaubles:salvation",
       "bindToPlayer": false,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:heaven_fire_apocalypse",
@@ -58,19 +70,25 @@
       "achievement": "xlvergilbaubles:griseo_to_huishi_zhijuan",
       "from": "xlvergilbaubles:griseo",
       "to": "xlvergilbaubles:huishi_zhijuan",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:qianjie_to_yongjie_zhijian",
       "from": "xlvergilbaubles:qianjie_yicheng",
       "to": "xlvergilbaubles:yongjie_zhijian",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:huishi_to_fanxing",
       "from": "xlvergilbaubles:huishi_zhijuan",
       "to": "xlvergilbaubles:fanxing",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:yongjie_zhijian",
@@ -85,19 +103,25 @@
       "achievement": "xlvergilbaubles:kalpas_to_huajie_zhiyan",
       "from": "xlvergilbaubles:kalpas",
       "to": "xlvergilbaubles:huajie_zhiyan",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:imer_to_dominance_key",
       "from": "xlvergilbaubles:imer",
       "to": "xlvergilbaubles:dominance_key",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:huajie_to_aomie",
       "from": "xlvergilbaubles:huajie_zhiyan",
       "to": "xlvergilbaubles:aomie",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:dominance_key",
@@ -112,19 +136,25 @@
       "achievement": "xlvergilbaubles:su_to_juezhe",
       "from": "xlvergilbaubles:su",
       "to": "xlvergilbaubles:juezhe",
-      "bindToPlayer": false
+      "bindToPlayer": false,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:wanwu_xiumian_to_tingzhi_zhijian",
       "from": "xlvergilbaubles:wanwu_xiumian",
       "to": "xlvergilbaubles:tingzhi_zhijian",
-      "bindToPlayer": false
+      "bindToPlayer": false,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:juezhe_to_tianhui",
       "from": "xlvergilbaubles:juezhe",
       "to": "xlvergilbaubles:tianhui",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:tingzhi_zhijian",
@@ -139,19 +169,25 @@
       "achievement": "xlvergilbaubles:yuxi_zhixia_grant",
       "from": "xlvergilbaubles:vill_v",
       "to": "xlvergilbaubles:yuxi_zhixia",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:qishi_zhijian_grant",
       "from": "xlvergilbaubles:xukong_wancang",
       "to": "xlvergilbaubles:qishi_zhijian",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:luoxuan_grant",
       "from": "xlvergilbaubles:yuxi_zhixia",
       "to": "xlvergilbaubles:luoxuan",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:qishi_zhijian",
@@ -166,19 +202,25 @@
       "achievement": "xlvergilbaubles:wangshi_de_kuqiu_to_wangshi_de_kuqiu_mingzhiqi",
       "from": "xlvergilbaubles:wangshi_de_kuqiu",
       "to": "xlvergilbaubles:wangshi_de_kuqiu_mingzhiqi",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:aponia_to_shenzui_zhijian",
       "from": "xlvergilbaubles:aponia",
       "to": "xlvergilbaubles:shenzui_zhijian",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:shenzui_zhijian_to_jielv",
       "from": "xlvergilbaubles:shenzui_zhijian",
       "to": "xlvergilbaubles:jielv",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:wangshi_de_kuqiu_mingzhiqi",
@@ -193,19 +235,25 @@
       "achievement": "xlvergilbaubles:eden_star_to_tuntian_zhijian",
       "from": "xlvergilbaubles:eden_star",
       "to": "xlvergilbaubles:tuntian_zhijian",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
       "from": "xlvergilbaubles:eden",
       "to": "xlvergilbaubles:cuiyao_zhi_ge",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:cuiyao_zhi_ge_to_huangjin",
       "from": "xlvergilbaubles:cuiyao_zhi_ge",
       "to": "xlvergilbaubles:huangjin",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:tuntian_zhijian",
@@ -220,19 +268,25 @@
       "achievement": "xlvergilbaubles:dizang_yuhun_to_qinshi_zhijian",
       "from": "xlvergilbaubles:dizang_yuhun",
       "to": "xlvergilbaubles:qinshi_zhijian",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:kosma_to_liming_zhi_shao",
       "from": "xlvergilbaubles:kosma",
       "to": "xlvergilbaubles:liming_zhi_shao",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:liming_zhi_shao_to_xuguang",
       "from": "xlvergilbaubles:liming_zhi_shao",
       "to": "xlvergilbaubles:xuguang",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:qinshi_zhijian",
@@ -247,19 +301,25 @@
       "achievement": "xlvergilbaubles:wangshi_de_sheying_to_si_zhi_yi",
       "from": "xlvergilbaubles:wangshi_de_sheying",
       "to": "xlvergilbaubles:si_zhi_yi",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:mebius_to_shijie_zhi_she",
       "from": "xlvergilbaubles:mebius",
       "to": "xlvergilbaubles:shijie_zhi_she",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:shijie_zhi_she_to_wuxian",
       "from": "xlvergilbaubles:shijie_zhi_she",
       "to": "xlvergilbaubles:wuxian",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:si_zhi_yi",
@@ -274,19 +334,25 @@
       "achievement": "xlvergilbaubles:yuduchen_to_fanchen_nandu",
       "from": "xlvergilbaubles:yuduchen",
       "to": "xlvergilbaubles:fanchen_nandu",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:hua_to_duchen_zhi_yu",
       "from": "xlvergilbaubles:hua",
       "to": "xlvergilbaubles:duchen_zhi_yu",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:duchen_zhi_yu_to_fusheng",
       "from": "xlvergilbaubles:duchen_zhi_yu",
       "to": "xlvergilbaubles:fusheng",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:fanchen_nandu",
@@ -301,19 +367,25 @@
       "achievement": "xlvergilbaubles:wangshi_de_huanmeng_to_ye_zhi_tong",
       "from": "xlvergilbaubles:wangshi_de_huanmeng",
       "to": "xlvergilbaubles:ye_zhi_tong",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:pado_philipis_to_lueji_zhi_shou",
       "from": "xlvergilbaubles:pado_philipis",
       "to": "xlvergilbaubles:lueji_zhi_shou",
-      "bindToPlayer": true
+      "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true
     },
     {
       "achievement": "xlvergilbaubles:lueji_zhi_shou_to_kongmeng",
       "from": "xlvergilbaubles:lueji_zhi_shou",
       "to": "xlvergilbaubles:kongmeng",
       "bindToPlayer": true,
+      "material": "collapse_crystal",
+      "requireBound": true,
       "linked": [
         {
           "item": "xlvergilbaubles:ye_zhi_tong",

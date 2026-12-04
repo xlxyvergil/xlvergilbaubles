@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:griseo_to_huishi_zhijuan",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:qianjie_yicheng"
+      "item": "xlvergilbaubles:qianjie_yicheng",
+      "nbt": "{tcc_variant:\"yongjie_zhijian\",tcc_series:\"qianjie_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.qianjie_to_yongjie_zhijian.title"

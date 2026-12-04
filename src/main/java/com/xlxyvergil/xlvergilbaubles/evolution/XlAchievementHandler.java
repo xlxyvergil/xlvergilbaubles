@@ -46,7 +46,16 @@ public final class XlAchievementHandler {
     // ------------------------------------------------------------------ 成就达成
 
     /**
-     * 玩家达成某个 advancement 后的结算：进化链 + （村庄英雄）袭击胜利。
+     * 玩家达成某个 advancement 后的结算：发放奖励 + 联动自动成就 + （村庄英雄）袭击胜利。
+     *
+     * <p><b>这里不做进化</b>：旧工程 {@code AchievementRewards.execute} 的 {@code evolve} 分支是
+     * 注释 + {@code return false}，成就不负责改物品；真正的进化是玩家把<b>已绑定的源饰品</b>和
+     * <b>崩坏结晶</b>放进铁砧手动合成，由 {@link XlEvolutionExecutor#onAnvilUpdate}
+     * （注册于 {@code event/XlvbAnvilEvents}）结算。</p>
+     *
+     * <p>成就在这里只负责两件事：① {@code grant} 类奖励发货；② 结算该成就的
+     * {@code autoAchievements}——旧 {@code AchievementEventListener.onAdvancementEarned} 是在达成时
+     * 无条件授予的，与进化是否真的发生无关，故保持同一时点。</p>
      *
      * @param player        达成者
      * @param advancementId 成就 id
@@ -60,8 +69,10 @@ public final class XlAchievementHandler {
         if (definition != null && definition.isEnabled()) {
             XlEvolutionExecutor.grant(player, definition);
         }
-        // 2) 进化链（主链 + 联动 + 自动回授）
-        XlEvolutionExecutor.onAdvancementEarned(player, advancementId);
+        // 2) 联动自动成就（旧 AchievementEventListener 同款：达成即授，不看物品有没有变）
+        for (XlEvolutionDefinition edge : XlEvolutionRegistry.forAchievement(advancementId)) {
+            XlEvolutionExecutor.awardAutoAchievements(player, edge.autoAchievements());
+        }
         // 3) 终章兜底：12 个系列的终局成就全部完成时授予「真我」
         XlEvolutionExecutor.awardAutoAchievements(player, List.of(ZHEN_WO_ACHIEVEMENT));
         if (HERO_OF_THE_VILLAGE.equals(advancementId)) {

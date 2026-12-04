@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:kalpas_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:imer"
+      "item": "xlvergilbaubles:imer",
+      "nbt": "{tcc_variant:\"imer\",tcc_series:\"imer_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.imer_grant.title"

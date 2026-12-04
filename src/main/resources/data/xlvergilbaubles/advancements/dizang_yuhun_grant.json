@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:kosma_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:dizang_yuhun"
+      "item": "xlvergilbaubles:dizang_yuhun",
+      "nbt": "{tcc_variant:\"dizang_yuhun\",tcc_series:\"dizang_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.dizang_yuhun_grant.title"

@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:wangshi_de_kuqiu_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:aponia"
+      "item": "xlvergilbaubles:aponia",
+      "nbt": "{tcc_variant:\"shenzui_zhijian\",tcc_series:\"aponia_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.aponia_to_shenzui_zhijian.title"

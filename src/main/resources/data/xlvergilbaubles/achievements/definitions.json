@@ -140,7 +140,7 @@
           "xlvergilbaubles:xiora"
         ],
         "requiredEffects": [
-          "tcc:qi_xi_zhe_bi"
+          "tcclib:qi_xi_zhe_bi"
         ],
         "holdingGunTypes": [
           "sniper"

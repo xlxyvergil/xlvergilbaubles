@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:su_to_juezhe",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wanwu_xiumian"
+      "item": "xlvergilbaubles:wanwu_xiumian",
+      "nbt": "{tcc_variant:\"tingzhi_zhijian\",tcc_series:\"wanwu_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wanwu_xiumian_to_tingzhi_zhijian.title"

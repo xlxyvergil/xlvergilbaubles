@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:yuduchen_to_fanchen_nandu",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:hua"
+      "item": "xlvergilbaubles:hua",
+      "nbt": "{tcc_variant:\"fusheng\",tcc_series:\"hua_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.duchen_zhi_yu_to_fusheng.title"

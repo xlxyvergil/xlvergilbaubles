@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:eden_star_to_tuntian_zhijian",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:eden"
+      "item": "xlvergilbaubles:eden",
+      "nbt": "{tcc_variant:\"huangjin\",tcc_series:\"eden_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.cuiyao_zhi_ge_to_huangjin.title"

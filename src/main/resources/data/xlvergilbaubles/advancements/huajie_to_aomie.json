@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:imer_to_dominance_key",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:kalpas"
+      "item": "xlvergilbaubles:kalpas",
+      "nbt": "{tcc_variant:\"aomie\",tcc_series:\"kalpas_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.huajie_to_aomie.title"

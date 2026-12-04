@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:wangshi_de_kuqiu_to_wangshi_de_kuqiu_mingzhiqi",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:aponia"
+      "item": "xlvergilbaubles:aponia",
+      "nbt": "{tcc_variant:\"jielv\",tcc_series:\"aponia_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.shenzui_zhijian_to_jielv.title"

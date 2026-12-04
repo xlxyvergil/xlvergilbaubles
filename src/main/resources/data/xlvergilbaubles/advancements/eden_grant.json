@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:zhen_wo_series",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:eden"
+      "item": "xlvergilbaubles:eden",
+      "nbt": "{tcc_variant:\"eden\",tcc_series:\"eden_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.eden_grant.title"

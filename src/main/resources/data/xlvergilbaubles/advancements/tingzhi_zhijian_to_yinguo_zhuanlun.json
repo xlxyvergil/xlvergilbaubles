@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:wanwu_xiumian_to_tingzhi_zhijian",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wanwu_xiumian"
+      "item": "xlvergilbaubles:wanwu_xiumian",
+      "nbt": "{tcc_variant:\"yinguo_zhuanlun\",tcc_series:\"wanwu_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.tingzhi_zhijian_to_yinguo_zhuanlun.title"

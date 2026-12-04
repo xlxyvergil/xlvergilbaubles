@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:eden_star"
+      "item": "xlvergilbaubles:eden_star",
+      "nbt": "{tcc_variant:\"qidian_chonggou\",tcc_series:\"eden_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.qidian_chonggou_grant.title"

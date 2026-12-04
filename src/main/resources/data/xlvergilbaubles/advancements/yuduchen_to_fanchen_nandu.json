@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:hua_to_duchen_zhi_yu",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:yuduchen"
+      "item": "xlvergilbaubles:yuduchen",
+      "nbt": "{tcc_variant:\"fanchen_nandu\",tcc_series:\"yuduchen_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.yuduchen_to_fanchen_nandu.title"

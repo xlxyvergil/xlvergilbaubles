@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:zhen_wo_series",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:aponia"
+      "item": "xlvergilbaubles:aponia",
+      "nbt": "{tcc_variant:\"aponia\",tcc_series:\"aponia_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.aponia_grant.title"

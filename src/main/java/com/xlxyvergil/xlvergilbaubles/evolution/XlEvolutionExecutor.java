@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
@@ -18,66 +19,239 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICurioItem;
+import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 /**
- * 进化执行器：把玩家身上的「源变体」换成「目标变体」。
+ * 进化执行器：结算<b>铁砧手动合成</b>的进化，以及成就 / 进化的发放动作。
  *
- * <p><b>保留/丢弃语义照抄旧工程 {@code AnvilEvolutionHandler}</b>（进化的唯一权威语义）：</p>
+ * <p><b>为什么是铁砧</b>：旧工程 {@code evolution/AchievementRewards} 的 {@code evolve} 分支只有注释 +
+ * {@code return false}，「达成成就自动原地进化」在原实现里就已经停用；真正的进化入口是
+ * {@code evolution/AnvilEvolutionHandler#onAnvilUpdate}（铁砧左槽放已绑定的源饰品、右槽放崩坏结晶）。
+ * 本类照抄那条路径，成就只负责发材料/凭证（见 {@link XlAchievementHandler#onAdvancementEarned}）。</p>
+ *
+ * <p><b>判定（逐条对齐旧 AnvilEvolutionHandler）</b>：</p>
+ * <ol>
+ *   <li>左右槽都非空（旧 :36）；</li>
+ *   <li>左槽是本工程的变体物品，且<b>已绑定给操作者</b>（旧 :42-44
+ *       {@code tag.getBoolean("IsBound")} + {@code BoundPlayer == player.getUUID()}）；</li>
+ *   <li>右槽是<b>干净</b>的进化材料（旧 {@code isPlainCollapseCrystal}：类型对且 NBT 为空）；</li>
+ *   <li>该进化边对应的成就<b>已达成</b>（旧 :52-53 + {@code RuleAdvancementMapping.isAdvancementDone}）——
+ *       成就即「配方解锁」；</li>
+ *   <li>目标变体在 {@code curio_variants} 里有定义、宿主物品已注册（旧 :52-53 同口径）。</li>
+ * </ol>
+ *
+ * <p><b>消耗与输出</b>：输出 = 目标变体 stack，经验 {@code cost = 1} 级、材料 {@code materialCost = 1}
+ * （旧 :61-63 原值）。任一条不满足就静默 return：不改输出、不扣经验、不扣材料（旧实现同样静默）。</p>
+ *
+ * <p><b>NBT 保留/丢弃语义</b>（旧 :55-59 {@code result.setTag(tag.copy())}）：</p>
  * <ul>
- *   <li>保留：源 stack 的<b>全部</b> NBT——包括 <b>绑定信息</b>（{@code IsBound}/{@code BoundPlayer}/
- *       {@code BoundPlayerName}）与各类进度键（{@code Progress_*}）；</li>
- *   <li>丢弃：{@code KillCounts}（旧工程 {@code EvolutionNbtKeys.KILL_COUNTS}）；</li>
- *   <li>重置：目标物品的 cap 计数器——本工程尚无 {@code evolution_rules}（属性成长规则属于后续切片），
- *       对应的 {@code ensureCapCounters} 目前是空实现，故这一步<b>无操作</b>，等规则落地后再接线；</li>
- *   <li>变体 NBT：源 stack 的 {@code tcc_variant}/{@code tcc_series} 必须先剥掉，再写入<b>目标</b>变体的
- *       两个键；否则复制过来的旧变体键会让物品变成「宿主是新的、变体还是旧的」的错配状态。</li>
+ *   <li>保留：源 stack 的<b>全部</b> NBT——包括绑定三键（{@code IsBound}/{@code BoundPlayer}/
+ *       {@code BoundPlayerName}）与进度键（{@code Progress_*}，含 {@code KillCounts} 之外的成长计数）；</li>
+ *   <li>丢弃：{@code KillCounts}（旧 {@code EvolutionNbtKeys.KILL_COUNTS}，旧 :57 {@code remove}）；</li>
+ *   <li>重置 cap 计数器：旧 {@code LivingDeathEventHandler.resetCapCountersForItem(toId, result)}。
+ *       本工程对应方法 {@code XlBoundCurioItem#ensureCapCounters} 目前是空实现（{@code evolution_rules}
+ *       属后续切片），此处等价于无操作，接线时改这一处即可；</li>
+ *   <li>变体 NBT：旧工程变体身份在<b>物品注册名</b>上，所以旧实现不需要改写 NBT；本工程变体身份在 NBT，
+ *       因此必须先剥掉源的 {@code tcc_variant}/{@code tcc_series} 再写目标变体的两个键，否则会得到
+ *       「宿主是新的、变体还是旧的」的错配状态。</li>
  * </ul>
- *
- * <p><b>源 stack 查找顺序</b>：饰品槽位 → 主背包 → 副手/盔甲。旧工程只在「饰品槽位」里认
- * （铁砧那一步天然只处理手上那件），但本工程的进化是<b>达成成就即自动结算</b>，
- * 玩家很可能把源饰品收进背包等着；所以扩展为「按槽位优先、背包兜底」，
- * 找不到才 warn 放弃（不吞物品、不凭空造物品）。</p>
  */
 public final class XlEvolutionExecutor {
 
     /** 旧的击杀计数键（进化后丢弃）。 */
     public static final String KEY_KILL_COUNTS = "KillCounts";
 
+    /** 进化材料的默认物品 path（旧工程 {@code tcc:collapse_crystal}）。只比 path、跨命名空间匹配。 */
+    public static final String DEFAULT_MATERIAL_PATH = "collapse_crystal";
+
     private XlEvolutionExecutor() {
     }
 
-    // ------------------------------------------------------------------ 入口
+    // ------------------------------------------------------------------ 铁砧入口
 
     /**
-     * 玩家达成某成就后，结算该成就的所有进化边（主链 + 联动）。
+     * 结算一次铁砧更新：命中进化配方则设置输出与消耗，否则什么都不做。
      *
-     * @param player        达成成就的玩家
-     * @param advancementId 成就 id
+     * <p>由 {@code event/XlvbAnvilEvents} 守卫后转调（分派器只守卫 + 转调，不放业务逻辑）。</p>
+     *
+     * @param event  铁砧更新事件
+     * @param player 操作铁砧的玩家（服务端）
      */
-    public static void onAdvancementEarned(ServerPlayer player, ResourceLocation advancementId) {
-        List<XlEvolutionDefinition> edges = XlEvolutionRegistry.forAchievement(advancementId);
-        if (edges.isEmpty()) {
+    public static void onAnvilUpdate(AnvilUpdateEvent event, ServerPlayer player) {
+        ItemStack left = event.getLeft();
+        ItemStack right = event.getRight();
+        if (left.isEmpty() || right.isEmpty()) {
             return;
         }
-        for (XlEvolutionDefinition edge : edges) {
-            boolean mainDone = evolve(player, edge.from(), edge.to(), edge.bindToPlayer());
-            boolean linkedDone = false;
-            for (XlEvolutionDefinition.LinkedEdges linked : edge.linked()) {
-                linkedDone |= evolve(player, linked.item(), linked.to(), edge.bindToPlayer());
+        String fromVariant = XlAchievementMatcher.variantIdOf(left);
+        if (fromVariant == null) {
+            // 左槽不是本工程的变体物品：不进铁砧进化流程（旧实现同样只看变体物品）
+            return;
+        }
+        AnvilRecipe recipe = resolveRecipe(player, fromVariant, left, right);
+        if (recipe == null) {
+            return;
+        }
+        ItemStack output = buildTarget(left.copy(), recipe.to(), recipe.bindToPlayer(), player);
+        if (output.isEmpty()) {
+            // 目标变体缺定义/宿主未注册：不给输出，也不扣任何东西
+            return;
+        }
+        event.setOutput(output);
+        // 旧 AnvilEvolutionHandler 的消耗：1 级经验 + 1 份材料
+        event.setCost(1);
+        event.setMaterialCost(1);
+    }
+
+    /**
+     * 在当前数据里找一条命中的进化配方。
+     *
+     * <p>遍历顺序为数据顺序，主链与联动链一视同仁——旧工程 {@code resolveEvolutionTarget} 也是先
+     * 主链后联动链，命中即返回。</p>
+     *
+     * @param player      操作者（用于绑定与成就判定）
+     * @param fromVariant 左槽物品的变体 id（裸路径或全 id 均可）
+     * @param source      左槽 stack（判定绑定用）
+     * @param material    右槽 stack（判定材料用）
+     * @return 命中的配方；未命中返回 {@code null}
+     */
+    @Nullable
+    public static AnvilRecipe resolveRecipe(ServerPlayer player, String fromVariant, ItemStack source,
+            ItemStack material) {
+        String expected = XlAchievementMatcher.normalize(fromVariant);
+        for (XlEvolutionDefinition edge : XlEvolutionRegistry.all()) {
+            if (!isEvolutionMaterial(edge.material(), material)) {
+                continue;
             }
-            if (mainDone || linkedDone) {
-                awardAutoAchievements(player, edge.autoAchievements());
+            if (edge.requireBound() && !isBoundTo(source, player)) {
+                continue;
+            }
+            if (!XlAchievementMachine.isDone(player, edge.achievement())) {
+                continue;
+            }
+            if (expected.equals(XlAchievementMatcher.normalize(edge.from()))) {
+                return new AnvilRecipe(edge.to(), edge.bindToPlayer());
+            }
+            for (XlEvolutionDefinition.LinkedEdges linked : edge.linked()) {
+                if (expected.equals(XlAchievementMatcher.normalize(linked.item()))) {
+                    return new AnvilRecipe(linked.to(), edge.bindToPlayer());
+                }
             }
         }
+        return null;
     }
+
+    /** 一条命中的铁砧配方：目标变体 + 是否重新绑定。 */
+    public record AnvilRecipe(String to, boolean bindToPlayer) {
+    }
+
+    /**
+     * 右槽是不是这条边要求的材料。
+     *
+     * <p>材料 id 只写 path 时按 path 比对（跨命名空间）——旧工程的崩坏结晶属于 {@code tcc}，
+     * 拆分后晶体物品不在本工程注册，硬写命名空间会变成「没装那个模组就永远无法进化」的隐性依赖。
+     * 同时要求 NBT 为空，对应旧 {@code isPlainCollapseCrystal} 的 {@code tag == null || isEmpty()}。</p>
+     */
+    private static boolean isEvolutionMaterial(@Nullable String configuredId, ItemStack stack) {
+        if (stack.isEmpty() || stack.hasTag()) {
+            return false;
+        }
+        ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (key == null) {
+            return false;
+        }
+        if (configuredId == null || configuredId.isBlank()) {
+            return DEFAULT_MATERIAL_PATH.equals(key.getPath());
+        }
+        return configuredId.contains(":")
+                ? configuredId.equals(key.toString())
+                : configuredId.equals(key.getPath());
+    }
+
+    /** 左槽是否「已绑定给该玩家」（旧 :42-44 三连判定）。 */
+    public static boolean isBoundTo(ItemStack stack, ServerPlayer player) {
+        CompoundTag tag = ItemNbtHelper.getTag(stack);
+        if (tag == null || !tag.getBoolean(XlBoundCurioItem.TAG_BOUND)) {
+            return false;
+        }
+        return player.getStringUUID().equals(tag.getString(XlBoundCurioItem.TAG_BOUND_PLAYER));
+    }
+
+    // ------------------------------------------------------------------ 目标 stack 构造
+
+    /**
+     * 按变体定义构造目标 stack：宿主物品来自变体 JSON 的 {@code icon}，NBT 从源 stack 复制。
+     *
+     * <p><b>绑定键一律照抄、不重写。</b>入口 {@code isBoundTo} 已校验 {@code BoundPlayer} 等于合成者，
+     * 重写在同一玩家身上是空操作，却会把 {@code BoundPlayerName} 一并覆盖（换名字/离线档案时可能写空），
+     * 属于自找的失败面。旧 {@code AnvilEvolutionHandler:55-59} 也是整份 {@code tag.copy()}。</p>
+     *
+     * @param bind 数据字段 {@code bindToPlayer} 的取值；为兼容既有 {@code evolves.json} 保留形参，当前不使用
+     */
+    private static ItemStack buildTarget(ItemStack source, @Nullable String toVariant, boolean bind,
+            ServerPlayer player) {
+        if (toVariant == null || toVariant.isBlank()) {
+            return ItemStack.EMPTY;
+        }
+        VariantDefinition definition = VariantDatapackSource.get(toVariant);
+        if (definition == null) {
+            Xlvergilbaubles.LOGGER.warn("[XLVB][anvil] 变体 {} 未在 curio_variants 中定义", toVariant);
+            return ItemStack.EMPTY;
+        }
+        Item hostItem = ForgeRegistries.ITEMS.getValue(definition.icon());
+        if (hostItem == null) {
+            Xlvergilbaubles.LOGGER.warn("[XLVB][anvil] 变体 {} 的 icon {} 不是已注册物品", toVariant, definition.icon());
+            return ItemStack.EMPTY;
+        }
+        ItemStack target = VariantStacks.of(hostItem, definition.id().toString());
+        if (target.isEmpty()) {
+            // VariantStacks.of 的契约：解析或 NBT 回读失败时返回 EMPTY
+            return ItemStack.EMPTY;
+        }
+        CompoundTag tag = ItemNbtHelper.getTag(source);
+        if (tag != null) {
+            CompoundTag copied = tag.copy();
+            // [TODO: 计数器切片] 旧 AnvilEvolutionHandler:57-58 还会调 resetCapCountersForItem 清目标 cap 计数器；
+            // 本工程 ensureCapCounters 仍是空实现（不写 Cap_* 键），没有可清的东西。等计数器落地时在此补，
+            // 否则旧计数会跟着源 NBT 一起搬到进化后的饰品上（表现为进化后 cap 直接满）。
+            copied.remove(KEY_KILL_COUNTS);
+            // 先剥旧变体键，再写新变体键；顺序不能反，否则会被旧值覆盖
+            copied.remove(VariantNbt.KEY_VARIANT);
+            copied.remove(VariantNbt.KEY_SERIES);
+            copied.putString(VariantNbt.KEY_VARIANT, definition.id().toString());
+            String series = definition.series();
+            if (series != null && !series.isBlank()) {
+                copied.putString(VariantNbt.KEY_SERIES, series);
+            }
+            ItemNbtHelper.setTag(target, copied);
+        }
+        // 不重写绑定键（理由见方法注释）；bind 形参仅为数据兼容保留
+        return target;
+    }
+
+    /** 写绑定三键（旧 {@code LivingDeathEventHandler.bindToPlayer} 的等价实现）。 */
+    public static void bindToPlayer(ItemStack stack, ServerPlayer player) {
+        ItemNbtHelper.updateTag(stack, tag -> {
+            tag.putBoolean(XlBoundCurioItem.TAG_BOUND, true);
+            tag.putString(XlBoundCurioItem.TAG_BOUND_PLAYER, player.getStringUUID());
+            String name = player.getGameProfile().getName();
+            tag.putString(XlBoundCurioItem.TAG_BOUND_PLAYER_NAME, name == null ? "" : name);
+        });
+    }
+
+    // ------------------------------------------------------------------ 自动成就
 
     /**
      * 结算一批自动授予的成就（{@code trigger == "auto"} 且前置已满足才发）。
      *
-     * <p>旧工程同款：{@code auto} 定义只允许被联动授予，不允许被触发源直接命中。</p>
+     * <p>旧工程同款：{@code auto} 定义只允许被联动授予，不允许被触发源直接命中；
+     * 授予时点与进化是否真的发生无关（旧 {@code AchievementEventListener} 在达成时无条件结算）。</p>
      */
     public static void awardAutoAchievements(ServerPlayer player, List<ResourceLocation> ids) {
         for (ResourceLocation id : ids) {
@@ -99,172 +273,6 @@ public final class XlEvolutionExecutor {
             }
             XlAchievementMachine.awardAll(player, id, definition.targetCount());
         }
-    }
-
-    // ------------------------------------------------------------------ 单条进化
-
-    /**
-     * 把玩家身上的一个源变体替换成目标变体。
-     *
-     * @param player     玩家
-     * @param fromVariant 源变体 id（裸路径或全 id 都接受）
-     * @param toVariant   目标变体 id
-     * @param bind       结果是否绑定给该玩家
-     * @return 是否真的换了（源物品不存在或目标变体解析失败时为 false）
-     */
-    public static boolean evolve(ServerPlayer player, @Nullable String fromVariant, @Nullable String toVariant,
-            boolean bind) {
-        if (player == null || fromVariant == null || toVariant == null) {
-            return false;
-        }
-        ItemStack source = findSource(player, fromVariant);
-        if (source.isEmpty()) {
-            Xlvergilbaubles.LOGGER.info("[XLVB][evolve] 玩家 {} 身上没有源饰品 {}，进化 {} -> {} 未结算",
-                    player.getGameProfile().getName(), fromVariant, fromVariant, toVariant);
-            return false;
-        }
-        ItemStack replacement = buildTarget(source, toVariant, bind, player);
-        if (replacement.isEmpty()) {
-            Xlvergilbaubles.LOGGER.warn("[XLVB][evolve] 目标变体 {} 无法构造物品（检查 curio_variants 与其 icon），进化 {} 取消",
-                    toVariant, fromVariant);
-            return false;
-        }
-        if (!replaceSource(player, fromVariant, replacement)) {
-            Xlvergilbaubles.LOGGER.warn("[XLVB][evolve] 找到源饰品 {} 但替换失败（槽位状态已变化？）", fromVariant);
-            return false;
-        }
-        Xlvergilbaubles.LOGGER.info("[XLVB][evolve] 玩家 {} 进化 {} -> {}", player.getGameProfile().getName(),
-                fromVariant, toVariant);
-        return true;
-    }
-
-    /**
-     * 按变体定义构造目标 stack：宿主物品来自变体 JSON 的 {@code icon}，NBT 从源 stack 复制。
-     */
-    private static ItemStack buildTarget(ItemStack source, String toVariant, boolean bind, ServerPlayer player) {
-        VariantDefinition definition = VariantDatapackSource.get(toVariant);
-        if (definition == null) {
-            Xlvergilbaubles.LOGGER.warn("[XLVB][evolve] 变体 {} 未在 curio_variants 中定义", toVariant);
-            return ItemStack.EMPTY;
-        }
-        Item hostItem = ForgeRegistries.ITEMS.getValue(definition.icon());
-        if (hostItem == null) {
-            Xlvergilbaubles.LOGGER.warn("[XLVB][evolve] 变体 {} 的 icon {} 不是已注册物品", toVariant, definition.icon());
-            return ItemStack.EMPTY;
-        }
-        ItemStack target = VariantStacks.of(hostItem, definition.id().toString());
-        if (target.isEmpty()) {
-            // VariantStacks.of 的契约：解析或 NBT 回读失败时返回 EMPTY
-            return ItemStack.EMPTY;
-        }
-        CompoundTag tag = ItemNbtHelper.getTag(source);
-        if (tag != null) {
-            CompoundTag copied = tag.copy();
-            copied.remove(KEY_KILL_COUNTS);
-            // 先剥旧变体键，再写新变体键；顺序不能反，否则会被旧值覆盖
-            copied.remove(VariantNbt.KEY_VARIANT);
-            copied.remove(VariantNbt.KEY_SERIES);
-            copied.putString(VariantNbt.KEY_VARIANT, definition.id().toString());
-            String series = definition.series();
-            if (series != null && !series.isBlank()) {
-                copied.putString(VariantNbt.KEY_SERIES, series);
-            }
-            ItemNbtHelper.setTag(target, copied);
-        }
-        if (bind) {
-            bindToPlayer(target, player);
-        }
-        return target;
-    }
-
-    /** 写绑定三键（旧 {@code LivingDeathEventHandler.bindToPlayer} 的等价实现）。 */
-    public static void bindToPlayer(ItemStack stack, ServerPlayer player) {
-        ItemNbtHelper.updateTag(stack, tag -> {
-            tag.putBoolean(XlBoundCurioItem.TAG_BOUND, true);
-            tag.putString(XlBoundCurioItem.TAG_BOUND_PLAYER, player.getStringUUID());
-            String name = player.getGameProfile().getName();
-            tag.putString(XlBoundCurioItem.TAG_BOUND_PLAYER_NAME, name == null ? "" : name);
-        });
-    }
-
-    // ------------------------------------------------------------------ 源 stack 查找 / 替换
-
-    /** 查找玩家身上的源变体：饰品槽位优先，其后主背包、副手。找不到返回 {@link ItemStack#EMPTY}。 */
-    public static ItemStack findSource(ServerPlayer player, String fromVariant) {
-        String expected = XlAchievementMatcher.normalize(fromVariant);
-        ItemStack fromCurio = findInCurios(player, expected);
-        if (!fromCurio.isEmpty()) {
-            return fromCurio;
-        }
-        for (ItemStack stack : player.getInventory().items) {
-            if (matchesVariant(stack, expected)) {
-                return stack;
-            }
-        }
-        for (ItemStack stack : player.getInventory().offhand) {
-            if (matchesVariant(stack, expected)) {
-                return stack;
-            }
-        }
-        return ItemStack.EMPTY;
-    }
-
-    /**
-     * 原地替换源变体。
-     *
-     * <p>饰品槽位的替换通过 {@link IDynamicStackHandler#setStackInSlot(int, ItemStack)} 完成；
-     * 背包通过 {@code List#set} 完成。两处都只换「同一件物品」的那一格，不动其它槽位。</p>
-     */
-    private static boolean replaceSource(ServerPlayer player, String fromVariant, ItemStack replacement) {
-        String expected = XlAchievementMatcher.normalize(fromVariant);
-        var curiosInventory = CuriosApi.getCuriosInventory(player).resolve();
-        if (curiosInventory.isPresent()) {
-            for (var entry : curiosInventory.get().getCurios().entrySet()) {
-                IDynamicStackHandler handler = entry.getValue().getStacks();
-                for (int i = 0; i < handler.getSlots(); i++) {
-                    if (matchesVariant(handler.getStackInSlot(i), expected)) {
-                        handler.setStackInSlot(i, replacement);
-                        return true;
-                    }
-                }
-            }
-        }
-        var inventory = player.getInventory();
-        for (int i = 0; i < inventory.items.size(); i++) {
-            if (matchesVariant(inventory.items.get(i), expected)) {
-                inventory.items.set(i, replacement);
-                return true;
-            }
-        }
-        for (int i = 0; i < inventory.offhand.size(); i++) {
-            if (matchesVariant(inventory.offhand.get(i), expected)) {
-                inventory.offhand.set(i, replacement);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static ItemStack findInCurios(ServerPlayer player, String expected) {
-        var curiosInventory = CuriosApi.getCuriosInventory(player).resolve();
-        if (curiosInventory.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        for (var entry : curiosInventory.get().getCurios().entrySet()) {
-            IDynamicStackHandler handler = entry.getValue().getStacks();
-            for (int i = 0; i < handler.getSlots(); i++) {
-                if (matchesVariant(handler.getStackInSlot(i), expected)) {
-                    return handler.getStackInSlot(i);
-                }
-            }
-        }
-        return ItemStack.EMPTY;
-    }
-
-    /** stack 是否是「某个变体的实例」（比对 NBT 变体名，裸路径与全 id 都接受）。 */
-    private static boolean matchesVariant(@Nullable ItemStack stack, String expectedNaked) {
-        String actual = XlAchievementMatcher.variantIdOf(stack);
-        return actual != null && XlAchievementMatcher.normalize(actual).equals(expectedNaked);
     }
 
     // ------------------------------------------------------------------ 发放（grant 奖励）
@@ -299,9 +307,8 @@ public final class XlEvolutionExecutor {
      * 结算 {@code grant} 奖励：成就达成时把对应变体物品发给玩家。
      *
      * <p>旧工程 {@code AchievementRewards.executeGrant} 的同口径实现：解析 {@code reward.item()} →
-     * 需要时 {@code bindToPlayer} → 交给 {@link #give}。{@code evolve} 类奖励不由本方法处理
-     * （旧工程此处直接 {@code return false}，进化交给铁砧；本工程改由
-     * {@link #onAdvancementEarned} 自动结算）。</p>
+     * 需要时 {@code bindToPlayer} → 交给 {@link #give}。{@code evolve} 类奖励不由本方法处理——
+     * 旧工程此处直接 {@code return false}，进化交给铁砧。</p>
      *
      * @return 是否真的发了东西
      */
@@ -324,19 +331,61 @@ public final class XlEvolutionExecutor {
     }
 
     /**
-     * 发放饰品：先塞背包，塞不下就掉在脚下。
+     * 发放饰品：<b>先塞空饰品槽，槽满才进背包，背包也满则掉在脚下</b>。
      *
-     * <p><b>与旧实现的差异</b>：旧 {@code CurioGrantHelper.give} 会优先塞进对应饰品槽，
-     * 本工程改为只进背包——塞饰品槽需要按槽位 id 找到 {@code ICurioStacksHandler} 再判断该槽是否接受，
-     * 而「放进背包后由玩家自己装备」既不丢物品也不改变数据语义，风险更低。</p>
+     * <p>照抄旧 {@code util/CurioGrantHelper#give}：遍历 {@code getCurios()} 的每个槽位类型，
+     * 找第一个「空格且该物品能装」的槽位直接装上（并走一次 {@code onEquip} 让属性/效果生效），
+     * 只有所有槽位都不接受才回退到背包。与旧实现的差异只有两点，都记在本类注释外的地方：
+     * ① 旧实现按 {@code curios:<slotId>} 标签判定能否装，本工程直接问物品的
+     * {@code ICurioItem#canEquip}（与 Curios 装备 GUI 的判定同源，且能兼容「同物品不可重复佩戴」）；
+     * ② 旧实现额外发 {@code AttachmentPropertyManager.postChangeEvent}，本工程改用
+     * {@link CurioSearchHelper#invalidate} 让佩戴查询缓存失效。</p>
      */
     public static void give(ServerPlayer player, ItemStack stack) {
         if (player == null || stack.isEmpty()) {
             return;
         }
+        if (giveToEquippedSlot(player, stack)) {
+            return;
+        }
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
+    }
+
+    /** 尝试把 stack 装进空的对应饰品槽；装上返回 true。 */
+    private static boolean giveToEquippedSlot(ServerPlayer player, ItemStack stack) {
+        var curiosInventory = CuriosApi.getCuriosInventory(player).resolve();
+        if (curiosInventory.isEmpty()) {
+            return false;
+        }
+        for (var entry : curiosInventory.get().getCurios().entrySet()) {
+            ICurioStacksHandler stacksHandler = entry.getValue();
+            IDynamicStackHandler handler = stacksHandler.getStacks();
+            for (int index = 0; index < handler.getSlots(); index++) {
+                if (!handler.getStackInSlot(index).isEmpty()) {
+                    continue;
+                }
+                SlotContext context = new SlotContext(entry.getKey(), player, index, false,
+                        stacksHandler.hasCosmetic());
+                if (!canEquip(stack, context)) {
+                    continue;
+                }
+                ItemStack placed = stack.copy();
+                handler.setStackInSlot(index, placed);
+                if (placed.getItem() instanceof ICurioItem curio) {
+                    curio.onEquip(context, ItemStack.EMPTY, placed);
+                }
+                CurioSearchHelper.invalidate(player);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 该物品能否装进这个槽位（与 Curios GUI 同源的判定）。 */
+    private static boolean canEquip(ItemStack stack, SlotContext context) {
+        return stack.getItem() instanceof ICurioItem curio && curio.canEquip(context, stack);
     }
 
     /** 物品 id → 判定是不是本模组的变体物品（调试/日志用）。 */

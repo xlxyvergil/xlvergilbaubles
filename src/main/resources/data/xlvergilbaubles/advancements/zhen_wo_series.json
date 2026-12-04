@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:heiyuan_baihua"
+      "item": "xlvergilbaubles:heiyuan_baihua",
+      "nbt": "{tcc_variant:\"heiyuan_baihua\",tcc_series:\"finale_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.zhen_wo_series.title"

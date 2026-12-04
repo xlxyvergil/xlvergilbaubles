@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:wangshi_de_sheying_to_si_zhi_yi",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:mebius"
+      "item": "xlvergilbaubles:mebius",
+      "nbt": "{tcc_variant:\"wuxian\",tcc_series:\"mebius_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.shijie_zhi_she_to_wuxian.title"

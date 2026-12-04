@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:yuduchen_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:hua"
+      "item": "xlvergilbaubles:hua",
+      "nbt": "{tcc_variant:\"duchen_zhi_yu\",tcc_series:\"hua_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.hua_to_duchen_zhi_yu.title"

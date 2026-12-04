@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:vill_v_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:xukong_wancang"
+      "item": "xlvergilbaubles:xukong_wancang",
+      "nbt": "{tcc_variant:\"xukong_wancang\",tcc_series:\"xukong_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.xukong_wancang_grant.title"

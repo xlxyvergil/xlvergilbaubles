@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:zhen_wo_series",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:griseo"
+      "item": "xlvergilbaubles:griseo",
+      "nbt": "{tcc_variant:\"griseo\",tcc_series:\"griseo_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.griseo_grant.title"

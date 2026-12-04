@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:su_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wanwu_xiumian"
+      "item": "xlvergilbaubles:wanwu_xiumian",
+      "nbt": "{tcc_variant:\"wanwu_xiumian\",tcc_series:\"wanwu_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wanwu_xiumian_grant.title"

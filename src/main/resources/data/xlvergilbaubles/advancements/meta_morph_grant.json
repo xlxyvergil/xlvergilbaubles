@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:imer_to_dominance_key",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:imer"
+      "item": "xlvergilbaubles:imer",
+      "nbt": "{tcc_variant:\"meta_morph\",tcc_series:\"imer_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.meta_morph_grant.title"

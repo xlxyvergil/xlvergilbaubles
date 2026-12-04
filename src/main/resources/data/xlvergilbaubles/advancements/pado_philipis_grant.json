@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:zhen_wo_series",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:pado_philipis"
+      "item": "xlvergilbaubles:pado_philipis",
+      "nbt": "{tcc_variant:\"pado_philipis\",tcc_series:\"pado_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.pado_philipis_grant.title"

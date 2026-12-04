@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:my_island",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:xiora"
+      "item": "xlvergilbaubles:xiora",
+      "nbt": "{tcc_variant:\"xiora\",tcc_series:\"raven_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.xiora_mission.title"

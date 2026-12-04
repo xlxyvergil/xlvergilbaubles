@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:kalpas_to_huajie_zhiyan",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:imer"
+      "item": "xlvergilbaubles:imer",
+      "nbt": "{tcc_variant:\"dominance_key\",tcc_series:\"imer_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.imer_to_dominance_key.title"

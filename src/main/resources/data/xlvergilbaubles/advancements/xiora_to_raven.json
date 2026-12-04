@@ -2,7 +2,8 @@
   "parent": "xlvergilbaubles:xiora_mission",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:xiora"
+      "item": "xlvergilbaubles:xiora",
+      "nbt": "{tcc_variant:\"raven\",tcc_series:\"raven_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.xiora_to_raven.title"
