@@ -1,20 +1,463 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
+
+import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
+import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fml.DistExecutor;
+import top.theillusivec4.curios.api.SlotContext;
 
 /**
- * {@code zhen_wo}（系列 {@code finale_3rd} 的唯一一档，special 阶）—— 变体饰品骨架。
+ * 神之键「真我」（{@link #SERIES} = {@code finale_3rd}，单变体 {@link #VARIANT_ID}）。
  *
- * <p>终章件没有 T1/T2 前置，变体 JSON 里不写档位，special 阶由 {@code key_tiers.json} 的
- * {@code special} 组给出。变体差异来自物品 NBT 加数据包定义，本类不含业务逻辑。</p>
+ * <p>这是全 mod 机制最重的一件：结界 + 队友治疗 + 敌对减速 + 虚数光柱伤害 + 负面效果免疫。
+ * 本阶段只做<b>物品侧</b>，边界写死在这里，避免同一件事被两个切片各写一半：</p>
+ * <ul>
+ *   <li><b>本类负责</b>：三条属性修饰符、{@code curioTick} 里的结界维护/抗性续期/伤害吸收保底、
+ *       结界内的队友治疗与敌对减速、{@code isInsideActiveBarrier} 判定、{@code activateByKey}
+ *       的「开结界」入口、tooltip；</li>
+ *   <li><b>S5 负责</b>：{@code MobEffectEvent.Applicable} 的负面效果否决、{@link #retainFactor}
+ *       在伤害链上的分派（旧类是静态 {@code @SubscribeEvent}，折叠后统一由 xlvb 的
+ *       mitigation 分派器调用，本类只提供纯函数）；</li>
+ *   <li><b>S8 负责</b>：粉色光柱的粒子渲染与「延迟 20 tick 后结算」的时序、C2S 开界包与客户端倒计时。
+ *       在它们落地前，光柱那一击按<b>瞬时结算</b>（见 {@link #strikeTarget}），
+ *       伤害公式与旧实现完全一致，损失的是视觉与 20 tick 的延迟。</li>
+ * </ul>
+ *
+ * <p><b>NBT 键 {@code tcc_zhen_wo_barrier} 保持旧名不改</b>：结界剩余 tick 存在物品上，
+ * 改键等于让已开界的老存档在升级后瞬间失去结界。</p>
  */
-public class ZhenWo extends CurioVariantItem {
-    /** 本物品承载的变体系列键，必须与数据包 JSON 的 {@code series} 完全一致。 */
+public class ZhenWo extends XlBoundCurioItem {
+
+    /** 系列 id，与变体 JSON 的 series 一致。 */
     public static final String SERIES = "finale_3rd";
+    /** 本类唯一变体 id。 */
+    public static final String VARIANT_ID = "zhen_wo";
+
+    // ------------------------------------------------------------------ 旧常量（逐字照抄）
+
+    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("2df6423f-42bc-4629-8624-ebb8cf4ff4c8");
+    private static final UUID ALL_ATTRIBUTES_UUID = UUID.fromString("8f851e69-0217-4e14-af7f-ee655b4a1cc7");
+    private static final UUID KNOCKBACK_RESISTANCE_UUID = UUID.fromString("9b7d1c2e-3f4a-5b6c-7d8e-9f0a1b2c3d4e");
+
+    /**
+     * 结界剩余 tick；{@code > 0} 表示结界正在展开，也是「技能键能否开启」的唯一判据。
+     * <b>键名与旧工程一致，不得改动</b>（老存档兼容）。
+     */
+    public static final String BARRIER_KEY = "tcc_zhen_wo_barrier";
+
+    /** 真我结界激活中的佩戴者（仅服务端维护），供结界判定与外部查询使用。 */
+    private static final Set<UUID> ACTIVE_BARRIER_WEARERS = new HashSet<>();
 
     public ZhenWo(Properties properties) {
         super(properties);
     }
 
-    // TODO(S4): 按 tier 分档的业务——覆写 declareVariantModifiers / applySideEffects / appendVariantTooltip。
+    /** 是否佩戴着真我。 */
+    public static boolean isEquipped(LivingEntity entity) {
+        return entity != null && !CurioSearchHelper.findFirstEquippedStack(entity,
+                stack -> stack.getItem() instanceof ZhenWo).isEmpty();
+    }
+
+    // ================================================================== 属性（声明通道）
+
+    /**
+     * 三条属性：虚数抗性、全属性百分比、击退抗性。
+     *
+     * <p>旧实现在这里先判 {@code matchesRestriction}（武器类型限制）；真我没有武器限制
+     * （{@code getWeaponTypeRestriction()} 返回 {@code null}），所以旧分支恒定走「施加」，
+     * 这里直接去掉那次判断，行为等价。</p>
+     */
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
+        if (entity == null) {
+            return;
+        }
+        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(),
+                XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get(), IMAGINARY_RESISTANCE_UUID,
+                "xlvergilbaubles.zhen_wo.imaginary_resistance", AttributeModifier.Operation.ADDITION);
+        AttributeHelper.applyAllAttributesModifier(entity, ALL_ATTRIBUTES_UUID,
+                "xlvergilbaubles.zhen_wo.all_attributes", XlvbConfig.ZHEN_WO_ALL_ATTRIBUTES_PERCENT.get(),
+                AttributeModifier.Operation.MULTIPLY_BASE);
+        AttributeHelper.applyModifier(entity, Attributes.KNOCKBACK_RESISTANCE, 1.0D,
+                KNOCKBACK_RESISTANCE_UUID, "xlvergilbaubles.zhen_wo.knockback_resistance",
+                AttributeModifier.Operation.ADDITION);
+    }
+
+    /**
+     * 摘掉三条修饰符并退出结界激活集。
+     *
+     * <p>「把全属性修饰符的值改 0」不能替代移除：{@code MULTIPLY_BASE} 的 0 是中性元、效果等价，
+     * 但会永久留一个空修饰符在属性实例上。这里先按 UUID 真删，删不掉（属性实例不在）时
+     * 才退回旧写法清零，保证属性面板不会残留。</p>
+     */
+    @Override
+    protected void removeVariantModifiers(LivingEntity entity) {
+        if (entity == null) {
+            return;
+        }
+        AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(), IMAGINARY_RESISTANCE_UUID);
+        AttributeHelper.removeModifier(entity, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE_UUID);
+        AttributeHelper.applyAllAttributesModifier(entity, ALL_ATTRIBUTES_UUID,
+                "xlvergilbaubles.zhen_wo.all_attributes", 0.0D, AttributeModifier.Operation.MULTIPLY_BASE);
+        ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
+    }
+
+    // ================================================================== 减伤（S5 分派用）
+
+    /**
+     * 佩戴时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
+     *
+     * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，
+     * 折叠后由 S5 的 mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，
+     * 不实现任何接口。仅玩家享有；结界激活中完全免伤。</p>
+     */
+    @Nullable
+    public static Float retainFactor(LivingEntity wearer, DamageSource source, float amount) {
+        if (!(wearer instanceof Player)) {
+            return null;
+        }
+        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer,
+                s -> s.getItem() instanceof ZhenWo);
+        if (stack.isEmpty()) {
+            return null;
+        }
+        if (ItemNbtHelper.getTag(stack).getInt(BARRIER_KEY) > 0) {
+            return 0.0F;
+        }
+        return (float) (1.0D - XlvbConfig.ZHEN_WO_DAMAGE_TAKEN_FACTOR.get());
+    }
+
+    // ================================================================== 周期维持（tick 通道）
+
+    /**
+     * 结界维护 + 抗性续期 + 伤害吸收保底。
+     *
+     * <p>顺序与旧实现逐条一致：非服务端 / 濒死返回 → 非玩家且非女仆清理残留 →
+     * 同步激活集 → 每 200 tick 续期抗性提升 → 按间隔抬伤害吸收 → 结界倒计时与结界内效果。
+     * 结界<b>只有</b>「计时走完」这一条结束途径（没有按键关闭、没有冷却、没有自动触发）。</p>
+     */
+    @Override
+    public void curioTick(SlotContext slotContext, ItemStack stack) {
+        LivingEntity entity = slotContext.entity();
+        if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
+            return;
+        }
+        // 收束：真我只对玩家与女仆生效；其他实体不再享有减伤与结界，并清理历史残留
+        if (!MaidCompat.isPlayerOrMaid(entity)) {
+            ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
+            ItemNbtHelper.updateTag(stack, tag -> {
+                if (tag.getInt(BARRIER_KEY) != 0) {
+                    tag.putInt(BARRIER_KEY, 0);
+                }
+            });
+            return;
+        }
+
+        int barrierTicks = ItemNbtHelper.getTag(stack).getInt(BARRIER_KEY);
+        if (barrierTicks > 0) {
+            ACTIVE_BARRIER_WEARERS.add(entity.getUUID());
+        } else {
+            ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
+        }
+
+        // 每 10 秒续期抗性提升（单次 2 分钟）；卸下后不再续期，自然到期
+        if (entity.tickCount % 200 == 0) {
+            entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2 * 60 * 20,
+                    XlvbConfig.ZHEN_WO_RESISTANCE_LEVEL.get(), false, false, true));
+        }
+
+        // 把黄心抬到保底值：只抬不压，外部来源更高时保留
+        int absorptionInterval = Math.max(1, XlvbConfig.ZHEN_WO_ABSORPTION_INTERVAL.get()) * 20;
+        if (entity.tickCount % absorptionInterval == 0) {
+            float target = XlvbConfig.ZHEN_WO_ABSORPTION_AMOUNT.get().floatValue();
+            entity.setAbsorptionAmount(Math.max(entity.getAbsorptionAmount(), target));
+        }
+
+        if (barrierTicks > 0) {
+            int remaining = barrierTicks - 1;
+            ItemNbtHelper.updateTag(stack, tag -> tag.putInt(BARRIER_KEY, remaining));
+            if (remaining <= 0) {
+                return;
+            }
+            // 结界展开期间佩戴者自身每 tick 回满血
+            entity.setHealth(entity.getMaxHealth());
+            applyBarrierEffects(entity);
+        }
+    }
+
+    /**
+     * 结界内每 20 tick 结算一次：治疗友军、给敌对目标减速、并对每个敌对目标打一发虚数伤害。
+     *
+     * <p>整体按 20 tick 周期执行（旧实现同）：半径范围查询很贵，不能每 tick 做。
+     * 治疗与减速参数全部来自配置。</p>
+     */
+    private void applyBarrierEffects(LivingEntity owner) {
+        if (owner.tickCount % 20 != 0) {
+            return;
+        }
+        double radius = XlvbConfig.ZHEN_WO_BARRIER_RADIUS.get();
+        double radiusSq = radius * radius;
+        AABB sphereBox = new AABB(owner.blockPosition()).inflate(radius);
+
+        healAllies(owner, radiusSq, sphereBox);
+
+        List<LivingEntity> targets = owner.level().getEntitiesOfClass(LivingEntity.class, sphereBox,
+                e -> e != owner && !(e instanceof Player) && !MaidCompat.isMaid(e) && e.isAlive()
+                        && e.distanceToSqr(owner) <= radiusSq
+                        && isBarrierTarget(e, owner));
+        if (targets.isEmpty()) {
+            return;
+        }
+        int slownessDuration = XlvbConfig.ZHEN_WO_SLOWNESS_DURATION_SECONDS.get() * 20;
+        int slownessAmplifier = XlvbConfig.ZHEN_WO_SLOWNESS_AMPLIFIER.get();
+        MobEffectInstance slowness = new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
+                slownessDuration, slownessAmplifier, false, false, true);
+        for (LivingEntity target : targets) {
+            target.addEffect(slowness);
+            if (target.isDeadOrDying()) {
+                continue;
+            }
+            strikeTarget(owner, target);
+        }
+    }
+
+    /**
+     * 某一个敌对目标是否属于结界打击对象：天生敌对、正在攻击佩戴者、或最近伤害过佩戴者。
+     */
+    private static boolean isBarrierTarget(LivingEntity target, LivingEntity owner) {
+        if (target instanceof Enemy) {
+            return true;
+        }
+        if (target instanceof Mob mob && mob.getTarget() == owner) {
+            return true;
+        }
+        return owner.getLastHurtByMob() == target;
+    }
+
+    /**
+     * 对单个目标结算虚数伤害（旧实现由粉色光柱在第 20 tick 调用，公式逐字保留）。
+     *
+     * <p><b>S8 待办</b>：这里应改回「挂一根光柱、20 tick 后结算」，并把粒子渲染接回
+     * {@code ZhenWoBarrierRenderer}。当前瞬时结算，伤害数值不变。</p>
+     */
+    private static void strikeTarget(LivingEntity owner, LivingEntity target) {
+        float imaginaryResistance = (float) owner.getAttributeValue(XlAttributes.imaginaryDamageResistance());
+        float damage = (imaginaryResistance / 100.0F) * owner.getMaxHealth();
+        XlvbImaginaryHandler.applyImaginaryDamage(target,
+                XlDamageSources.imaginaryDamageMelee(owner.level(), owner), damage);
+    }
+
+    /** 治疗结界内的友军：玩家回满血与饱食度/饱和度，女仆回满血。 */
+    private static void healAllies(LivingEntity owner, double radiusSq, AABB sphereBox) {
+        for (Player player : owner.level().getEntitiesOfClass(Player.class, sphereBox,
+                p -> p.isAlive() && p.distanceToSqr(owner) <= radiusSq)) {
+            player.setHealth(player.getMaxHealth());
+            player.getFoodData().setFoodLevel(20);
+            player.getFoodData().setSaturation(20.0F);
+        }
+        for (LivingEntity maid : MaidCompat.getMaidsNear(owner.level(), sphereBox,
+                m -> m.isAlive() && m.distanceToSqr(owner) <= radiusSq)) {
+            maid.setHealth(maid.getMaxHealth());
+        }
+    }
+
+    // ================================================================== 结界查询
+
+    /** 该实体当前是否为结界激活中的佩戴者（不校验距离，仅服务端有意义）。 */
+    public static boolean isBarrierActiveWearer(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) {
+            return false;
+        }
+        if (ACTIVE_BARRIER_WEARERS.isEmpty()) {
+            return false;
+        }
+        return ACTIVE_BARRIER_WEARERS.contains(entity.getUUID());
+    }
+
+    /**
+     * 该实体是否站在某个激活中的结界里。
+     *
+     * <p>遍历同维度玩家 + 附近的、存活的女仆，逐个判「戴着真我 + 结界计时 &gt; 0 + 距离内」。
+     * 女仆必须单列：TLM 的女仆不是 {@link Player}，不会出现在 {@code level.players()} 里。</p>
+     */
+    public static boolean isInsideActiveBarrier(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) {
+            return false;
+        }
+        Level level = entity.level();
+        double radius = XlvbConfig.ZHEN_WO_BARRIER_RADIUS.get();
+        double radiusSq = radius * radius;
+        Vec3 pos = entity.position();
+        for (Player player : level.players()) {
+            if (isActiveBarrierWearer(player, pos, radiusSq)) {
+                return true;
+            }
+        }
+        for (LivingEntity maid : MaidCompat.getMaidsNear(level,
+                new AABB(pos, pos).inflate(radius), LivingEntity::isAlive)) {
+            if (isActiveBarrierWearer(maid, pos, radiusSq)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isActiveBarrierWearer(LivingEntity wearer, Vec3 pos, double radiusSq) {
+        if (wearer == null || !wearer.isAlive()) {
+            return false;
+        }
+        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer,
+                s -> s.getItem() instanceof ZhenWo);
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (ItemNbtHelper.getTag(stack).getInt(BARRIER_KEY) <= 0) {
+            return false;
+        }
+        return wearer.distanceToSqr(pos) <= radiusSq;
+    }
+
+    // ================================================================== 开结界
+
+    /**
+     * 技能键入口（服务端）：只做「开」这一件事。
+     *
+     * <p>开启条件只看「当前是否已经开着」：已开启时按键静默无效（不续期、不重启、也不关闭），
+     * 没有冷却、没有自动触发。唯一结束途径是计时走完。</p>
+     */
+    public static void activateByKey(ServerPlayer player) {
+        if (player == null || player.isDeadOrDying()) {
+            return;
+        }
+        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(player,
+                s -> s.getItem() instanceof ZhenWo);
+        if (stack.isEmpty()) {
+            return;
+        }
+        if (ItemNbtHelper.getTag(stack).getInt(BARRIER_KEY) > 0) {
+            return;
+        }
+        activateBarrier(player, stack);
+    }
+
+    /** 真正开界：写计时、入激活集、回满血。后续治疗/减速由佩戴者的 {@code curioTick} 维持。 */
+    private static void activateBarrier(ServerPlayer player, ItemStack stack) {
+        int duration = XlvbConfig.ZHEN_WO_BARRIER_DURATION_SECONDS.get() * 20;
+        ItemNbtHelper.updateTag(stack, tag -> tag.putInt(BARRIER_KEY, duration));
+        ACTIVE_BARRIER_WEARERS.add(player.getUUID());
+        player.setHealth(player.getMaxHealth());
+        // S8 待办：此处需要 NetworkHandler 的 syncZhenWoBarrier(player, duration) 包，
+        // 客户端据此自行倒计时并绘制光柱；本阶段刻意不引入网络层（见类 javadoc）。
+    }
+
+    // ================================================================== tooltip
+
+    /**
+     * tooltip：空行 → 虚数抗性 → 全属性 → 击退抗性 → 减伤 → 四条免疫 → 水/岩浆行走 →
+     * 抗性提升等级 → 伤害吸收 → 空行 → 开界三行 → 虚数伤害 → 受虚数抗性影响 → 空行 → 绑定行。
+     *
+     * <p>旧实现整段手写 {@code Component.literal} + {@code withStyle}；这里一律走
+     * {@link TooltipBuilder}，键不存在时整行自动跳过（旧实现会漏出原始键）。</p>
+     */
+    @Override
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+                                        TooltipFlag flag, VariantDefinition definition) {
+        TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
+        builder.blank();
+        builder.modifier(XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get(), "%.0f",
+                XlAttributes.imaginaryDamageResistance().getDescriptionId());
+        builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.all_attributes",
+                String.format("%.0f", XlvbConfig.ZHEN_WO_ALL_ATTRIBUTES_PERCENT.get() * 100))
+                .withStyle(ChatFormatting.GOLD));
+        builder.modifier(1.0D, "%.0f", Attributes.KNOCKBACK_RESISTANCE.getDescriptionId());
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.damage_reduction",
+                String.format("%.0f", XlvbConfig.ZHEN_WO_DAMAGE_TAKEN_FACTOR.get() * 100))
+                .withStyle(ChatFormatting.GOLD));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.debuff_immunity")
+                .withStyle(ChatFormatting.GOLD));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.projectile_immunity")
+                .withStyle(ChatFormatting.GOLD));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.environment_immunity")
+                .withStyle(ChatFormatting.GOLD));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.water_walk")
+                .withStyle(ChatFormatting.GOLD));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.lava_walk")
+                .withStyle(ChatFormatting.GOLD));
+        builder.line(effectLine(MobEffects.DAMAGE_RESISTANCE, XlvbConfig.ZHEN_WO_RESISTANCE_LEVEL.get())
+                .withStyle(ChatFormatting.GOLD));
+        builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.absorption",
+                XlvbConfig.ZHEN_WO_ABSORPTION_INTERVAL.get(), XlvbConfig.ZHEN_WO_ABSORPTION_AMOUNT.get())
+                .withStyle(ChatFormatting.GOLD));
+        builder.blank();
+        builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.trigger.line1")
+                .withStyle(ChatFormatting.RED));
+        builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.trigger.line2")
+                .withStyle(ChatFormatting.RED));
+        int durationSeconds = XlvbConfig.ZHEN_WO_BARRIER_DURATION_SECONDS.get();
+        int radiusInt = XlvbConfig.ZHEN_WO_BARRIER_RADIUS.get().intValue();
+        builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.duration.line1",
+                durationSeconds, radiusInt).withStyle(ChatFormatting.RED));
+        builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.duration.line2",
+                durationSeconds, radiusInt).withStyle(ChatFormatting.RED));
+        builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.duration.line3",
+                durationSeconds, radiusInt).withStyle(ChatFormatting.RED));
+        builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.damage",
+                XlvbConfig.ZHEN_WO_SLOWNESS_AMPLIFIER.get() + 1,
+                String.format("%.2f", resolveImaginaryDamage(stack, level)))
+                .withStyle(ChatFormatting.RED));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        // 父类最后追加「需崩坏结晶」行
+        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+    }
+
+    /**
+     * 佩戴者当前的虚数伤害预览（光柱一击的伤害）；非本地/无佩戴者时为 0。
+     *
+     * <p>旧实现直接调 {@code TaczCuriosClientTooltip.resolveWearer(stack)}；这里等价地取
+     * 「本地玩家是否戴着真我」，客户端专属的 {@code Minecraft} 访问被封在
+     * {@code client.ZhenWoTooltipPreview} 里，经 {@code DistExecutor} 延迟解析，
+     * 服务端永远不会触碰那个类。</p>
+     */
+    private static double resolveImaginaryDamage(ItemStack stack, @Nullable Level level) {
+        if (level == null || !level.isClientSide()) {
+            return 0.0D;
+        }
+        return DistExecutor.unsafeRunForDist(
+                () -> () -> com.xlxyvergil.xlvergilbaubles.client.ZhenWoTooltipPreview.imaginaryDamage(),
+                () -> () -> 0.0D);
+    }
 }

@@ -18,5 +18,33 @@
   "tooltip.xlvergilbaubles.gun_imaginary_collapse": "枪械攻击必定触发虚数崩解",
   "tooltip.xlvergilbaubles.bound": "已绑定至：%1$s",
   "tooltip.xlvergilbaubles.bound_unknown": "已绑定至未知玩家",
-  "tooltip.xlvergilbaubles.requires_collapse_crystal": "使用后，需要拥有崩坏结晶，才可卸下。"
+  "tooltip.xlvergilbaubles.requires_collapse_crystal": "使用后，需要拥有崩坏结晶，才可卸下。",
+
+  "tooltip.xlvergilbaubles.silent_movement": "佩戴后移动不产生振动，不会触发幽匿尖啸体",
+  "tooltip.xlvergilbaubles.damage_reduction": "降低受到的伤害%1$s%%",
+  "tooltip.xlvergilbaubles.debuff_immunity": "免疫负面状态",
+  "tooltip.xlvergilbaubles.projectile_immunity": "免疫弹射物（弹射物无法命中）",
+  "tooltip.xlvergilbaubles.environment_immunity": "免疫火焰、窒息、溺水与实体挤压",
+  "tooltip.xlvergilbaubles.water_walk": "佩戴后可在水面行走",
+  "tooltip.xlvergilbaubles.lava_walk": "佩戴后可在岩浆表面行走",
+
+  "item.xlvergilbaubles.xiora": "希奥拉",
+  "item.xlvergilbaubles.raven": "渡鸦",
+  "item.xlvergilbaubles.island_boom_raven": "岛爆渡鸦",
+  "item.xlvergilbaubles.zhen_wo": "§4「真我」",
+
+  "item.xlvergilbaubles.xiora.special_invis": "气息遮蔽：每%1$s秒刷新，持续%2$s秒",
+  "item.xlvergilbaubles.raven.special_invis": "气息遮蔽：每%1$s秒刷新，持续%2$s秒",
+  "item.xlvergilbaubles.island_boom_raven.special_invis": "气息遮蔽：每%1$s秒刷新，持续%2$s秒",
+
+  "item.xlvergilbaubles.zhen_wo.all_attributes": "全属性提升 %1$s%%",
+  "item.xlvergilbaubles.zhen_wo.effect.absorption": "每隔%1$ss补满%2$s点伤害吸收",
+  "item.xlvergilbaubles.zhen_wo.effect.trigger.line1": "按技能键（默认X）开启结界：",
+  "item.xlvergilbaubles.zhen_wo.effect.trigger.line2": "立即恢复100%血量，持续期间不可再开启",
+  "item.xlvergilbaubles.zhen_wo.effect.duration.line1": "结界持续%1$s秒，",
+  "item.xlvergilbaubles.zhen_wo.effect.duration.line2": "每秒对%2$s格范围内友军",
+  "item.xlvergilbaubles.zhen_wo.effect.duration.line3": "恢复100%%血量以及100%%饱食度",
+  "item.xlvergilbaubles.zhen_wo.effect.damage": "对范围内敌对目标每秒施加%1$s级缓慢，并造成%2$s点虚数伤害",
+
+  "key.xlvergilbaubles.activate_zhen_wo_barrier": "展开真我结界"
 }

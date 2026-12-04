@@ -18,7 +18,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 神之键档位表：变体 id（不带命名空间）→ 1/2/3/特殊 阶。
@@ -27,7 +29,7 @@ import java.util.TreeMap;
  * 不进共享库 {@code tcclib}——{@code tcclib} 的变体定义只描述一个变体本身，
  * 不知道「键的档位」这个概念，也不读 {@code key_tiers.json}。</p>
  *
- * <p><b>数据：</b>扫描 {@code data/<任意 namespace>/key_tiers.json}，合并各命名空间的
+ * <p><b>数据：</b>扫描 {@code data/<任意 namespace>/key_tiers/<任意名>.json}，合并各命名空间的
  * {@code tiers} 对象；结构为
  * {@code {"tiers": {"1": [...], "2": [...], "3": [...], "special": [...]}}}，
  * 条目值是<b>变体 id</b>（与 {@link VariantNbt#variantId()} 同源，写成带命名空间的形态
@@ -43,7 +45,7 @@ import java.util.TreeMap;
  */
 public final class KeyTierRegistry extends SimpleJsonResourceReloadListener {
 
-    /** 数据包内目录名（文件即 {@code data/<ns>/key_tiers.json}）。 */
+    /** 数据包内目录名（数据文件即 {@code data/<ns>/key_tiers/<任意名>.json}）。 */
     public static final String DIRECTORY = "key_tiers";
 
     /** 唯一的加载源；由 {@link #onAddReloadListener(AddReloadListenerEvent)} 挂到 game bus。 */
@@ -81,7 +83,7 @@ public final class KeyTierRegistry extends SimpleJsonResourceReloadListener {
 
         if (merged.isEmpty()) {
             Xlvergilbaubles.LOGGER.warn(
-                    "未装载任何档位条目（data/<ns>/key_tiers.json 缺失或为空），所有档位查询返回 NONE");
+                    "未装载任何档位条目（data/<ns>/key_tiers/<任意名>.json 缺失或为空），所有档位查询返回 NONE");
             return;
         }
         Xlvergilbaubles.LOGGER.info("档位表已装载：{} 条（T1={} / T2={} / T3={} / SPECIAL={}）",
@@ -166,6 +168,32 @@ public final class KeyTierRegistry extends SimpleJsonResourceReloadListener {
         }
         VariantNbt variant = CurioVariantItem.variantOf(stack);
         return variant == null ? KeyTier.NONE : tierOf(variant.variantId());
+    }
+
+    /** 档位表是否为空（数据包缺失、JSON 坏、结构不对时为 true）。 */
+    public static boolean isTableEmpty() {
+        return tiers.isEmpty();
+    }
+
+    /** 已经 warn 过的未知变体 id；避免只读 tick 路径上每次查询都刷一条日志。 */
+    private static final Set<String> ALREADY_WARNED = ConcurrentHashMap.newKeySet();
+
+    /**
+     * 对一个查不到档位的变体只 warn 一次，避免只读 tick 路径上刷屏。
+     *
+     * <p>用于区分「表整体没装载」与「表正常但这个变体 id 没登记」两种 {@link KeyTier#NONE}：
+     * 前者是环境事故（应放行），后者是数据缺口（应保守锁住），后者必须被看见——但也只看见一次。</p>
+     */
+    public static void warnUnknownVariant(@Nullable ItemStack stack) {
+        VariantNbt variant = stack == null || stack.isEmpty() ? null : CurioVariantItem.variantOf(stack);
+        String variantId = variant == null ? null : variant.variantId();
+        String key = variantId == null || variantId.isBlank() ? "<no-variant>" : variantId;
+        if (ALREADY_WARNED.add(key)) {
+            Xlvergilbaubles.LOGGER.warn(
+                    "变体 {} 未在 key_tiers 档位表中登记（data/<ns>/key_tiers/<任意名>.json），"
+                            + "该饰品按「不可直接卸下」处理；本条只提示一次",
+                    key);
+        }
     }
 
     /** 该变体 id 是否为特殊阶（{@code key_tiers} 的 {@code special} 组）。 */

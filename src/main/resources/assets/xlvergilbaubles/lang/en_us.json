@@ -18,5 +18,33 @@
   "tooltip.xlvergilbaubles.gun_imaginary_collapse": "Gun attacks always inflict Imaginary Collapse",
   "tooltip.xlvergilbaubles.bound": "Bound to: %1$s",
   "tooltip.xlvergilbaubles.bound_unknown": "Bound to an unknown player",
-  "tooltip.xlvergilbaubles.requires_collapse_crystal": "After use, requires a Collapse Crystal in inventory to unequip."
+  "tooltip.xlvergilbaubles.requires_collapse_crystal": "After use, requires a Collapse Crystal in inventory to unequip.",
+
+  "tooltip.xlvergilbaubles.silent_movement": "Muffled movement: emits no vibrations and never triggers sculk shriekers",
+  "tooltip.xlvergilbaubles.damage_reduction": "Reduces incoming damage by %1$s%%",
+  "tooltip.xlvergilbaubles.debuff_immunity": "Immune to harmful effects",
+  "tooltip.xlvergilbaubles.projectile_immunity": "Immune to projectiles (projectiles cannot hit you)",
+  "tooltip.xlvergilbaubles.environment_immunity": "Immune to fire, suffocation, drowning and entity cramming",
+  "tooltip.xlvergilbaubles.water_walk": "Allows walking on water",
+  "tooltip.xlvergilbaubles.lava_walk": "Allows walking on lava",
+
+  "item.xlvergilbaubles.xiora": "Xiora",
+  "item.xlvergilbaubles.raven": "Raven",
+  "item.xlvergilbaubles.island_boom_raven": "Island Boom Raven",
+  "item.xlvergilbaubles.zhen_wo": "§4\"True Self\"",
+
+  "item.xlvergilbaubles.xiora.special_invis": "Presence Concealment: refreshed every %1$s seconds, lasts %2$s seconds",
+  "item.xlvergilbaubles.raven.special_invis": "Presence Concealment: refreshed every %1$s seconds, lasts %2$s seconds",
+  "item.xlvergilbaubles.island_boom_raven.special_invis": "Presence Concealment: refreshed every %1$s seconds, lasts %2$s seconds",
+
+  "item.xlvergilbaubles.zhen_wo.all_attributes": "All attributes +%1$s%%",
+  "item.xlvergilbaubles.zhen_wo.effect.absorption": "Tops absorption up to %2$s every %1$s seconds",
+  "item.xlvergilbaubles.zhen_wo.effect.trigger.line1": "Press the skill key (default X) to open the barrier:",
+  "item.xlvergilbaubles.zhen_wo.effect.trigger.line2": "Instantly restores 100% health; cannot be reopened while active",
+  "item.xlvergilbaubles.zhen_wo.effect.duration.line1": "The barrier lasts %1$s seconds,",
+  "item.xlvergilbaubles.zhen_wo.effect.duration.line2": "each second every ally within %2$s blocks",
+  "item.xlvergilbaubles.zhen_wo.effect.duration.line3": "is healed for 100%% health and 100%% saturation",
+  "item.xlvergilbaubles.zhen_wo.effect.damage": "Each second hostile targets inside are slowed by %1$s and take %2$s imaginary damage",
+
+  "key.xlvergilbaubles.activate_zhen_wo_barrier": "Open True Self Barrier"
 }

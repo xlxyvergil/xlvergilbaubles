@@ -56,6 +56,63 @@ public final class XlvbConfig {
     /** 特殊阶（终章）饰品是否可直接卸下。 */
     public static final ForgeConfigSpec.BooleanValue SPECIAL_CURIO_REMOVABLE;
 
+    // ---------------------------------------------------------- raven 系列（T1 xiora / T2 raven / T3 island_boom_raven）
+    //
+    // 三个变体共用一套语义，只差数值，所以按变体分段而不是沿用旧工程那个把所有物品塞进
+    // 一个巨型 vill_v 段的写法。键名沿用本工程既有的 camelCase 风格。
+
+    /** T1「希奥拉」护甲乘数。 */
+    public static final ForgeConfigSpec.DoubleValue XIORA_ARMOR_MULTIPLIER;
+    /** T1「希奥拉」移速乘数。 */
+    public static final ForgeConfigSpec.DoubleValue XIORA_SPEED_MULTIPLIER;
+    /** T1「希奥拉」气息遮蔽刷新间隔（tick）。 */
+    public static final ForgeConfigSpec.IntValue XIORA_INVIS_REFRESH_INTERVAL;
+    /** T1「希奥拉」气息遮蔽持续时间（tick）。 */
+    public static final ForgeConfigSpec.IntValue XIORA_INVIS_DURATION;
+
+    /** T2「渡鸦」护甲乘数。 */
+    public static final ForgeConfigSpec.DoubleValue RAVEN_ARMOR_MULTIPLIER;
+    /** T2「渡鸦」移速乘数。 */
+    public static final ForgeConfigSpec.DoubleValue RAVEN_SPEED_MULTIPLIER;
+    /** T2「渡鸦」气息遮蔽刷新间隔（tick）。 */
+    public static final ForgeConfigSpec.IntValue RAVEN_INVIS_REFRESH_INTERVAL;
+    /** T2「渡鸦」气息遮蔽持续时间（tick）。 */
+    public static final ForgeConfigSpec.IntValue RAVEN_INVIS_DURATION;
+
+    /** T3「岛爆渡鸦」护甲乘数。 */
+    public static final ForgeConfigSpec.DoubleValue ISLAND_BOOM_RAVEN_ARMOR_MULTIPLIER;
+    /** T3「岛爆渡鸦」移速乘数。 */
+    public static final ForgeConfigSpec.DoubleValue ISLAND_BOOM_RAVEN_SPEED_MULTIPLIER;
+    /** T3「岛爆渡鸦」气息遮蔽刷新间隔（tick）。 */
+    public static final ForgeConfigSpec.IntValue ISLAND_BOOM_RAVEN_INVIS_REFRESH_INTERVAL;
+    /** T3「岛爆渡鸦」气息遮蔽持续时间（tick）。 */
+    public static final ForgeConfigSpec.IntValue ISLAND_BOOM_RAVEN_INVIS_DURATION;
+    /** T3「岛爆渡鸦」再生效果等级（0 = 再生 I）。 */
+    public static final ForgeConfigSpec.IntValue ISLAND_BOOM_RAVEN_REGEN_AMPLIFIER;
+
+    // ---------------------------------------------------------- zhen_wo（真我，特殊阶单变体）
+
+    /** 真我提供的虚数抗性点数。 */
+    public static final ForgeConfigSpec.DoubleValue ZHEN_WO_IMAGINARY_RESISTANCE;
+    /** 真我提供的全属性提升比例（乘法，0.5 = +50%）。 */
+    public static final ForgeConfigSpec.DoubleValue ZHEN_WO_ALL_ATTRIBUTES_PERCENT;
+    /** 真我结界半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue ZHEN_WO_BARRIER_RADIUS;
+    /** 结界内敌对目标被施加的缓慢等级（0 = 缓慢 I）。 */
+    public static final ForgeConfigSpec.IntValue ZHEN_WO_SLOWNESS_AMPLIFIER;
+    /** 结界缓慢效果的持续时间（秒）。 */
+    public static final ForgeConfigSpec.IntValue ZHEN_WO_SLOWNESS_DURATION_SECONDS;
+    /** 结界持续时间（秒），到点自动结束，期间按键不会续期。 */
+    public static final ForgeConfigSpec.IntValue ZHEN_WO_BARRIER_DURATION_SECONDS;
+    /** 佩戴时的减伤：保留 (1 - 本值) 的伤害。 */
+    public static final ForgeConfigSpec.DoubleValue ZHEN_WO_DAMAGE_TAKEN_FACTOR;
+    /** 抗性提升效果等级（4 = 抗性 V）。 */
+    public static final ForgeConfigSpec.IntValue ZHEN_WO_RESISTANCE_LEVEL;
+    /** 伤害吸收（黄心）保底值，2 点 = 1 颗黄心。 */
+    public static final ForgeConfigSpec.DoubleValue ZHEN_WO_ABSORPTION_AMOUNT;
+    /** 伤害吸收补充间隔（秒）。 */
+    public static final ForgeConfigSpec.IntValue ZHEN_WO_ABSORPTION_INTERVAL;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -105,6 +162,93 @@ public final class XlvbConfig {
         SPECIAL_CURIO_REMOVABLE = builder
                 .comment("特殊饰品(黑渊白花/天火劫灭·无烬终焉/神恩结界/真我)是否可直接卸下 (默认: false)")
                 .define("special", false);
+        builder.pop();
+
+        // ------------------------------------------------------ raven_3rd 系列（三档同一套语义）
+
+        builder.comment("T1「希奥拉」（xiora）—— 手持狙击枪时生效的护甲/移速，以及气息遮蔽")
+                .push("xiora");
+        XIORA_ARMOR_MULTIPLIER = builder
+                .comment("护甲乘数 (默认: -0.2 = 护甲降低20%)")
+                .defineInRange("armorMultiplier", -0.2D, -1.0D, 100.0D);
+        XIORA_SPEED_MULTIPLIER = builder
+                .comment("移速乘数 (默认: 0.5 = +50%)")
+                .defineInRange("speedMultiplier", 0.5D, -1.0D, 100.0D);
+        XIORA_INVIS_REFRESH_INTERVAL = builder
+                .comment("气息遮蔽刷新间隔 (tick, 默认: 580 = 29秒)")
+                .defineInRange("invisRefreshInterval", 580, 20, 72000);
+        XIORA_INVIS_DURATION = builder
+                .comment("气息遮蔽持续时间 (tick, 默认: 600 = 30秒)")
+                .defineInRange("invisDuration", 600, 20, 72000);
+        builder.pop();
+
+        builder.comment("T2「渡鸦」（raven）—— 与希奥拉同语义，仅数值不同")
+                .push("raven");
+        RAVEN_ARMOR_MULTIPLIER = builder
+                .comment("护甲乘数 (默认: -0.4 = 护甲降低40%)")
+                .defineInRange("armorMultiplier", -0.4D, -1.0D, 100.0D);
+        RAVEN_SPEED_MULTIPLIER = builder
+                .comment("移速乘数 (默认: 1.0 = +100%)")
+                .defineInRange("speedMultiplier", 1.0D, -1.0D, 100.0D);
+        RAVEN_INVIS_REFRESH_INTERVAL = builder
+                .comment("气息遮蔽刷新间隔 (tick, 默认: 480 = 24秒)")
+                .defineInRange("invisRefreshInterval", 480, 1, 12000);
+        RAVEN_INVIS_DURATION = builder
+                .comment("气息遮蔽持续时间 (tick, 默认: 600 = 30秒)")
+                .defineInRange("invisDuration", 600, 1, 12000);
+        builder.pop();
+
+        builder.comment("T3「岛爆渡鸦」（island_boom_raven）—— 额外每 200 tick 给一次再生")
+                .push("island_boom_raven");
+        ISLAND_BOOM_RAVEN_ARMOR_MULTIPLIER = builder
+                .comment("护甲乘数 (默认: -0.4 = 护甲降低40%)")
+                .defineInRange("armorMultiplier", -0.4D, -1.0D, 100.0D);
+        ISLAND_BOOM_RAVEN_SPEED_MULTIPLIER = builder
+                .comment("移速乘数 (默认: 1.0 = +100%)")
+                .defineInRange("speedMultiplier", 1.0D, -1.0D, 100.0D);
+        ISLAND_BOOM_RAVEN_INVIS_REFRESH_INTERVAL = builder
+                .comment("气息遮蔽刷新间隔 (tick, 默认: 380 = 19秒)")
+                .defineInRange("invisRefreshInterval", 380, 1, 12000);
+        ISLAND_BOOM_RAVEN_INVIS_DURATION = builder
+                .comment("气息遮蔽持续时间 (tick, 默认: 600 = 30秒)")
+                .defineInRange("invisDuration", 600, 1, 12000);
+        ISLAND_BOOM_RAVEN_REGEN_AMPLIFIER = builder
+                .comment("生命恢复等级 (默认: 1 = 再生 II；佩戴即生效，每 200 tick = 10 秒刷新一次，时长 2400 tick = 2 分钟)")
+                .defineInRange("regenAmplifier", 1, 0, 10);
+        builder.pop();
+
+        builder.comment("特殊阶「真我」（zhen_wo）—— 结界与减伤")
+                .push("zhen_wo");
+        ZHEN_WO_IMAGINARY_RESISTANCE = builder
+                .comment("虚数抗性点数 (默认: 60.0)")
+                .defineInRange("imaginaryResistance", 60.0D, -100.0D, 100.0D);
+        ZHEN_WO_ALL_ATTRIBUTES_PERCENT = builder
+                .comment("全属性提升比例（乘法）(默认: 0.5 = +50%)")
+                .defineInRange("allAttributesPercent", 0.5D, -1.0D, 100.0D);
+        ZHEN_WO_BARRIER_RADIUS = builder
+                .comment("结界半径 (格, 默认: 64.0)")
+                .defineInRange("barrierRadius", 64.0D, 1.0D, 512.0D);
+        ZHEN_WO_SLOWNESS_AMPLIFIER = builder
+                .comment("结界内缓慢等级 (0=缓慢I，默认 8 = 缓慢IX)")
+                .defineInRange("slownessAmplifier", 8, 0, 255);
+        ZHEN_WO_SLOWNESS_DURATION_SECONDS = builder
+                .comment("缓慢持续时间 (秒, 默认: 60)")
+                .defineInRange("slownessDurationSeconds", 60, 1, 600);
+        ZHEN_WO_BARRIER_DURATION_SECONDS = builder
+                .comment("结界持续时间 (秒, 默认: 30；到点自动结束，持续期间按技能键不会续期)")
+                .defineInRange("barrierDurationSeconds", 30, 1, 600);
+        ZHEN_WO_DAMAGE_TAKEN_FACTOR = builder
+                .comment("佩戴时的伤害承受比例 (默认: 0.8 = 减伤20%)")
+                .defineInRange("damageTakenFactor", 0.8D, 0.0D, 1.0D);
+        ZHEN_WO_RESISTANCE_LEVEL = builder
+                .comment("抗性提升效果等级 (默认: 4 = 抗性V)")
+                .defineInRange("resistanceLevel", 4, 0, 10);
+        ZHEN_WO_ABSORPTION_AMOUNT = builder
+                .comment("伤害吸收保底值 (默认: 600，2 点 = 1 颗黄心)")
+                .defineInRange("absorptionAmount", 600.0D, 1.0D, 100000.0D);
+        ZHEN_WO_ABSORPTION_INTERVAL = builder
+                .comment("伤害吸收补充间隔 (秒, 默认: 5)")
+                .defineInRange("absorptionInterval", 5, 1, 3600);
         builder.pop();
 
         SPEC = builder.build();
