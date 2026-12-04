@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementDefinition;
+import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -71,6 +72,11 @@ public final class XlvbAchievementTooltip {
      * {@code xiora_to_raven} 经 equippedCurios 命中）。这里在 tooltip 侧收口成单值，
      * 选择规则见 {@link #selectAchievement}。</p>
      *
+     * <p><b>查表键是变体 id，不是物品 id</b>：本工程 26 个宿主物品各承载多份 NBT 变体，
+     * {@code xiora} 与 {@code raven} 共用宿主 {@code xlvergilbaubles:xiora}。用物品 id 查表会让
+     * 两件不同的饰品显示同一段成就（现场缺陷），因此身份键统一走
+     * {@link ItemVariantKey#of}（有变体 NBT 取变体 id，没有才回落物品注册名）。</p>
+     *
      * <p><b>段的顺序照抄旧工程 {@code TaczCuriosClientTooltip#onItemTooltip}（:32-56）</b>（旧版四段里
      * 本工程只有前三段，第四段见下）：</p>
      * <ol>
@@ -90,12 +96,13 @@ public final class XlvbAchievementTooltip {
         if (stack == null || stack.isEmpty()) {
             return;
         }
-        ResourceLocation itemId = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (itemId == null) {
+        // 身份键必须是变体 id（希奥拉 / 渡鸦共用宿主物品，物品 id 会让两者命中同一份索引）
+        String variantId = ItemVariantKey.of(stack);
+        if (variantId == null) {
             return;
         }
         XlvbClientAchievements.ensureLoaded();
-        String selected = selectAchievement(XlvbClientAchievements.achievementsForItem(itemId.toString()));
+        String selected = selectAchievement(XlvbClientAchievements.achievementsForItem(variantId));
         // 先把要显示的行算出来：一行都算不出（无定义/无描述/无进化链）时不插入空段
         java.util.List<Component> lines = new java.util.ArrayList<>();
         if (selected != null) {
@@ -107,7 +114,7 @@ public final class XlvbAchievementTooltip {
             }
         }
         // ③ 进化提示
-        appendNextEvolutionHint(itemId.toString(), lines);
+        appendNextEvolutionHint(variantId, lines);
         if (lines.isEmpty()) {
             return;
         }
@@ -226,7 +233,7 @@ public final class XlvbAchievementTooltip {
     }
 
     /**
-     * 该物品是某条进化的<b>源</b>时，在进度块之后追加「下一次进化」提示。
+     * 该变体是某条进化的<b>源</b>时，在进度块之后追加「下一次进化」提示。
      *
      * <p>照旧工程 {@code AchievementProgressRenderer#appendNextEvolutionCondition}
      * （{@code AchievementProgressRenderer.java:46-76}）：空一行后，<b>不按 Shift 只给一行灰色斜体提示</b>，
@@ -238,9 +245,11 @@ public final class XlvbAchievementTooltip {
      *
      * <p>与旧代码的唯一差别：旧代码先 {@code tooltip.add("")} 再判断 Shift，Shift 且无描述时会留下
      * 一行悬空空行；这里只在确实要追加一行时才补空行（见 {@link #separate}）。</p>
+     *
+     * @param variantId {@link ItemVariantKey#of} 给出的身份键（进化源索引按变体 id 建键）
      */
-    private static void appendNextEvolutionHint(String itemId, List<Component> lines) {
-        String id = XlvbClientAchievements.evolveSourceForItem(itemId);
+    private static void appendNextEvolutionHint(String variantId, List<Component> lines) {
+        String id = XlvbClientAchievements.evolveSourceForItem(variantId);
         if (id == null) {
             return;
         }

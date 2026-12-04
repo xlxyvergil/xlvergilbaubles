@@ -2,8 +2,8 @@ package com.xlxyvergil.xlvergilbaubles.evolution;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.registry.KeyTier;
+import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -12,9 +12,10 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p><b>键的形状</b>（{@code WORKBREAKDOWN.md} §9.2 / §9.3 的定案，不在本类里重新发明）：</p>
  * <ul>
- *   <li>进度键 <b>跨档共用</b>：{@code Progress_<item_id>}，例如 {@code Progress_vill_v}。
- *       进化时整份 NBT 会被复制，进度因此天然继承 —— 刷满的 T1 进化成 T2 仍然是满的。</li>
- *   <li>闸门键 <b>每档一份</b>：{@code CapCounter_<item_id>_<tier>_<attr>}，例如
+ *   <li>进度键 <b>跨档共用</b>：{@code Progress_<variant_id>}，例如 {@code Progress_vill_v}。
+ *       身份的取法是变体 id（见 {@link ItemVariantKey}），与旧工程的物品 id 同空间 ——
+ *       旧存档里的 {@code Progress_*} 因此能直接继承。</li>
+ *   <li>闸门键 <b>每档一份</b>：{@code CapCounter_<variant_id>_<tier>_<attr>}，例如
  *       {@code CapCounter_vill_v_t2_imaginary}。闸门的意思是「本档已经计入过多少」，
  *       所以必须与档位绑定：否则 T2 规则会继承 T1 的满计数，当场永久失效。</li>
  * </ul>
@@ -56,8 +57,11 @@ public final class XlGrowthCounter {
         String itemPath = "<empty>";
         KeyTier tier = KeyTier.NONE;
         if (stack != null && !stack.isEmpty()) {
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-            itemPath = itemId == null ? "<unregistered>" : itemId.getPath();
+            // 键里的身份必须是变体 id（旧工程物品 id 空间）：同宿主的 T1/T2 若共用宿主 path，
+            // 两条不同变体会互相吃进度。没有变体的物品由 ItemVariantKey 回落到物品注册名。
+            String key = ItemVariantKey.of(stack);
+            ResourceLocation parsed = key == null ? null : ResourceLocation.tryParse(key);
+            itemPath = parsed == null ? "<unregistered>" : parsed.getPath();
             tier = KeyTier.tierOf(stack);
         }
         return new Keys(

@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
-import com.xlxyvergil.tcclib.variant.VariantNbt;
+import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -305,18 +305,15 @@ public final class XlAchievementMatcher {
         return false;
     }
 
-    /** 取 stack 上的变体 id；没有变体返回 null。 */
+    /**
+     * 取 stack 上的变体 id；<b>没有变体返回 null</b>（与 {@link ItemVariantKey#of} 的差别在这里：
+     * 本方法的调用方要区分「不是变体物品」，所以不接受物品 id 回落）。
+     *
+     * @return 带命名空间的变体 id（裸路径会被补全）；无变体 NBT 返回 {@code null}
+     */
     @Nullable
     public static String variantIdOf(@Nullable net.minecraft.world.item.ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            return null;
-        }
-        VariantNbt variantNbt = VariantNbt.read(stack);
-        if (variantNbt == null) {
-            return null;
-        }
-        String id = variantNbt.variantId();
-        return id == null || id.isBlank() ? null : id.trim();
+        return ItemVariantKey.hasVariant(stack) ? ItemVariantKey.of(stack) : null;
     }
 
     /** 去掉命名空间后的裸路径。 */
