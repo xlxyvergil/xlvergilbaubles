@@ -1,19 +1,329 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
+import java.util.List;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntSupplier;
+
+import javax.annotation.Nullable;
+
+import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
+import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.tcclib.util.GunTypeChecker;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
+import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 
 /**
- * {@code qianjie_yicheng}（系列 {@code qianjie_tdk} 的 T1 档）—— 变体饰品骨架。
+ * 神之键「潜界遗城」系列（{@link #SERIES} = {@code qianjie_tdk}）的三档合一物品类。
  *
- * <p>档位差异全部来自物品 NBT 加数据包定义，本类不含业务逻辑。</p>
+ * <p>旧工程三个独立类：{@code QianjieYicheng}（T1）、{@code YongjieZhijian}（T2）、
+ * {@code ShijieFanyan}（T3）。共同点是<b>手持冲锋枪时才生效的幸运加成</b>，档位差异是
+ * 「幸运是否派生暴击」与「是否把枪械伤害转成虚数」：</p>
+ * <ul>
+ *     <li>T1：只有幸运（{@code LUCK} ADDITION，配置值 20）。</li>
+ *     <li>T2：幸运 + 派生暴击率 / 暴击伤害（每点幸运 × 0.01 / × 0.02），后两者读<b>当前幸运属性</b>，
+ *         因此声明 {@link #dependsOnOtherAttributes()} = true，与 {@code Kalpas} 的跨档派生同一套机制。</li>
+ *     <li>T3：同 T2（幸运配置值 40），额外在命中时按幸运折算崩解概率。</li>
+ * </ul>
+ *
+ * <p><b>全档兜底声明</b>：三条属性（LUCK / CRIT_CHANCE / CRIT_DAMAGE）在<b>三档</b>都会声明 ——
+ * 不生效时声明 {@code 0.0}。T1 本来没有暴击，仍然声明 0.0，是因为声明引擎只增改、
+ * 从不删除未声明的 UUID，否则同一条链上换档会残留上一档的数值。</p>
+ *
+ * <p><b>事件折叠</b>：T3 旧实现的 {@code EntityHurtByGunEvent.Pre}（转虚数）与
+ * {@code Post}（崩解判定）都折叠成静态入口：转虚数通过
+ * {@link ImaginaryConversionHelper#registerConversionGate} 在静态块里登记判定（这是本工程既定的
+ * 转伤接缝，不是事件订阅），崩解判定暴露为 {@link #onGunHurtPost(LivingEntity, LivingEntity)}
+ * 交给 S5 分派器。</p>
  */
-public class QianjieYicheng extends CurioVariantItem {
-    /** 本物品承载的变体系列键，必须与数据包 JSON 的 {@code series} 完全一致。 */
+public class QianjieYicheng extends XlBoundCurioItem {
+
+    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
     public static final String SERIES = "qianjie_tdk";
+
+    private static final String VARIANT_QIANJIE_YICHENG = "qianjie_yicheng";
+    private static final String VARIANT_YONGJIE_ZHIJIAN = "yongjie_zhijian";
+    private static final String VARIANT_SHIJIE_FANYAN = "shijie_fanyan";
+
+    static {
+        // 旧 ShijieFanyan.onGunHurtPre：手持任意枪械时把这一发枪伤转成虚数伤害
+        ImaginaryConversionHelper.registerConversionGate(QianjieYicheng::shouldConvert);
+    }
+
+    // ------------------------------------------------------------------ 每变体一份档案
+
+    /**
+     * 一个档位的全部差异点。
+     *
+     * @param luck              手持冲锋枪时的幸运值（绝对值）
+     * @param critChancePerLuck 每点幸运的暴击率（比例值）；{@code null} = 本档不派生暴击
+     * @param critDamagePerLuck 每点幸运的暴击伤害（比例值）；{@code null} = 本档不派生暴击
+     * @param convertsGunDamage 是否把枪械伤害转成虚数伤害（旧 T3 独有）
+     * @param tooltipStyle      tooltip 文本颜色，沿用旧三档的金 / 白 / 红
+     */
+    private record Profile(String variantId,
+                           IntSupplier luck,
+                           @Nullable DoubleSupplier critChancePerLuck,
+                           @Nullable DoubleSupplier critDamagePerLuck,
+                           boolean convertsGunDamage,
+                           ChatFormatting tooltipStyle) {
+    }
+
+    private static final Profile QIANJIE_YICHENG = new Profile(VARIANT_QIANJIE_YICHENG,
+            () -> XlvbConfig.QIANJIE_YICHENG_LUCK.get(),
+            null,
+            null,
+            false,
+            ChatFormatting.GOLD);
+
+    private static final Profile YONGJIE_ZHIJIAN = new Profile(VARIANT_YONGJIE_ZHIJIAN,
+            () -> XlvbConfig.YONGJIE_ZHIJIAN_LUCK.get(),
+            () -> XlvbConfig.YONGJIE_ZHIJIAN_CRIT_CHANCE_PER_LUCK.get(),
+            () -> XlvbConfig.YONGJIE_ZHIJIAN_CRIT_DAMAGE_PER_LUCK.get(),
+            false,
+            ChatFormatting.WHITE);
+
+    private static final Profile SHIJIE_FANYAN = new Profile(VARIANT_SHIJIE_FANYAN,
+            () -> XlvbConfig.SHIJIE_FANYAN_LUCK.get(),
+            () -> XlvbConfig.SHIJIE_FANYAN_CRIT_CHANCE_PER_LUCK.get(),
+            () -> XlvbConfig.SHIJIE_FANYAN_CRIT_DAMAGE_PER_LUCK.get(),
+            true,
+            ChatFormatting.RED);
+
+    private static final List<Profile> PROFILES =
+            List.of(QIANJIE_YICHENG, YONGJIE_ZHIJIAN, SHIJIE_FANYAN);
 
     public QianjieYicheng(Properties properties) {
         super(properties);
     }
 
-    // TODO(S4): 按 tier 分档的业务——覆写 declareVariantModifiers / applySideEffects / appendVariantTooltip。
+    /** 取栈对应的档位档案；无效变体返回 {@code null}。 */
+    @Nullable
+    private static Profile profileOf(ItemStack stack) {
+        VariantDefinition definition = definitionOf(stack);
+        if (definition == null) {
+            return null;
+        }
+        String path = definition.id().getPath();
+        for (Profile profile : PROFILES) {
+            if (profile.variantId().equals(path)) {
+                return profile;
+            }
+        }
+        return null;
+    }
+
+    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    @Nullable
+    private static Profile profileOfWearer(LivingEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+                stack -> stack.getItem() instanceof QianjieYicheng);
+        if (worn == null || worn.isEmpty()) {
+            return null;
+        }
+        return profileOf(worn);
+    }
+
+    /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
+    private static String nameOf(Profile profile, String suffix) {
+        return "xlvergilbaubles." + profile.variantId() + "." + suffix;
+    }
+
+    // ================================================================== 属性（声明通道）
+
+    /**
+     * 声明幸运与（T2/T3 的）派生暴击。
+     *
+     * <p>顺序与旧实现一致：先施加幸运，再读<b>当前</b>幸运属性算暴击 —— 读取发生在同一个声明通道内，
+     * 靠 {@link #dependsOnOtherAttributes()} = true 让引擎在属性写入后再收集一次。</p>
+     *
+     * <p>不满足武器限制时三条属性全部声明 {@code 0.0}（不是 return，更不是 removeModifier）。</p>
+     */
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
+        Profile profile = profileOf(stack);
+        if (profile == null || entity == null) {
+            return;
+        }
+        boolean active = matchesRestriction(entity);
+
+        double luck = active ? profile.luck().getAsInt() : 0.0D;
+        AttributeHelper.applyModifier(entity, AttributeHelper.LUCK, luck,
+                uuidFor(profile.variantId(), AttributeHelper.LUCK),
+                nameOf(profile, "luck"),
+                AttributeModifier.Operation.ADDITION);
+
+        DoubleSupplier chancePerLuck = profile.critChancePerLuck();
+        DoubleSupplier damagePerLuck = profile.critDamagePerLuck();
+        // 读「幸运属性当前值」而不是配置值：旧实现就是按实际幸运（含其它来源）折算暴击的
+        double effectiveLuck = active ? Math.max(0.0D, entity.getAttributeValue(AttributeHelper.LUCK)) : 0.0D;
+        double critChance = chancePerLuck == null ? 0.0D : chancePerLuck.getAsDouble() * effectiveLuck;
+        double critDamage = damagePerLuck == null ? 0.0D : damagePerLuck.getAsDouble() * effectiveLuck;
+
+        AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_CHANCE, critChance,
+                uuidFor(profile.variantId(), AttributeHelper.CRIT_CHANCE),
+                nameOf(profile, "crit_chance"),
+                AttributeModifier.Operation.ADDITION);
+        AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_DAMAGE, critDamage,
+                uuidFor(profile.variantId(), AttributeHelper.CRIT_DAMAGE),
+                nameOf(profile, "crit_damage"),
+                AttributeModifier.Operation.ADDITION);
+    }
+
+    /** 卸载：三个变体的三条属性 UUID 全摘。 */
+    @Override
+    protected void removeVariantModifiers(LivingEntity entity) {
+        if (entity == null) {
+            return;
+        }
+        for (Profile profile : PROFILES) {
+            AttributeHelper.removeModifier(entity, AttributeHelper.LUCK,
+                    uuidFor(profile.variantId(), AttributeHelper.LUCK));
+            AttributeHelper.removeModifier(entity, AttributeHelper.CRIT_CHANCE,
+                    uuidFor(profile.variantId(), AttributeHelper.CRIT_CHANCE));
+            AttributeHelper.removeModifier(entity, AttributeHelper.CRIT_DAMAGE,
+                    uuidFor(profile.variantId(), AttributeHelper.CRIT_DAMAGE));
+        }
+    }
+
+    @Override
+    public List<String> getWeaponTypeRestriction() {
+        return List.of("smg");
+    }
+
+    @Override
+    public boolean isEventDriven() {
+        return true;
+    }
+
+    /** 暴击率 / 暴击伤害由幸运属性派生，属性写入顺序会影响结果，必须两遍收集。 */
+    @Override
+    public boolean dependsOnOtherAttributes() {
+        return true;
+    }
+
+    // ================================================================== 事件入口（S5 调用）
+
+    /**
+     * 转虚数判定 —— 旧 {@code ShijieFanyan.onGunHurtPre} 的条件。
+     *
+     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者佩戴
+     * {@code shijie_fanyan} 档、攻击者手持任意枪械（{@link GunTypeChecker#isHoldingAnyGun}）。</p>
+     *
+     * <p>本方法在静态块里登记给 {@link ImaginaryConversionHelper}，由
+     * {@code XlvbImaginaryHandler} 的 Pre（HIGH）统一调用；S5 也可以直接拿它做诊断判定。</p>
+     */
+    public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
+        if (event == null) {
+            return false;
+        }
+        LivingEntity attacker = event.getAttacker();
+        if (attacker == null || attacker.level().isClientSide()) {
+            return false;
+        }
+        Profile profile = profileOfWearer(attacker);
+        if (profile == null || !profile.convertsGunDamage()) {
+            return false;
+        }
+        return GunTypeChecker.isHoldingAnyGun(attacker);
+    }
+
+    /**
+     * 枪击命中后的崩解判定。对应旧 {@code ShijieFanyan.onGunHurtPost}
+     * （{@code EventPriority.LOWEST}）。
+     *
+     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者佩戴
+     * {@code shijie_fanyan} 档、手持任意枪械、目标未濒死。调用点应在
+     * {@code XlvbImaginaryHandler.onGunHurtPost}（NORMAL）之后，保证「这一发已被转成虚数」已经生效。</p>
+     *
+     * <p>崩解概率 = {@code collapseBaseChance + (幸运 ÷ 10) × collapsePerLuck}，四舍五入到 4 位；
+     * 幸运取攻击者<b>当前</b>幸运属性（含本饰品自己给的 40 点），负值按 0。</p>
+     *
+     * <p>旧实现此处的侵染调用（{@code ImaginaryConversionHelper.applyInfection(event, attacker)}）
+     * <b>不再重复写</b>：新管线里任何虚数伤害命中都会由 {@code XlvbImaginaryHandler} 的
+     * LivingHurt(LOWEST) / Post(NORMAL) 观察者自动施加侵染，重复调用会被同 tick 去重。</p>
+     */
+    public static void onGunHurtPost(LivingEntity attacker, LivingEntity target) {
+        if (attacker == null || target == null) {
+            return;
+        }
+        if (attacker.level().isClientSide() || target.level().isClientSide()) {
+            return;
+        }
+        if (target.isDeadOrDying()) {
+            return;
+        }
+        Profile profile = profileOfWearer(attacker);
+        if (profile == null || !profile.convertsGunDamage()) {
+            return;
+        }
+        if (!GunTypeChecker.isHoldingAnyGun(attacker)) {
+            return;
+        }
+        double luck = Math.max(0.0D, attacker.getAttributeValue(AttributeHelper.LUCK));
+        double chance = Math.round((XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
+                + (luck / 10.0D) * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get()) * 10000.0D) / 10000.0D;
+        if (chance <= 0.0D) {
+            return;
+        }
+        if (attacker.getRandom().nextDouble() < chance) {
+            XlvbImaginaryHandler.applyCollapse(target, attacker);
+        }
+    }
+
+    // ================================================================== tooltip
+
+    /** tooltip：空行 → 幸运 →（T2/T3）暴击率 + 暴击伤害 →（T3）转伤害 + 崩解 → 空行 → 绑定提示。 */
+    @Override
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+                                        TooltipFlag flag, VariantDefinition definition) {
+        Profile profile = profileOf(stack);
+        if (profile != null) {
+            ChatFormatting style = profile.tooltipStyle();
+            TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
+            builder.blank();
+            builder.modifier(profile.luck().getAsInt(), "%.0f",
+                    AttributeHelper.LUCK.getDescriptionId(), style);
+
+            DoubleSupplier chancePerLuck = profile.critChancePerLuck();
+            DoubleSupplier damagePerLuck = profile.critDamagePerLuck();
+            if (chancePerLuck != null && damagePerLuck != null) {
+                // tooltip 里展示「满档幸运」能给出多少暴击，与声明通道的实际计算口径一致
+                double luck = Math.max(0.0D, profile.luck().getAsInt());
+                builder.modifierPercent(chancePerLuck.getAsDouble() * luck, "%.2f%%",
+                        AttributeHelper.CRIT_CHANCE.getDescriptionId(), style);
+                builder.modifierPercent(damagePerLuck.getAsDouble() * luck, "%.2f%%",
+                        AttributeHelper.CRIT_DAMAGE.getDescriptionId(), style);
+            }
+
+            if (profile.convertsGunDamage()) {
+                builder.blank();
+                builder.line(Component.translatable(
+                        "item.xlvergilbaubles." + profile.variantId() + ".gun_to_imaginary").withStyle(style));
+                double collapse = XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
+                        + (Math.max(0.0D, profile.luck().getAsInt()) / 10.0D)
+                        * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get();
+                builder.line(Component.translatable(
+                        "item.xlvergilbaubles." + profile.variantId() + ".collapse_chance",
+                        String.format("%.1f", collapse * 100.0D)).withStyle(style));
+            }
+            builder.blank();
+        }
+        // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
+        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+    }
 }

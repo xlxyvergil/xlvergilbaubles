@@ -328,6 +328,80 @@ public final class XlvbConfig {
     /** T3「螺旋」：黄心补满间隔（秒）。 */
     public static final ForgeConfigSpec.IntValue LUOXUAN_ABSORPTION_INTERVAL_SECONDS;
 
+    // ---------------------------------------------------------- dizang_tdk 系列（T1 dizang_yuhun / T2 qinshi_zhijian / T3 yuhun_shixian）
+
+    /** T1「地藏御魂」：近战命中削去目标当前护甲/韧性的比例（比例，0.05 = 5%）。 */
+    public static final ForgeConfigSpec.DoubleValue DIZANG_YUHUN_ARMOR_STRIP_PERCENT;
+    /** T2「侵蚀之键」：近战命中削去目标当前护甲/韧性的比例（比例，0.10 = 10%）。 */
+    public static final ForgeConfigSpec.DoubleValue QINSHI_ZHIJIAN_ARMOR_STRIP_PERCENT;
+
+    // ---------------------------------------------------------- qianjie_tdk 系列（T1 qianjie_yicheng / T2 yongjie_zhijian / T3 shijie_fanyan）
+
+    /** T1「潜界遗城」：手持冲锋枪时的幸运值（绝对值）。 */
+    public static final ForgeConfigSpec.IntValue QIANJIE_YICHENG_LUCK;
+    /** T2「永劫之键」：手持冲锋枪时的幸运值（绝对值，暴击由幸运派生）。 */
+    public static final ForgeConfigSpec.IntValue YONGJIE_ZHIJIAN_LUCK;
+    /** T2「永劫之键」：每 1 点幸运提供的暴击率（比例，0.01 = 1%）。 */
+    public static final ForgeConfigSpec.DoubleValue YONGJIE_ZHIJIAN_CRIT_CHANCE_PER_LUCK;
+    /** T2「永劫之键」：每 1 点幸运提供的暴击伤害（比例，0.02 = 2%）。 */
+    public static final ForgeConfigSpec.DoubleValue YONGJIE_ZHIJIAN_CRIT_DAMAGE_PER_LUCK;
+    /** T3「始解返演」：手持枪械时的幸运值（绝对值）。 */
+    public static final ForgeConfigSpec.IntValue SHIJIE_FANYAN_LUCK;
+    /** T3「始解返演」：每 1 点幸运提供的暴击率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SHIJIE_FANYAN_CRIT_CHANCE_PER_LUCK;
+    /** T3「始解返演」：每 1 点幸运提供的暴击伤害（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SHIJIE_FANYAN_CRIT_DAMAGE_PER_LUCK;
+    /** T3「始解返演」：命中后触发崩解的基础概率（比例，0.05 = 5%）。 */
+    public static final ForgeConfigSpec.DoubleValue SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE;
+    /** T3「始解返演」：每 10 点幸运追加的崩解概率（比例，0.01 = 1%）。 */
+    public static final ForgeConfigSpec.DoubleValue SHIJIE_FANYAN_COLLAPSE_PER_LUCK;
+
+    // ---------------------------------------------------------- wanwu_tdk 系列（T1 wanwu_xiumian / T2 tingzhi_zhijian / T3 yinguo_zhuanlun）
+
+    /** T1「万物休眠」：溢疗上限（比例，0.3 = 30%）。 */
+    public static final ForgeConfigSpec.DoubleValue WANWU_XIUMIAN_OVERHEAL;
+    /** T1「万物休眠」：每 20 tick 的弹药回补比例（比例，0.05 = 5%，至少 1 发）。 */
+    public static final ForgeConfigSpec.DoubleValue WANWU_XIUMIAN_AMMO_REGEN_PERCENT;
+    /** T2「停滞之键」：溢疗上限（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue TINGZHI_ZHIJIAN_OVERHEAL;
+    /** T2「停滞之键」：弹药回补的基础比例（比例，0.1 = 10%）。 */
+    public static final ForgeConfigSpec.DoubleValue TINGZHI_ZHIJIAN_AMMO_BASE_PERCENT;
+    /** T2「停滞之键」：虚数抗性换算成回补比例的系数（每点抗性）。 */
+    public static final ForgeConfigSpec.DoubleValue TINGZHI_ZHIJIAN_AMMO_RESISTANCE_SCALE;
+    /** T3「因果转轮」：溢疗上限（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue YINGUO_ZHUANLUN_OVERHEAL;
+    /** T3「因果转轮」：虚数抗性换算成回补比例的系数（每点抗性）。 */
+    public static final ForgeConfigSpec.DoubleValue YINGUO_ZHUANLUN_AMMO_RESISTANCE_SCALE;
+    /** T3「因果转轮」：命中附加虚数伤害的倍数（伤害 = 枪械基础伤害 × 抗性 × 该倍数）。 */
+    public static final ForgeConfigSpec.DoubleValue YINGUO_ZHUANLUN_IMAGINARY_DAMAGE_SCALE;
+
+    // ---------------------------------------------------------- xukong_tdk 系列（T1 xukong_wancang / T2 qishi_zhijian / T3 xukong_wancang_yzth）
+
+    /** T1「虚空万藏」：命中附加的虚数伤害（绝对值）。 */
+    public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_IMAGINARY_DAMAGE;
+    /** T1「虚空万藏」：每 20 tick 的弹药回补比例（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_AMMO_REGEN_PERCENT;
+    /** T1「虚空万藏」：热量上限乘数（MULTIPLY_BASE，0.5 = +50%）。 */
+    public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_HEAT_MAX;
+    /** T1「虚空万藏」：散热速度乘数（MULTIPLY_BASE，0.2 = +20%）。 */
+    public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_HEAT_COOLING;
+    /** T2「启示之键」：命中附加的虚数伤害（绝对值）。 */
+    public static final ForgeConfigSpec.DoubleValue QISHI_ZHIJIAN_IMAGINARY_DAMAGE;
+    /** T2「启示之键」：每 20 tick 的弹药回补比例（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue QISHI_ZHIJIAN_AMMO_REGEN_PERCENT;
+    /** T2「启示之键」：热量上限乘数（MULTIPLY_BASE）。 */
+    public static final ForgeConfigSpec.DoubleValue QISHI_ZHIJIAN_HEAT_MAX;
+    /** T2「启示之键」：散热速度乘数（MULTIPLY_BASE）。 */
+    public static final ForgeConfigSpec.DoubleValue QISHI_ZHIJIAN_HEAT_COOLING;
+    /** T3「虚空万藏·终」：命中附加虚数伤害的倍数（伤害 = 枪械基础伤害 × 抗性 × 该倍数）。 */
+    public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_YZTH_IMAGINARY_DAMAGE_SCALE;
+    /** T3「虚空万藏·终」：每 20 tick 的弹药回补比例（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_YZTH_AMMO_REGEN_PERCENT;
+    /** T3「虚空万藏·终」：热量上限乘数（MULTIPLY_BASE）。 */
+    public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_YZTH_HEAT_MAX;
+    /** T3「虚空万藏·终」：散热速度乘数（MULTIPLY_BASE）。 */
+    public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_YZTH_HEAT_COOLING;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -843,6 +917,151 @@ public final class XlvbConfig {
         LUOXUAN_ABSORPTION_INTERVAL_SECONDS = builder
                 .comment("黄心补满间隔秒数（默认: 5）")
                 .defineInRange("absorptionIntervalSeconds", 5, 1, 3600);
+        builder.pop();
+
+        // ------------------------------------------------------ dizang_tdk 系列
+
+        builder.comment("T1「地藏御魂」（dizang_yuhun）—— 近战限制；命中削去目标当前护甲与韧性")
+                .push("dizang_yuhun");
+        DIZANG_YUHUN_ARMOR_STRIP_PERCENT = builder
+                .comment("每次近战命中削去的护甲/韧性比例（比例值，0.05 = 5%，默认: 0.05）")
+                .defineInRange("armorStripPercent", 0.05D, 0.0D, 1.0D);
+        builder.pop();
+
+        builder.comment("T2「侵蚀之键」（qinshi_zhijian）—— 近战限制；削甲比例更高")
+                .push("qinshi_zhijian");
+        QINSHI_ZHIJIAN_ARMOR_STRIP_PERCENT = builder
+                .comment("每次近战命中削去的护甲/韧性比例（比例值，0.10 = 10%，默认: 0.10）")
+                .defineInRange("armorStripPercent", 0.10D, 0.0D, 1.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ qianjie_tdk 系列
+
+        builder.comment("T1「潜界遗城」（qianjie_yicheng）—— 冲锋枪限制；提供幸运")
+                .push("qianjie_yicheng");
+        QIANJIE_YICHENG_LUCK = builder
+                .comment("手持冲锋枪时提供的幸运值（绝对值，默认: 20）")
+                .defineInRange("luck", 20, 0, 1000);
+        builder.pop();
+
+        builder.comment("T2「永劫之键」（yongjie_zhijian）—— 冲锋枪限制；幸运派生出暴击率与暴击伤害")
+                .push("yongjie_zhijian");
+        YONGJIE_ZHIJIAN_LUCK = builder
+                .comment("手持冲锋枪时提供的幸运值（绝对值，默认: 20）")
+                .defineInRange("luck", 20, 0, 1000);
+        YONGJIE_ZHIJIAN_CRIT_CHANCE_PER_LUCK = builder
+                .comment("每 1 点幸运提供的暴击率（比例值，0.01 = 1%，默认: 0.01）")
+                .defineInRange("critChancePerLuck", 0.01D, 0.0D, 100.0D);
+        YONGJIE_ZHIJIAN_CRIT_DAMAGE_PER_LUCK = builder
+                .comment("每 1 点幸运提供的暴击伤害（比例值，0.02 = 2%，默认: 0.02）")
+                .defineInRange("critDamagePerLuck", 0.02D, 0.0D, 100.0D);
+        builder.pop();
+
+        builder.comment("T3「始解返演」（shijie_fanyan）—— 任意枪械限制；枪械伤害转虚数、幸运输送崩解概率")
+                .push("shijie_fanyan");
+        SHIJIE_FANYAN_LUCK = builder
+                .comment("手持枪械时提供的幸运值（绝对值，默认: 40）")
+                .defineInRange("luck", 40, 0, 1000);
+        SHIJIE_FANYAN_CRIT_CHANCE_PER_LUCK = builder
+                .comment("每 1 点幸运提供的暴击率（比例值，默认: 0.01）")
+                .defineInRange("critChancePerLuck", 0.01D, 0.0D, 100.0D);
+        SHIJIE_FANYAN_CRIT_DAMAGE_PER_LUCK = builder
+                .comment("每 1 点幸运提供的暴击伤害（比例值，默认: 0.02）")
+                .defineInRange("critDamagePerLuck", 0.02D, 0.0D, 100.0D);
+        SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE = builder
+                .comment("命中后触发崩解的基础概率（比例值，0.05 = 5%，默认: 0.05）")
+                .defineInRange("collapseBaseChance", 0.05D, 0.0D, 1.0D);
+        SHIJIE_FANYAN_COLLAPSE_PER_LUCK = builder
+                .comment("每 10 点幸运追加的崩解概率（比例值，0.01 = 1%，默认: 0.01）")
+                .defineInRange("collapsePerLuck", 0.01D, 0.0D, 1.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ wanwu_tdk 系列
+
+        builder.comment("T1「万物休眠」（wanwu_xiumian）—— 步枪限制；溢疗 + 周期补弹")
+                .push("wanwu_xiumian");
+        WANWU_XIUMIAN_OVERHEAL = builder
+                .comment("溢疗上限（比例值，0.3 = 30%，默认: 0.3）")
+                .defineInRange("overheal", 0.3D, 0.0D, 10.0D);
+        WANWU_XIUMIAN_AMMO_REGEN_PERCENT = builder
+                .comment("每 20 tick 的弹药回补比例（比例值，0.05 = 5%，至少 1 发，默认: 0.05）")
+                .defineInRange("ammoRegenPercent", 0.05D, 0.0D, 1.0D);
+        builder.pop();
+
+        builder.comment("T2「停滞之键」（tingzhi_zhijian）—— 步枪限制；溢疗更高，补弹受虚数抗性加成")
+                .push("tingzhi_zhijian");
+        TINGZHI_ZHIJIAN_OVERHEAL = builder
+                .comment("溢疗上限（比例值，0.5 = 50%，默认: 0.5）")
+                .defineInRange("overheal", 0.5D, 0.0D, 10.0D);
+        TINGZHI_ZHIJIAN_AMMO_BASE_PERCENT = builder
+                .comment("弹药回补的基础比例（比例值，0.1 = 10%，默认: 0.1）")
+                .defineInRange("ammoBasePercent", 0.1D, 0.0D, 1.0D);
+        TINGZHI_ZHIJIAN_AMMO_RESISTANCE_SCALE = builder
+                .comment("每 1 点虚数抗性追加的回补比例（比例值，0.005 = 0.5%，默认: 0.005）")
+                .defineInRange("ammoResistanceScale", 0.005D, 0.0D, 1.0D);
+        builder.pop();
+
+        builder.comment("T3「因果转轮」（yinguo_zhuanlun）—— 步枪限制；溢疗最高，补弹纯抗性驱动，命中附加虚数伤害")
+                .push("yinguo_zhuanlun");
+        YINGUO_ZHUANLUN_OVERHEAL = builder
+                .comment("溢疗上限（比例值，1.0 = 100%，默认: 1.0）")
+                .defineInRange("overheal", 1.0D, 0.0D, 10.0D);
+        YINGUO_ZHUANLUN_AMMO_RESISTANCE_SCALE = builder
+                .comment("每 1 点虚数抗性换算的回补比例（比例值，0.01 = 1%，默认: 0.01）")
+                .defineInRange("ammoResistanceScale", 0.01D, 0.0D, 1.0D);
+        YINGUO_ZHUANLUN_IMAGINARY_DAMAGE_SCALE = builder
+                .comment("命中附加虚数伤害的倍数（伤害 = 枪械基础伤害 × 抗性/100 × 该倍数，默认: 1.0）")
+                .defineInRange("imaginaryDamageScale", 1.0D, 0.0D, 1000.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ xukong_tdk 系列
+
+        builder.comment("T1「虚空万藏」（xukong_wancang）—— 重武器限制；提升热量上限与散热，命中附加虚数伤害")
+                .push("xukong_wancang");
+        XUKONG_WANCANG_IMAGINARY_DAMAGE = builder
+                .comment("命中附加的虚数伤害（绝对值，默认: 10.0）")
+                .defineInRange("imaginaryDamage", 10.0D, 0.0D, 10000.0D);
+        XUKONG_WANCANG_AMMO_REGEN_PERCENT = builder
+                .comment("每 20 tick 的弹药回补比例（比例值，0.05 = 5%，默认: 0.05）")
+                .defineInRange("ammoRegenPercent", 0.05D, 0.0D, 1.0D);
+        XUKONG_WANCANG_HEAT_MAX = builder
+                .comment("热量上限乘数（MULTIPLY_BASE，0.5 = +50%，默认: 0.5）")
+                .defineInRange("heatMax", 0.5D, 0.01D, 1024.0D);
+        XUKONG_WANCANG_HEAT_COOLING = builder
+                .comment("散热速度乘数（MULTIPLY_BASE，0.2 = +20%，默认: 0.2）")
+                .defineInRange("heatCooling", 0.2D, 0.01D, 1024.0D);
+        builder.pop();
+
+        builder.comment("T2「启示之键」（qishi_zhijian）—— 重武器限制；热量与补弹更强")
+                .push("qishi_zhijian");
+        QISHI_ZHIJIAN_IMAGINARY_DAMAGE = builder
+                .comment("命中附加的虚数伤害（绝对值，默认: 20.0）")
+                .defineInRange("imaginaryDamage", 20.0D, 0.0D, 10000.0D);
+        QISHI_ZHIJIAN_AMMO_REGEN_PERCENT = builder
+                .comment("每 20 tick 的弹药回补比例（比例值，0.1 = 10%，默认: 0.1）")
+                .defineInRange("ammoRegenPercent", 0.1D, 0.0D, 1.0D);
+        QISHI_ZHIJIAN_HEAT_MAX = builder
+                .comment("热量上限乘数（MULTIPLY_BASE，0.9 = +90%，默认: 0.9）")
+                .defineInRange("heatMax", 0.9D, 0.01D, 1024.0D);
+        QISHI_ZHIJIAN_HEAT_COOLING = builder
+                .comment("散热速度乘数（MULTIPLY_BASE，0.4 = +40%，默认: 0.4）")
+                .defineInRange("heatCooling", 0.4D, 0.01D, 1024.0D);
+        builder.pop();
+
+        builder.comment("T3「虚空万藏·终」（xukong_wancang_yzth）—— 重武器限制；枪械伤害转虚数，命中按抗性追加虚数伤害")
+                .push("xukong_wancang_yzth");
+        XUKONG_WANCANG_YZTH_IMAGINARY_DAMAGE_SCALE = builder
+                .comment("命中附加虚数伤害的倍数（伤害 = 枪械基础伤害 × 抗性/100 × 该倍数，默认: 1.0）")
+                .defineInRange("imaginaryDamageScale", 1.0D, 0.0D, 1000.0D);
+        XUKONG_WANCANG_YZTH_AMMO_REGEN_PERCENT = builder
+                .comment("每 20 tick 的弹药回补比例（比例值，0.2 = 20%，默认: 0.2）")
+                .defineInRange("ammoRegenPercent", 0.2D, 0.0D, 1.0D);
+        XUKONG_WANCANG_YZTH_HEAT_MAX = builder
+                .comment("热量上限乘数（MULTIPLY_BASE，1.5 = +150%，默认: 1.5）")
+                .defineInRange("heatMax", 1.5D, 0.01D, 1024.0D);
+        XUKONG_WANCANG_YZTH_HEAT_COOLING = builder
+                .comment("散热速度乘数（MULTIPLY_BASE，0.8 = +80%，默认: 0.8）")
+                .defineInRange("heatCooling", 0.8D, 0.01D, 1024.0D);
         builder.pop();
 
         SPEC = builder.build();

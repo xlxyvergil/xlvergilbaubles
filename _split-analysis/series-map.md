@@ -19,11 +19,11 @@
 | 6 | `aponia_3rd` | `aponia` | `Aponia` | `aponia`(T1) `shenzui_zhijian`(T2) `jielv`(T3) | ✅ 已实现 |
 | 7 | `kalpas_3rd` | `kalpas` | `Kalpas` | `kalpas`(T1) `huajie_zhiyan`(T2) `aomie`(T3) | ✅ 已实现 |
 | 8 | `kosma_3rd` | `kosma` | `Kosma` | `kosma`(T1) `liming_zhi_shao`(T2) `xuguang`(T3) | ✅ 已实现 |
-| 9 | `eden_3rd` | `eden` | `Eden` | `eden`(T1) `cuiyao_zhi_ge`(T2) `huangjin`(T3) | ⬜ 待填 |
-| 10 | `hua_3rd` | `hua` | `Hua` | `hua`(T1) `duchen_zhi_yu`(T2) `fusheng`(T3) | ⬜ 待填 |
-| 11 | `mebius_3rd` | `mebius` | `Mebius` | `mebius`(T1) `shijie_zhi_she`(T2) `wuxian`(T3) | ⬜ 待填 |
-| 12 | `pado_3rd` | `pado_philipis` | `PadoPhilipis` | `pado_philipis`(T1) `lueji_zhi_shou`(T2) `kongmeng`(T3) | ⬜ 待填 |
-| 13 | `vill_v_3rd` | `vill_v` | `VillV` | `vill_v`(T1) `yuxi_zhixia`(T2) `luoxuan`(T3) | ⬜ 待填 |
+| 9 | `eden_3rd` | `eden` | `Eden` | `eden`(T1) `cuiyao_zhi_ge`(T2) `huangjin`(T3) | ✅ 已实现 |
+| 10 | `hua_3rd` | `hua` | `Hua` | `hua`(T1) `duchen_zhi_yu`(T2) `fusheng`(T3) | ✅ 已实现 |
+| 11 | `mebius_3rd` | `mebius` | `Mebius` | `mebius`(T1) `shijie_zhi_she`(T2) `wuxian`(T3) | ✅ 已实现 |
+| 12 | `pado_3rd` | `pado_philipis` | `PadoPhilipis` | `pado_philipis`(T1) `lueji_zhi_shou`(T2) `kongmeng`(T3) | ✅ 已实现 |
+| 13 | `vill_v_3rd` | `vill_v` | `VillV` | `vill_v`(T1) `yuxi_zhixia`(T2) `luoxuan`(T3) | ✅ 已实现 |
 
 ## 二、`tcc_tdk` 槽（13 个物品 / 37 个变体）
 
