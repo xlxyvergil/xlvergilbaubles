@@ -6,7 +6,10 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
+import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
+import com.tacz.guns.config.common.AmmoConfig;
+import com.tacz.guns.entity.EntityKineticBullet;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.registry.LibMobEffects;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
@@ -21,17 +24,18 @@ import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import top.theillusivec4.curios.api.SlotContext;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
 /**
  * 神之键「天火」系列（{@link #SERIES} = {@code heaven_fire_tdk}）的三档合一物品类。
@@ -50,9 +54,11 @@ import top.theillusivec4.curios.api.SlotContext;
  *
  * <p><b>与旧实现的关键差异（有意）</b>：旧 T1/T2 用 {@code removeModifiers} 表达「生命值不满足条件，
  * 这一档没有属性」，并要求外部 {@code HeavenFireHealthListener} 在受伤/回血时重新判定。
- * 本类的声明通道只增改、从不删除本次未声明的 UUID，因此改成<b>三档始终声明、条件不满足时写 0.0</b>，
- * 门由 {@link #curioTick} 每 20 tick 重算，并保留 {@link #onHealthChanged} 供 S5 在受伤/回血时补一次
- * {@code refreshEffects}。</p>
+ * 但生命值每 tick 都在变，属性却只在装备变更时重算：掉血后本应消失的加成会一直留着，回满也不会
+ * 自动恢复。所以「跟随生命值变化」的那部分<b>完全不走属性通道</b> —— 本类不再声明
+ * {@code BULLET_GUNDAMAGE} / {@code EXPLOSION_DAMAGE} / {@code IGNITE} 这三条属性，改为在命中事件里
+ * 用<b>事件时刻</b>的生命值现场判定（{@link #applyVariantHitBonuses} / {@link #applyVariantExplosionBonus}），
+ * 不再依赖任何属性缓存或 tick 轮询。</p>
  *
  * <p><b>效果不在本工程注册</b>：{@code heaven_fire_bleeding} / {@code heaven_fire_apocalypse_buff} /
  * {@code heaven_fire_apocalypse_delay} 已搬进 tcclib（{@link LibMobEffects}），这里只施加、不定义。</p>
@@ -63,10 +69,12 @@ import top.theillusivec4.curios.api.SlotContext;
  *       {@link ImaginaryConversionHelper#registerConversionGate}。</li>
  *   <li>{@link #applyBurningBonus(EntityHurtByGunEvent.Pre)}：燃烧目标枪伤加成（旧
  *       {@code HeavenFireBurningBonusHandler}），S5 在 {@code EventPriority.LOW} 调用。</li>
+ *   <li>{@link #applyVariantHitBonuses(EntityHurtByGunEvent.Pre)}：三档的枪伤 / 点燃加成，
+ *       同一个 {@code LOW} 处理器里紧接燃烧加成之后调用（现场判定生命值门）。</li>
+ *   <li>{@link #applyVariantExplosionBonus(LivingHurtEvent)}：三档的爆伤加成。TACZ 的弹药爆炸
+ *       不经过枪械事件，只能在这里改（S5 的 {@code XlvbGunEvents} 里有对应入口）。</li>
  *   <li>{@link #applyJudgmentAftermath} / {@link #applyApocalypseAftermath} /
  *       {@link #applyEndlessAftermath}：{@code Post} 后的后效，S5 按档位分派。</li>
- *   <li>{@link #onHealthChanged}：替代旧 {@code HeavenFireHealthListener}，S5 在
- *       {@code LivingHurtEvent} / {@code LivingHealEvent} 默认优先级调用。</li>
  * </ul>
  */
 public class HeavenFireJudgment extends XlBoundCurioItem {
@@ -89,9 +97,6 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
 
     /** T1 生效门：生命值比例 &gt; 0.4（旧 {@code healthPercentage > 0.4F}）。 */
     private static final double JUDGMENT_HEALTH_GATE = 0.4D;
-
-    /** 生命值门重算间隔（tick）。 */
-    private static final int HEALTH_GATE_INTERVAL_TICKS = 20;
 
     /** 档位档案：该档没有的曲线传 {@code null}，避免为本批不存在的数值编造配置键。 */
     private record Profile(String variantId,
@@ -207,62 +212,59 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
         return true;
     }
 
-    // ================================================================== 属性（声明通道）
+    // ================================================================== 属性（事件期现场判定）
 
     /**
-     * 三档始终声明同三条属性：{@code BULLET_GUNDAMAGE}（MULTIPLY_BASE）、{@code EXPLOSION_DAMAGE}
-     * （MULTIPLY_BASE）、{@code IGNITE}（ADDITION）。门不满足时写 {@code 0.0}，<b>绝不 removeModifier</b>。
+     * 三档的枪伤加成倍率（{@code damageBoost}，special 档再加「虚数抗性 × 每点转化率」）。
      *
-     * <p>special 档的枪伤在配置值之外再叠加「虚数抗性 × 每点转化率 ÷ 100」（旧
-     * {@code endlessImaginaryResistanceDamagePerPoint}，默认每点 +1%）。</p>
+     * <p><b>与旧属性的等价推导</b>：旧实现在 {@code BULLET_GUNDAMAGE} 上挂
+     * {@code AttributeModifier.Operation.MULTIPLY_BASE}（值记为 {@code x}），TAA 的
+     * {@code PropertyCalculator.calculateDamage} 把它折进每段伤害，即</p>
+     * <pre>{@code damage' = damage × (1 + x)}</pre>
+     * <p>本方法供 {@link #applyVariantHitBonuses} 在 {@code EntityHurtByGunEvent.Pre} 里改
+     * {@code setBaseAmount(base × (1 + x))}：TACZ 只有在 Pre 之后才把 {@code baseAmount} 交给
+     * {@code tacAttackEntity}（先按距离分段、再乘爆头倍率），两侧的 {@code (1 + x)} 都乘在同一个
+     * 基数的<b>最前面</b>，与后续分段/爆头的乘法可交换，故结果与旧属性版一致
+     * （差异仅剩 {@code double → float} 的截断）。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null) {
-            return;
+    private static double gunDamageBonus(Profile profile, LivingEntity attacker) {
+        double boost = profile.damageBoost() == null ? 0.0D : profile.damageBoost().getAsDouble();
+        if (profile == ENDLESS) {
+            boost += ImaginaryResistanceHelper.getResistanceValue(attacker)
+                    * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get() / 100.0D;
         }
-
-        boolean active = matchesRestriction(entity) && healthGateSatisfied(profile, entity);
-
-        double damageBoost = 0.0D;
-        double explosionDamage = 0.0D;
-        double igniteBonus = 0.0D;
-        if (active) {
-            damageBoost = profile.damageBoost() == null ? 0.0D : profile.damageBoost().getAsDouble();
-            if (profile == ENDLESS) {
-                damageBoost += ImaginaryResistanceHelper.getResistanceValue(entity)
-                        * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get() / 100.0D;
-            }
-            explosionDamage = profile.explosionDamage() == null ? 0.0D : profile.explosionDamage().getAsDouble();
-            igniteBonus = IGNITE_BONUS;
-        }
-
-        apply(entity, profile, AttributeHelper.BULLET_GUNDAMAGE, damageBoost,
-                "damage_boost", AttributeModifier.Operation.MULTIPLY_BASE);
-        apply(entity, profile, AttributeHelper.EXPLOSION_DAMAGE, explosionDamage,
-                "explosion_damage", AttributeModifier.Operation.MULTIPLY_BASE);
-        apply(entity, profile, AttributeHelper.IGNITE, igniteBonus,
-                "ignite", AttributeModifier.Operation.ADDITION);
+        return boost;
     }
 
-    private static void apply(LivingEntity entity, Profile profile, Attribute attribute, double value,
-                              String suffix, AttributeModifier.Operation operation) {
-        AttributeHelper.applyModifier(entity, attribute, value, uuidFor(profile.variantId(), attribute),
-                nameOf(profile, suffix), operation);
+    /**
+     * 这一枪的点燃时长（秒），取 TACZ 枪数据里的 {@code bullet.ignite_entity_time}。
+     *
+     * <p><b>旧属性 → 事件的语义换算</b>：{@code taa:ignitefire} 是个开关，TAA 的
+     * {@code EntityAttributeHelper.convertDoubleToBoolean} 以 {@code value >= 2.0} 判真
+     * （旧值 {@link #IGNITE_BONUS} = 2.0），为真时 TACZ 把子弹的 {@code igniteEntity} 打开，
+     * 命中时自己用弹药数据里的时长点燃。这里直接做「命中时点燃」，
+     * 时长取同一份枪数据，等价。</p>
+     *
+     * <p><b>已知差异（有意）</b>：TAA 还能按属性改 {@code IGNITE_ENTITY_TIME}（附件
+     * {@code IgniteModifier}），本实现不叠加该项，时长恒等于枪数据原值。</p>
+     */
+    private static int igniteSeconds(EntityHurtByGunEvent.Pre event) {
+        ResourceLocation gunId = event.getGunId();
+        if (gunId == null) {
+            return 0;
+        }
+        return TimelessAPI.getCommonGunIndex(gunId)
+                .map(index -> index.getBulletData())
+                .map(bulletData -> bulletData.getIgniteEntityTime())
+                .orElse(0);
     }
 
-    /** 卸载钩子：三档三条属性的 UUID 全摘（UUID 由变体 id 派生，与声明时一致）。 */
-    @Override
-    protected void removeVariantModifiers(LivingEntity entity) {
-        for (Profile profile : PROFILES) {
-            AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE,
-                    uuidFor(profile.variantId(), AttributeHelper.BULLET_GUNDAMAGE));
-            AttributeHelper.removeModifier(entity, AttributeHelper.EXPLOSION_DAMAGE,
-                    uuidFor(profile.variantId(), AttributeHelper.EXPLOSION_DAMAGE));
-            AttributeHelper.removeModifier(entity, AttributeHelper.IGNITE,
-                    uuidFor(profile.variantId(), AttributeHelper.IGNITE));
-        }
+    /** 佩戴中的天火系列饰品栈；没戴返回 {@code null}。 */
+    @Nullable
+    private static ItemStack wornStack(LivingEntity entity) {
+        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+                stack -> stack.getItem() instanceof HeavenFireJudgment);
+        return worn == null || worn.isEmpty() ? null : worn;
     }
 
     @Override
@@ -270,40 +272,13 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
         return List.of("pistol");
     }
 
+    /**
+     * 仍走事件驱动刷新：本类已不声明任何属性，但槽位变更时仍要让 TAA 的 TACZ 缓存失效一次
+     * （{@code BaseCurioItem#refreshEffects} 的第二步），避免换装瞬间读到旧的枪械属性快照。
+     */
     @Override
     public boolean isEventDriven() {
         return true;
-    }
-
-    /**
-     * 三档都依赖自身其他属性：special 的枪伤随虚数抗性变化，T1/T2 的生效门随生命值变化，
-     * 因此这里声明依赖，属性变更后会重算。
-     */
-    @Override
-    public boolean dependsOnOtherAttributes() {
-        return true;
-    }
-
-    // ================================================================== 生命值门（Curios 驱动）
-
-    /**
-     * 每 20 tick 重算一次生命值门 —— 替代旧 {@code HeavenFireHealthListener} 的「受伤/回血时
-     * 重新判定并摘/挂属性」。走 {@code refreshEffects}（重建声明 + 失效 TACZ 缓存），
-     * 不调用 TACZ 内部的 {@code AttachmentPropertyManager}。
-     */
-    @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        LivingEntity entity = slotContext == null ? null : slotContext.entity();
-        if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
-            return;
-        }
-        if (entity.tickCount % HEALTH_GATE_INTERVAL_TICKS != 0) {
-            return;
-        }
-        if (profileOf(stack) == null) {
-            return;
-        }
-        refreshEffects(entity, stack);
     }
 
     // ================================================================== 事件入口（S5 调用）
@@ -354,6 +329,119 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
             return false;
         }
         event.setBaseAmount(event.getBaseAmount() * (float) (1.0D + bonus));
+        return true;
+    }
+
+    /**
+     * 三档的枪伤 / 点燃加成（现场判定版，替代旧的三条属性声明）。
+     *
+     * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}，
+     * {@code EventPriority.LOW} —— S5 的 {@code XlvbGunEvents} 把它与燃烧加成串在同一个处理器里
+     * （燃烧先读、点燃后写，与 TACZ 原生「先判伤害、再点燃目标」的时序一致）；攻击者非空且非客户端、
+     * 佩戴本系列任一档、主手枪械类型符合 {@link #getWeaponTypeRestriction()}、
+     * 且<b>本事件发生这一刻</b>的生命值满足该档的门（{@link #healthGateSatisfied}）。</p>
+     *
+     * <p><b>为什么必须在事件里</b>：生命值每 tick 都在变，属性只在装备变更时重算 ——
+     * 掉血后本应消失的加成会一直留着，回满也不会自动恢复。</p>
+     *
+     * <p><b>同一发子弹只改一次</b>：TACZ 对每一发子弹的每一次命中只发一次 {@code Pre}，
+     * 且只有 {@code Pre} 有 {@code setBaseAmount}。致死命中的路径同样是
+     * Pre →（伤害致死）→ {@code Kill}，而 {@code EntityKillByGunEvent} 没有任何 setter、
+     * 也不会再发 {@code Post}，所以这里改完就同时覆盖了致死与非致死两条路径，
+     * 不需要（也不应该）在 Post / Kill 里补一次。</p>
+     *
+     * @return 是否命中了本系列的档位
+     */
+    public static boolean applyVariantHitBonuses(EntityHurtByGunEvent.Pre event) {
+        if (event == null) {
+            return false;
+        }
+        LivingEntity attacker = event.getAttacker();
+        if (attacker == null || attacker.level().isClientSide()) {
+            return false;
+        }
+        ItemStack worn = wornStack(attacker);
+        if (worn == null || !(worn.getItem() instanceof HeavenFireJudgment item)) {
+            return false;
+        }
+        Profile profile = profileOf(worn);
+        if (profile == null || !item.matchesRestriction(attacker)) {
+            return false;
+        }
+        if (!healthGateSatisfied(profile, attacker)) {
+            return false;
+        }
+
+        double boost = gunDamageBonus(profile, attacker);
+        if (boost != 0.0D) {
+            event.setBaseAmount(event.getBaseAmount() * (float) (1.0D + boost));
+        }
+
+        int seconds = igniteSeconds(event);
+        if (seconds > 0 && AmmoConfig.IGNITE_ENTITY.get()) {
+            Entity target = event.getHurtEntity();
+            if (target != null && target.isAlive()) {
+                target.setSecondsOnFire(seconds);
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 三档的爆伤加成（现场判定版）。
+     *
+     * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingHurtEvent}，{@code EventPriority.NORMAL}
+     * —— 伤害源带 {@code minecraft:is_explosion} 标签、<b>直接实体是 TACZ 子弹</b>
+     * （{@code ProjectileExplosion} 构造时把 {@code DamageSource} 传了 {@code null}，于是
+     * {@code Explosion.getDirectSourceEntity()} 就是子弹本身，射手只能经
+     * {@link EntityKineticBullet#getOwner()} 取）、佩戴本系列、主手枪械类型符合、
+     * 且<b>本事件这一刻</b>的生命值满足该档的门。</p>
+     *
+     * <p><b>为什么不能走枪械事件</b>：TACZ 的弹药爆炸在 {@code ProjectileExplosion.explode} 里
+     * 逐实体 {@code entity.hurt(...)}，根本不经过 {@code EntityHurtByGunEvent}；爆炸当量
+     * {@code power} 是 private final、没有 setter，{@code ExplosionEvent} 也只能取消或改受影响
+     * 实体列表。既便宜又能改数值的拦截点只有 {@code LivingHurtEvent}。</p>
+     *
+     * <p><b>等价推导</b>：旧 {@code EXPLOSION_DAMAGE} 的 {@code MULTIPLY_BASE x} 让 TAA 把子弹的
+     * 爆炸 {@code power} 乘 {@code (1 + x)}；爆炸对单个实体的伤害是 {@code (1 - strength) × power}
+     * （{@code ProjectileExplosion}:{@code double damage = 1.0D - strength}）的线性函数，
+     * 对 {@code power} 乘 {@code (1 + x)} 与对本笔伤害乘 {@code (1 + x)} 完全等价。</p>
+     *
+     * <p><b>唯一已知差异（有意）</b>：属性版对爆炸范围内的非生物实体（船、矿车、盔甲架等）同样
+     * 生效；事件版只覆盖 {@code LivingEntity}（非生物受伤不发 {@code LivingHurtEvent}），
+     * 对实际玩法无影响。</p>
+     *
+     * @return 是否改写了伤害
+     */
+    public static boolean applyVariantExplosionBonus(LivingHurtEvent event) {
+        if (event == null) {
+            return false;
+        }
+        DamageSource source = event.getSource();
+        if (source == null || !source.is(DamageTypeTags.IS_EXPLOSION)) {
+            return false;
+        }
+        if (!(source.getDirectEntity() instanceof EntityKineticBullet bullet)
+                || !(bullet.getOwner() instanceof LivingEntity owner)
+                || owner.level().isClientSide()) {
+            return false;
+        }
+        ItemStack worn = wornStack(owner);
+        if (worn == null || !(worn.getItem() instanceof HeavenFireJudgment item)) {
+            return false;
+        }
+        Profile profile = profileOf(worn);
+        if (profile == null || profile.explosionDamage() == null || !item.matchesRestriction(owner)) {
+            return false;
+        }
+        if (!healthGateSatisfied(profile, owner)) {
+            return false;
+        }
+        double boost = profile.explosionDamage().getAsDouble();
+        if (boost == 0.0D) {
+            return false;
+        }
+        event.setAmount(event.getAmount() * (float) (1.0D + boost));
         return true;
     }
 
@@ -464,26 +552,6 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
             XlvbImaginaryHandler.applyCollapse(target, attacker);
         }
         grantNearbyBuff(attacker, profile);
-    }
-
-    /**
-     * 生命值变化时的门重算（替代旧 {@code HeavenFireHealthListener}）。
-     *
-     * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingHurtEvent} / {@code LivingHealEvent}，
-     * 默认优先级 —— 实体是玩家或女仆、非客户端、佩戴本系列。</p>
-     *
-     * <p>只重建一次声明：{@code applyDeclaredEffects} 会按 UUID 比对，值未变即跳过，
-     * 因此这些事件里高频调用也不会产生额外写入。</p>
-     */
-    public static void onHealthChanged(@Nullable LivingEntity entity) {
-        if (entity == null || entity.level().isClientSide()) {
-            return;
-        }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof HeavenFireJudgment);
-        if (worn != null && !worn.isEmpty() && worn.getItem() instanceof HeavenFireJudgment item) {
-            item.refreshEffects(entity, worn);
-        }
     }
 
     // ================================================================== 内部工具

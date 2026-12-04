@@ -7,7 +7,6 @@ import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
 import com.xlxyvergil.xlvergilbaubles.items.Griseo;
-import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
 import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
 import com.xlxyvergil.xlvergilbaubles.items.Imer;
 import com.xlxyvergil.xlvergilbaubles.items.Kalpas;
@@ -82,12 +81,11 @@ public final class XlvbMeleeEvents {
      *   <li>攻击方增幅（王的幻梦，含一次掷骰，一次命中只调一次）；</li>
      *   <li>受击方适应（苦痛，逐次叠层减伤）；</li>
      *   <li>受击方减免（Su / SummerBeach / ZhenWo 的 {@code retainFactor} 相乘）；</li>
-     *   <li>受击冷却（Griseo：冷却期内伤害归零，否则本次开始计时）；</li>
-     *   <li>天火审判的血量刷新（每档按当前血量重算效果）。</li>
+     *   <li>受击冷却（Griseo：冷却期内伤害归零，否则本次开始计时）。</li>
      * </ol>
      *
      * <p>虚数伤害走早退：它的抗性由 {@link XlvbImaginaryHandler} 在 LOW 结算一次，
-     * 若在这里再乘实体减免就是双重减伤。只保留「血量刷新」这一条与数值无关的副作用。</p>
+     * 若在这里再乘实体减免就是双重减伤。</p>
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingHurtAmount(LivingHurtEvent event) {
@@ -101,7 +99,6 @@ public final class XlvbMeleeEvents {
         }
         DamageSource source = event.getSource();
         if (source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) {
-            HeavenFireJudgment.onHealthChanged(target);
             return;
         }
 
@@ -116,7 +113,6 @@ public final class XlvbMeleeEvents {
             return;
         }
         event.setAmount(amount);
-        HeavenFireJudgment.onHealthChanged(target);
     }
 
     // ------------------------------------------------------------------ 内部工具

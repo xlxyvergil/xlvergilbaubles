@@ -11,7 +11,6 @@ import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.capability.XlPlayerDataCapability;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
 import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
-import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
 import com.xlxyvergil.xlvergilbaubles.items.Mebius;
 import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
@@ -32,7 +31,6 @@ import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.AdvancementEvent;
 import net.minecraftforge.event.entity.player.ItemFishedEvent;
@@ -43,13 +41,10 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * S5 的杂项事件分派器：治疗、死亡、效果否决、钓鱼、掉落、传送。
+ * S5 的杂项事件分派器：死亡、效果否决、钓鱼、掉落、传送。
  *
  * <p><b>优先级理由</b>：</p>
  * <ul>
- *   <li>{@code LivingHealEvent} 取 NORMAL：{@link XlvbImaginaryHandler#onLivingHeal}
- *       已在 LOWEST 做「禁自然回血」的否决，天火审判的血量刷新必须在它之前跑，
- *       否则被否决的治疗会让刷新结果失真。</li>
  *   <li>{@code LivingDeathEvent} 取 LOWEST（§2.0 把死亡事件定为观察类）。
  *       它在观察层顺带清玩家的苦痛适应状态（只清运行时状态，不动物品 NBT）。</li>
  *   <li>{@code PlayerEvent.Clone} 取 NORMAL：把玩家侧能力（成就进度 / 适应状态）搬到克隆体，
@@ -63,18 +58,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public final class XlvbMiscEvents {
 
     private XlvbMiscEvents() {
-    }
-
-    // ------------------------------------------------------------------ 治疗
-
-    /** 天火审判：任何治疗结算前先按当前血量刷一次档位效果。 */
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onLivingHeal(LivingHealEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide) {
-            return;
-        }
-        HeavenFireJudgment.onHealthChanged(entity);
     }
 
     // ------------------------------------------------------------------ 死亡
