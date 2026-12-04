@@ -4,11 +4,13 @@ import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.common.Mod;
@@ -62,6 +64,12 @@ public class Xlvergilbaubles {
 
         // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb 保持旧 id，只换注册方）
         modBus.addListener(Xlvergilbaubles::intermodStuff);
+
+        // S5 事件分派层。顺序理由：① 必须在 curios 槽位 IMC 之后 —— 分派器用
+        // CurioSearchHelper 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位；
+        // ② 必须在数据包监听器（本轮没有）之前 —— 数据包重载会读饰品变体定义，
+        // 分派器先接线可以保证重载期间的 tick 与伤害事件已有归属。
+        XlvbEvents.register(MinecraftForge.EVENT_BUS);
 
         LOGGER.info("Xlvergil's BH3 Baubles initialising");
     }

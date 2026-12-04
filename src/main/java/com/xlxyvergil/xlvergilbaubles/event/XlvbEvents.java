@@ -1,0 +1,55 @@
+package com.xlxyvergil.xlvergilbaubles.event;
+
+import net.minecraftforge.eventbus.api.IEventBus;
+
+/**
+ * S5 事件分派层的总入口。
+ *
+ * <p>本类只做一件事：把四个按事件域拆开的分派类挂到 Forge 游戏总线上。
+ * 本工程不使用 {@code @Mod.EventBusSubscriber} 注解（与 {@link XlvbImaginaryHandler}
+ * 之外的历史风格保持一致，便于在构造器里显式控制注册顺序），所以由
+ * {@link com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles} 的构造器显式调用
+ * {@link #register(IEventBus)}。</p>
+ *
+ * <p><b>分派层的职责边界</b>：只做「守卫 → 取出佩戴者 → 转调」。所有数值
+ * （伤害倍率、抗性换算、层数上限）都由 {@code items} 包内各饰品的 public static
+ * 入口自己算，分派层不复制、不重算、不二次结算。</p>
+ *
+ * <p><b>优先级契约</b>见 {@code WORKBREAKDOWN.md} §2.0。与
+ * {@link XlvbImaginaryHandler} 已占用的组合（Pre/HIGH、LivingHurt/LOW、
+ * LivingHurt/LOWEST、Applicable/LOWEST、LivingHeal/LOWEST、GunPost/NORMAL）
+ * 全部错开，各分派类的订阅方法均显式标注优先级，不使用默认值。</p>
+ */
+public final class XlvbEvents {
+
+    /** 防止构造器被重复调用时二次注册（事件总线对同一实例重复注册会重复触发）。 */
+    private static boolean registered;
+
+    private XlvbEvents() {
+    }
+
+    /**
+     * 把 S5 的四个分派类注册到 Forge 游戏总线。
+     *
+     * <p>必须在 curios 槽位注册（IMC）之后调用：分派器里用
+     * {@code CurioSearchHelper} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
+     * 数据包监听器注册可以放在其后（本轮没有数据包注册，位置问题不影响行为）。</p>
+     *
+     * @param gameBus Forge 游戏总线，通常是 {@code MinecraftForge.EVENT_BUS}
+     */
+    public static void register(IEventBus gameBus) {
+        if (registered) {
+            return;
+        }
+        registered = true;
+
+        // 枪械域：EntityHurtByGunEvent.Pre / .Post、EntityKillByGunEvent
+        gameBus.register(XlvbGunEvents.class);
+        // 近战域：LivingHurtEvent（HIGH = 追加虚数伤害观察组，NORMAL = 数值改写组）
+        gameBus.register(XlvbMeleeEvents.class);
+        // 节拍域：PlayerTickEvent / ServerTickEvent
+        gameBus.register(XlvbTickEvents.class);
+        // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
+        gameBus.register(XlvbMiscEvents.class);
+    }
+}
