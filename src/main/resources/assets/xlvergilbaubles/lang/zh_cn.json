@@ -431,5 +431,13 @@
   "jei.xlvergilbaubles.category.evolution": "进化路径",
   "jei.xlvergilbaubles.evolution.line1": "在铁砧中放入源饰品",
   "jei.xlvergilbaubles.evolution.line2": "与崩坏结晶合成",
-  "jei.xlvergilbaubles.evolution.achievement": "成就："
+  "jei.xlvergilbaubles.evolution.achievement": "成就：",
+
+  "item.xlvergilbaubles.kongbai_zhijian": "空白之键",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.header": "已配置联动：",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.hint": "佩戴后按下列规则联动生效",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.link_rule": "%1$s × %2$s → %3$s",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.no_rules": "未配置联动",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.awaiting_sync": "联动规则尚未从服务端同步",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.bound_marker": "已铭刻联动印记"
 }

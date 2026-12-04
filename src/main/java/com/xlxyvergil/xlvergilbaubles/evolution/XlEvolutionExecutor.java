@@ -55,8 +55,8 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
  *       {@code BoundPlayerName}）与进度键（{@code Progress_*}，含 {@code KillCounts} 之外的成长计数）；</li>
  *   <li>丢弃：{@code KillCounts}（旧 {@code EvolutionNbtKeys.KILL_COUNTS}，旧 :57 {@code remove}）；</li>
  *   <li>重置 cap 计数器：旧 {@code LivingDeathEventHandler.resetCapCountersForItem(toId, result)}。
- *       本工程对应方法 {@code XlBoundCurioItem#ensureCapCounters} 目前是空实现（{@code evolution_rules}
- *       属后续切片），此处等价于无操作，接线时改这一处即可；</li>
+ *       本工程由 {@code XlGrowthCounter#reset} 清掉 {@code Progress_*} / {@code CapCounter_*}
+ *       —— 成长规则已舍弃，这些键只为清旧存档残留而存在；</li>
  *   <li>变体 NBT：旧工程变体身份在<b>物品注册名</b>上，所以旧实现不需要改写 NBT；本工程变体身份在 NBT，
  *       因此必须先剥掉源的 {@code tcc_variant}/{@code tcc_series} 再写目标变体的两个键，否则会得到
  *       「宿主是新的、变体还是旧的」的错配状态。</li>

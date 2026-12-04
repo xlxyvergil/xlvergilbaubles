@@ -7,13 +7,19 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 /**
  * 本 mod 的 COMMON 配置。
  *
- * <p><b>S9 会扩展本类，勿在此之外新建第二个 spec</b>：旧工程 {@code TaczCuriosConfig} 的 374 个键
- * 按 {@code WORKBREAKDOWN.md} §11 逐键切分后全部并入这一个 {@link ForgeConfigSpec}，段名与键名
- * 一律照抄旧 {@code snake_case}，保证旧 {@code tcc_curios-common.toml} 可以按键名 1:1 迁移。
- * 新建第二个 spec 会导致同一个 mod 出现两份 common 配置、迁移脚本与 S9 的键数校验（374）全部失效。</p>
+ * <p><b>只承载 xlvb（神之键 / 虚数机制）自己的配置</b>：按 {@code WORKBREAKDOWN.md} §11 的切分结果，
+ * 旧工程 {@code TaczCuriosConfig} 中归本 mod 的 76 个段、214 个键并入这一个 {@link ForgeConfigSpec}；
+ * 旧工程其余 96 个段、159 个键（枪械、祝福、商店、方块、融合、Riven 等）归 tcc，不在本类。
+ * 段名沿用旧叶子段名，并去掉了旧 TOML 的 {@code tcc_curios.} 与 {@code vill_v.} 两层前缀；
+ * 键名统一改为短驼峰（如 {@code xiora.armorMultiplier}），其中 23 个键相对旧名做了改写
+ * （19 处改键名、4 处仅换段），完整对照见 {@code _split-analysis/config-audit.md}。</p>
  *
- * <p>本切片（S3 虚数运行时）只建三段：{@code imaginary_infection_by_tier}、
- * {@code imaginary_infection}、{@code imaginary_collapse}。数值与旧工程逐字一致。</p>
+ * <p><b>不要在本类之外新建第二个 spec</b>：同一 mod 出现两份 common 配置会让迁移与键数校验失效。</p>
+ *
+ * <p>旧 {@code tcc_curios-common.toml} <b>不能</b>按键名 1:1 迁移：需按审计报告 §9 的映射规则去掉前缀、
+ * 套用 23 条改名、丢弃 3 个死键、把 {@code heaven_fire_bleeding.damagePerLevel} 留给 tcclib，
+ * 并为新增键补默认值。另需注意旧源码 {@code TaczCuriosConfig.java:1599} 的 {@code push("vill_v")}
+ * 没有配对的 {@code pop()}，旧 TOML 里 {@code griseo} 起的 59 个段实际位于 {@code vill_v.} 之下。</p>
  */
 public final class XlvbConfig {
 
@@ -46,7 +52,8 @@ public final class XlvbConfig {
     //
     // 档位由变体 JSON 的 tier 字段决定（data/xlvergilbaubles/curio_variants/*.json），
     // tcclib 不认识档位，所以这四个开关只能在本 mod。
-    // 段名/键名/默认值全部照抄旧工程 TaczCuriosConfig，保证旧 toml 可按键名迁移。
+    // 段名沿用旧叶子段名、键名改短驼峰；本 mod 的配置完全独立（config/xlvergilbaubles-common.toml），
+    // 与 tcc 的配置互不读取。
 
     /** 一档饰品是否可直接卸下（true 则无需崩坏结晶）。 */
     public static final ForgeConfigSpec.BooleanValue TIER1_CURIO_REMOVABLE;
@@ -117,7 +124,7 @@ public final class XlvbConfig {
     // ---------------------------------------------------------- su_3rd 系列（T1 su / T2 juezhe / T3 tianhui）
     //
     // 三个变体共用「最大生命值惩罚 + 虚数抗性 + 抗性提升」一套语义，只差数值与
-    // T3 的「按抗性折算减伤」算法。键名与上下界逐字照抄旧工程 TaczCuriosConfig。
+    // T3 的「按抗性折算减伤」算法。默认值与上下界与旧工程一致，键名改短驼峰。
 
     /** T1「苏」的最大生命值乘数（负数 = 惩罚）。 */
     public static final ForgeConfigSpec.DoubleValue SU_MAX_HEALTH_REDUCTION;
@@ -402,6 +409,14 @@ public final class XlvbConfig {
     public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_YZTH_HEAT_MAX;
     /** T3「虚空万藏·终」：散热速度乘数（MULTIPLY_BASE）。 */
     public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_YZTH_HEAT_COOLING;
+    /**
+     * T3「虚空万藏·终」：枪伤转虚数后命中施加的侵染持续秒数。
+     *
+     * <p>这一条是**该变体专属**的（旧 {@code xukong_wancang_yzth.infectionDuration}，默认 10 秒），
+     * 与全局 {@link #INFECTION_DURATION}（默认 15 秒）分开：其余转虚数饰品仍用全局值。
+     * 审计报告 {@code §6.1} 记录过这条曾在迁移中丢失、导致侵染时长从 10 秒变成 15 秒。</p>
+     */
+    public static final ForgeConfigSpec.IntValue XUKONG_WANCANG_YZTH_INFECTION_DURATION;
 
     // ---------------------------------------------------------- seven_thunders_tdk 系列（第 6 批）
     //
@@ -1274,6 +1289,9 @@ public final class XlvbConfig {
         XUKONG_WANCANG_YZTH_HEAT_COOLING = builder
                 .comment("散热速度乘数（MULTIPLY_BASE，0.8 = +80%，默认: 0.8）")
                 .defineInRange("heatCooling", 0.8D, 0.01D, 1024.0D);
+        XUKONG_WANCANG_YZTH_INFECTION_DURATION = builder
+                .comment("本档命中施加的虚数侵染持续秒数（旧 xukong_wancang_yzth.infectionDuration，默认: 10）")
+                .defineInRange("infectionDuration", 10, 1, 600);
         builder.pop();
 
         // ------------------------------------------------------ seven_thunders_tdk 系列

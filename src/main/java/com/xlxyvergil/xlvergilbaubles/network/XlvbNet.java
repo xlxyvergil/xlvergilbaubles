@@ -27,7 +27,7 @@ import java.util.Optional;
 public final class XlvbNet {
 
     /** 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "1";
+    public static final String PROTOCOL_VERSION = "2";
 
     /** 通道名（{@code xlvergilbaubles:main}）。 */
     private static final String CHANNEL_PATH = "main";
@@ -75,6 +75,11 @@ public final class XlvbNet {
                 EdenSeriesSkillC2SPacket::encode, EdenSeriesSkillC2SPacket::decode,
                 EdenSeriesSkillC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
+        // ---- 追加区：既有 id 一律不动，新包只能排在末尾（本包把 PROTOCOL_VERSION 提到了 2）----
+        CHANNEL.registerMessage(nextMessageId++, SyncCurioLinksS2CPacket.class,
+                SyncCurioLinksS2CPacket::encode, SyncCurioLinksS2CPacket::decode,
+                SyncCurioLinksS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         Xlvergilbaubles.LOGGER.debug("Registered {} network packets on channel {}", nextMessageId, CHANNEL_PATH);
     }
 
@@ -102,6 +107,27 @@ public final class XlvbNet {
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new SyncXlvbConfigS2CPacket(toml, SyncXlvbConfigS2CPacket.FORMAT_VERSION));
+    }
+
+    /**
+     * 把整份「空白之键联动规则」JSON 发给单个玩家（服务端权威规则的唯一出口）。
+     *
+     * <p>空文本照样发：{@code {"links":[]}} 是合法载荷，而「服务端压根没装规则」必须让客户端
+     * 能把旧快照覆盖成空表，否则 tooltip 会一直显示上一个世界/上一个服务端的内容。</p>
+     */
+    public static void sendLinks(@Nullable ServerPlayer player, @Nullable String json) {
+        if (player == null) {
+            return;
+        }
+        String payload = json == null || json.isBlank() ? "{\"links\":[]}" : json;
+        if (payload.length() > SyncCurioLinksS2CPacket.MAX_JSON_LENGTH) {
+            Xlvergilbaubles.LOGGER.warn(
+                    "Skip blank-key link sync to {}: payload {} chars exceeds limit {}",
+                    player.getGameProfile().getName(), payload.length(), SyncCurioLinksS2CPacket.MAX_JSON_LENGTH);
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new SyncCurioLinksS2CPacket(payload, SyncCurioLinksS2CPacket.FORMAT_VERSION));
     }
 
     /**

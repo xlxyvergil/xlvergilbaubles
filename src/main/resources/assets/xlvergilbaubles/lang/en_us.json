@@ -431,5 +431,13 @@
   "jei.xlvergilbaubles.category.evolution": "Evolution",
   "jei.xlvergilbaubles.evolution.line1": "Put the source curio in an anvil",
   "jei.xlvergilbaubles.evolution.line2": "together with a Collapse Crystal",
-  "jei.xlvergilbaubles.evolution.achievement": "Advancement: "
+  "jei.xlvergilbaubles.evolution.achievement": "Advancement: ",
+
+  "item.xlvergilbaubles.kongbai_zhijian": "Key of Blankness",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.header": "Configured links:",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.hint": "Applies the rules below while worn",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.link_rule": "%1$s × %2$s → %3$s",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.no_rules": "No link rules configured",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.awaiting_sync": "Link rules not synced from server yet",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.bound_marker": "Link mark engraved"
 }

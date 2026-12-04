@@ -1,5 +1,6 @@
 {
   "replace": false,
-  "_comment": "S2 挂起决策：空白之键（kongbai_zhijian）本轮暂不搬入，故 values 为空数组，占位保留文件名以免旧数据包/标签目录对不上。搬入时把 xlvergilbaubles:kongbai_zhijian 加进 values 即可（curios 的标签解析忽略 _comment 字段）。",
-  "values": []
+  "values": [
+    "xlvergilbaubles:kongbai_zhijian"
+  ]
 }

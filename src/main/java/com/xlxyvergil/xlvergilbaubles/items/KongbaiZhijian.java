@@ -1,0 +1,294 @@
+package com.xlxyvergil.xlvergilbaubles.items;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+import javax.annotation.Nullable;
+
+import com.xlxyvergil.tcclib.items.BaseCurioItem;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.link.CurioLinkData;
+import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.registries.ForgeRegistries;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
+
+/**
+ * 神之键「空白之键」：把「某件饰品戴在某个槽位」翻译成「一条属性修饰符」。
+ *
+ * <p><b>刻意不继承 {@code XlBoundCurioItem}：</b>旧版空白之键的 {@code canUnequip} 恒 true、
+ * 没有绑定玩家语义、也没有 T1/T2/T3 变体档位；继承绑定基类会把「需要崩坏结晶」红字与
+ * 「无变体定义」警告一起带进来。</p>
+ *
+ * <p>联动来源全部是数据包（{@link CurioLinkRegistry}），本类只负责三件事：</p>
+ * <ol>
+ *   <li>解析「当前佩戴组合」命中了哪些规则（{@link #resolveRules}，与旧
+ *       {@code ResolveRules} 语义逐条一致：规则里的 {@code slot} 是<b>被联动饰品</b>所在槽位，
+ *       {@code curio} 是该槽里必须戴着的物品；空白之键自身永不参与匹配）；</li>
+ *   <li>把命中的规则换算成目标属性上的修饰符（{@link #applyValue}）；</li>
+ *   <li>卸下 / 重载时按名称前缀扫掉自己挂过的全部修饰符（{@link #clearLinkModifiers}）。</li>
+ * </ol>
+ *
+ * <p><b>为什么不按 UUID 精确删：</b>声明收集模式（{@code AttributeHelper.isCollecting()}）下
+ * {@code removeModifier} 直接 return，而 {@code rebuildEffects} 的既有语义是「先 removeModifiers
+ * 再 applyDeclaredEffects」。只有按 {@code xlvergilbaubles.link.} 前缀扫描才能保证任何调用顺序
+ * 都不会留下孤儿修饰符（旧版「快照 ∪ 当前表」的并集清理在新框架里没有落点）。</p>
+ */
+public class KongbaiZhijian extends BaseCurioItem {
+
+    /** 「装上过」标记。旧版存的是规则快照 + 版本号，1.20.1 已不需要快照，只保留一个布尔标记。 */
+    public static final String BOUND_TAG = "XlKongbaiBound";
+
+    /** 自身物品 id：规则里写到自己时直接跳过（不允许「空白之键联动空白之键」）。 */
+    public static final String SELF_ID = Xlvergilbaubles.MODID + ":kongbai_zhijian";
+
+    /** 解析失败/属性不存在只警告一次，避免每 tick 刷屏。 */
+    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+
+    public KongbaiZhijian(Properties properties) {
+        super(properties);
+    }
+
+    // ================================================================== 佩戴门槛
+
+    /**
+     * 佩戴条件：玩家 + 栏位标签 + 未重复佩戴 + （规则表非空，或「装上过」豁免）。
+     *
+     * <p>规则表全空时新拿到的空白之键戴不上（旧行为）。{@link #BOUND_TAG} 豁免照旧版
+     * 「快照豁免」的用途保留：Curios 在重生 / 换维度恢复饰品栏时会重新校验一次
+     * {@code canEquip}，而那一刻数据包刚落地、规则可能还没解析完，不放行会把已戴着的
+     * 空白之键退回背包。</p>
+     */
+    @Override
+    public boolean canEquip(SlotContext slotContext, ItemStack stack) {
+        if (slotContext == null || !(slotContext.entity() instanceof Player)) {
+            return false;
+        }
+        if (!super.canEquip(slotContext, stack)) {
+            return false;
+        }
+        return !resolveRules(slotContext.entity()).isEmpty() || isBoundMarkerSet(stack);
+    }
+
+    @Override
+    public void onEquip(SlotContext slotContext, ItemStack prevStack, ItemStack stack) {
+        ItemNbtHelper.updateTag(stack, tag -> tag.putBoolean(BOUND_TAG, true));
+        super.onEquip(slotContext, prevStack, stack);
+    }
+
+    // ================================================================== 属性声明与清理
+
+    @Override
+    protected void declareModifiers(LivingEntity entity, ItemStack stack) {
+        // 收集模式由 applyDeclaredEffects 统一整体替换，此时绝不能做「先清后加」：
+        // 清理会把上一轮已生效的修饰符删掉，而收集模式又不会重新写回实体。
+        if (!AttributeHelper.isCollecting()) {
+            clearLinkModifiers(entity);
+        }
+        for (CurioLinkData link : resolveRules(entity)) {
+            applyValue(entity, link);
+        }
+    }
+
+    @Override
+    protected void removeModifiers(LivingEntity entity) {
+        clearLinkModifiers(entity);
+    }
+
+    /**
+     * 按名称前缀扫掉本模组联动施加的全部修饰符。
+     *
+     * <p>遍历属性注册表而不是「规则表 ∪ 快照」：规则被数据包改过、或者上一轮解析到的属性
+     * 与这一轮不同，前缀扫描都能扫干净；代价是一次全属性表遍历（只在佩戴/卸下/重载时发生）。</p>
+     */
+    private static void clearLinkModifiers(@Nullable LivingEntity entity) {
+        if (entity == null) {
+            return;
+        }
+        for (Attribute attribute : ForgeRegistries.ATTRIBUTES.getValues()) {
+            AttributeInstance instance = entity.getAttribute(attribute);
+            if (instance == null || instance.getModifiers().isEmpty()) {
+                continue;
+            }
+            List<UUID> doomed = null;
+            for (AttributeModifier modifier : instance.getModifiers()) {
+                String name = modifier.getName();
+                if (name != null && name.startsWith(CurioLinkData.NAME_PREFIX)) {
+                    if (doomed == null) {
+                        doomed = new ArrayList<>(2);
+                    }
+                    doomed.add(modifier.getId());
+                }
+            }
+            if (doomed != null) {
+                for (UUID uuid : doomed) {
+                    instance.removeModifier(uuid);
+                }
+            }
+        }
+    }
+
+    // ================================================================== 规则解析
+
+    /**
+     * 当前佩戴组合命中的规则（旧 {@code resolveRules} 的等价实现）。
+     *
+     * <p>规则里的 {@code slot} 指向<b>被联动饰品</b>所在的槽位，{@code curio} 是那一格里
+     * 必须存在的物品 id；同一条规则只命中一次。空白之键占的是 {@code tcc_kb}，所以本条目的
+     * 默认数据包规则都落在 {@code tcc_3rd / tcc_tdk} 上。</p>
+     */
+    public static List<CurioLinkData> resolveRules(@Nullable LivingEntity entity) {
+        if (entity == null) {
+            return List.of();
+        }
+        ICuriosItemHandler inventory = CuriosApi.getCuriosInventory(entity).orElse(null);
+        if (inventory == null) {
+            return List.of();
+        }
+        Map<String, ICurioStacksHandler> handlers = inventory.getCurios();
+        if (handlers.isEmpty()) {
+            return List.of();
+        }
+        List<CurioLinkData> matched = new ArrayList<>();
+        for (CurioLinkData link : CurioLinkRegistry.links()) {
+            if (SELF_ID.equals(link.curio())) {
+                continue;
+            }
+            ICurioStacksHandler handler = handlers.get(link.slot());
+            if (handler == null) {
+                continue;
+            }
+            if (containsCurio(handler, link.curio())) {
+                matched.add(link);
+            }
+        }
+        return matched;
+    }
+
+    private static boolean containsCurio(ICurioStacksHandler handler, String curioId) {
+        ResourceLocation id = ResourceLocation.tryParse(curioId);
+        if (id == null) {
+            warnOnce("curio:" + curioId, "rule references an invalid item id \"" + curioId + "\"");
+            return false;
+        }
+        for (int i = 0; i < handler.getSlots(); i++) {
+            ItemStack worn = handler.getStacks().getStackInSlot(i);
+            if (worn.isEmpty()) {
+                continue;
+            }
+            if (id.equals(ForgeRegistries.ITEMS.getKey(worn.getItem()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ================================================================== 施加
+
+    /**
+     * 把一条规则换算成目标属性上的修饰符。
+     *
+     * <p>数值一律取「源属性的<b>当前值</b>」× 倍率：目标属性上已有的其它来源（含本规则上一轮
+     * 的值）不参与计算，因此不会自我累乘。源/目标相同、源属性不存在、结果为 0 时只清理不加。</p>
+     */
+    private static void applyValue(LivingEntity entity, CurioLinkData link) {
+        Attribute target = AttributeHelper.resolveAttribute(link.target());
+        if (target == null) {
+            warnOnce("target:" + link.id(), "unknown target attribute \"" + link.target()
+                    + "\" in rule \"" + link.id() + "\"");
+            return;
+        }
+        UUID uuid = link.modifierUuid();
+        if (link.source().isEmpty()) {
+            // 无源属性的规则只负责「确保自己不挂任何修饰符」（旧 applyValue 的 null 分支）。
+            AttributeHelper.removeModifier(entity, target, uuid);
+            return;
+        }
+        Attribute source = AttributeHelper.resolveAttribute(link.source());
+        if (source == null) {
+            warnOnce("source:" + link.id(), "unknown source attribute \"" + link.source()
+                    + "\" in rule \"" + link.id() + "\"");
+            AttributeHelper.removeModifier(entity, target, uuid);
+            return;
+        }
+        if (source == target) {
+            AttributeHelper.removeModifier(entity, target, uuid);
+            return;
+        }
+        double value = entity.getAttributeValue(source) * link.ratio();
+        if (value == 0.0D) {
+            AttributeHelper.removeModifier(entity, target, uuid);
+            return;
+        }
+        AttributeHelper.applyModifier(entity, target, value, uuid, link.modifierName(), link.operation());
+    }
+
+    /**
+     * 数据包重载后刷新在线玩家身上已佩戴的空白之键。
+     *
+     * <p>由 {@link CurioLinkRegistry#apply} 在服务端线程调用；没有服务端实例（纯客户端、
+     * 启动期数据加载）时直接返回。</p>
+     */
+    public static void refreshOnline(@Nullable MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ItemStack worn = CurioSearchHelper.findFirstEquippedStack(player,
+                    stack -> stack.getItem() instanceof KongbaiZhijian);
+            if (worn.isEmpty()) {
+                continue;
+            }
+            ((KongbaiZhijian) worn.getItem()).refreshEffects(player, worn);
+        }
+    }
+
+    // ================================================================== 标记与 tooltip
+
+    /** 是否记录过「装上过」（旧版规则快照的替代物，纯展示 + 佩戴豁免）。 */
+    public static boolean isBoundMarkerSet(ItemStack stack) {
+        return !stack.isEmpty() && ItemNbtHelper.hasTag(stack)
+                && ItemNbtHelper.getTag(stack).getBoolean(BOUND_TAG);
+    }
+
+    /**
+     * tooltip：条目文本由客户端根据服务端下发的规则快照渲染（{@code client.XlvbKongbaiTooltip}），
+     * 这里只做 Dist 隔离 —— 专用服务器上反射不到客户端类，也就不会加载它。
+     */
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> com.xlxyvergil.xlvergilbaubles.client.XlvbKongbaiTooltip.append(stack, tooltip));
+    }
+
+    /** 同一类错误（同一规则/同一属性 id）只记一次日志。 */
+    private static void warnOnce(String key, String message) {
+        if (WARNED.add(key)) {
+            Xlvergilbaubles.LOGGER.warn("[blank key] {}", message);
+        }
+    }
+}

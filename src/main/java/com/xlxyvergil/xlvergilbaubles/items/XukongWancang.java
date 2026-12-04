@@ -154,8 +154,20 @@ public class XukongWancang extends XlBoundCurioItem {
         return profileOf(worn);
     }
 
-    /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
-    private static String nameOf(Profile profile, String suffix) {
+    /**
+     * 佩戴者是否戴着 T3「虚空万藏·终」这一档。
+     *
+     * <p>用途：该档的虚数侵染时长是**变体专属配置**
+     * （{@link XlvbConfig#XUKONG_WANCANG_YZTH_INFECTION_DURATION}，旧 {@code xukong_wancang_yzth.infectionDuration}），
+     * 与全局 {@link XlvbConfig#INFECTION_DURATION} 分开；转虚数是在 {@code ImaginaryConversionHelper}
+     * 里统一做的，那里拿不到「哪件饰品触发的转换」，只能反查佩戴者。</p>
+     */
+    public static boolean isYzthWorn(@Nullable LivingEntity entity) {
+        Profile profile = profileOfWearer(entity);
+        return profile != null && VARIANT_XUKONG_WANCANG_YZTH.equals(profile.variantId());
+    }
+
+    /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */    private static String nameOf(Profile profile, String suffix) {
         return "xlvergilbaubles." + profile.variantId() + "." + suffix;
     }
 

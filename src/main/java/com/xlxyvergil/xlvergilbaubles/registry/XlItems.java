@@ -12,6 +12,7 @@ import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
 import com.xlxyvergil.xlvergilbaubles.items.Hua;
 import com.xlxyvergil.xlvergilbaubles.items.Imer;
 import com.xlxyvergil.xlvergilbaubles.items.Kalpas;
+import com.xlxyvergil.xlvergilbaubles.items.KongbaiZhijian;
 import com.xlxyvergil.xlvergilbaubles.items.Kosma;
 import com.xlxyvergil.xlvergilbaubles.items.Mebius;
 import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
@@ -129,6 +130,19 @@ public final class XlItems {
      */
     public static final RegistryObject<Item> COLLAPSE_CRYSTAL =
             ITEMS.register("collapse_crystal", () -> new CollapseCrystal(new Item.Properties().stacksTo(1)));
+
+    // ---------------------------------------------------------------- 空白之键（tcc_kb 唯一占用者）
+
+    /**
+     * 空白之键（神之键通用放大器）。占 {@code tcc_kb} 槽位，把「某个槽位里戴着的某件物品」
+     * 换算成目标属性上的修饰符，规则来自数据包 {@code xlvb_links/}。
+     *
+     * <p><b>同样不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有
+     * {@code curio_variants/kongbai_zhijian.json}），混进去会让变体工具链去查不存在的定义。
+     * 创造页由 {@code XlCreativeTab} 单独追加。</p>
+     */
+    public static final RegistryObject<Item> KONGBAI_ZHIJIAN =
+            ITEMS.register("kongbai_zhijian", () -> new KongbaiZhijian(new Item.Properties().stacksTo(1)));
 
     private XlItems() {
     }

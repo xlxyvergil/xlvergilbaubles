@@ -4,6 +4,7 @@ import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.GunDamageSourcePart;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
+import com.xlxyvergil.xlvergilbaubles.items.XukongWancang;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -92,7 +93,9 @@ public final class ImaginaryConversionHelper {
         if (!(hurtEntity instanceof LivingEntity target) || target.isDeadOrDying()) {
             return;
         }
-        int duration = XlvbConfig.INFECTION_DURATION.get();
+        int duration = XukongWancang.isYzthWorn(attacker)
+                ? XlvbConfig.XUKONG_WANCANG_YZTH_INFECTION_DURATION.get()
+                : XlvbConfig.INFECTION_DURATION.get();
         MobEffectInstance instance = new MobEffectInstance(
                 XlMobEffects.IMAGINARY_INFECTION.get(),
                 duration * 20,

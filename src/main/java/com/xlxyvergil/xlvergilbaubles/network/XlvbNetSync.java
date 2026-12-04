@@ -5,8 +5,10 @@ import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.electronwill.nightconfig.toml.TomlWriter;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.config.ConfigTracker;
 import net.minecraftforge.fml.config.ModConfig;
@@ -43,6 +45,9 @@ public final class XlvbNetSync {
     /** 每玩家最后一次配置推送的游戏刻（同 tick 去重）。 */
     private static final Map<UUID, Long> LAST_SENT_TICK = new ConcurrentHashMap<>();
 
+    /** 空白之键联动规则的同 tick 去重表（与配置分开：两者触发时机不同，共用一个刻会互相吞掉）。 */
+    private static final Map<UUID, Long> LAST_LINKS_TICK = new ConcurrentHashMap<>();
+
     /** 「读不到配置」只 warning 一次，避免每次重载刷屏。 */
     private static volatile boolean warnedMissingConfig;
 
@@ -61,9 +66,34 @@ public final class XlvbNetSync {
             return;
         }
         pushConfig(player);
+        pushLinks(player);
         // 结界可能是在该玩家离线期间由别人触发的，这里把全服状态补一遍（含他自己）
         resyncBarriers(server);
-        Xlvergilbaubles.LOGGER.debug("Synced config and barrier state to {}", player.getGameProfile().getName());
+        Xlvergilbaubles.LOGGER.debug("Synced config, blank-key links and barrier state to {}",
+                player.getGameProfile().getName());
+    }
+
+    /**
+     * 数据包同步（登录补齐 + {@code /reload} 后的全量重发）。
+     *
+     * <p>与 {@link com.xlxyvergil.tcclib.net.VariantSync} 同一个入口：重载时
+     * {@code getPlayer()} 为 null，只对全体在线玩家发；登录时只有一个目标。规则表本身在
+     * {@link CurioLinkRegistry#apply} 里已经落地并刷新过佩戴者，这里只负责让客户端 tooltip
+     * 跟上新表。</p>
+     */
+    public static void onDatapackSync(OnDatapackSyncEvent event) {
+        MinecraftServer server = event.getPlayerList().getServer();
+        if (server == null) {
+            return;
+        }
+        ServerPlayer single = event.getPlayer();
+        if (single != null) {
+            pushLinks(single);
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            pushLinks(player);
+        }
     }
 
     /** 玩家退出：清掉去重与限流记录，避免 UUID 表随游戏时长无限增长。 */
@@ -73,6 +103,7 @@ public final class XlvbNetSync {
         }
         UUID id = player.getUUID();
         LAST_SENT_TICK.remove(id);
+        LAST_LINKS_TICK.remove(id);
         ActivateZhenWoBarrierC2SPacket.forget(id);
         EdenSeriesSkillC2SPacket.forget(id);
     }
@@ -118,6 +149,21 @@ public final class XlvbNetSync {
             return;
         }
         XlvbNet.sendConfig(player, toml);
+    }
+
+    /**
+     * 单玩家下发空白之键联动规则（带同 tick 去重）。
+     *
+     * <p>表为空也照发：客户端据此把旧快照覆盖成空表，否则 tooltip 会一直显示上一份内容。</p>
+     */
+    private static void pushLinks(ServerPlayer player) {
+        long tick = player.serverLevel().getGameTime();
+        Long previous = LAST_LINKS_TICK.get(player.getUUID());
+        if (previous != null && previous == tick) {
+            return;
+        }
+        LAST_LINKS_TICK.put(player.getUUID(), tick);
+        XlvbNet.sendLinks(player, CurioLinkRegistry.toDocument());
     }
 
     /** 把当前所有「结界正在生效」的佩戴者状态补发给全服（含佩戴者自己）。 */

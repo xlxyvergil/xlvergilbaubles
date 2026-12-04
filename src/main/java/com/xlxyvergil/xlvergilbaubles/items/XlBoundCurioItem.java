@@ -450,16 +450,15 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 装备时确保「本档成长闸门计数」NBT 存在。
      *
-     * <p>S6（进化系统）在本工程里没有 {@code evolution_rules.json}，计数键由
-     * {@link XlGrowthCounter} 按 {@code WORKBREAKDOWN.md} §9.3 的模板推导：
-     * 进度键跨档共用 {@code Progress_<item_id>}、闸门键每档一份
-     * {@code CapCounter_<item_id>_<tier>_imaginary}。这里只给<b>本档</b>闸门键补
-     * {@code 0.0}，已有值不动（旧 {@code BoundCurioItem:192-196} 同款）。</p>
+     * <p><b>成长规则已按设计决定舍弃</b>（旧 25 条「击杀 / 生存天数 / 维度停留 / 附魔 → 虚数抗性」
+     * 规则不移植），因此本档闸门键<b>没有任何写入方</b>，这里补进去的只是 {@code 0.0} 占位。
+     * 保留它的理由只有一个：进化时目标档要能明确地「从 0 开始」，而
+     * {@code XlEvolutionExecutor} 进化后会调 {@link XlGrowthCounter#reset} 清旧键 ——
+     * 「先建再清」比「什么都不做、让旧存档的残留键跟着整份 NBT 复制过去」可控。</p>
      *
-     * <p>为什么必须在装备时补、不能等到写入方补：写入方只读 {@code getDouble(counterKey)}，
-     * 键不存在时读到 0 是对的，但 {@code /data get} 与数据修手会看不到键；更重要的是
-     * 进化时目标档要能明确地「从 0 开始」—— 这条键不落地，进化后就没法区分
-     * 「本档已计入 0」与「键根本没建」。</p>
+     * <p>键的形状由 {@link XlGrowthCounter} 统一定义：进度键跨档共用
+     * {@code Progress_<item_id>}、闸门键每档一份 {@code CapCounter_<item_id>_<tier>_imaginary}。
+     * 已有值不动（旧 {@code BoundCurioItem:192-196} 同款）。</p>
      */
     protected void ensureCapCounters(ItemStack stack) {
         XlGrowthCounter.ensure(stack);
