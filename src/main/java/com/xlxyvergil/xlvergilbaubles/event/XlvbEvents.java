@@ -8,7 +8,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 /**
  * S5 事件分派层的总入口。
  *
- * <p>本类只做一件事：把五个按事件域拆开的分派类挂到 Forge 游戏总线上，
+ * <p>本类只做一件事：把六个按事件域拆开的分派类挂到 Forge 游戏总线上，
  * 外加 S13 的能力挂载监听（{@link XlCapabilityEvents#onAttachCapabilities}）。
  * 本工程不使用 {@code @Mod.EventBusSubscriber} 注解（与 {@link XlvbImaginaryHandler}
  * 之外的历史风格保持一致，便于在构造器里显式控制注册顺序），所以由
@@ -22,7 +22,10 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * <p><b>优先级契约</b>见 {@code WORKBREAKDOWN.md} §2.0。与
  * {@link XlvbImaginaryHandler} 已占用的组合（Pre/HIGH、LivingHurt/LOW、
  * LivingHurt/LOWEST、Applicable/LOWEST、LivingHeal/LOWEST、GunPost/NORMAL）
- * 全部错开，各分派类的订阅方法均显式标注优先级，不使用默认值。</p>
+ * 全部错开，各分派类的订阅方法均显式标注优先级，不使用默认值。
+ * 免疫分派类（{@link XlvbImmunityEvents}）新增的是
+ * LivingAttack/HIGHEST、ProjectileImpact/LOWEST、LivingTick/NORMAL 三个组合，
+ * 同样不与上面任何一条重叠。</p>
  */
 public final class XlvbEvents {
 
@@ -60,6 +63,10 @@ public final class XlvbEvents {
         // 气息遮蔽域：MobEffectEvent.Added（三档渡鸦的脱战）+ LivingHurtEvent（出手即压时长）。
         // 由 mixin 承担「隐身可见度 / 索敌拦截」，事件层只做一次性的范围脱战。
         gameBus.register(QiXiZheBiHandler.class);
+        // 免疫保护域：LivingAttackEvent（硬免疫，HIGHEST）+ ProjectileImpactEvent（弹射物穿透，LOWEST）
+        // + LivingTickEvent（持续灭火，NORMAL）。这族在旧工程是 4 个独立处理器，新工程合成一个分派类；
+        // 取消伤害与 LivingHurtEvent 的比例减伤是两件事，不能合并进 XlvbMeleeEvents。
+        gameBus.register(XlvbImmunityEvents.class);
         // 能力挂载域：AttachCapabilitiesEvent<Entity>（只给 Player 挂 S13 的两个能力）。
         // 这是「泛型事件」，必须用 addGenericListener(Entity.class, …)：普通 addListener 在
         // 泛型擦除后拿不到 Event 子类，运行期直接抛

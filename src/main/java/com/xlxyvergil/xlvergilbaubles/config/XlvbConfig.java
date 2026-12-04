@@ -20,6 +20,12 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  * 套用 23 条改名、丢弃 3 个死键、把 {@code heaven_fire_bleeding.damagePerLevel} 留给 tcclib，
  * 并为新增键补默认值。另需注意旧源码 {@code TaczCuriosConfig.java:1599} 的 {@code push("vill_v")}
  * 没有配对的 {@code pop()}，旧 TOML 里 {@code griseo} 起的 59 个段实际位于 {@code vill_v.} 之下。</p>
+ *
+ * <p><b>补键说明</b>：{@code kikaku_ichijin} 与 {@code pado_door_easter_egg} 两段共 6 个键自旧工程
+ * 原样迁入（类型、默认值、上下界、注释均照旧），段名与键名都保持旧工程的短驼峰形式。这 6 个键
+ * <b>目前没有 Java 读取点</b>：配置键已就位，消费点见 TODO 由事件切片补齐
+ * （{@code kikaku_ichijin} 的宿主类尚未迁入本工程；{@code pado_door_easter_egg} 属纯事件监听逻辑）。
+ * 请勿把它们当成死键删除——它们是对外承诺的 TOML 契约。</p>
  */
 public final class XlvbConfig {
 
@@ -320,6 +326,24 @@ public final class XlvbConfig {
     public static final ForgeConfigSpec.DoubleValue LUEJI_ZHI_SHOU_SPECIAL_FISH_CHANCE;
     /** T3「空梦」：钓到下界之星/龙蛋的概率（比例）。 */
     public static final ForgeConfigSpec.DoubleValue KONGMENG_SPECIAL_FISH_CHANCE;
+
+    // ---------------------------------------------------------- pado_door_easter_egg（帕朵系列门形彩蛋，纯事件逻辑）
+
+    /** 是否启用「门/活板门/栅栏门开关时惊吓佩戴者」彩蛋。 */
+    public static final ForgeConfigSpec.BooleanValue PADO_DOOR_EASTER_EGG_ENABLED;
+    /** 每次开关对附近每名佩戴者独立判定致死的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue PADO_DOOR_EASTER_EGG_CHANCE;
+    /** 判定半径（格，以门方块位置为中心）。 */
+    public static final ForgeConfigSpec.DoubleValue PADO_DOOR_EASTER_EGG_RADIUS;
+
+    // ---------------------------------------------------------- kikaku_ichijin（掎角一阵，宿主类尚未迁入）
+
+    /** 伤害倍率，基于祭品总血量的比例。 */
+    public static final ForgeConfigSpec.DoubleValue KIKAKU_ICHIJIN_HEALTH_MULTIPLIER;
+    /** 是否破坏不可破坏方块（如基岩）。 */
+    public static final ForgeConfigSpec.BooleanValue KIKAKU_ICHIJIN_DESTROY_UNBREAKABLE_BLOCKS;
+    /** 是否破坏普通方块。 */
+    public static final ForgeConfigSpec.BooleanValue KIKAKU_ICHIJIN_DESTROY_NORMAL_BLOCKS;
 
     // ---------------------------------------------------------- vill_v_3rd 系列（T1 vill_v / T2 yuxi_zhixia / T3 luoxuan）
 
