@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
+import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementDataStore;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
@@ -77,11 +78,15 @@ public final class XlvbTickEvents {
             return;
         }
         serverTickCounter++;
-        if (serverTickCounter % 200L != 0L) {
-            return;
-        }
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
+            return;
+        }
+        // 成就进度脏刷新：记账侧只置脏，这里每 10 tick 统一发一次（无变化时不发包）。
+        if (serverTickCounter % XlAchievementDataStore.PROGRESS_FLUSH_INTERVAL_TICKS == 0L) {
+            XlAchievementDataStore.flushDirtyProgress(server);
+        }
+        if (serverTickCounter % 200L != 0L) {
             return;
         }
         // 七雷开镜计时：离线玩家的条目不会被再读，跟着同一节拍回收，避免长期在线/多次登录后堆积

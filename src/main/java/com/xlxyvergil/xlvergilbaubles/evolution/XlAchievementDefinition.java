@@ -76,12 +76,64 @@ public record XlAchievementDefinition(
 
     // ------------------------------------------------------------------ 便捷判定
 
-    /** 达成阈值：{@code conditions.criteria_count}，未写或 ≤0 视为 1 次。 */
+    /**
+     * 达成阈值（要累计多少步才发成就）。
+     *
+     * <p>优先级照旧工程 {@code AchievementDefinitions#targetCount()}：</p>
+     * <ol>
+     *   <li>有 {@code kills} 列表 → 各目标的 {@code criteria_count} <b>求和</b>
+     *      （「击杀 A 30 只」这类阈值只写在 kills 里，<b>不看</b>外层 criteria_count）；</li>
+     *   <li>有 {@code stat}，或 trigger 属于按次数累计的统计/行为类 → 外层 {@code criteria_count}；</li>
+     *   <li>其余（一次性事件，如枪杀/死亡/群系到访）→ 1。</li>
+     * </ol>
+     *
+     * <p><b>这里是「开一枪完成三个成就」的第二个根因</b>：旧实现漏掉 kills 求和分支时，
+     * 科斯魔/华（kills 各 200）、梅比乌斯（kills 40）的阈值全变成 1，配合
+     * {@link XlAchievementMachine#awardSteps} 缺阈值判定，一次击杀就连发三条。</p>
+     */
     public int targetCount() {
-        if (conditions != null && conditions.criteriaCount() > 0) {
-            return conditions.criteriaCount();
+        if (conditions == null) {
+            return 1;
+        }
+        List<KillCondition> kills = conditions.kills();
+        if (kills != null && !kills.isEmpty()) {
+            int sum = 0;
+            for (KillCondition killCondition : kills) {
+                if (killCondition != null) {
+                    sum += Math.max(0, killCondition.criteriaCount());
+                }
+            }
+            return Math.max(1, sum);
+        }
+        if (conditions.stat() != null && !conditions.stat().isBlank()) {
+            return Math.max(1, conditions.criteriaCount());
+        }
+        if (TRIGGER_RAID_VICTORY.equals(trigger)
+                || TRIGGER_FISH_CAUGHT.equals(trigger)
+                || TRIGGER_FISH_FOOD_EATEN.equals(trigger)
+                || TRIGGER_ZOMBIE_VILLAGER_CURED.equals(trigger)
+                || TRIGGER_ITEMS_CRAFTED.equals(trigger)
+                || TRIGGER_PLAY_TIME.equals(trigger)) {
+            return Math.max(1, conditions.criteriaCount());
         }
         return 1;
+    }
+
+    /**
+     * 是否走「多类型击杀分别计数」分支。
+     *
+     * <p>旧工程 {@code AchievementDefinitions#isMultiTypeKill()} 的定义是
+     * <b>{@code "and".equals(mode) && kills.size() > 1}</b>：只有显式写 {@code mode: "and"}
+     * 的多目标成就才逐目标计；默认（不写 mode）即使 kills 有多条也走
+     * {@link #targetCount()} 求和的一次性累计，绝不能凭 {@code kills.size() > 1} 就分派，
+     * 否则「sum = 200」会被换成「每个目标各自 200」，阈值再次被放宽。</p>
+     */
+    public boolean isMultiTypeKill() {
+        if (conditions == null) {
+            return false;
+        }
+        List<KillCondition> kills = conditions.kills();
+        return kills != null && kills.size() > 1 && "and".equals(conditions.mode());
     }
 
     public boolean isEnabled() {
@@ -206,7 +258,11 @@ public record XlAchievementDefinition(
                     parseStringList(json.get("holdingGunTypes")),
                     optDouble(json, "minDistance"),
                     optString(json, "killer"),
-                    optString(json, "mode") == null ? "and" : optString(json, "mode"),
+                    // 缺省必须是「非 and」：旧工程 mode 没有默认值，未写 mode 时
+                    // `"and".equals(null)` 恒为 false，kills 多条也只按 targetCount() 求和累计。
+                    // 这里若默认 "and"，kosma/hua 这类 kills 多条的定义就会被错误地拆成
+                    // 「每种各 200」，与旧行为不一致。
+                    optString(json, "mode") == null ? "or" : optString(json, "mode"),
                     optString(json, "stat"),
                     optInt(json, "criteria_count", 1),
                     optString(json, "biome"),

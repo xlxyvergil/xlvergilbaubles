@@ -6,8 +6,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -17,6 +20,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.capability.XlPlayerDataCapability;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 
 import net.minecraft.resources.ResourceLocation;
@@ -62,6 +66,21 @@ public final class XlAchievementDataStore {
     /** 每玩家最后一次下发成就定义的游戏刻（登录事件与数据包同步在同一 tick 都会到，去重）。 */
     private static final Map<UUID, Long> LAST_SENT_TICK = new ConcurrentHashMap<>();
 
+    /**
+     * 成就进度有变化、等待下发的玩家（脏标记）。
+     *
+     * <p>进度写入发生在每条击杀/统计事件里，逐次发包会放大网络流量，所以记账侧只置脏，
+     * 由服务端 tick 每 {@link #PROGRESS_FLUSH_INTERVAL_TICKS} tick 统一刷新一次
+     * （最坏 200ms 延迟，tooltip 读的是游戏内数据，肉眼无感）。</p>
+     */
+    private static final Set<UUID> PROGRESS_DIRTY = ConcurrentHashMap.newKeySet();
+
+    /** 脏标记刷新间隔（tick）。 */
+    public static final int PROGRESS_FLUSH_INTERVAL_TICKS = 10;
+
+    /** 刷新节拍计数。 */
+    private static long progressFlushCounter;
+
     /** 最后一次成功读入的文件全文（下发给客户端的载荷；未加载时为 null）。 */
     @Nullable
     private static volatile String loadedJson;
@@ -89,6 +108,8 @@ public final class XlAchievementDataStore {
         }
         ensureLoaded();
         push(player);
+        // 定义（条件是什么）与进度（现在到几）分两包：tooltip 两者齐了才显示 x/y。
+        sendProgress(player);
     }
 
     /**
@@ -106,11 +127,13 @@ public final class XlAchievementDataStore {
         if (single != null) {
             ensureLoaded();
             push(single);
+            sendProgress(single);
             return;
         }
         reload();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             push(player);
+            sendProgress(player);
         }
     }
 
@@ -118,6 +141,7 @@ public final class XlAchievementDataStore {
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             LAST_SENT_TICK.remove(player.getUUID());
+            PROGRESS_DIRTY.remove(player.getUUID());
         }
     }
 
@@ -319,5 +343,97 @@ public final class XlAchievementDataStore {
     /** 是否已成功装载过一份定义（调试命令 / 日志用）。 */
     public static boolean isLoaded() {
         return loaded;
+    }
+
+    // ============================================================== 进度同步
+
+    /**
+     * 记账侧调用：标记该玩家的成就进度需要重新下发。
+     *
+     * <p>只置一个 UUID，不做任何序列化；真正的组包在 {@link #flushDirtyProgress} 里做，
+     * 因此连杀 50 只怪也只会产生一次发包。</p>
+     */
+    public static void markProgressDirty(@Nullable ServerPlayer player) {
+        if (player != null) {
+            PROGRESS_DIRTY.add(player.getUUID());
+        }
+    }
+
+    /** 服务端节拍调用：把脏玩家的最新进度快照发出去。 */
+    public static void flushDirtyProgress(MinecraftServer server) {
+        if (PROGRESS_DIRTY.isEmpty()) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (PROGRESS_DIRTY.remove(player.getUUID())) {
+                sendProgress(player);
+            }
+        }
+    }
+
+    /**
+     * 单玩家下发进度快照（登录、{@code /reload}、脏刷新共用）。
+     *
+     * <p>值为<b>服务端现取</b>：累计进度取 {@link XlAchievementMachine#progress}，子击杀取
+     * {@link XlAchievementMachine#counter}，统计条件取 {@link XlAchievementMachine#statValue}，
+     * 到访集合取 capability —— 与发放成就读的是同一份账本，不另算。</p>
+     */
+    public static void sendProgress(ServerPlayer player) {
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        if (handler == null) {
+            return;
+        }
+        XlvbNet.sendAchievementProgress(player,
+                handler.progressSnapshot(),
+                handler.counterSnapshot(),
+                collectStatSnapshot(player),
+                List.copyOf(handler.visitedBiomeSnapshot()),
+                List.copyOf(handler.visitedDimensionSnapshot()),
+                collectCompleted(player));
+    }
+
+    /**
+     * 已达成成就 id 列表。
+     *
+     * <p>客户端 {@code ClientAdvancements} 没有公开的进度读取口（{@code progress} 是 private），
+     * 所以「已达成」这一位由服务端在快照里带过去，判定仍走
+     * {@link XlAchievementMachine#isDone}，与发成就是同一个判断。</p>
+     */
+    private static List<String> collectCompleted(ServerPlayer player) {
+        List<String> completed = new ArrayList<>();
+        for (XlAchievementDefinition definition : XlAchievementDefinitions.all()) {
+            if (XlAchievementMachine.isDone(player, definition.id())) {
+                completed.add(definition.id().toString());
+            }
+        }
+        return completed;
+    }
+
+    /**
+     * 收集定义表里出现过的所有统计键的当前值。
+     *
+     * <p>只取定义引用到的键：全量统计表（原版几百项）没必要每次都发。</p>
+     */
+    private static Map<String, Integer> collectStatSnapshot(ServerPlayer player) {
+        Set<String> keys = new LinkedHashSet<>();
+        for (XlAchievementDefinition definition : XlAchievementDefinitions.all()) {
+            XlAchievementDefinition.Conditions conditions = definition.conditions();
+            if (conditions == null) {
+                continue;
+            }
+            if (conditions.stat() != null) {
+                keys.add(conditions.stat());
+            }
+            conditions.extraStats().forEach(extra -> {
+                if (extra != null && extra.stat() != null) {
+                    keys.add(extra.stat());
+                }
+            });
+        }
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (String key : keys) {
+            out.put(key, XlAchievementMachine.statValue(player, key));
+        }
+        return out;
     }
 }

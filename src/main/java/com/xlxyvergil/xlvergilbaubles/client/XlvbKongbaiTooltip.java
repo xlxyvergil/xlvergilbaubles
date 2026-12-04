@@ -35,31 +35,33 @@ public final class XlvbKongbaiTooltip {
     public static void append(ItemStack stack, List<Component> tooltip) {
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
         builder.blank();
-        builder.gold(PREFIX + "header");
-
-        boolean marked = KongbaiZhijian.isBoundMarkerSet(stack);
-        if (!marked) {
-            // 旧版「装备后按联动规则生效」那一行只在从未佩戴过时出现。
-            builder.line(Component.translatable(PREFIX + "hint").withStyle(ChatFormatting.DARK_GRAY));
-        }
 
         List<CurioLinkData> links = XlvbClientLinks.links();
         if (!links.isEmpty()) {
+            // 只有真的配了规则才打「已配置联动：」——空表时不能留个冒号后面空着
+            builder.gold(PREFIX + "header");
             for (CurioLinkData link : links) {
                 builder.line(Component.translatable(PREFIX + "link_rule",
                         attributeName(link.source()),
                         Component.literal(CurioLinkData.formatRatio(link.ratio())),
                         attributeName(link.target())).withStyle(ChatFormatting.GRAY));
             }
-        } else if (XlvbClientLinks.isSynced()) {
-            builder.line(Component.translatable(PREFIX + "no_rules").withStyle(ChatFormatting.DARK_GRAY));
         } else {
-            builder.line(Component.translatable(PREFIX + "awaiting_sync").withStyle(ChatFormatting.DARK_GRAY));
+            // 空表是默认形态（与旧工程 tcc_links 零文件一致），照实说明当前不可佩戴
+            builder.line(Component.translatable(XlvbClientLinks.isSynced() ? PREFIX + "no_rules"
+                    : PREFIX + "awaiting_sync").withStyle(ChatFormatting.DARK_GRAY));
         }
 
+        boolean marked = KongbaiZhijian.isBoundMarkerSet(stack);
         if (marked) {
             builder.line(Component.translatable(PREFIX + "bound_marker").withStyle(ChatFormatting.DARK_GRAY));
-        }        builder.done();
+        } else {
+            // 旧版「装备后按联动规则生效」那一行只在从未佩戴过时出现。
+            builder.line(Component.translatable(PREFIX + "hint").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (!builder.isDone()) {
+            builder.done();
+        }
     }
 
     /** 属性 id → 显示名；本端没有注册该属性时退回字面 id。 */

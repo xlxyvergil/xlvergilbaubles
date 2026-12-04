@@ -9,6 +9,8 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -27,7 +29,7 @@ import java.util.Optional;
 public final class XlvbNet {
 
     /** 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "3";
+    public static final String PROTOCOL_VERSION = "4";
 
     /** 通道名（{@code xlvergilbaubles:main}）。 */
     private static final String CHANNEL_PATH = "main";
@@ -84,6 +86,12 @@ public final class XlvbNet {
         CHANNEL.registerMessage(nextMessageId++, SyncAchievementDefinitionsS2CPacket.class,
                 SyncAchievementDefinitionsS2CPacket::encode, SyncAchievementDefinitionsS2CPacket::decode,
                 SyncAchievementDefinitionsS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // 成就进度下发（本包把 PROTOCOL_VERSION 提到 4）：定义表只回答「条件是什么」，
+        // 「现在计数到几」由这一包携带，tooltip 两者合一才能显示 x/y。
+        CHANNEL.registerMessage(nextMessageId++, SyncAchievementProgressS2CPacket.class,
+                SyncAchievementProgressS2CPacket::encode, SyncAchievementProgressS2CPacket::decode,
+                SyncAchievementProgressS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
         Xlvergilbaubles.LOGGER.debug("Registered {} network packets on channel {}", nextMessageId, CHANNEL_PATH);
     }
@@ -158,6 +166,27 @@ public final class XlvbNet {
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new SyncAchievementDefinitionsS2CPacket(json, SyncAchievementDefinitionsS2CPacket.FORMAT_VERSION));
+    }
+
+    /**
+     * 把「成就进度快照」发给单个玩家（tooltip 显示 {@code 当前/目标} 的唯一数据源）。
+     *
+     * <p>空表也照样发：进度归零（{@code resetAll}、首次登录）必须让客户端把旧快照覆盖成 0，
+     * 否则 tooltip 会显示上一个世界/上一次会话的计数。</p>
+     */
+    public static void sendAchievementProgress(@Nullable ServerPlayer player,
+            @Nullable Map<String, Integer> progress,
+            @Nullable Map<String, Integer> counters,
+            @Nullable Map<String, Integer> stats,
+            @Nullable List<String> biomes,
+            @Nullable List<String> dimensions,
+            @Nullable List<String> completed) {
+        if (player == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new SyncAchievementProgressS2CPacket(SyncAchievementProgressS2CPacket.FORMAT_VERSION,
+                        progress, counters, stats, biomes, dimensions, completed));
     }
 
     /**

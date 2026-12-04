@@ -69,5 +69,6 @@ public final class SkillInput {
         XlvbClientConfig.clear();
         XlvbClientLinks.clear();
         XlvbClientAchievementView.clear();
+        XlvbClientAchievementProgress.clear();
     }
 }

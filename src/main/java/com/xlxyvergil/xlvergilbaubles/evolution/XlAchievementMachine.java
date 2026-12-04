@@ -87,6 +87,12 @@ public final class XlAchievementMachine {
             Xlvergilbaubles.LOGGER.warn("[XLVB][achievements] 找不到 advancement {}，进度停在 {}", id, safeTarget - 1);
             return false;
         }
+        // 阈值判定（旧工程 RuleAdvancementMapping 的取舍）：累计到目标才发成就，否则只记账。
+        // 少了这一步，「杀 1 只」会直接点亮「杀 200 只」——一次射击连发三条成就的根因之一。
+        if (next < safeTarget) {
+            setProgress(player, id, next);
+            return false;
+        }
         player.getAdvancements().award(advancement, STEP_CRITERION);
         setProgress(player, id, next);
         return true;
@@ -209,6 +215,8 @@ public final class XlAchievementMachine {
         handler.addVisitedDimension(player.level().dimension().location().toString());
         player.level().getBiome(player.blockPosition()).unwrapKey()
                 .ifPresent(biomeKey -> handler.addVisitedBiome(biomeKey.location().toString()));
+        // 群系/维度条件是 tooltip 里要显示「是否到访」的一项，到访后必须重新下发
+        XlAchievementDataStore.markProgressDirty(player);
     }
 
     /** 是否到访过该群系。 */
@@ -237,6 +245,8 @@ public final class XlAchievementMachine {
             return;
         }
         handler.setProgress(id.toString(), value);
+        // 唯一的进度写入点 → 唯一的置脏点：tooltip 的 x/y 与成就判定共用这份账本
+        XlAchievementDataStore.markProgressDirty(player);
     }
 
     /** 自定义计数器值。 */
@@ -251,7 +261,10 @@ public final class XlAchievementMachine {
         if (handler == null || key == null) {
             return 0;
         }
-        return handler.addCounter(key, delta);
+        int value = handler.addCounter(key, delta);
+        // 统计类触发（下矿/垂钓/交易等）走 addCounter，同样要下发给 tooltip
+        XlAchievementDataStore.markProgressDirty(player);
+        return value;
     }
 
     private static void setCounter(ServerPlayer player, String key, int value) {
@@ -260,6 +273,8 @@ public final class XlAchievementMachine {
             return;
         }
         handler.setCounter(key, value);
+        // 子击杀计数同样要下发（多类型击杀的 tooltip 显示「每种 n/target」）
+        XlAchievementDataStore.markProgressDirty(player);
     }
 
     /** 调试用：清空全部成就进度（命令/测试用，不做游戏内入口）。 */

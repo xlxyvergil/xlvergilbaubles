@@ -439,5 +439,15 @@
   "tooltip.xlvergilbaubles.kongbai_zhijian.link_rule": "%1$s × %2$s → %3$s",
   "tooltip.xlvergilbaubles.kongbai_zhijian.no_rules": "未配置联动",
   "tooltip.xlvergilbaubles.kongbai_zhijian.awaiting_sync": "联动规则尚未从服务端同步",
-  "tooltip.xlvergilbaubles.kongbai_zhijian.bound_marker": "已铭刻联动印记"
+  "tooltip.xlvergilbaubles.kongbai_zhijian.bound_marker": "已铭刻联动印记",
+
+  "tooltip.xlvergilbaubles.achievement.header": "§7达成条件：",
+  "tooltip.xlvergilbaubles.achievement.cond_progress": "§7进度",
+  "tooltip.xlvergilbaubles.achievement.cond_any_entity": "§7任意实体",
+  "tooltip.xlvergilbaubles.achievement.cond_undead": "§7不死生物",
+  "tooltip.xlvergilbaubles.achievement.cond_biome": "§7群系",
+  "tooltip.xlvergilbaubles.achievement.cond_dimension": "§7维度",
+  "tooltip.xlvergilbaubles.achievement.cond_weapon": "§7手持武器",
+  "tooltip.xlvergilbaubles.achievement.cond_unknown": "§c???",
+  "tooltip.xlvergilbaubles.achievement.awaiting_sync": "§7成就进度尚未从服务端同步"
 }

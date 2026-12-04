@@ -61,6 +61,9 @@ public final class XlvbClientAchievementView {
                     + SyncAchievementDefinitionsS2CPacket.FORMAT_VERSION + ")");
             return;
         }
+        // tooltip 需要完整的 trigger/conditions（本类只抽进化边），同一份文本喂给
+        // XlvbClientAchievements 解析成定义表；两条消费路径互不影响，失败各自兜底。
+        XlvbClientAchievements.applySynced(json, formatVersion);
         List<EvolutionEdge> parsed = parseEdges(json);
         if (parsed == null) {
             warnOnce("malformed achievement definition snapshot ignored");
@@ -85,6 +88,7 @@ public final class XlvbClientAchievementView {
         edges = List.of();
         synced = false;
         warned = false;
+        XlvbClientAchievements.clear();
     }
 
     /**

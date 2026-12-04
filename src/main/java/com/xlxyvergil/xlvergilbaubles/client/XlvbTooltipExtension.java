@@ -53,6 +53,10 @@ public final class XlvbTooltipExtension implements LibClientTooltip.TooltipExten
         } else if (stack.getItem() instanceof Eden) {
             appendEden(stack, builder);
         }
+        // 成就进度段：所有饰品都可能有「达成条件」（含变形链上的物品），
+        // 具体是否有内容由 XlvbAchievementTooltip 内部按物品→成就索引判断，
+        // tooltip 只有这一个钩子，不另开第二套。
+        XlvbAchievementTooltip.append(stack, builder.target());
     }
 
     // ============================================================== 具体条目

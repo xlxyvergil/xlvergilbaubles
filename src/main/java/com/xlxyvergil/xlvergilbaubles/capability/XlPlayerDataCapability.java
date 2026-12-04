@@ -159,6 +159,33 @@ public final class XlPlayerDataCapability {
             }
         }
 
+        // -------------------------------------------------------------- 只读快照（同步给客户端用）
+
+        /**
+         * 成就进度的只读副本（{@code advancement id → 进度}）。
+         *
+         * <p>tooltip 在客户端渲染，而本能力只在服务端可用，所以进度必须由服务端主动下发；
+         * 这里返回副本，避免同步线程直接读到正在被事件线程改写的 HashMap。</p>
+         */
+        public Map<String, Integer> progressSnapshot() {
+            return new HashMap<>(achievementProgress);
+        }
+
+        /** 自定义计数器的只读副本（{@code 计数器键 → 值}，含子击杀进度）。 */
+        public Map<String, Integer> counterSnapshot() {
+            return new HashMap<>(counters);
+        }
+
+        /** 到访群系的只读副本。 */
+        public Set<String> visitedBiomeSnapshot() {
+            return new HashSet<>(visitedBiomes);
+        }
+
+        /** 到访维度的只读副本。 */
+        public Set<String> visitedDimensionSnapshot() {
+            return new HashSet<>(visitedDimensions);
+        }
+
         // -------------------------------------------------------------- 维护
 
         /** 调试/测试用：清空进度与计数器（不动群系/维度记录，旧工程同款）。 */
