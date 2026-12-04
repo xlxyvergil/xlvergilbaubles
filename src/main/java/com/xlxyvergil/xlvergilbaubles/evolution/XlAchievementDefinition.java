@@ -122,18 +122,25 @@ public record XlAchievementDefinition(
     /**
      * 是否走「多类型击杀分别计数」分支。
      *
-     * <p>旧工程 {@code AchievementDefinitions#isMultiTypeKill()} 的定义是
-     * <b>{@code "and".equals(mode) && kills.size() > 1}</b>：只有显式写 {@code mode: "and"}
-     * 的多目标成就才逐目标计；默认（不写 mode）即使 kills 有多条也走
-     * {@link #targetCount()} 求和的一次性累计，绝不能凭 {@code kills.size() > 1} 就分派，
-     * 否则「sum = 200」会被换成「每个目标各自 200」，阈值再次被放宽。</p>
+     * <p><b>判定条件照旧工程的分派点，不是 {@code isMultiTypeKill()}：</b>
+     * 旧 {@code GunKillEventHandler.java:91} 与 {@code GunHeadshotEventHandler.java:84}
+     * 都用 {@code kills != null && kills.size() > 1} 分派；旧
+     * {@code AchievementDefinitions#isMultiTypeKill()}（要求 {@code mode == "and"}）
+     * 全工程<b>没有任何调用点</b>，是死代码。</p>
+     *
+     * <p>两者差别是实质性的：现存的 3 条多目标定义
+     * （{@code eden_star_to_tuntian_zhijian} / {@code wangshi_de_sheying_grant} /
+     * {@code wangshi_de_sheying_to_si_zhi_yi}）都不写 {@code mode}，旧逻辑按 OR
+     * 「任一子目标达标即完成」，若按 {@code isMultiTypeKill()} 会被打回
+     * {@link #targetCount()} 求和分支，把「杀掉其中任意一种 25 只」变成
+     * 「五种合共 125 只」，难度翻五倍。</p>
      */
-    public boolean isMultiTypeKill() {
+    public boolean hasMultipleKillTargets() {
         if (conditions == null) {
             return false;
         }
         List<KillCondition> kills = conditions.kills();
-        return kills != null && kills.size() > 1 && "and".equals(conditions.mode());
+        return kills != null && kills.size() > 1;
     }
 
     public boolean isEnabled() {

@@ -302,9 +302,9 @@ public final class XlAchievementHandler {
             if (!matched) {
                 continue;
             }
-            // 只有「显式 mode: and + 多目标」才逐目标计数；其余（含 kills 多条但未写 mode）
-            // 一律按 targetCount() 求和做单条累计 —— 旧工程 isMultiTypeKill() 同款判定。
-            if (def.isMultiTypeKill() && killed != null) {
+            // 分派条件与旧工程两条击杀事件处理器一致：kills 多于一条就逐目标计数，
+            // 与 mode 无关（旧 isMultiTypeKill() 全工程无调用点，是死代码）。
+            if (def.hasMultipleKillTargets() && killed != null) {
                 XlAchievementMachine.awardMultiTypeKill(player, def, killed);
             } else {
                 XlAchievementMachine.awardSteps(player, def.id(), def.targetCount(), 1);
