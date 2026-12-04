@@ -1,19 +1,272 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
+import java.util.List;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntSupplier;
+
+import javax.annotation.Nullable;
+
+import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.tcclib.util.GunTypeChecker;
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.tcclib.util.MobEffectPoolHelper;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
+import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 /**
- * {@code eden}（系列 {@code eden_3rd} 的 T1 档）—— 变体饰品骨架。
+ * 神之键「伊甸」系列（第四个系列，{@link #SERIES} = {@code eden_3rd}）的三档合一物品类。
  *
- * <p>档位差异全部来自物品 NBT 加数据包定义，本类不含业务逻辑。</p>
+ * <p>旧工程里这是三个独立的类（{@code Eden} / {@code CuiyaoZhiGe} / {@code Huangjin}），
+ * 三者逐行同构 —— 差别只有「配置段名 + 效果等级 + tooltip 文本」，
+ * 所以折叠成一个物品类、按 {@code definitionOf(stack).id().getPath()} 分派：
+ * <b>一个物品 id 对应的系列宿主 + 变体 NBT 才是档位</b>（{@code eden} / {@code cuiyao_zhi_ge} /
+ * {@code huangjin}，按 {@code key_tiers.json} 分别对应 T1 / T2 / T3）。</p>
+ *
+ * <p><b>属性 UUID 一律由变体 id 派生</b>（{@link #uuidFor}，RFC 4122 v3）：本工程不兼容旧存档，
+ * 唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。旧实现里的 {@code UUID.fromString}
+ * 字面量（旧 {@code Eden.java:32-33}）曾因非法十六进制触发运行期崩溃，本类不再出现任何字面量 UUID。</p>
+ *
+ * <p><b>行为要点</b>：虚数抗性常驻（{@code 1.0 + 成长进度}）；枪械伤害按配置比例削弱（基乘算法，
+ * 默认 -80%）；手枪限制下可用 {@link #applyAura} 给半径内玩家与女仆刷一层随机正面效果 ——
+ * 旧实现是外部 tick 分派器 + {@code ServerLevel.getEntitiesOfClass}，本类只暴露静态入口
+ * {@link #applyAura} 与节奏 {@link #auraCooldownTicks}，<b>不加任何静态监听器</b>。</p>
  */
-public class Eden extends CurioVariantItem {
-    /** 本物品承载的变体系列键，必须与数据包 JSON 的 {@code series} 完全一致。 */
+public class Eden extends XlBoundCurioItem {
+
+    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
     public static final String SERIES = "eden_3rd";
+
+    private static final String VARIANT_EDEN = "eden";
+    private static final String VARIANT_CUIYAO_ZHI_GE = "cuiyao_zhi_ge";
+    private static final String VARIANT_HUANGJIN = "huangjin";
+
+    // ------------------------------------------------------------------ 每变体一份档案
+
+    /**
+     * 一个档位的全部差异点。
+     *
+     * <p>用 {@link DoubleSupplier}/{@link IntSupplier} 而不是直接取值：配置值可以在
+     * {@code ModConfigEvent} 重载后变化，档案只持有取用入口，每次用到时现读。</p>
+     *
+     * @param auraRange            光环作用半径（格）
+     * @param cooldownSeconds      技能冷却秒数（由 S5 分派器用作节奏）
+     * @param buffDurationSeconds  正面效果持续秒数（下发时 ×20 转 tick）
+     * @param buffAmplifier        正面效果等级（0 = I 级）
+     * @param gunDamagePercent     枪械伤害倍率比例（负值 = 削弱）
+     */
+    private record Profile(String variantId,
+                           DoubleSupplier auraRange,
+                           IntSupplier cooldownSeconds,
+                           IntSupplier buffDurationSeconds,
+                           IntSupplier buffAmplifier,
+                           DoubleSupplier gunDamagePercent,
+                           ChatFormatting tooltipStyle) {
+    }
+
+    private static final Profile EDEN = new Profile(VARIANT_EDEN,
+            () -> XlvbConfig.EDEN_AURA_RANGE.get(),
+            () -> XlvbConfig.EDEN_COOLDOWN_SECONDS.get(),
+            () -> XlvbConfig.EDEN_BUFF_DURATION_SECONDS.get(),
+            () -> XlvbConfig.EDEN_BUFF_AMPLIFIER.get(),
+            () -> XlvbConfig.EDEN_GUN_DAMAGE_PERCENT.get(),
+            ChatFormatting.GOLD);
+
+    private static final Profile CUIYAO_ZHI_GE = new Profile(VARIANT_CUIYAO_ZHI_GE,
+            () -> XlvbConfig.CUIYAO_ZHI_GE_AURA_RANGE.get(),
+            () -> XlvbConfig.CUIYAO_ZHI_GE_COOLDOWN_SECONDS.get(),
+            () -> XlvbConfig.CUIYAO_ZHI_GE_BUFF_DURATION_SECONDS.get(),
+            () -> XlvbConfig.CUIYAO_ZHI_GE_BUFF_AMPLIFIER.get(),
+            () -> XlvbConfig.CUIYAO_ZHI_GE_GUN_DAMAGE_PERCENT.get(),
+            ChatFormatting.WHITE);
+
+    private static final Profile HUANGJIN = new Profile(VARIANT_HUANGJIN,
+            () -> XlvbConfig.HUANGJIN_AURA_RANGE.get(),
+            () -> XlvbConfig.HUANGJIN_COOLDOWN_SECONDS.get(),
+            () -> XlvbConfig.HUANGJIN_BUFF_DURATION_SECONDS.get(),
+            () -> XlvbConfig.HUANGJIN_BUFF_AMPLIFIER.get(),
+            () -> XlvbConfig.HUANGJIN_GUN_DAMAGE_PERCENT.get(),
+            ChatFormatting.RED);
+
+    private static final List<Profile> PROFILES = List.of(EDEN, CUIYAO_ZHI_GE, HUANGJIN);
 
     public Eden(Properties properties) {
         super(properties);
     }
 
-    // TODO(S4): 按 tier 分档的业务——覆写 declareVariantModifiers / applySideEffects / appendVariantTooltip。
+    /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
+    @Nullable
+    private static Profile profileOf(ItemStack stack) {
+        VariantDefinition definition = definitionOf(stack);
+        if (definition == null) {
+            return null;
+        }
+        String path = definition.id().getPath();
+        for (Profile profile : PROFILES) {
+            if (profile.variantId().equals(path)) {
+                return profile;
+            }
+        }
+        return null;
+    }
+
+    // ================================================================== 属性（声明通道）
+
+    /**
+     * 声明虚数抗性与枪械伤害。真正写入由父类 {@code applyDeclaredEffects} 统一完成。
+     *
+     * <p>两条属性都是「无条件生效」（旧 {@code Eden.java:59-73} 同样不看武器类型），
+     * 所以没有条件性属性需要补 0.0 兜底；但 <b>负值 0 也要照常声明</b> —— 父类只增改、
+     * 从不删除本次未声明的 UUID，一旦某档把值配成 0.0 而未声明，上一档的修饰符就会残留。</p>
+     */
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
+        Profile profile = profileOf(stack);
+        if (profile == null || entity == null) {
+            return;
+        }
+        CompoundTag tag = ItemNbtHelper.getTag(stack);
+        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
+        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
+                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
+                nameOf(profile, "imaginary_resistance"),
+                AttributeModifier.Operation.ADDITION);
+
+        // 枪械伤害：配置里存的是比例（-0.8 = 降低 80%），基乘算法直接用比例，不再 ×100
+        AttributeHelper.applyModifier(entity, AttributeHelper.BULLET_GUNDAMAGE,
+                profile.gunDamagePercent().getAsDouble(),
+                uuidFor(profile.variantId(), AttributeHelper.BULLET_GUNDAMAGE),
+                nameOf(profile, "gun_damage"),
+                AttributeModifier.Operation.MULTIPLY_BASE);
+    }
+
+    /** 卸载：三个变体的两条属性 UUID 全摘（多摘不存在的 UUID 是空操作）。 */
+    @Override
+    protected void removeVariantModifiers(LivingEntity entity) {
+        for (Profile profile : PROFILES) {
+            AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(),
+                    uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()));
+            AttributeHelper.removeModifier(entity, AttributeHelper.BULLET_GUNDAMAGE,
+                    uuidFor(profile.variantId(), AttributeHelper.BULLET_GUNDAMAGE));
+        }
+    }
+
+    /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
+    private static String nameOf(Profile profile, String suffix) {
+        return "xlvergilbaubles." + profile.variantId() + "." + suffix;
+    }
+
+    // ================================================================== 光环（S5 分派用）
+
+    /**
+     * 给半径内的玩家与女仆施加<b>同一个</b>随机正面效果，返回实际受益者数量（0 = 没触发/没佩戴）。
+     *
+     * <p>旧的静态监听器已折叠成这个纯静态入口，由 S5 的饰品节奏分派器在服务端按
+     * {@link #auraCooldownTicks} 的间隔调用。判定顺序与旧 {@code Eden.applyAura}（96-116 行）逐条一致：</p>
+     * <ol>
+     *   <li>佩戴者身上戴着本系列某一档；</li>
+     *   <li>佩戴者主手是手枪（{@code matchesRestriction} 的静态复刻）；</li>
+     *   <li>取一个随机正面效果（一次取、全程共用，旧实现同口径）；</li>
+     *   <li>{@code getBoundingBox().inflate(range)} 取候选，再按 {@code distanceToSqr > range²} 二次筛除。</li>
+     * </ol>
+     */
+    public static int applyAura(ServerLevel level, LivingEntity wearer) {
+        if (level == null || wearer == null) {
+            return 0;
+        }
+        if (!GunTypeChecker.isHoldingConfiguredGunTypes(wearer, List.of("pistol"))) {
+            return 0;
+        }
+        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer, s -> s.getItem() instanceof Eden);
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        Profile profile = profileOf(stack);
+        if (profile == null) {
+            return 0;
+        }
+        MobEffect effect = MobEffectPoolHelper.randomBeneficial(wearer.getRandom());
+        if (effect == null) {
+            return 0;
+        }
+        double range = profile.auraRange().getAsDouble();
+        int durationTicks = profile.buffDurationSeconds().getAsInt() * 20;
+        int amplifier = profile.buffAmplifier().getAsInt();
+        AABB box = wearer.getBoundingBox().inflate(range);
+        List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, box,
+                e -> e.isAlive() && MaidCompat.isPlayerOrMaid(e));
+        int applied = 0;
+        for (LivingEntity target : candidates) {
+            if (wearer.distanceToSqr(target) > range * range) {
+                continue;
+            }
+            MobEffectPoolHelper.applyEffect(target, effect, durationTicks, amplifier, wearer);
+            applied++;
+        }
+        return applied;
+    }
+
+    /** 光环节奏（tick）：给 S5 分派器用；无效变体返回 0（= 不分派）。 */
+    public static int auraCooldownTicks(ItemStack stack) {
+        Profile profile = profileOf(stack);
+        return profile == null ? 0 : Math.max(1, profile.cooldownSeconds().getAsInt() * 20);
+    }
+
+    @Override
+    public List<String> getWeaponTypeRestriction() {
+        return List.of("pistol");
+    }
+
+    // ================================================================== tooltip
+
+    /**
+     * tooltip：空行 → 虚数抗性 → 枪械伤害（负值走「减少」键）→ 光环说明 → 冷却 → 绑定提示。
+     *
+     * <p>旧实现的三行 {@code item.tcc.golden.curio_effect.line1..3} 折叠成一行
+     * {@code tooltip.xlvergilbaubles.<变体>.aura}（参数：半径、等级、间隔），
+     * 各档共用同一句文案、只有数值随配置变。</p>
+     */
+    @Override
+    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+                                        TooltipFlag flag, VariantDefinition definition) {
+        Profile profile = profileOf(stack);
+        if (profile != null) {
+            CompoundTag tag = ItemNbtHelper.getTag(stack);
+            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            ChatFormatting style = profile.tooltipStyle();
+            String prefix = "tooltip.xlvergilbaubles." + profile.variantId();
+
+            TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
+            builder.blank();
+            builder.modifier(resistance, "%.0f",
+                    XlAttributes.imaginaryDamageResistance().getDescriptionId(), style);
+            // 比例直接交给 modifierPercent（内部 ×100），配置里不再乘 100
+            builder.modifierPercent(profile.gunDamagePercent().getAsDouble(), "%.0f%%",
+                    AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId(), style);
+            builder.line(Component.translatable(prefix + ".aura",
+                    profile.auraRange().getAsDouble(),
+                    profile.buffAmplifier().getAsInt() + 1).withStyle(style));
+            builder.line(Component.translatable(prefix + ".cooldown",
+                    profile.cooldownSeconds().getAsInt()).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
+        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+    }
 }

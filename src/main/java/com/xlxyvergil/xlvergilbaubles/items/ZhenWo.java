@@ -66,11 +66,30 @@ public class ZhenWo extends XlBoundCurioItem {
     /** 本类唯一变体 id。 */
     public static final String VARIANT_ID = "zhen_wo";
 
-    // ------------------------------------------------------------------ 旧常量（逐字照抄）
+    // ------------------------------------------------------------------ 修饰符 UUID（派生，禁止字面量）
 
-    private static final UUID IMAGINARY_RESISTANCE_UUID = UUID.fromString("2df6423f-42bc-4629-8624-ebb8cf4ff4c8");
-    private static final UUID ALL_ATTRIBUTES_UUID = UUID.fromString("8f851e69-0217-4e14-af7f-ee655b4a1cc7");
-    private static final UUID KNOCKBACK_RESISTANCE_UUID = UUID.fromString("9b7d1c2e-3f4a-5b6c-7d8e-9f0a1b2c3d4e");
+    /**
+     * 三条修饰符的 UUID 全部由 {@code (变体, 属性)} 派生。
+     *
+     * <p>旧工程在这里用 {@code UUID.fromString} 写死字面量，其中
+     * {@code 9b7d1c2e-3f4a-5b6c-7d8e-9f0a1b2c3d4e} 虽是合法格式，但属魔数；
+     * 同批迁移里 {@code Su.JUEZHE}、{@code Kosma} 档 3 的字面量干脆是非法长度，运行期必炸。
+     * 统一改为派生后，这类问题从结构上消失。</p>
+     *
+     * <p>做成方法而不是 {@code static final} 常量：类加载发生在物品注册阶段，
+     * 此时不宜依赖属性注册表的键查询结果。</p>
+     */
+    private static UUID imaginaryResistanceUuid() {
+        return uuidFor(VARIANT_ID, XlAttributes.imaginaryDamageResistance());
+    }
+
+    private static UUID allAttributesUuid() {
+        return uuidFor(VARIANT_ID + ".all_attributes", Attributes.MAX_HEALTH);
+    }
+
+    private static UUID knockbackResistanceUuid() {
+        return uuidFor(VARIANT_ID, Attributes.KNOCKBACK_RESISTANCE);
+    }
 
     /**
      * 结界剩余 tick；{@code > 0} 表示结界正在展开，也是「技能键能否开启」的唯一判据。
@@ -106,13 +125,13 @@ public class ZhenWo extends XlBoundCurioItem {
             return;
         }
         AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(),
-                XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get(), IMAGINARY_RESISTANCE_UUID,
+                XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get(), imaginaryResistanceUuid(),
                 "xlvergilbaubles.zhen_wo.imaginary_resistance", AttributeModifier.Operation.ADDITION);
-        AttributeHelper.applyAllAttributesModifier(entity, ALL_ATTRIBUTES_UUID,
+        AttributeHelper.applyAllAttributesModifier(entity, allAttributesUuid(),
                 "xlvergilbaubles.zhen_wo.all_attributes", XlvbConfig.ZHEN_WO_ALL_ATTRIBUTES_PERCENT.get(),
                 AttributeModifier.Operation.MULTIPLY_BASE);
         AttributeHelper.applyModifier(entity, Attributes.KNOCKBACK_RESISTANCE, 1.0D,
-                KNOCKBACK_RESISTANCE_UUID, "xlvergilbaubles.zhen_wo.knockback_resistance",
+                knockbackResistanceUuid(), "xlvergilbaubles.zhen_wo.knockback_resistance",
                 AttributeModifier.Operation.ADDITION);
     }
 
@@ -128,9 +147,9 @@ public class ZhenWo extends XlBoundCurioItem {
         if (entity == null) {
             return;
         }
-        AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(), IMAGINARY_RESISTANCE_UUID);
-        AttributeHelper.removeModifier(entity, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE_UUID);
-        AttributeHelper.applyAllAttributesModifier(entity, ALL_ATTRIBUTES_UUID,
+        AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(), imaginaryResistanceUuid());
+        AttributeHelper.removeModifier(entity, Attributes.KNOCKBACK_RESISTANCE, knockbackResistanceUuid());
+        AttributeHelper.applyAllAttributesModifier(entity, allAttributesUuid(),
                 "xlvergilbaubles.zhen_wo.all_attributes", 0.0D, AttributeModifier.Operation.MULTIPLY_BASE);
         ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
     }

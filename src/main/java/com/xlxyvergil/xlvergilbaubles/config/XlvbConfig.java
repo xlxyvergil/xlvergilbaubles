@@ -246,6 +246,88 @@ public final class XlvbConfig {
     /** T3「旭光」：暴击伤害加成；为 0 时不声明暴击属性。 */
     public static final ForgeConfigSpec.DoubleValue XUGUANG_CRIT_DAMAGE_PERCENT;
 
+    // ---------------------------------------------------------- eden_3rd 系列（T1 eden / T2 cuiyao_zhi_ge / T3 huangjin）
+
+    /** T1「伊甸」：光环作用半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue EDEN_AURA_RANGE;
+    /** T1「伊甸」：技能冷却秒数（按键发动后进入冷却）。 */
+    public static final ForgeConfigSpec.IntValue EDEN_COOLDOWN_SECONDS;
+    /** T1「伊甸」：正面效果持续秒数。 */
+    public static final ForgeConfigSpec.IntValue EDEN_BUFF_DURATION_SECONDS;
+    /** T1「伊甸」：正面效果等级（0 = I 级）。 */
+    public static final ForgeConfigSpec.IntValue EDEN_BUFF_AMPLIFIER;
+    /** T1「伊甸」：枪械伤害倍率比例（负值 = 削弱）。 */
+    public static final ForgeConfigSpec.DoubleValue EDEN_GUN_DAMAGE_PERCENT;
+
+    /** T2「璀耀之歌」：光环作用半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue CUIYAO_ZHI_GE_AURA_RANGE;
+    /** T2「璀耀之歌」：技能冷却秒数。 */
+    public static final ForgeConfigSpec.IntValue CUIYAO_ZHI_GE_COOLDOWN_SECONDS;
+    /** T2「璀耀之歌」：正面效果持续秒数。 */
+    public static final ForgeConfigSpec.IntValue CUIYAO_ZHI_GE_BUFF_DURATION_SECONDS;
+    /** T2「璀耀之歌」：正面效果等级（0 = I 级）。 */
+    public static final ForgeConfigSpec.IntValue CUIYAO_ZHI_GE_BUFF_AMPLIFIER;
+    /** T2「璀耀之歌」：枪械伤害倍率比例（负值 = 削弱）。 */
+    public static final ForgeConfigSpec.DoubleValue CUIYAO_ZHI_GE_GUN_DAMAGE_PERCENT;
+
+    /** T3「黄金」：光环作用半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue HUANGJIN_AURA_RANGE;
+    /** T3「黄金」：技能冷却秒数。 */
+    public static final ForgeConfigSpec.IntValue HUANGJIN_COOLDOWN_SECONDS;
+    /** T3「黄金」：正面效果持续秒数。 */
+    public static final ForgeConfigSpec.IntValue HUANGJIN_BUFF_DURATION_SECONDS;
+    /** T3「黄金」：正面效果等级（0 = I 级）。 */
+    public static final ForgeConfigSpec.IntValue HUANGJIN_BUFF_AMPLIFIER;
+    /** T3「黄金」：枪械伤害倍率比例（负值 = 削弱）。 */
+    public static final ForgeConfigSpec.DoubleValue HUANGJIN_GUN_DAMAGE_PERCENT;
+
+    // ---------------------------------------------------------- hua_3rd 系列（T1 hua / T2 duchen_zhi_yu / T3 fusheng）
+
+    /** T1「华」：手持近战武器时的护甲/韧性加成比例。 */
+    public static final ForgeConfigSpec.DoubleValue HUA_ARMOR_PERCENT;
+    /** T2「渡尘之羽」：手持近战武器时的护甲/韧性加成比例。 */
+    public static final ForgeConfigSpec.DoubleValue DUCHEN_ZHI_YU_ARMOR_PERCENT;
+    // T3「浮生」无独立配置键：护甲/韧性加成比例由佩戴者的实击虚数抗性推导（旧实现同口径）。
+
+    // ---------------------------------------------------------- mebius_3rd 系列（T1 mebius / T2 shijie_zhi_she / T3 wuxian）
+
+    /** T1「梅比乌斯」：每击杀一种实体类型的全属性乘算加成比例。 */
+    public static final ForgeConfigSpec.DoubleValue MEBIUS_PER_TYPE_BONUS;
+    /** T1「梅比乌斯」：实体类型记录上限（NBT 键数量上限）。 */
+    public static final ForgeConfigSpec.IntValue MEBIUS_KILL_TYPE_RECORD_LIMIT;
+    /** T2「噬界之蛇」：每击杀一种实体类型的全属性乘算加成比例。 */
+    public static final ForgeConfigSpec.DoubleValue SHIJIE_ZHI_SHE_PER_TYPE_BONUS;
+    /** T2「噬界之蛇」：实体类型记录上限。 */
+    public static final ForgeConfigSpec.IntValue SHIJIE_ZHI_SHE_KILL_TYPE_RECORD_LIMIT;
+    /** T3「无限」：每击杀一种实体类型的全属性乘算加成比例。 */
+    public static final ForgeConfigSpec.DoubleValue WUXIAN_PER_TYPE_BONUS;
+    /** T3「无限」：实体类型记录上限。 */
+    public static final ForgeConfigSpec.IntValue WUXIAN_KILL_TYPE_RECORD_LIMIT;
+
+    // ---------------------------------------------------------- pado_3rd 系列（T1 pado_philipis / T2 lueji_zhi_shou / T3 kongmeng）
+
+    /** T1「帕朵菲利斯」：钓到下界之星/龙蛋的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue PADO_PHILIPIS_SPECIAL_FISH_CHANCE;
+    /** T2「掠集之兽」：钓到下界之星/龙蛋的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue LUEJI_ZHI_SHOU_SPECIAL_FISH_CHANCE;
+    /** T3「空梦」：钓到下界之星/龙蛋的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue KONGMENG_SPECIAL_FISH_CHANCE;
+
+    // ---------------------------------------------------------- vill_v_3rd 系列（T1 vill_v / T2 yuxi_zhixia / T3 luoxuan）
+
+    /** T1「维尔薇」：黄心吸收量（1 点 = 1 颗黄心的血量）。 */
+    public static final ForgeConfigSpec.IntValue VILL_V_ABSORPTION_AMOUNT;
+    /** T1「维尔薇」：黄心补满间隔（秒）。 */
+    public static final ForgeConfigSpec.IntValue VILL_V_ABSORPTION_INTERVAL_SECONDS;
+    /** T2「愚戏之匣」：黄心吸收量。 */
+    public static final ForgeConfigSpec.IntValue YUXI_ZHIXIA_ABSORPTION_AMOUNT;
+    /** T2「愚戏之匣」：黄心补满间隔（秒）。 */
+    public static final ForgeConfigSpec.IntValue YUXI_ZHIXIA_ABSORPTION_INTERVAL_SECONDS;
+    /** T3「螺旋」：黄心吸收量。 */
+    public static final ForgeConfigSpec.IntValue LUOXUAN_ABSORPTION_AMOUNT;
+    /** T3「螺旋」：黄心补满间隔（秒）。 */
+    public static final ForgeConfigSpec.IntValue LUOXUAN_ABSORPTION_INTERVAL_SECONDS;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -599,6 +681,168 @@ public final class XlvbConfig {
         XUGUANG_CRIT_DAMAGE_PERCENT = builder
                 .comment("暴击伤害加成百分数 (默认: 0.3；0 = 不声明该属性)")
                 .defineInRange("critDamagePercent", 0.3D, -10.0D, 100.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ eden_3rd 系列
+
+        builder.comment("T1「伊甸」（eden）—— 手枪限制；周期光环给附近玩家与女仆随机正面效果")
+                .push("eden");
+        EDEN_AURA_RANGE = builder
+                .comment("光环作用半径（格，默认: 36）")
+                .defineInRange("auraRange", 36.0D, 1.0D, 512.0D);
+        EDEN_COOLDOWN_SECONDS = builder
+                .comment("技能冷却秒数（默认: 15）")
+                .defineInRange("cooldownSeconds", 15, 1, 3600);
+        EDEN_BUFF_DURATION_SECONDS = builder
+                .comment("正面效果持续秒数（默认: 30）")
+                .defineInRange("buffDurationSeconds", 30, 1, 3600);
+        EDEN_BUFF_AMPLIFIER = builder
+                .comment("正面效果等级，0 = I 级（默认: 0）")
+                .defineInRange("buffAmplifier", 0, 0, 255);
+        EDEN_GUN_DAMAGE_PERCENT = builder
+                .comment("枪械伤害倍率比例，基乘算法，负值为削弱（默认: -0.8 = 降低 80%）")
+                .defineInRange("gunDamagePercent", -0.8D, -1.0D, 0.0D);
+        builder.pop();
+
+        builder.comment("T2「璀耀之歌」（cuiyao_zhi_ge）—— 同系列枪械限制与光环，效果等级更高")
+                .push("cuiyao_zhi_ge");
+        CUIYAO_ZHI_GE_AURA_RANGE = builder
+                .comment("光环作用半径（格，默认: 36）")
+                .defineInRange("auraRange", 36.0D, 1.0D, 512.0D);
+        CUIYAO_ZHI_GE_COOLDOWN_SECONDS = builder
+                .comment("技能冷却秒数（默认: 15）")
+                .defineInRange("cooldownSeconds", 15, 1, 3600);
+        CUIYAO_ZHI_GE_BUFF_DURATION_SECONDS = builder
+                .comment("正面效果持续秒数（默认: 30）")
+                .defineInRange("buffDurationSeconds", 30, 1, 3600);
+        CUIYAO_ZHI_GE_BUFF_AMPLIFIER = builder
+                .comment("正面效果等级，0 = I 级（默认: 1 = II 级）")
+                .defineInRange("buffAmplifier", 1, 0, 255);
+        CUIYAO_ZHI_GE_GUN_DAMAGE_PERCENT = builder
+                .comment("枪械伤害倍率比例，基乘算法，负值为削弱（默认: -0.8 = 降低 80%）")
+                .defineInRange("gunDamagePercent", -0.8D, -1.0D, 0.0D);
+        builder.pop();
+
+        builder.comment("T3「黄金」（huangjin）—— 同系列枪械限制与光环，效果等级最高")
+                .push("huangjin");
+        HUANGJIN_AURA_RANGE = builder
+                .comment("光环作用半径（格，默认: 36）")
+                .defineInRange("auraRange", 36.0D, 1.0D, 512.0D);
+        HUANGJIN_COOLDOWN_SECONDS = builder
+                .comment("技能冷却秒数（默认: 15）")
+                .defineInRange("cooldownSeconds", 15, 1, 3600);
+        HUANGJIN_BUFF_DURATION_SECONDS = builder
+                .comment("正面效果持续秒数（默认: 30）")
+                .defineInRange("buffDurationSeconds", 30, 1, 3600);
+        HUANGJIN_BUFF_AMPLIFIER = builder
+                .comment("正面效果等级，0 = I 级（默认: 2 = III 级）")
+                .defineInRange("buffAmplifier", 2, 0, 255);
+        HUANGJIN_GUN_DAMAGE_PERCENT = builder
+                .comment("枪械伤害倍率比例，基乘算法，负值为削弱（默认: -0.8 = 降低 80%）")
+                .defineInRange("gunDamagePercent", -0.8D, -1.0D, 0.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ hua_3rd 系列
+
+        builder.comment("T1「华」（hua）—— 近战限制；手持近战武器时按比例提升护甲与护甲韧性")
+                .push("hua");
+        HUA_ARMOR_PERCENT = builder
+                .comment("护甲/韧性加成比例，总乘算法（默认: 0.20 = 提升 20%）")
+                .defineInRange("armorPercent", 0.20D, -10.0D, 100.0D);
+        builder.pop();
+
+        builder.comment("T2「渡尘之羽」（duchen_zhi_yu）—— 近战限制；护甲/韧性加成比例高于 T1")
+                .push("duchen_zhi_yu");
+        DUCHEN_ZHI_YU_ARMOR_PERCENT = builder
+                .comment("护甲/韧性加成比例，总乘算法（默认: 0.50 = 提升 50%）")
+                .defineInRange("armorPercent", 0.50D, -10.0D, 100.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ mebius_3rd 系列
+
+        builder.comment("T1「梅比乌斯」（mebius）—— 狙击限制；按击杀过的实体类型数量累加全属性")
+                .push("mebius");
+        MEBIUS_PER_TYPE_BONUS = builder
+                .comment("每击杀一种实体类型的全属性乘算加成比例（默认: 0.001 = 0.1%）")
+                .defineInRange("perTypeBonus", 0.001D, 0.0D, 100.0D);
+        MEBIUS_KILL_TYPE_RECORD_LIMIT = builder
+                .comment("可记录的实体类型上限（默认: 100）")
+                .defineInRange("killTypeRecordLimit", 100, 1, 10000);
+        builder.pop();
+
+        builder.comment("T2「噬界之蛇」（shijie_zhi_she）—— 狙击限制；单类型加成高于 T1")
+                .push("shijie_zhi_she");
+        SHIJIE_ZHI_SHE_PER_TYPE_BONUS = builder
+                .comment("每击杀一种实体类型的全属性乘算加成比例（默认: 0.005 = 0.5%）")
+                .defineInRange("perTypeBonus", 0.005D, 0.0D, 100.0D);
+        SHIJIE_ZHI_SHE_KILL_TYPE_RECORD_LIMIT = builder
+                .comment("可记录的实体类型上限（默认: 100）")
+                .defineInRange("killTypeRecordLimit", 100, 1, 10000);
+        builder.pop();
+
+        builder.comment("T3「无限」（wuxian）—— 狙击限制；单类型加成最高")
+                .push("wuxian");
+        WUXIAN_PER_TYPE_BONUS = builder
+                .comment("每击杀一种实体类型的全属性乘算加成比例（默认: 0.01 = 1%）")
+                .defineInRange("perTypeBonus", 0.01D, 0.0D, 100.0D);
+        WUXIAN_KILL_TYPE_RECORD_LIMIT = builder
+                .comment("可记录的实体类型上限（默认: 100）")
+                .defineInRange("killTypeRecordLimit", 100, 1, 10000);
+        builder.pop();
+
+        // ------------------------------------------------------ pado_3rd 系列
+
+        builder.comment("T1「帕朵菲利斯」（pado_philipis）—— 霰弹枪限制；钓鱼出特殊鱼获、抗性触发掉落翻倍")
+                .push("pado_philipis");
+        PADO_PHILIPIS_SPECIAL_FISH_CHANCE = builder
+                .comment("钓到下界之星/龙蛋的概率（比例，默认: 0.0001 = 0.01%）")
+                .defineInRange("specialFishChance", 0.0001D, 0.0D, 1.0D);
+        builder.pop();
+
+        builder.comment("T2「掠集之兽」（lueji_zhi_shou）—— 霰弹枪限制；同系列鱼获与掉落翻倍")
+                .push("lueji_zhi_shou");
+        LUEJI_ZHI_SHOU_SPECIAL_FISH_CHANCE = builder
+                .comment("钓到下界之星/龙蛋的概率（比例，默认: 0.0001 = 0.01%）")
+                .defineInRange("specialFishChance", 0.0001D, 0.0D, 1.0D);
+        builder.pop();
+
+        builder.comment("T3「空梦」（kongmeng）—— 霰弹枪限制；同系列鱼获与掉落翻倍")
+                .push("kongmeng");
+        KONGMENG_SPECIAL_FISH_CHANCE = builder
+                .comment("钓到下界之星/龙蛋的概率（比例，默认: 0.0001 = 0.01%）")
+                .defineInRange("specialFishChance", 0.0001D, 0.0D, 1.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ vill_v_3rd 系列
+
+        builder.comment("T1「维尔薇」（vill_v）—— 重武器限制；周期性补满黄心")
+                .push("vill_v");
+        VILL_V_ABSORPTION_AMOUNT = builder
+                .comment("黄心吸收量（1 点 = 1 颗黄心的血量，默认: 100）")
+                .defineInRange("absorptionAmount", 100, 1, 100000);
+        VILL_V_ABSORPTION_INTERVAL_SECONDS = builder
+                .comment("黄心补满间隔秒数（默认: 15）")
+                .defineInRange("absorptionIntervalSeconds", 15, 1, 3600);
+        builder.pop();
+
+        builder.comment("T2「愚戏之匣」（yuxi_zhixia）—— 重武器限制；黄心上限更高")
+                .push("yuxi_zhixia");
+        YUXI_ZHIXIA_ABSORPTION_AMOUNT = builder
+                .comment("黄心吸收量（1 点 = 1 颗黄心的血量，默认: 200）")
+                .defineInRange("absorptionAmount", 200, 1, 100000);
+        YUXI_ZHIXIA_ABSORPTION_INTERVAL_SECONDS = builder
+                .comment("黄心补满间隔秒数（默认: 15）")
+                .defineInRange("absorptionIntervalSeconds", 15, 1, 3600);
+        builder.pop();
+
+        builder.comment("T3「螺旋」（luoxuan）—— 重武器限制；黄心上限最高、补满最快")
+                .push("luoxuan");
+        LUOXUAN_ABSORPTION_AMOUNT = builder
+                .comment("黄心吸收量（1 点 = 1 颗黄心的血量，默认: 400）")
+                .defineInRange("absorptionAmount", 400, 1, 100000);
+        LUOXUAN_ABSORPTION_INTERVAL_SECONDS = builder
+                .comment("黄心补满间隔秒数（默认: 5）")
+                .defineInRange("absorptionIntervalSeconds", 5, 1, 3600);
         builder.pop();
 
         SPEC = builder.build();
