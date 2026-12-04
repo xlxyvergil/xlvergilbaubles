@@ -30,10 +30,6 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
  */
 public final class XlAchievementHandler {
 
-    /** 原版「村庄英雄」成就 id：作为 {@code raid_victory} 的原生信号源（见 {@link #handleRaidVictory}）。 */
-    public static final ResourceLocation HERO_OF_THE_VILLAGE = new ResourceLocation("minecraft",
-            "adventure/hero_of_the_village");
-
     /** 终章「真我」的成就 id：任何成就达成后都试一次，前置全完成才真正授予（旧 {@code AchievementEventListener} 同款兜底）。 */
     public static final ResourceLocation ZHEN_WO_ACHIEVEMENT = Xlvergilbaubles.id("zhen_wo");
 
@@ -46,7 +42,7 @@ public final class XlAchievementHandler {
     // ------------------------------------------------------------------ 成就达成
 
     /**
-     * 玩家达成某个 advancement 后的结算：发放奖励 + 联动自动成就 + （村庄英雄）袭击胜利。
+     * 玩家达成某个 advancement 后的结算：发放奖励 + 联动自动成就。
      *
      * <p><b>这里不做进化</b>：旧工程 {@code AchievementRewards.execute} 的 {@code evolve} 分支是
      * 注释 + {@code return false}，成就不负责改物品；真正的进化是玩家把<b>已绑定的源饰品</b>和
@@ -75,9 +71,6 @@ public final class XlAchievementHandler {
         }
         // 3) 终章兜底：12 个系列的终局成就全部完成时授予「真我」
         XlEvolutionExecutor.awardAutoAchievements(player, List.of(ZHEN_WO_ACHIEVEMENT));
-        if (HERO_OF_THE_VILLAGE.equals(advancementId)) {
-            handleRaidVictory(player);
-        }
     }
 
     // ------------------------------------------------------------------ 击杀类
@@ -175,8 +168,13 @@ public final class XlAchievementHandler {
         }
     }
 
-    /** 袭击胜利：每次 +1 步（旧工程 Mixin 口径：参与玩家各记一次）。 */
-    private static void handleRaidVictory(ServerPlayer player) {
+    /**
+     * 袭击胜利：每次 +1 步（旧工程 Mixin 口径：参与玩家各记一次）。
+     *
+     * <p><b>唯一调用方是 {@code mixin/RaidMixin}</b>：原版「村庄英雄」成就每位玩家只能拿一次，
+     * 不能当作多次袭击的信号源；mixin 在每次 {@code Raid} 胜利时直接调本方法。</p>
+     */
+    public static void handleRaidVictory(ServerPlayer player) {
         if (player == null || player.isSpectator()) {
             return;
         }

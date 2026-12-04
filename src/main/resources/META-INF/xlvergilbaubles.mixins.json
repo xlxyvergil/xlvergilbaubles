@@ -6,7 +6,8 @@
   "refmap": "xlvergilbaubles.refmap.json",
   "mixins": [
     "FluidWalkMixin",
-    "ImaginaryDeathDropMixin"
+    "ImaginaryDeathDropMixin",
+    "RaidMixin"
   ],
   "client": [],
   "injectors": {
