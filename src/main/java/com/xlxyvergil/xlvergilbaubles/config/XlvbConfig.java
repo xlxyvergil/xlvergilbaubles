@@ -1138,6 +1138,36 @@ public final class XlvbConfig {
                 .defineInRange("specialFishChance", 0.0001D, 0.0D, 1.0D);
         builder.pop();
 
+        // ------------------------------------------------------ pado_door_easter_egg（帕朵系列门形彩蛋）
+
+        builder.comment("帕朵菲利斯系列彩蛋：门/活板门/栅栏门开关时惊吓佩戴者 (帕朵菲利斯 / 掠集之兽 / 空梦)")
+                .push("pado_door_easter_egg");
+        PADO_DOOR_EASTER_EGG_ENABLED = builder
+                .comment("是否启用该彩蛋 (默认: true)")
+                .define("enabled", true);
+        PADO_DOOR_EASTER_EGG_CHANCE = builder
+                .comment("每次开关对附近每名佩戴者独立判定致死的概率 (默认: 0.1 = 10%)")
+                .defineInRange("chance", 0.1D, 0.0D, 1.0D);
+        PADO_DOOR_EASTER_EGG_RADIUS = builder
+                .comment("判定半径（格，以门方块位置为中心） (默认: 10.0)")
+                .defineInRange("radius", 10.0D, 0.0D, 128.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ kikaku_ichijin（掎角一阵，宿主类尚未迁入）
+
+        builder.comment("掎角一阵饰品配置")
+                .push("kikaku_ichijin");
+        KIKAKU_ICHIJIN_HEALTH_MULTIPLIER = builder
+                .comment("伤害倍率，基于祭品总血量的比例 (默认: 0.2 = 20%，范围: 0.2-1.0)")
+                .defineInRange("healthMultiplier", 0.2D, 0.2D, 1.0D);
+        KIKAKU_ICHIJIN_DESTROY_UNBREAKABLE_BLOCKS = builder
+                .comment("是否破坏不可破坏方块（如基岩） (默认: false)")
+                .define("destroyUnbreakableBlocks", false);
+        KIKAKU_ICHIJIN_DESTROY_NORMAL_BLOCKS = builder
+                .comment("是否破坏普通方块 (默认: false)")
+                .define("destroyNormalBlocks", false);
+        builder.pop();
+
         // ------------------------------------------------------ vill_v_3rd 系列
 
         builder.comment("T1「维尔薇」（vill_v）—— 重武器限制；周期性补满黄心")
