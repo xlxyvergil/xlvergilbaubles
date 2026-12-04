@@ -27,3 +27,7 @@ src/debug/
 # logs & misc
 *.log
 logs/
+
+# 无头自测与压力测试用的隔离 run 目录（由 -Pxlvb_selftest / -Pxlvb_achtest 生成）
+run-selftest/
+run-achtest/

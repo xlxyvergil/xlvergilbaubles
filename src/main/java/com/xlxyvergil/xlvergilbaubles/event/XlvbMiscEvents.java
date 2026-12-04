@@ -14,6 +14,7 @@ import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.capability.XlPlayerDataCapability;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
+import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementMachine;
 import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
 import com.xlxyvergil.xlvergilbaubles.items.Mebius;
 import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
@@ -131,6 +132,10 @@ public final class XlvbMiscEvents {
             }
             if (event.isWasDeath()) {
                 XlAdaptationCapability.clear(replacement);
+                // 佩戴时长按「一条命」计量（旧 CurioPlaytimeTracker 的死亡清零），换维度不清零。
+                XlAchievementMachine.resetWornTimeOnDeath(replacement instanceof ServerPlayer serverPlayer
+                        ? serverPlayer
+                        : null);
             } else {
                 XlAdaptationCapability.Handler fromAdapt = XlAdaptationCapability.get(original);
                 XlAdaptationCapability.Handler toAdapt = XlAdaptationCapability.get(replacement);

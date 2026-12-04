@@ -56,7 +56,14 @@ minecraft {
             }
         }
         server {
-            workingDirectory project.file('run-server')
+            // 自测跑在独立目录：run-selftest（爆头链自测）、run-achtest（成就判定链自测）。
+            // 主开发服 run-server 常被客户端连着，共用目录会抢 world 锁与 latest.log。
+            workingDirectory project.file(
+                    providers.gradleProperty('xlvb_selftest').getOrElse('false') == 'true'
+                            ? 'run-selftest'
+                            : (providers.gradleProperty('xlvb_achtest').getOrElse('false') == 'true'
+                                    ? 'run-achtest'
+                                    : 'run-server'))
             source sourceSets.main
             source sourceSets.debug
             args '--nogui'
@@ -64,6 +71,17 @@ minecraft {
                 property 'xlvb.debug', 'true'
                 property 'mixin.debug.verbose', 'true'
                 property 'mixin.debug.export', 'true'
+            }
+            // 一次性的无头自测：-Pxlvb_selftest=true 时服务端起好后自动跑
+            // 「爆头击杀双入口」验证（见 src/debug 的 XlvbSelfTest），跑完自动停服务器。
+            // 交付态默认 false，与 xlvb.debug 是两个独立开关。
+            if (providers.gradleProperty('xlvb_selftest').getOrElse('false') == 'true') {
+                property 'xlvb.selftest', 'true'
+            }
+            // 成就判定链无头自测（src/debug/XlvbAchievementSelfTest）：独立开关，与上面的爆头自测互不影响。
+            // 入口：gradlew -Pxlvb_achtest=true runServer（工作目录 run-achtest，端口 25599）。
+            if (providers.gradleProperty('xlvb_achtest').getOrElse('false') == 'true') {
+                property 'xlvb.selftest.achievements', 'true'
             }
         }
         gameTestServer {
