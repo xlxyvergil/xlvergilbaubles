@@ -217,9 +217,6 @@ public final class XlEvolutionExecutor {
         CompoundTag tag = ItemNbtHelper.getTag(source);
         if (tag != null) {
             CompoundTag copied = tag.copy();
-            // [TODO: 计数器切片] 旧 AnvilEvolutionHandler:57-58 还会调 resetCapCountersForItem 清目标 cap 计数器；
-            // 本工程 ensureCapCounters 仍是空实现（不写 Cap_* 键），没有可清的东西。等计数器落地时在此补，
-            // 否则旧计数会跟着源 NBT 一起搬到进化后的饰品上（表现为进化后 cap 直接满）。
             copied.remove(KEY_KILL_COUNTS);
             // 先剥旧变体键，再写新变体键；顺序不能反，否则会被旧值覆盖
             copied.remove(VariantNbt.KEY_VARIANT);
@@ -231,6 +228,10 @@ public final class XlEvolutionExecutor {
             }
             ItemNbtHelper.setTag(target, copied);
         }
+        // 计数器：整份 NBT 复制会把源档的 CapCounter_* 一起带过来，目标档自己的闸门键必须
+        // 从 0 建（旧 AnvilEvolutionHandler:57-58 的 resetCapCountersForItem 就是这一步）。
+        // 注意顺序：必须在变体键写入之后再 reset —— 键名里带档位，档位是从变体 NBT 现读的。
+        XlGrowthCounter.reset(target);
         // 不重写绑定键（理由见方法注释）；bind 形参仅为数据兼容保留
         return target;
     }

@@ -1,12 +1,9 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.HurtCooldownTracker;
+import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
 import com.xlxyvergil.xlvergilbaubles.items.Griseo;
@@ -45,20 +42,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  */
 public final class XlvbMeleeEvents {
 
-    /**
-     * 苦痛（Kalpas）的适应记忆：{@code 目标 UUID → (伤害类型键, 已叠层数, 过期 gameTime)}。
-     *
-     * <p>{@link Kalpas#adaptationOf} 只给「配置侧参数」，记忆与衰减按该方法的 javadoc
-     * 由 S5 持有。键用 {@link DamageSource#getMsgId()}：同一伤害类型连续命中才叠层，
-     * 换类型即重头算（与旧实现的「按伤害类型记」一致）。</p>
-     */
-    private static final Map<UUID, AdaptationMemory> KALPAS_ADAPTATION = new HashMap<>();
-
     private XlvbMeleeEvents() {
-    }
-
-    /** 一条适应记忆。{@code expireAt} 是按 {@code decayTicks} 算出的过期游戏刻。 */
-    private record AdaptationMemory(String sourceKey, int stackCount, long expireAt) {
     }
 
     // ------------------------------------------------------------------ HIGH：追加虚数伤害
@@ -166,27 +150,32 @@ public final class XlvbMeleeEvents {
         return resolveSourceEntity(source);
     }
 
-    /** 苦痛适应：同一伤害类型连续受击逐次叠层，层数在 {@code maxCount} 封顶，{@code decayTicks} 不挨打即过期。 */
+    /**
+     * 苦痛适应：同一伤害类型连续受击逐次叠层，层数在 {@code maxCount} 封顶，
+     * {@code decayTicks} 内没再挨同一类型的打即过期（衰减由 {@code XlvbTickEvents} 驱动）。
+     *
+     * <p>状态住在玩家侧的 {@link XlAdaptationCapability}（族 id = {@link Kalpas#ADAPTATION_ID}），
+     * 不再用本类的静态 map：静态 map 不会被存档、也不随玩家对象一起走，
+     * 而旧实现是挂在实体上的 capability。</p>
+     *
+     * <p>未佩戴 / 主手不是近战时<b>不删条目</b>，只是本次不参与结算：条目会在
+     * {@code decayTicks} 内被节拍清扫自然过期。这样「切一下枪再切回来」不会把已经攒下的
+     * 层数清掉（旧版切武器不重登记，层数同样保留，只是它继续生效——那是旧版的 bug，
+     * 本工程的门在 {@link Kalpas#adaptationOf} 里）。</p>
+     */
     private static float applyAdaptation(LivingEntity target, DamageSource source, float amount) {
         Kalpas.Adaptation adaptation = Kalpas.adaptationOf(target);
         if (adaptation == null) {
-            KALPAS_ADAPTATION.remove(target.getUUID());
             return amount;
         }
-        long gameTime = target.level().getGameTime();
-        String sourceKey = source.getMsgId();
-        AdaptationMemory memory = KALPAS_ADAPTATION.get(target.getUUID());
-        int stackCount;
-        if (memory == null
-                || memory.expireAt() < gameTime
-                || !memory.sourceKey().equals(sourceKey)) {
-            stackCount = 1;
-        } else {
-            stackCount = Math.min(Math.max(1, adaptation.maxCount()), memory.stackCount() + 1);
-        }
-        long expireAt = gameTime + Math.max(1, adaptation.decayTicks());
-        KALPAS_ADAPTATION.put(target.getUUID(), new AdaptationMemory(sourceKey, stackCount, expireAt));
-        return amount * Kalpas.adaptDamageFactor(stackCount, adaptation.adaptFactor());
+        int stacks = XlAdaptationCapability.recordHit(
+                target,
+                Kalpas.ADAPTATION_ID,
+                source.getMsgId(),
+                adaptation.adaptFactor(),
+                adaptation.decayTicks(),
+                adaptation.maxCount());
+        return amount * Kalpas.adaptDamageFactor(stacks, adaptation.adaptFactor());
     }
 
     /** 受击方减免：三个 {@code retainFactor} 返回 null 表示「不参与」，非 null 时相乘。 */
@@ -222,10 +211,5 @@ public final class XlvbMeleeEvents {
         }
         HurtCooldownTracker.start(target, cooldownTicks);
         return amount;
-    }
-
-    /** 服务端节拍调用：清掉过期的适应记忆，避免长期在线玩家把 map 撑大。 */
-    static void pruneAdaptation(long gameTime) {
-        KALPAS_ADAPTATION.entrySet().removeIf(entry -> entry.getValue().expireAt() < gameTime);
     }
 }

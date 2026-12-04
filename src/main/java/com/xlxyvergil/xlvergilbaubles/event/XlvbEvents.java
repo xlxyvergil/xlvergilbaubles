@@ -1,11 +1,15 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
+import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
+
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.eventbus.api.IEventBus;
 
 /**
  * S5 事件分派层的总入口。
  *
- * <p>本类只做一件事：把五个按事件域拆开的分派类挂到 Forge 游戏总线上。
+ * <p>本类只做一件事：把五个按事件域拆开的分派类挂到 Forge 游戏总线上，
+ * 外加 S13 的能力挂载监听（{@link XlCapabilityEvents#onAttachCapabilities}）。
  * 本工程不使用 {@code @Mod.EventBusSubscriber} 注解（与 {@link XlvbImaginaryHandler}
  * 之外的历史风格保持一致，便于在构造器里显式控制注册顺序），所以由
  * {@link com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles} 的构造器显式调用
@@ -53,5 +57,12 @@ public final class XlvbEvents {
         gameBus.register(XlvbMiscEvents.class);
         // 铁砧域：AnvilUpdateEvent（进化的唯一入口：已绑定源饰品 + 进化材料 → 目标变体）
         gameBus.register(XlvbAnvilEvents.class);
+        // 能力挂载域：AttachCapabilitiesEvent<Entity>（只给 Player 挂 S13 的两个能力）。
+        // 这是「泛型事件」，必须用 addGenericListener(Entity.class, …)：普通 addListener 在
+        // 泛型擦除后拿不到 Event 子类，运行期直接抛
+        // IllegalArgumentException: Cannot register a generic event listener with addListener。
+        // 用方法引用而不是 .class 注册：XlCapabilityEvents 里还有只该走 mod 总线的
+        // RegisterCapabilitiesEvent 监听，按类整挂会把它丢进游戏总线（那一条注册不上能力）。
+        gameBus.addGenericListener(Entity.class, XlCapabilityEvents::onAttachCapabilities);
     }
 }

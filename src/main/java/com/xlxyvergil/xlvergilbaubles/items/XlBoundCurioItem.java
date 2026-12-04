@@ -14,6 +14,7 @@ import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.tcclib.variant.VariantModifier;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.evolution.XlGrowthCounter;
 import com.xlxyvergil.xlvergilbaubles.registry.KeyTier;
 
 import net.minecraft.ChatFormatting;
@@ -447,11 +448,20 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     // ================================================================== 扩展点
 
     /**
-     * 装备时确保「档位成长计数」NBT 存在。
+     * 装备时确保「本档成长闸门计数」NBT 存在。
      *
-     * <p>S6（进化系统）实现：旧工程在这里读 {@code evolution_rules.json} 的 attribute 规则，
-     * 为每条的 {@code Progress_} 计数键补默认值。S4 阶段没有进化数据，留空。</p>
+     * <p>S6（进化系统）在本工程里没有 {@code evolution_rules.json}，计数键由
+     * {@link XlGrowthCounter} 按 {@code WORKBREAKDOWN.md} §9.3 的模板推导：
+     * 进度键跨档共用 {@code Progress_<item_id>}、闸门键每档一份
+     * {@code CapCounter_<item_id>_<tier>_imaginary}。这里只给<b>本档</b>闸门键补
+     * {@code 0.0}，已有值不动（旧 {@code BoundCurioItem:192-196} 同款）。</p>
+     *
+     * <p>为什么必须在装备时补、不能等到写入方补：写入方只读 {@code getDouble(counterKey)}，
+     * 键不存在时读到 0 是对的，但 {@code /data get} 与数据修手会看不到键；更重要的是
+     * 进化时目标档要能明确地「从 0 开始」—— 这条键不落地，进化后就没法区分
+     * 「本档已计入 0」与「键根本没建」。</p>
      */
     protected void ensureCapCounters(ItemStack stack) {
+        XlGrowthCounter.ensure(stack);
     }
 }

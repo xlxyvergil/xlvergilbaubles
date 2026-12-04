@@ -42,11 +42,20 @@ import net.minecraft.world.level.Level;
  * <p><b>行为要点</b>：虚数抗性常驻（{@code 1.0 + 成长进度}）；T2/T3 额外把
  * 「当前虚数抗性 × 每点换算值」加成到最大生命值（值随抗性成长变化，故
  * {@link #dependsOnOtherAttributes()} 为 {@code true}）；三档都有「适应性减伤」——
- * 旧实现靠 {@code CurioAdaptationCapability} + 静态监听器，本工程既没有这个 capability、
- * 也不允许静态监听器，因此这里只留纯函数入口 {@link #adaptationOf} /
- * {@link #adaptDamageFactor}，由 S5 的伤害分派器持有记忆与超时。</p>
+ * 本节只提供纯函数入口 {@link #adaptationOf} / {@link #adaptDamageFactor}，
+ * 运行时状态（最近挨打的类型、层数、过期刻）住在玩家侧的
+ * {@code capability.XlAdaptationCapability} 里，按 {@link #ADAPTATION_ID} 分族，
+ * 由 S5 的伤害分派器在受击时写入、节拍分派器做衰减。</p>
  */
 public class Kalpas extends XlBoundCurioItem {
+
+    /**
+     * 适应状态在玩家能力里的族 id。
+     *
+     * <p>三档共用一个 id（旧实现 {@code ADAPT_ID = "kalpas"} 同款）：进化换档不该丢掉
+     * 已经积累的适应层数，否则每次进化都等于把苦痛打回白板。</p>
+     */
+    public static final String ADAPTATION_ID = "kalpas";
 
     /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
     public static final String SERIES = "kalpas_3rd";
@@ -189,8 +198,9 @@ public class Kalpas extends XlBoundCurioItem {
      * 佩戴者当前的适应性参数；没佩戴本系列、或主手不是近战武器时返回 {@code null}。
      *
      * <p>旧 {@code Kalpas}/{@code HuajieZhiyan}/{@code AoMie} 在 {@code applySideEffects} 里往
-     * capability 注册这份参数；本工程没有 capability（属未搬运的切片），改由 S5 在
-     * 伤害事件里调用本方法现取，记忆/衰减放在 S5 自己的存储里。</p>
+     * capability 注册这份参数（只在装备/效果刷新时注册，换武器后注册状态就陈旧了）；
+     * 本工程改成每次受击现取：配置参数来源单一（变体 JSON + 配置），
+     * 运行时状态按 {@link #ADAPTATION_ID} 存在玩家的适应能力里，由分派器每次现读现比。</p>
      */
     @Nullable
     public static Adaptation adaptationOf(LivingEntity wearer) {

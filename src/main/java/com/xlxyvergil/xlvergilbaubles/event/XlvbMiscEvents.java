@@ -7,6 +7,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.event.HeavenFireBleedingSettlementEvent;
+import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
+import com.xlxyvergil.xlvergilbaubles.capability.XlPlayerDataCapability;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
 import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
 import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
@@ -48,7 +50,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  *   <li>{@code LivingHealEvent} 取 NORMAL：{@link XlvbImaginaryHandler#onLivingHeal}
  *       已在 LOWEST 做「禁自然回血」的否决，天火审判的血量刷新必须在它之前跑，
  *       否则被否决的治疗会让刷新结果失真。</li>
- *   <li>{@code LivingDeathEvent} 取 LOWEST（§2.0 把死亡事件定为观察类）。</li>
+ *   <li>{@code LivingDeathEvent} 取 LOWEST（§2.0 把死亡事件定为观察类）。
+ *       它在观察层顺带清玩家的苦痛适应状态（只清运行时状态，不动物品 NBT）。</li>
+ *   <li>{@code PlayerEvent.Clone} 取 NORMAL：把玩家侧能力（成就进度 / 适应状态）搬到克隆体，
+ *       不改任何数值，只在自己的一份事件上写。</li>
  *   <li>{@code MobEffectEvent.Applicable} 取 HIGHEST：§2.0 里 LOWEST 已被
  *       {@link XlvbImaginaryHandler#onEffectApplicable} 占用（它「放行」本 mod 的虚数效果）。
  *       结界否决必须比它更早：戴结界者连虚数侵染也不该吃。</li>
@@ -84,6 +89,12 @@ public final class XlvbMiscEvents {
         // S6：成就结算先于「击杀者必须是生物」这条守卫 —— 玩家自身死亡（playerKilled 视角）
         // 同样要结算，且原版末影龙这类目标的致死伤害责任实体常为空，被守卫挡掉就永远拿不到成就。
         XlAchievementHandler.onLivingDeath(event);
+        // 苦痛适应：死亡即清空（照旧版 AdaptationEventHandler 的 LivingDeathEvent → Handler::clear）。
+        // 注意旧版清的是「适应状态」，物品 NBT 里的 Progress_/CapCounter_ 一个字都不动 —— 那是
+        // 进化系统的事，只有进化时才重置目标档。守卫之前的早退分支（非生物击杀）也要清，所以放这里。
+        if (killed instanceof Player player) {
+            XlAdaptationCapability.clear(player);
+        }
         if (!(event.getSource().getEntity() instanceof LivingEntity killer)) {
             return;
         }
@@ -91,6 +102,46 @@ public final class XlvbMiscEvents {
             return;
         }
         Mebius.recordKill(killer, killed);
+    }
+
+    /**
+     * 玩家克隆（死亡重生 / 换维度 / 换存档实体）：把玩家侧能力搬过去。
+     *
+     * <p>为什么必须显式搬：能力挂在 {@link Player} 实体上，克隆会造一个新实体；
+     * 旧版 Forge 的 {@code PlayerEvent.Clone} 只做「数据已由 Forge 深拷贝」的假设，
+     * 这里不赌 —— {@code reviveCaps()} 之后从旧实体读、往新实体写，写完立刻
+     * {@code invalidateCaps()}（旧实体随即丢弃，不 invalidate 会留下悬挂的 LazyOptional）。</p>
+     *
+     * <p><b>死亡与换维度的区别</b>（照旧版 {@code AdaptationEventHandler}）：
+     * 死亡时适应状态<b>清空</b>（新的一条命从零开始适应），换维度时<b>复制</b>
+     * （同一场战斗跨维度不该把层数洗掉）。成就进度/计数器两种情形都复制。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onPlayerClone(PlayerEvent.Clone event) {
+        Player original = event.getOriginal();
+        Player replacement = event.getEntity();
+        if (replacement.level().isClientSide) {
+            return;
+        }
+        original.reviveCaps();
+        try {
+            XlPlayerDataCapability.Handler fromData = XlPlayerDataCapability.get(original);
+            XlPlayerDataCapability.Handler toData = XlPlayerDataCapability.get(replacement);
+            if (fromData != null && toData != null) {
+                toData.copyFrom(fromData);
+            }
+            if (event.isWasDeath()) {
+                XlAdaptationCapability.clear(replacement);
+            } else {
+                XlAdaptationCapability.Handler fromAdapt = XlAdaptationCapability.get(original);
+                XlAdaptationCapability.Handler toAdapt = XlAdaptationCapability.get(replacement);
+                if (fromAdapt != null && toAdapt != null) {
+                    toAdapt.copyFrom(fromAdapt);
+                }
+            }
+        } finally {
+            original.invalidateCaps();
+        }
     }
 
     // ------------------------------------------------------------------ 效果否决

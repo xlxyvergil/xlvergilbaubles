@@ -5,10 +5,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.capability.XlPlayerDataCapability;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -18,9 +18,12 @@ import net.minecraft.world.entity.LivingEntity;
  * 成就授予机：进度记账、原版 advancement 授予、统计值读取、群系/维度到访记录。
  *
  * <p><b>为什么进度要自己记账</b>：本工程的 advancement 只有一条 {@code minecraft:impossible} 条件，
- * 「杀 30 只」「钓 200 条」这类多步进度无处可放，必须自己在玩家侧累计，够数了才手动 award。
- * 旧工程把这套放进 {@code TccPlayerDataCapability}；本工程没有该 capability（S13 未落地），
- * 用 {@code player.getPersistentData()} 存放——Forge 会随玩家存档一并读写，且实现上只在服务端主线程写。</p>
+ * 「杀 30 只」「钓 200 条」这类多步进度无处可放，必须自己在玩家侧累计，够数了才手动 award。</p>
+ *
+ * <p><b>存哪儿</b>：S13 之前暂存在 {@code player.getPersistentData()}（Forge 随玩家存档读写），
+ * S13 落地玩家能力后改由 {@link XlPlayerDataCapability} 承载 —— 类注释不变的部分是
+ * 「服务端主线程读写」这条约束；旧数据的迁移由能力自己在首次取用时完成
+ * （{@code Handler#migrateFromPersistentData}，导入后删旧键，幂等）。</p>
  *
  * <p><b>失败策略</b>：advancement 取不到时（数据包没装、id 拼错）<b>绝不把进度标满</b>，
  * 只把进度压回 {@code 目标-1}，等数据修好后下一次触发即可达成——旧工程同款取舍，
@@ -30,14 +33,6 @@ public final class XlAchievementMachine {
 
     /** 每份 advancement 里唯一那条条件键（与生成脚本写死的键名一致）。 */
     private static final String STEP_CRITERION = "step_1";
-    /** 玩家持久数据：成就进度。 */
-    private static final String KEY_PROGRESS = "XlvbAchProgress";
-    /** 玩家持久数据：自定义计数器（本模组命名空间的统计）。 */
-    private static final String KEY_COUNTERS = "XlvbAchCounters";
-    /** 玩家持久数据：到访过的群系。 */
-    private static final String KEY_BIOMES = "XlvbVisitedBiomes";
-    /** 玩家持久数据：到访过的维度。 */
-    private static final String KEY_DIMENSIONS = "XlvbVisitedDimensions";
 
     private XlAchievementMachine() {
     }
@@ -207,106 +202,73 @@ public final class XlAchievementMachine {
 
     /** 记录玩家当前所在群系与维度（每 20 tick 调一次）。 */
     public static void recordCurrentBiome(ServerPlayer player) {
-        if (player == null) {
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        if (handler == null) {
             return;
         }
-        CompoundTag data = player.getPersistentData();
-        String dimension = player.level().dimension().location().toString();
-        CompoundTag dimensions = data.contains(KEY_DIMENSIONS, CompoundTag.TAG_COMPOUND)
-                ? data.getCompound(KEY_DIMENSIONS)
-                : new CompoundTag();
-        dimensions.putBoolean(dimension, true);
-        data.put(KEY_DIMENSIONS, dimensions);
-
-        player.level().getBiome(player.blockPosition()).unwrapKey().ifPresent(biomeKey -> {
-            String biomeId = biomeKey.location().toString();
-            CompoundTag biomes = data.contains(KEY_BIOMES, CompoundTag.TAG_COMPOUND)
-                    ? data.getCompound(KEY_BIOMES)
-                    : new CompoundTag();
-            biomes.putBoolean(biomeId, true);
-            data.put(KEY_BIOMES, biomes);
-        });
+        handler.addVisitedDimension(player.level().dimension().location().toString());
+        player.level().getBiome(player.blockPosition()).unwrapKey()
+                .ifPresent(biomeKey -> handler.addVisitedBiome(biomeKey.location().toString()));
     }
 
     /** 是否到访过该群系。 */
     public static boolean hasVisitedBiome(ServerPlayer player, String biomeId) {
-        if (player == null || biomeId == null) {
-            return false;
-        }
-        CompoundTag data = player.getPersistentData();
-        return data.contains(KEY_BIOMES, CompoundTag.TAG_COMPOUND)
-                && data.getCompound(KEY_BIOMES).getBoolean(biomeId);
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        return handler != null && biomeId != null && handler.hasVisitedBiome(biomeId);
     }
 
     /** 是否到访过该维度。 */
     public static boolean hasVisitedDimension(ServerPlayer player, String dimensionId) {
-        if (player == null || dimensionId == null) {
-            return false;
-        }
-        CompoundTag data = player.getPersistentData();
-        return data.contains(KEY_DIMENSIONS, CompoundTag.TAG_COMPOUND)
-                && data.getCompound(KEY_DIMENSIONS).getBoolean(dimensionId);
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        return handler != null && dimensionId != null && handler.hasVisitedDimension(dimensionId);
     }
 
     // ------------------------------------------------------------------ 进度存取
 
     /** 某成就的累计进度。 */
     public static int progress(ServerPlayer player, ResourceLocation id) {
-        if (player == null || id == null) {
-            return 0;
-        }
-        CompoundTag root = player.getPersistentData();
-        if (!root.contains(KEY_PROGRESS, CompoundTag.TAG_COMPOUND)) {
-            return 0;
-        }
-        return root.getCompound(KEY_PROGRESS).getInt(id.toString());
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        return handler == null || id == null ? 0 : handler.progress(id.toString());
     }
 
     private static void setProgress(ServerPlayer player, ResourceLocation id, int value) {
-        CompoundTag root = player.getPersistentData();
-        CompoundTag progress = root.contains(KEY_PROGRESS, CompoundTag.TAG_COMPOUND)
-                ? root.getCompound(KEY_PROGRESS)
-                : new CompoundTag();
-        progress.putInt(id.toString(), value);
-        root.put(KEY_PROGRESS, progress);
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        if (handler == null || id == null) {
+            return;
+        }
+        handler.setProgress(id.toString(), value);
     }
 
     /** 自定义计数器值。 */
     public static int counter(ServerPlayer player, String key) {
-        if (player == null || key == null) {
-            return 0;
-        }
-        CompoundTag root = player.getPersistentData();
-        if (!root.contains(KEY_COUNTERS, CompoundTag.TAG_COMPOUND)) {
-            return 0;
-        }
-        return root.getCompound(KEY_COUNTERS).getInt(key);
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        return handler == null || key == null ? 0 : handler.counter(key);
     }
 
     /** 自定义计数器 +delta，返回新值。 */
     public static int addCounter(ServerPlayer player, String key, int delta) {
-        int value = counter(player, key) + delta;
-        setCounter(player, key, value);
-        return value;
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        if (handler == null || key == null) {
+            return 0;
+        }
+        return handler.addCounter(key, delta);
     }
 
     private static void setCounter(ServerPlayer player, String key, int value) {
-        CompoundTag root = player.getPersistentData();
-        CompoundTag counters = root.contains(KEY_COUNTERS, CompoundTag.TAG_COMPOUND)
-                ? root.getCompound(KEY_COUNTERS)
-                : new CompoundTag();
-        counters.putInt(key, value);
-        root.put(KEY_COUNTERS, counters);
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        if (handler == null || key == null) {
+            return;
+        }
+        handler.setCounter(key, value);
     }
 
     /** 调试用：清空全部成就进度（命令/测试用，不做游戏内入口）。 */
     public static void resetAll(ServerPlayer player) {
-        if (player == null) {
+        XlPlayerDataCapability.Handler handler = XlPlayerDataCapability.get(player);
+        if (handler == null) {
             return;
         }
-        CompoundTag root = player.getPersistentData();
-        root.remove(KEY_PROGRESS);
-        root.remove(KEY_COUNTERS);
+        handler.clearProgressAndCounters();
     }
 
     /** 全部已载入定义的 id 列表（日志/调试用）。 */

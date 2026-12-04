@@ -4,6 +4,7 @@ import com.xlxyvergil.tcclib.net.VariantSync;
 import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
+import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlDefinitionReloadListener;
@@ -75,6 +76,11 @@ public class Xlvergilbaubles {
         // ② 必须在数据包监听器（本轮没有）之前 —— 数据包重载会读饰品变体定义，
         // 分派器先接线可以保证重载期间的 tick 与伤害事件已有归属。
         XlvbEvents.register(MinecraftForge.EVENT_BUS);
+
+        // S13 玩家能力：RegisterCapabilitiesEvent 属 mod 总线（能力注册必须在 mod 加载期完成，
+        // 晚了 CapabilityManager 就查不到）；AttachCapabilitiesEvent<Entity> 的挂载监听由
+        // XlvbEvents.register 内部挂到 game 总线 —— 保持「事件接线只有一个入口」。
+        XlCapabilityEvents.register(modBus);
 
         // S6 成就/进化数据包监听器。AddReloadListenerEvent 不是 IModBusEvent，只能挂 game bus；
         // 必须晚于 VariantDatapackSource.setDefinitionFactory —— 本监听器解析 evolves.json 时
