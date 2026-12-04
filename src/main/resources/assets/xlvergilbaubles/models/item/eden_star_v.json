@@ -1,6 +1,7 @@
 {
     "parent":  "item/generated",
     "textures":  {
-                     "layer0":  "xlvergilbaubles:item/eden_star"
+                     "layer0":  "xlvergilbaubles:item/eden_star",
+                     "layer1": "xlvergilbaubles:item/border_rare"
                  }
 }

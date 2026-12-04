@@ -1,6 +1,7 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "xlvergilbaubles:item/yinguo_zhuanlun"
+    "layer0": "xlvergilbaubles:item/yinguo_zhuanlun",
+    "layer1": "xlvergilbaubles:item/border_rift"
   }
 }

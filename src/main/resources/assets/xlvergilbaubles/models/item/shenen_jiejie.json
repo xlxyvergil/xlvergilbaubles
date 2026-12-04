@@ -1,6 +1,7 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "xlvergilbaubles:item/shenen_jiejie"
+    "layer0": "xlvergilbaubles:item/shenen_jiejie",
+    "layer1": "xlvergilbaubles:item/border_rift"
   }
 }

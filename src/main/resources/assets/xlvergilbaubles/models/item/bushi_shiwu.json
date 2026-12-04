@@ -1,6 +1,7 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "xlvergilbaubles:item/bushi_shiwu"
+    "layer0": "xlvergilbaubles:item/bushi_shiwu",
+    "layer1": "xlvergilbaubles:item/border_rift"
   }
 }

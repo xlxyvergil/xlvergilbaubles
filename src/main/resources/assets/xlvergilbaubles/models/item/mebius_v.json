@@ -1,6 +1,7 @@
 {
     "parent":  "item/generated",
     "textures":  {
-                     "layer0":  "xlvergilbaubles:item/mebius"
+                     "layer0":  "xlvergilbaubles:item/mebius",
+                     "layer1": "xlvergilbaubles:item/border_rare"
                  }
 }

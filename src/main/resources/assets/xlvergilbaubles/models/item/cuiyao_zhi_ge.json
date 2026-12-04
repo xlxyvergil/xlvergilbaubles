@@ -1,6 +1,7 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "xlvergilbaubles:item/cuiyao_zhi_ge"
+    "layer0": "xlvergilbaubles:item/cuiyao_zhi_ge",
+    "layer1": "xlvergilbaubles:item/border_epic"
   }
 }

@@ -1,6 +1,7 @@
 {
     "parent":  "item/generated",
     "textures":  {
-                     "layer0":  "xlvergilbaubles:item/wanwu_xiumian"
+                     "layer0":  "xlvergilbaubles:item/wanwu_xiumian",
+                     "layer1": "xlvergilbaubles:item/border_rare"
                  }
 }

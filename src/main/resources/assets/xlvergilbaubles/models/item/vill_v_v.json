@@ -1,6 +1,7 @@
 {
     "parent":  "item/generated",
     "textures":  {
-                     "layer0":  "xlvergilbaubles:item/vill_v"
+                     "layer0":  "xlvergilbaubles:item/vill_v",
+                     "layer1": "xlvergilbaubles:item/border_rare"
                  }
 }

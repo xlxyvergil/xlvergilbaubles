@@ -1,6 +1,7 @@
 {
     "parent":  "item/generated",
     "textures":  {
-                     "layer0":  "xlvergilbaubles:item/wangshi_de_huanmeng"
+                     "layer0":  "xlvergilbaubles:item/wangshi_de_huanmeng",
+                     "layer1": "xlvergilbaubles:item/border_rare"
                  }
 }

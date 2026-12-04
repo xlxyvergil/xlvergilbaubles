@@ -1,6 +1,7 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "xlvergilbaubles:item/judgement_key"
+    "layer0": "xlvergilbaubles:item/judgement_key",
+    "layer1": "xlvergilbaubles:item/border_rift"
   }
 }

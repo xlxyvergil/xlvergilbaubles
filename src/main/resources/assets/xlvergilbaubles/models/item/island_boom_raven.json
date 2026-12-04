@@ -1,6 +1,7 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "xlvergilbaubles:item/island_boom_raven"
+    "layer0": "xlvergilbaubles:item/island_boom_raven",
+    "layer1": "xlvergilbaubles:item/border_rift"
   }
 }
