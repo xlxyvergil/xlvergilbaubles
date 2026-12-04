@@ -426,5 +426,10 @@
 
   "jei.xlvergilbaubles.category.collapse": "崩坏结晶合成",
   "jei.xlvergilbaubles.collapse.complete": "素材 %1$s/%2$s 种",
-  "jei.xlvergilbaubles.collapse.hint": "取下饰品时消耗"
+  "jei.xlvergilbaubles.collapse.hint": "取下饰品时消耗",
+
+  "jei.xlvergilbaubles.category.evolution": "进化路径",
+  "jei.xlvergilbaubles.evolution.line1": "在铁砧中放入源饰品",
+  "jei.xlvergilbaubles.evolution.line2": "与崩坏结晶合成",
+  "jei.xlvergilbaubles.evolution.achievement": "成就："
 }

@@ -426,5 +426,10 @@
 
   "jei.xlvergilbaubles.category.collapse": "Collapse Crystal Synthesis",
   "jei.xlvergilbaubles.collapse.complete": "Materials %1$s/%2$s",
-  "jei.xlvergilbaubles.collapse.hint": "Consumed on unequip"
+  "jei.xlvergilbaubles.collapse.hint": "Consumed on unequip",
+
+  "jei.xlvergilbaubles.category.evolution": "Evolution",
+  "jei.xlvergilbaubles.evolution.line1": "Put the source curio in an anvil",
+  "jei.xlvergilbaubles.evolution.line2": "together with a Collapse Crystal",
+  "jei.xlvergilbaubles.evolution.achievement": "Advancement: "
 }

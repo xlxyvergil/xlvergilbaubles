@@ -19,6 +19,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -83,7 +84,8 @@ public final class XlvbJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(
-                new CollapseCrystalRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+                new CollapseCrystalRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
+                new EvolutionRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -94,6 +96,7 @@ public final class XlvbJeiPlugin implements IModPlugin {
             return;
         }
         registration.addRecipes(CollapseCrystalRecipeCategory.TYPE, buildCollapseRecipes());
+        registration.addRecipes(EvolutionRecipeCategory.TYPE, evolutionRecipes());
     }
 
     @Override
@@ -101,6 +104,19 @@ public final class XlvbJeiPlugin implements IModPlugin {
         // 合成在工作台里做，但玩家关心的是「这物品能拿去合什么」，催化剂用结晶本身
         registration.addRecipeCatalyst(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get()),
                 CollapseCrystalRecipeCategory.TYPE);
+        // 进化在铁砧里做：铁砧作催化剂，搜「铁砧」就能找到进化路径类别
+        registration.addRecipeCatalyst(new ItemStack(Items.ANVIL), EvolutionRecipeCategory.TYPE);
+    }
+
+    /**
+     * 进化路径展示配方：{@code data/xlvergilbaubles/achievements/evolves.json} 的每条主链一条
+     * （带成就 id），每条 {@code linked} 联动再一条（无独立成就）。
+     *
+     * <p>解析与「变体 id → 宿主物品」的反查都在 {@link EvolutionRecipeSource} 里，
+     * 与崩坏结晶类别读 tag JSON 一样走 classpath（联机时客户端拿不到服务端的 reload listener 数据）。</p>
+     */
+    private static List<EvolutionRecipe> evolutionRecipes() {
+        return EvolutionRecipeSource.build();
     }
 
     /** 两条展示配方：真我组 → 真我，黑渊组 → 黑渊白花。终章变体解析失败就跳过该条并在日志里点名。 */
