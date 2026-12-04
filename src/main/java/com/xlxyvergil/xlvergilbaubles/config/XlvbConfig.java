@@ -520,6 +520,58 @@ public final class XlvbConfig {
     /** T3「蜡之焰」：触发时的伤害倍率。 */
     public static final ForgeConfigSpec.DoubleValue LA_ZHI_YAN_DAMAGE_MULTIPLIER;
 
+    // ---------------------------------------------------------- eden_tdk 系列（第 7 批）
+    //
+    // 伊甸之星三档：T1「伊甸之星」/ T2「吞天之键」/ T3「起点·重构」。手枪限制；
+    // 半径内存在佩戴者时封锁非玩家/非女仆实体的传送，T3 额外把枪伤转虚数。
+
+    /** T1「伊甸之星」：传送封锁半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue EDEN_STAR_TELEPORT_RANGE;
+    /** T2「吞天之键」：传送封锁半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue TUNTIAN_ZHIJIAN_TELEPORT_RANGE;
+    /** T3「起点·重构」：传送封锁半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue QIDIAN_CHONGGOU_TELEPORT_RANGE;
+
+    // ---------------------------------------------------------- imer_tdk 系列（第 7 批）
+    //
+    // 伊默三档：T1「伊默」/ T2「支配之键」/ T3「元形态」。近战限制；
+    // T1 是比例攻伤，T2/T3 由虚数抗性换算攻伤，T3 还有生命偷取与侵染。
+
+    /** T1「伊默」：手持近战武器时的攻击伤害比例加成（0.1 = +10%，MULTIPLY_BASE）。 */
+    public static final ForgeConfigSpec.DoubleValue IMER_ATTACK_DAMAGE_BONUS;
+    /** T2「支配之键」：每点虚数抗性换算的攻击伤害点数（旧实现硬编码 0.5）。 */
+    public static final ForgeConfigSpec.DoubleValue DOMINANCE_KEY_ATTACK_DAMAGE_PER_RESISTANCE;
+    /** T3「元形态」：每点虚数抗性换算的生命偷取点数。 */
+    public static final ForgeConfigSpec.DoubleValue META_MORPH_LIFE_STEAL_PER_RESISTANCE;
+    /** T3「元形态」：追加虚数伤害的倍率（虚数抗性比例 × 攻伤 × 本倍率）。 */
+    public static final ForgeConfigSpec.DoubleValue META_MORPH_IMAGINARY_DAMAGE_SCALE;
+
+    // ---------------------------------------------------------- kuqiu_tdk 系列（第 7 批）
+    //
+    // 往事·哭泣三档（无 T3）：T1「往事·哭泣」/ T2「往事·哭泣·冥志器」/ special「神恩结界」。
+    // 霰弹限制；每 20 tick 给半径内敌对生物施加一次虚数侵染，special 额外把枪伤转虚数。
+
+    /** T1「往事·哭泣」：侵染光环半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue WANGSHI_DE_KUQIU_AURA_RADIUS;
+    /** T1「往事·哭泣」：施加的虚数侵染层数（1 级 = amplifier 0）。 */
+    public static final ForgeConfigSpec.IntValue WANGSHI_DE_KUQIU_INFECTION_LEVEL;
+    /** T1「往事·哭泣」：侵染持续时间（秒）。 */
+    public static final ForgeConfigSpec.IntValue WANGSHI_DE_KUQIU_INFECTION_DURATION_SECONDS;
+
+    /** T2「往事·哭泣·冥志器」：侵染光环半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue WANGSHI_DE_KUQIU_MINGZHIQI_AURA_RADIUS;
+    /** T2「往事·哭泣·冥志器」：施加的虚数侵染层数。 */
+    public static final ForgeConfigSpec.IntValue WANGSHI_DE_KUQIU_MINGZHIQI_INFECTION_LEVEL;
+    /** T2「往事·哭泣·冥志器」：侵染持续时间（秒）。 */
+    public static final ForgeConfigSpec.IntValue WANGSHI_DE_KUQIU_MINGZHIQI_INFECTION_DURATION_SECONDS;
+
+    /** special「神恩结界」：侵染光环半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue SHENEN_JIEJIE_AURA_RADIUS;
+    /** special「神恩结界」：施加的虚数侵染层数。 */
+    public static final ForgeConfigSpec.IntValue SHENEN_JIEJIE_INFECTION_LEVEL;
+    /** special「神恩结界」：侵染持续时间（秒）。 */
+    public static final ForgeConfigSpec.IntValue SHENEN_JIEJIE_INFECTION_DURATION_SECONDS;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -1368,6 +1420,96 @@ public final class XlvbConfig {
         LA_ZHI_YAN_DAMAGE_MULTIPLIER = builder
                 .comment("触发时的伤害倍率（倍，默认: 2.0）")
                 .defineInRange("damageMultiplier", 2.0D, 0.1D, 100.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ eden_tdk 系列
+
+        builder.comment("T1「伊甸之星」（eden_star）—— 手枪限制；封锁半径内非玩家/非女仆实体的传送")
+                .push("eden_star");
+        EDEN_STAR_TELEPORT_RANGE = builder
+                .comment("传送封锁半径（格，默认: 16）")
+                .defineInRange("teleportRange", 16.0D, 1.0D, 512.0D);
+        builder.pop();
+
+        builder.comment("T2「吞天之键」（tuntian_zhijian）—— 手枪限制；封锁半径更大")
+                .push("tuntian_zhijian");
+        TUNTIAN_ZHIJIAN_TELEPORT_RANGE = builder
+                .comment("传送封锁半径（格，默认: 32）")
+                .defineInRange("teleportRange", 32.0D, 1.0D, 512.0D);
+        builder.pop();
+
+        builder.comment("T3「起点·重构」（qidian_chonggou）—— 手枪限制；封锁半径最大，枪伤转虚数")
+                .push("qidian_chonggou");
+        QIDIAN_CHONGGOU_TELEPORT_RANGE = builder
+                .comment("传送封锁半径（格，默认: 64）")
+                .defineInRange("teleportRange", 64.0D, 1.0D, 512.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ imer_tdk 系列
+
+        builder.comment("T1「伊默」（imer）—— 近战限制；手持近战武器时按比例提升攻击伤害")
+                .push("imer");
+        IMER_ATTACK_DAMAGE_BONUS = builder
+                .comment("攻击伤害比例加成（比例，0.1 = +10%，默认: 0.1）")
+                .defineInRange("attackDamageBonus", 0.1D, 0.0D, 10.0D);
+        builder.pop();
+
+        builder.comment("T2「支配之键」（dominance_key）—— 近战限制；攻伤由虚数抗性换算，命中追加虚数伤害")
+                .push("dominance_key");
+        DOMINANCE_KEY_ATTACK_DAMAGE_PER_RESISTANCE = builder
+                .comment("每点虚数抗性换算的攻击伤害点数（倍，默认: 0.5，旧实现硬编码）")
+                .defineInRange("attackDamagePerResistance", 0.5D, 0.0D, 100.0D);
+        builder.pop();
+
+        builder.comment("T3「元形态」（meta_morph）—— 近战限制；攻伤 1:1 抗性，另有生命偷取与侵染")
+                .push("meta_morph");
+        META_MORPH_LIFE_STEAL_PER_RESISTANCE = builder
+                .comment("每点虚数抗性换算的生命偷取点数（倍，默认: 0.01）")
+                .defineInRange("lifeStealPerResistance", 0.01D, 0.0D, 1.0D);
+        META_MORPH_IMAGINARY_DAMAGE_SCALE = builder
+                .comment("追加虚数伤害倍率（虚数抗性比例 × 攻伤 × 本倍率，默认: 1.0）")
+                .defineInRange("imaginaryDamageScale", 1.0D, 0.0D, 1000.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ kuqiu_tdk 系列
+
+        builder.comment("T1「往事·哭泣」（wangshi_de_kuqiu）—— 霰弹限制；每 20 tick 施放虚数侵染光环")
+                .push("wangshi_de_kuqiu");
+        WANGSHI_DE_KUQIU_AURA_RADIUS = builder
+                .comment("侵染光环半径（格，默认: 64）")
+                .defineInRange("auraRadius", 64.0D, 1.0D, 512.0D);
+        WANGSHI_DE_KUQIU_INFECTION_LEVEL = builder
+                .comment("施加的虚数侵染层数（1 级 = amplifier 0，默认: 3）")
+                .defineInRange("infectionLevel", 3, 1, 99);
+        WANGSHI_DE_KUQIU_INFECTION_DURATION_SECONDS = builder
+                .comment("侵染持续时间（秒，默认: 15）")
+                .defineInRange("infectionDurationSeconds", 15, 1, 3600);
+        builder.pop();
+
+        builder.comment("T2「往事·哭泣·冥志器」（wangshi_de_kuqiu_mingzhiqi）—— 霰弹限制；侵染层数更高")
+                .push("wangshi_de_kuqiu_mingzhiqi");
+        WANGSHI_DE_KUQIU_MINGZHIQI_AURA_RADIUS = builder
+                .comment("侵染光环半径（格，默认: 64）")
+                .defineInRange("auraRadius", 64.0D, 1.0D, 512.0D);
+        WANGSHI_DE_KUQIU_MINGZHIQI_INFECTION_LEVEL = builder
+                .comment("施加的虚数侵染层数（默认: 6）")
+                .defineInRange("infectionLevel", 6, 1, 99);
+        WANGSHI_DE_KUQIU_MINGZHIQI_INFECTION_DURATION_SECONDS = builder
+                .comment("侵染持续时间（秒，默认: 15）")
+                .defineInRange("infectionDurationSeconds", 15, 1, 3600);
+        builder.pop();
+
+        builder.comment("special「神恩结界」（shenen_jiejie）—— 霰弹限制；侵染层数最高，枪伤转虚数")
+                .push("shenen_jiejie");
+        SHENEN_JIEJIE_AURA_RADIUS = builder
+                .comment("侵染光环半径（格，默认: 64）")
+                .defineInRange("auraRadius", 64.0D, 1.0D, 512.0D);
+        SHENEN_JIEJIE_INFECTION_LEVEL = builder
+                .comment("施加的虚数侵染层数（默认: 9）")
+                .defineInRange("infectionLevel", 9, 1, 99);
+        SHENEN_JIEJIE_INFECTION_DURATION_SECONDS = builder
+                .comment("侵染持续时间（秒，默认: 15）")
+                .defineInRange("infectionDurationSeconds", 15, 1, 3600);
         builder.pop();
 
         SPEC = builder.build();
