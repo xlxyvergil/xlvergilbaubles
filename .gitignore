@@ -11,6 +11,9 @@ run-server/
 run-data/
 run-gametest/
 
+# 调试源码集：/xlvbdebug 等 dev-only 代码只在本机存在，不进仓库（发布 jar 也不含）
+src/debug/
+
 # IDE
 .idea/
 *.iml

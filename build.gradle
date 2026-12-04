@@ -14,6 +14,19 @@ archivesBaseName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
+// 独立 debug 源码集：/xlvbdebug 及其自动注册类只放这里（src/debug/java）。
+// 输出目录是 build/classes/java/debug，**不属于 sourceSets.main.output**，所以 jar / reobfJar
+// 天然拿不到它；main 侧对 debug 包零引用，发布 jar 里没有这些类也不会 NoClassDefFoundError。
+// 依赖沿用 main 的类路径（tcclib / Curios / TACZ / Forge 全部照旧），避免重复声明。
+// 注意：`build` 不会编译它（交付产物不该包含 dev-only 代码），dev 运行时由 runClient /
+// runServer 的类路径触发 debugClasses；单独编译用 `gradlew debugClasses`。
+sourceSets {
+    debug {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
     copyIdeResources = true
@@ -29,6 +42,11 @@ minecraft {
     runs {
         client {
             workingDirectory project.file('run-client')
+            // FG6：RunConfig#source(SourceSet) 注册本 run 的 mod 源；运行时类路径最终由
+            // getAllSources().map(SourceSet::getRuntimeClasspath) 拼成，所以这里把 main 和
+            // debug 两个源码集都列上，dev 才能加载 /xlvbdebug。发布 jar 只取 main.output。
+            source sourceSets.main
+            source sourceSets.debug
             // 自动进服，免去手工点菜单；端口与 run-server/server.properties 的 server-port 一致
             args '--quickPlayMultiplayer', '127.0.0.1:25565'
             if (xlvbDebug) {
@@ -39,6 +57,8 @@ minecraft {
         }
         server {
             workingDirectory project.file('run-server')
+            source sourceSets.main
+            source sourceSets.debug
             args '--nogui'
             if (xlvbDebug) {
                 property 'xlvb.debug', 'true'
@@ -148,6 +168,9 @@ processResources {
 }
 
 jar {
+    // 双保险：debug 源码集本来就不在 main.output 里，这里再显式排除一次，
+    // 防止将来有人把调试类挪回 src/main/java 而忘了「不进发布 jar」这条约束。
+    exclude 'com/xlxyvergil/xlvergilbaubles/debug/**'
     manifest {
         attributes([
             "Specification-Title": mod_id,
@@ -157,4 +180,20 @@ jar {
         ])
     }
     finalizedBy 'reobfJar'
+    // 产物断言：任何 debug 类混进来就让构建失败，而不是等发布后才发现。
+    doLast {
+        def forbidden = []
+        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
+            zip.entries().each { entry ->
+                if (entry.name.startsWith('com/xlxyvergil/xlvergilbaubles/debug/')
+                        || entry.name.contains('DebugCommand')
+                        || entry.name.contains('DebugRegistration')) {
+                    forbidden << entry.name
+                }
+            }
+        }
+        if (!forbidden.isEmpty()) {
+            throw new GradleException("发布 jar 不得包含调试类，命中: ${forbidden}")
+        }
+    }
 }
