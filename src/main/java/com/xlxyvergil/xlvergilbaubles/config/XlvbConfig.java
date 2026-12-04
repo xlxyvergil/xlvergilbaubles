@@ -572,6 +572,48 @@ public final class XlvbConfig {
     /** special「神恩结界」：侵染持续时间（秒）。 */
     public static final ForgeConfigSpec.IntValue SHENEN_JIEJIE_INFECTION_DURATION_SECONDS;
 
+    /** T1「天火·裁决」：枪械伤害加成（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_JUDGMENT_DAMAGE_BOOST;
+    /** T1「天火·裁决」：开火后扣除的当前生命值比例（负数为扣血）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_JUDGMENT_HEALTH_COST;
+    /** T1「天火·裁决」：开火后自身流血持续时间（秒）。 */
+    public static final ForgeConfigSpec.IntValue HEAVEN_FIRE_JUDGMENT_BLEEDING_DURATION_SECONDS;
+    /** 天火系列（`heaven_fire_tdk` 段，三档共用）：目标处于燃烧状态时的枪伤加成（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_BURNING_DAMAGE_BONUS;
+
+    /** T2「天火·天启」：枪械伤害加成（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_DAMAGE_BOOST;
+    /** T2「天火·天启」：爆炸伤害加成（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_EXPLOSION_DAMAGE;
+    /** T2「天火·天启」：开火后扣除的最大生命值比例（负数为扣血）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_HEALTH_COST;
+    /** T2「天火·天启」：佩戴梵天百兽时扣血比例的减免量。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_BRAHMA_BEASTS_HEALTH_COST_REDUCTION;
+    /** T2「天火·天启」：天启延迟效果持续时间（秒）。 */
+    public static final ForgeConfigSpec.IntValue HEAVEN_FIRE_APOCALYPSE_DELAY_SECONDS;
+    /** T2「天火·天启」：近周增益半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_NEARBY_RADIUS;
+    /** T2「天火·天启」：近周增益等级（0 = I 级）。 */
+    public static final ForgeConfigSpec.IntValue HEAVEN_FIRE_APOCALYPSE_NEARBY_POTION_AMPLIFIER;
+    /** T2「天火·天启」：近周增益持续时间（秒）。 */
+    public static final ForgeConfigSpec.IntValue HEAVEN_FIRE_APOCALYPSE_NEARBY_DURATION_SECONDS;
+
+    /** special「天火·天启·无尽」：枪械伤害加成（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_ENDLESS_DAMAGE_BOOST;
+    /** special「天火·天启·无尽」：爆炸伤害加成（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_ENDLESS_EXPLOSION_DAMAGE;
+    /** special「天火·天启·无尽」：每点虚数抗性转换的枪伤加成（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT;
+    /** special「天火·天启·无尽」：近周增益半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_ENDLESS_NEARBY_RADIUS;
+    /** special「天火·天启·无尽」：近周增益等级（0 = I 级）。 */
+    public static final ForgeConfigSpec.IntValue HEAVEN_FIRE_ENDLESS_NEARBY_POTION_AMPLIFIER;
+    /** special「天火·天启·无尽」：近周增益持续时间（秒）。 */
+    public static final ForgeConfigSpec.IntValue HEAVEN_FIRE_ENDLESS_NEARBY_DURATION_SECONDS;
+
+    /** special「黑渊白花」：虚数伤害倍率（比例，作用于 最大生命 × 虚数抗性%）。 */
+    public static final ForgeConfigSpec.DoubleValue HEIYUAN_BAIHUA_IMAGINARY_DAMAGE_SCALE;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -1510,6 +1552,84 @@ public final class XlvbConfig {
         SHENEN_JIEJIE_INFECTION_DURATION_SECONDS = builder
                 .comment("侵染持续时间（秒，默认: 15）")
                 .defineInRange("infectionDurationSeconds", 15, 1, 3600);
+        builder.pop();
+
+        // 系列级键放在系列段里：它不属于任何单档，若挂在 T1 段下，改 T2/T3 的手感也要去 T1 段找，是误导。
+        builder.comment("天火系列（tcc_tdk）共用 —— 「裁决」「天启」「无尽」三档按同一份生效，同时只算一次，不叠加")
+                .push("heaven_fire_tdk");
+        HEAVEN_FIRE_BURNING_DAMAGE_BONUS = builder
+                .comment("目标命中前已处于燃烧状态时的枪伤加成（比例，默认: 0.5 = +50%）")
+                .defineInRange("burningDamageBonus", 0.5D, 0.0D, 1000.0D);
+        builder.pop();
+
+        builder.comment("T1「天火·裁决」（heaven_fire_judgment）—— 手枪限制；满血 40% 以上才生效，开火自伤并自流血")
+                .push("heaven_fire_judgment");
+        HEAVEN_FIRE_JUDGMENT_DAMAGE_BOOST = builder
+                .comment("枪械伤害加成（比例，默认: 0.5 = +50%）")
+                .defineInRange("damageBoost", 0.5D, 0.0D, 1000.0D);
+        HEAVEN_FIRE_JUDGMENT_HEALTH_COST = builder
+                .comment("开火后扣除的当前生命值比例（负数=扣血，默认: -0.3 = 扣当前生命 30%）")
+                .defineInRange("healthCost", -0.3D, -1.0D, 1.0D);
+        HEAVEN_FIRE_JUDGMENT_BLEEDING_DURATION_SECONDS = builder
+                .comment("开火后施加在自身的天火流血持续时间（秒，默认: 5）")
+                .defineInRange("bleedingDurationSeconds", 5, 1, 600);
+        builder.pop();
+
+        builder.comment("T2「天火·天启」（heaven_fire_apocalypse）—— 手枪限制；满血才生效，开火透支生命并给近周玩家增益")
+                .push("heaven_fire_apocalypse");
+        HEAVEN_FIRE_APOCALYPSE_DAMAGE_BOOST = builder
+                .comment("枪械伤害加成（比例，默认: 1.0 = +100%）")
+                .defineInRange("damageBoost", 1.0D, 0.0D, 1000.0D);
+        HEAVEN_FIRE_APOCALYPSE_EXPLOSION_DAMAGE = builder
+                .comment("爆炸伤害加成（比例，默认: 1.0 = +100%）")
+                .defineInRange("explosionDamage", 1.0D, 0.0D, 1000.0D);
+        HEAVEN_FIRE_APOCALYPSE_HEALTH_COST = builder
+                .comment("开火后扣除的最大生命值比例（负数=扣血，默认: -1.0 = 只留 1%，最少留 1 点）")
+                .defineInRange("healthCost", -1.0D, -1.0D, 1.0D);
+        HEAVEN_FIRE_APOCALYPSE_BRAHMA_BEASTS_HEALTH_COST_REDUCTION = builder
+                .comment("佩戴梵天百兽时的扣血比例减免量（比例，默认: 0.6；与原 -1.0 叠加后为 -0.4）")
+                .defineInRange("brahmaBeastsHealthCostReduction", 0.6D, 0.0D, 1.0D);
+        HEAVEN_FIRE_APOCALYPSE_DELAY_SECONDS = builder
+                .comment("开火后施加的天启延迟效果持续时间（秒，默认: 3）")
+                .defineInRange("delaySeconds", 3, 1, 60);
+        HEAVEN_FIRE_APOCALYPSE_NEARBY_RADIUS = builder
+                .comment("近周增益的半径（格，默认: 32；含佩戴者自己，与旧实现一致）")
+                .defineInRange("nearbyRadius", 32.0D, 1.0D, 512.0D);
+        HEAVEN_FIRE_APOCALYPSE_NEARBY_POTION_AMPLIFIER = builder
+                .comment("近周增益的等级（0 = I 级，默认: 0）")
+                .defineInRange("nearbyPotionAmplifier", 0, 0, 99);
+        HEAVEN_FIRE_APOCALYPSE_NEARBY_DURATION_SECONDS = builder
+                .comment("近周增益的持续时间（秒，默认: 15）")
+                .defineInRange("nearbyDurationSeconds", 15, 1, 3600);
+        builder.pop();
+
+        builder.comment("special「天火·天启·无尽」（heaven_fire_apocalypse_endless）—— 手枪限制；枪伤转虚数、必定崩解")
+                .push("heaven_fire_apocalypse_endless");
+        HEAVEN_FIRE_ENDLESS_DAMAGE_BOOST = builder
+                .comment("枪械伤害加成（比例，默认: 1.0 = +100%）")
+                .defineInRange("damageBoost", 1.0D, 0.0D, 1000.0D);
+        HEAVEN_FIRE_ENDLESS_EXPLOSION_DAMAGE = builder
+                .comment("爆炸伤害加成（比例，默认: 1.0 = +100%）")
+                .defineInRange("explosionDamage", 1.0D, 0.0D, 1000.0D);
+        HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT = builder
+                .comment("每点虚数抗性转换的枪伤加成（比例，默认: 1.0 = 抗性 1 点换 +1%）")
+                .defineInRange("imaginaryResistanceDamagePerPoint", 1.0D, 0.0D, 1000.0D);
+        HEAVEN_FIRE_ENDLESS_NEARBY_RADIUS = builder
+                .comment("近周增益的半径（格，默认: 32；含佩戴者自己，与旧实现一致）")
+                .defineInRange("nearbyRadius", 32.0D, 1.0D, 512.0D);
+        HEAVEN_FIRE_ENDLESS_NEARBY_POTION_AMPLIFIER = builder
+                .comment("近周增益的等级（0 = I 级，默认: 2 = III 级）")
+                .defineInRange("nearbyPotionAmplifier", 2, 0, 99);
+        HEAVEN_FIRE_ENDLESS_NEARBY_DURATION_SECONDS = builder
+                .comment("近周增益的持续时间（秒，默认: 15）")
+                .defineInRange("nearbyDurationSeconds", 15, 1, 3600);
+        builder.pop();
+
+        builder.comment("special「黑渊白花」（heiyuan_baihua）—— 终章件；攻击附加虚数伤害（侵染层数按 special 档自动 9 级）")
+                .push("heiyuan_baihua");
+        HEIYUAN_BAIHUA_IMAGINARY_DAMAGE_SCALE = builder
+                .comment("虚数伤害倍率（比例，默认: 1.0；伤害 = 最大生命 × 虚数抗性% × 本倍率）")
+                .defineInRange("imaginaryDamageScale", 1.0D, 0.0D, 1000.0D);
         builder.pop();
 
         SPEC = builder.build();
