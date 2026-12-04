@@ -237,7 +237,7 @@ public class Eden extends XlBoundCurioItem {
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 虚数抗性 → 枪械伤害（负值走「减少」键）→ 光环说明 → 冷却 → 绑定提示。
+     * tooltip：空行 → 虚数抗性 → 枪械伤害（负值走「减少」键）→ 光环说明 → 绑定提示。
      *
      * <p>旧实现的三行 {@code item.tcc.golden.curio_effect.line1..3} 折叠成一行
      * {@code tooltip.xlvergilbaubles.<变体>.aura}（参数：半径、等级、间隔），
@@ -263,8 +263,8 @@ public class Eden extends XlBoundCurioItem {
             builder.line(Component.translatable(prefix + ".aura",
                     profile.auraRange().getAsDouble(),
                     profile.buffAmplifier().getAsInt() + 1).withStyle(style));
-            builder.line(Component.translatable(prefix + ".cooldown",
-                    profile.cooldownSeconds().getAsInt()).withStyle(ChatFormatting.DARK_GRAY));
+            // 不显示「技能冷却：N 秒」——冷却只影响按键节奏，战斗中没人会开背包看静态数字；
+            // 真的按早了由 EdenSeriesSkillC2SPacket 在动作栏提示还剩多少秒。
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);

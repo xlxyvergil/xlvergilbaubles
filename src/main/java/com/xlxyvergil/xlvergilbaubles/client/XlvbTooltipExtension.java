@@ -69,11 +69,11 @@ public final class XlvbTooltipExtension implements LibClientTooltip.TooltipExten
     private static void appendEden(ItemStack stack, TooltipBuilder builder) {
         String table = edenTable(stack);
         double range = synced(table + ".auraRange", XlvbConfig.EDEN_AURA_RANGE.get());
-        int cooldown = syncedInt(table + ".cooldownSeconds", XlvbConfig.EDEN_COOLDOWN_SECONDS.get());
         int duration = syncedInt(table + ".buffDurationSeconds", XlvbConfig.EDEN_BUFF_DURATION_SECONDS.get());
         builder.blank();
-        builder.line(literal(String.format("%s光环半径 %.1f 格 · 冷却 %d 秒 · 效果 %d 秒",
-                prefix(), range, cooldown, duration)));
+        // 冷却秒数不进 tooltip：它是按键节奏参数，不是玩家读 tooltip 时会用到的信息
+        builder.line(literal(String.format("%s光环半径 %.1f 格 · 效果 %d 秒",
+                prefix(), range, duration)));
     }
 
     // ============================================================== 内部工具
