@@ -31,7 +31,7 @@ import top.theillusivec4.curios.api.SlotContext;
  * <p>旧工程里这是三个独立的类（{@code VillV} / {@code YuxiZhixia} / {@code Luoxuan}），
  * 三者逐行同构 —— 差别只有「配置段名 + 黄心上限/间隔 + tooltip 文本与颜色」，
  * 折叠成一个物品类、按 {@code definitionOf(stack).id().getPath()} 分派：{@code vill_v} /
- * {@code yuxi_zhixia} / {@code luoxuan}，按 {@code key_tiers.json} 分别对应 T1 / T2 / T3。</p>
+ * {@code yuxi_zhixia} / {@code luoxuan}，按变体 JSON 的 {@code tier} 字段分别对应 T1 / T2 / T3。</p>
  *
  * <p><b>行为要点</b>：虚数抗性常驻；手持重武器（火箭筒/机枪）时，每 {@code intervalSeconds} 秒
  * 把黄心（{@code absorption}）<b>只抬不压</b>地补到配置值 —— 旧 {@code VillV.curioTick}（60-72 行）

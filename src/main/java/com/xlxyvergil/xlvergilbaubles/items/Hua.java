@@ -30,7 +30,7 @@ import net.minecraft.world.level.Level;
  * <p>旧工程里这是三个独立的类（{@code Hua} / {@code DuchenZhiYu} / {@code Fusheng}），
  * 前两个逐行同构（只有配置段与数值不同），第三个把护甲/韧性的数值来源换成「佩戴者的实击虚数抗性」。
  * 折叠成一个物品类、按 {@code definitionOf(stack).id().getPath()} 分派：{@code hua} / {@code duchen_zhi_yu} /
- * {@code fusheng}，按 {@code key_tiers.json} 分别对应 T1 / T2 / T3。</p>
+ * {@code fusheng}，按变体 JSON 的 {@code tier} 字段分别对应 T1 / T2 / T3。</p>
  *
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@link #uuidFor}，RFC 4122 v3）。旧实现的三条
  * {@code UUID.fromString} 字面量（旧 {@code Hua.java:30-32}）属于非法十六进制的高危写法，本类不再出现。</p>

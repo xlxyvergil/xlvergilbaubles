@@ -34,7 +34,7 @@ import net.minecraft.world.level.Level;
  * <p>旧工程里这是三个独立的类（{@code Mebius} / {@code ShijieZhiShe} / {@code Wuxian}），
  * 三者逐行同构 —— 差别只有「配置段名 + 每种类型的加成比例 + tooltip 颜色」，
  * 折叠成一个物品类、按 {@code definitionOf(stack).id().getPath()} 分派：{@code mebius} /
- * {@code shijie_zhi_she} / {@code wuxian}，按 {@code key_tiers.json} 分别对应 T1 / T2 / T3。</p>
+ * {@code shijie_zhi_she} / {@code wuxian}，按变体 JSON 的 {@code tier} 字段分别对应 T1 / T2 / T3。</p>
  *
  * <p><b>行为要点</b>：虚数抗性常驻；<b>每击杀过一种新实体类型</b>就往物品 NBT 里记一笔
  * （{@code tcc_kill_count_<实体 id>}），记录数 × 单类型比例 = 全属性乘算加成（狙击限制下生效，

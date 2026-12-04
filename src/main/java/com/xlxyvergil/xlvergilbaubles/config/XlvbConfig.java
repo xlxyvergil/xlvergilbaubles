@@ -44,7 +44,8 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- curio_removable_by_tier
     //
-    // 档位由 key_tiers.json 决定（xlvb 私有数据），tcclib 不认识档位，所以这四个开关只能在本 mod。
+    // 档位由变体 JSON 的 tier 字段决定（data/xlvergilbaubles/curio_variants/*.json），
+    // tcclib 不认识档位，所以这四个开关只能在本 mod。
     // 段名/键名/默认值全部照抄旧工程 TaczCuriosConfig，保证旧 toml 可按键名迁移。
 
     /** 一档饰品是否可直接卸下（true 则无需崩坏结晶）。 */
@@ -402,6 +403,123 @@ public final class XlvbConfig {
     /** T3「虚空万藏·终」：散热速度乘数（MULTIPLY_BASE）。 */
     public static final ForgeConfigSpec.DoubleValue XUKONG_WANCANG_YZTH_HEAT_COOLING;
 
+    // ---------------------------------------------------------- seven_thunders_tdk 系列（第 6 批）
+    //
+    // 七雷三档：T1「七雷」/ T2「雷鸣见」/ T3「裁决之键」。三档共用「狙击爆头 + 开镜蓄力」语义，
+    // 只差数值。所有百分比类键一律存**比例**（0.2 = 20%），直接进 MULTIPLY_BASE / 直接参与运算，
+    // 只有 tooltip 才 ×100（走 TooltipBuilder.modifierPercent）。
+
+    /** T1「七雷」：爆头倍率加成（ADDITION）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_HEADSHOT_MULTIPLIER;
+    /** T1「七雷」：暴击率（MULTIPLY_BASE，比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_CRIT_CHANCE;
+    /** T1「七雷」：暴击伤害（MULTIPLY_BASE，比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_CRIT_DAMAGE;
+    /** T1「七雷」：开镜蓄力达到满增幅所需的秒数。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_AIM_TIME_TO_MAX;
+    /** T1「七雷」：开镜满蓄力时的伤害增幅（比例，1.0 = +100%）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_AIM_MAX_AMP;
+
+    /** T2「雷鸣见」：爆头倍率加成（ADDITION）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_THUNDER_SEEN_HEADSHOT_MULTIPLIER;
+    /** T2「雷鸣见」：暴击率（MULTIPLY_BASE，比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_THUNDER_SEEN_CRIT_CHANCE;
+    /** T2「雷鸣见」：暴击伤害（MULTIPLY_BASE，比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_THUNDER_SEEN_CRIT_DAMAGE;
+    /** T2「雷鸣见」：爆头命中触发额外生命值比例伤害的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_THUNDER_SEEN_PROC_CHANCE;
+    /** T2「雷鸣见」：额外伤害取目标最大生命值的比例（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_THUNDER_SEEN_EXTRA_HP_DAMAGE;
+    /** T2「雷鸣见」：开镜蓄力达到满增幅所需的秒数。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_THUNDER_SEEN_AIM_TIME_TO_MAX;
+    /** T2「雷鸣见」：开镜满蓄力时的伤害增幅（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_THUNDER_SEEN_AIM_MAX_AMP;
+    /** T2「雷鸣见」：溅射半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue SEVEN_THUNDERS_THUNDER_SEEN_SPLASH_RADIUS;
+
+    /** T3「裁决之键」：暴击率（MULTIPLY_BASE，比例）。 */
+    public static final ForgeConfigSpec.DoubleValue JUDGEMENT_KEY_CRIT_CHANCE;
+    /** T3「裁决之键」：暴击伤害（MULTIPLY_BASE，比例）。 */
+    public static final ForgeConfigSpec.DoubleValue JUDGEMENT_KEY_CRIT_DAMAGE;
+    /** T3「裁决之键」：开镜蓄力达到满增幅所需的秒数。 */
+    public static final ForgeConfigSpec.DoubleValue JUDGEMENT_KEY_AIM_TIME_TO_MAX;
+    /** T3「裁决之键」：开镜满蓄力时的伤害增幅（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue JUDGEMENT_KEY_AIM_MAX_AMP;
+    /** T3「裁决之键」：溅射半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue JUDGEMENT_KEY_SPLASH_RADIUS;
+    /** T3「裁决之键」：爆头命中触发范围溅射的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue JUDGEMENT_KEY_PROC_CHANCE;
+    /** T3「裁决之键」：溅射伤害占「爆头后单发伤害」的比例（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue JUDGEMENT_KEY_DIRECT_DAMAGE_PERCENT;
+    /** T3「裁决之键」：爆头命中触发虚数崩解的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue JUDGEMENT_KEY_COLLAPSE_PROC_CHANCE;
+
+    // ---------------------------------------------------------- sheying_tdk 系列（第 6 批）
+    //
+    // 蛇影三档：T1「往事·蛇影」/ T2「四支翼」/ T3「舍沙」。三档都靠枪击命中：
+    // 概率移除目标一个有益效果 + 以受击者为中心的范围魔法溅射（溅射本体在 S5 的 SplashMagic）。
+
+    /** T1「往事·蛇影」：命中时移除目标一个有益效果的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue WANGSHI_DE_SHEYING_REMOVE_CHANCE;
+    /** T1「往事·蛇影」：溅射半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue WANGSHI_DE_SHEYING_SPLASH_RADIUS;
+    /** T1「往事·蛇影」：溅射伤害占狙击面板伤害的比例（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue WANGSHI_DE_SHEYING_SPLASH_PERCENT;
+
+    /** T2「四支翼」：命中时移除目标一个有益效果的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SI_ZHI_YI_REMOVE_CHANCE;
+    /** T2「四支翼」：溅射半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue SI_ZHI_YI_SPLASH_RADIUS;
+    /** T2「四支翼」：溅射伤害占狙击面板伤害的比例（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SI_ZHI_YI_SPLASH_PERCENT;
+
+    /** T3「舍沙」：每 1 点虚数抗性换算的移除有益效果概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SHESHA_BUFF_REMOVAL_FACTOR;
+    /** T3「舍沙」：溅射半径（格）。 */
+    public static final ForgeConfigSpec.DoubleValue SHESHA_SPLASH_RADIUS;
+    /** T3「舍沙」：溅射伤害占狙击面板伤害的比例（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue SHESHA_SPLASH_PERCENT;
+
+    // ---------------------------------------------------------- yuduchen_tdk 系列（第 6 批）
+    //
+    // 羽渡尘三档：T1「羽渡尘」/ T2「凡尘难度」/ T3「不是事物」。近战命中时定身 + 按自身护甲追加虚数伤害。
+
+    /** T1「羽渡尘」：命中时定身目标的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue YUDUCHEN_STOP_CHANCE;
+    /** T1「羽渡尘」：虚数伤害 = 自身护甲 × 本比例。 */
+    public static final ForgeConfigSpec.DoubleValue YUDUCHEN_ARMOR_IMAGINARY_SCALE;
+    /** T1「羽渡尘」：定身用的缓慢等级（0~9，越大越接近定身）。 */
+    public static final ForgeConfigSpec.IntValue YUDUCHEN_STOP_SLOWNESS_AMPLIFIER;
+    /** T1「羽渡尘」：定身持续时间（tick）。 */
+    public static final ForgeConfigSpec.IntValue YUDUCHEN_STOP_SLOWNESS_DURATION_TICKS;
+
+    /** T2「凡尘难度」：命中时定身目标的概率（比例）。 */
+    public static final ForgeConfigSpec.DoubleValue FANCHEN_NANDU_STOP_CHANCE;
+    /** T2「凡尘难度」：虚数伤害 = 自身护甲 × 本比例。 */
+    public static final ForgeConfigSpec.DoubleValue FANCHEN_NANDU_ARMOR_IMAGINARY_SCALE;
+    /** T2「凡尘难度」：定身用的缓慢等级（0~9）。 */
+    public static final ForgeConfigSpec.IntValue FANCHEN_NANDU_STOP_SLOWNESS_AMPLIFIER;
+    /** T2「凡尘难度」：定身持续时间（tick）。 */
+    public static final ForgeConfigSpec.IntValue FANCHEN_NANDU_STOP_SLOWNESS_DURATION_TICKS;
+
+    /** T3「不是事物」：虚数伤害 = 自身护甲 × 虚数抗性比例 × 本比例。 */
+    public static final ForgeConfigSpec.DoubleValue BUSHI_SHIWU_ARMOR_IMAGINARY_SCALE;
+    /** T3「不是事物」：定身用的缓慢等级（0~9，越大越接近定身）。 */
+    public static final ForgeConfigSpec.IntValue BUSHI_SHIWU_STOP_SLOWNESS_AMPLIFIER;
+    /** T3「不是事物」：定身持续时间（tick）。 */
+    public static final ForgeConfigSpec.IntValue BUSHI_SHIWU_STOP_SLOWNESS_DURATION_TICKS;
+
+    // ---------------------------------------------------------- huanmeng_tdk 系列（第 6 批）
+    //
+    // 幻梦三档：T1「往事·幻梦」/ T2「叶之瞳」/ T3「蜡之焰」。霰弹限制，命中按虚数抗性概率放大整次伤害。
+
+    /** T1「往事·幻梦」：触发时的伤害倍率。 */
+    public static final ForgeConfigSpec.DoubleValue WANGSHI_DE_HUANMENG_DAMAGE_MULTIPLIER;
+    /** T2「叶之瞳」：触发时的伤害倍率。 */
+    public static final ForgeConfigSpec.DoubleValue YE_ZHI_TONG_DAMAGE_MULTIPLIER;
+    /** T3「蜡之焰」：触发时的伤害倍率。 */
+    public static final ForgeConfigSpec.DoubleValue LA_ZHI_YAN_DAMAGE_MULTIPLIER;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -436,7 +554,7 @@ public final class XlvbConfig {
         builder.pop();
 
         builder.comment("按阶位控制神之键/逐火之蛾饰品能否直接卸下"
-                        + "（阶位由 data/xlvergilbaubles/key_tiers.json 决定；"
+                        + "（阶位由 data/xlvergilbaubles/curio_variants/<变体>.json 的 tier 字段决定；"
                         + "true = 可直接卸下且不消耗崩坏结晶，false = 维持原限制）")
                 .push("curio_removable_by_tier");
         TIER1_CURIO_REMOVABLE = builder
@@ -1062,6 +1180,194 @@ public final class XlvbConfig {
         XUKONG_WANCANG_YZTH_HEAT_COOLING = builder
                 .comment("散热速度乘数（MULTIPLY_BASE，0.8 = +80%，默认: 0.8）")
                 .defineInRange("heatCooling", 0.8D, 0.01D, 1024.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ seven_thunders_tdk 系列
+
+        builder.comment("T1「七雷」（seven_thunders）—— 狙击限制；爆头倍率 + 暴击，开镜蓄力增幅")
+                .push("seven_thunders");
+        SEVEN_THUNDERS_HEADSHOT_MULTIPLIER = builder
+                .comment("爆头倍率加成（ADDITION，2.0 = +200%，默认: 2.0）")
+                .defineInRange("headshotMultiplier", 2.0D, -1.0D, 100.0D);
+        SEVEN_THUNDERS_CRIT_CHANCE = builder
+                .comment("暴击率（比例值，0.2 = 20%，默认: 0.2）")
+                .defineInRange("critChance", 0.2D, -1.0D, 100.0D);
+        SEVEN_THUNDERS_CRIT_DAMAGE = builder
+                .comment("暴击伤害（比例值，0.5 = 50%，默认: 0.5）")
+                .defineInRange("critDamage", 0.5D, -1.0D, 100.0D);
+        SEVEN_THUNDERS_AIM_TIME_TO_MAX = builder
+                .comment("开镜蓄力达到满增幅所需秒数（默认: 8.0）")
+                .defineInRange("aimTimeToMax", 8.0D, 0.0D, 60.0D);
+        SEVEN_THUNDERS_AIM_MAX_AMP = builder
+                .comment("开镜满蓄力时的伤害增幅（比例值，1.0 = +100%，默认: 1.0）")
+                .defineInRange("aimMaxAmp", 1.0D, 0.0D, 100.0D);
+        builder.pop();
+
+        builder.comment("T2「雷鸣见」（seven_thunders_thunder_seen）—— 狙击限制；爆头概率追加生命值比例溅射")
+                .push("seven_thunders_thunder_seen");
+        SEVEN_THUNDERS_THUNDER_SEEN_HEADSHOT_MULTIPLIER = builder
+                .comment("爆头倍率加成（ADDITION，默认: 2.0）")
+                .defineInRange("headshotMultiplier", 2.0D, -1.0D, 100.0D);
+        SEVEN_THUNDERS_THUNDER_SEEN_CRIT_CHANCE = builder
+                .comment("暴击率（比例值，默认: 0.5）")
+                .defineInRange("critChance", 0.5D, -1.0D, 100.0D);
+        SEVEN_THUNDERS_THUNDER_SEEN_CRIT_DAMAGE = builder
+                .comment("暴击伤害（比例值，默认: 1.0）")
+                .defineInRange("critDamage", 1.0D, -1.0D, 100.0D);
+        SEVEN_THUNDERS_THUNDER_SEEN_PROC_CHANCE = builder
+                .comment("爆头触发额外伤害的概率（比例值，默认: 0.3）")
+                .defineInRange("procChance", 0.3D, 0.0D, 1.0D);
+        SEVEN_THUNDERS_THUNDER_SEEN_EXTRA_HP_DAMAGE = builder
+                .comment("额外伤害取目标最大生命值的比例（比例值，0.05 = 5%，默认: 0.05）")
+                .defineInRange("extraHpDamage", 0.05D, 0.0D, 1.0D);
+        SEVEN_THUNDERS_THUNDER_SEEN_AIM_TIME_TO_MAX = builder
+                .comment("开镜蓄力达到满增幅所需秒数（默认: 8.0）")
+                .defineInRange("aimTimeToMax", 8.0D, 0.0D, 60.0D);
+        SEVEN_THUNDERS_THUNDER_SEEN_AIM_MAX_AMP = builder
+                .comment("开镜满蓄力时的伤害增幅（比例值，默认: 1.5）")
+                .defineInRange("aimMaxAmp", 1.5D, 0.0D, 100.0D);
+        SEVEN_THUNDERS_THUNDER_SEEN_SPLASH_RADIUS = builder
+                .comment("溅射半径（格，默认: 10.0）")
+                .defineInRange("splashRadius", 10.0D, 0.0D, 64.0D);
+        builder.pop();
+
+        builder.comment("T3「裁决之键」（judgement_key）—— 狙击限制；枪伤转虚数，爆头概率范围溅射 + 概率崩解")
+                .push("judgement_key");
+        JUDGEMENT_KEY_CRIT_CHANCE = builder
+                .comment("暴击率（比例值，默认: 1.0）")
+                .defineInRange("critChance", 1.0D, -1.0D, 100.0D);
+        JUDGEMENT_KEY_CRIT_DAMAGE = builder
+                .comment("暴击伤害（比例值，默认: 1.5）")
+                .defineInRange("critDamage", 1.5D, -1.0D, 100.0D);
+        JUDGEMENT_KEY_AIM_TIME_TO_MAX = builder
+                .comment("开镜蓄力达到满增幅所需秒数（默认: 5.0）")
+                .defineInRange("aimTimeToMax", 5.0D, 0.0D, 60.0D);
+        JUDGEMENT_KEY_AIM_MAX_AMP = builder
+                .comment("开镜满蓄力时的伤害增幅（比例值，默认: 3.0）")
+                .defineInRange("aimMaxAmp", 3.0D, 0.0D, 100.0D);
+        JUDGEMENT_KEY_SPLASH_RADIUS = builder
+                .comment("溅射半径（格，默认: 20.0）")
+                .defineInRange("splashRadius", 20.0D, 0.0D, 64.0D);
+        JUDGEMENT_KEY_PROC_CHANCE = builder
+                .comment("爆头触发范围溅射的概率（比例值，默认: 0.1）")
+                .defineInRange("procChance", 0.1D, 0.0D, 1.0D);
+        JUDGEMENT_KEY_DIRECT_DAMAGE_PERCENT = builder
+                .comment("溅射伤害占爆头后单发伤害的比例（比例值，0.3 = 30%，默认: 0.3）")
+                .defineInRange("directDamagePercent", 0.3D, 0.0D, 1.0D);
+        JUDGEMENT_KEY_COLLAPSE_PROC_CHANCE = builder
+                .comment("爆头触发虚数崩解的概率（比例值，默认: 0.1）")
+                .defineInRange("collapseProcChance", 0.1D, 0.0D, 1.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ sheying_tdk 系列
+
+        builder.comment("T1「往事·蛇影」（wangshi_de_sheying）—— 狙击限制；命中概率移除有益效果，范围魔法溅射")
+                .push("wangshi_de_sheying");
+        WANGSHI_DE_SHEYING_REMOVE_CHANCE = builder
+                .comment("命中时移除目标一个有益效果的概率（比例值，默认: 0.01）")
+                .defineInRange("removeChance", 0.01D, 0.0D, 1.0D);
+        WANGSHI_DE_SHEYING_SPLASH_RADIUS = builder
+                .comment("溅射半径（格，默认: 10.0）")
+                .defineInRange("splashRadius", 10.0D, 0.0D, 64.0D);
+        WANGSHI_DE_SHEYING_SPLASH_PERCENT = builder
+                .comment("溅射伤害占狙击面板伤害的比例（比例值，默认: 0.10）")
+                .defineInRange("splashPercent", 0.10D, 0.0D, 1.0D);
+        builder.pop();
+
+        builder.comment("T2「四支翼」（si_zhi_yi）—— 狙击限制；移除概率与溅射更强")
+                .push("si_zhi_yi");
+        SI_ZHI_YI_REMOVE_CHANCE = builder
+                .comment("命中时移除目标一个有益效果的概率（比例值，默认: 0.05）")
+                .defineInRange("removeChance", 0.05D, 0.0D, 1.0D);
+        SI_ZHI_YI_SPLASH_RADIUS = builder
+                .comment("溅射半径（格，默认: 15.0）")
+                .defineInRange("splashRadius", 15.0D, 0.0D, 64.0D);
+        SI_ZHI_YI_SPLASH_PERCENT = builder
+                .comment("溅射伤害占狙击面板伤害的比例（比例值，默认: 0.20）")
+                .defineInRange("splashPercent", 0.20D, 0.0D, 1.0D);
+        builder.pop();
+
+        builder.comment("T3「舍沙」（shesha）—— 狙击限制；枪伤转虚数，命中必附崩解，移除概率由虚数抗性驱动")
+                .push("shesha");
+        SHESHA_BUFF_REMOVAL_FACTOR = builder
+                .comment("每 1 点虚数抗性换算的移除有益效果概率（比例值，默认: 0.01）")
+                .defineInRange("buffRemovalFactor", 0.01D, 0.0D, 1.0D);
+        SHESHA_SPLASH_RADIUS = builder
+                .comment("溅射半径（格，默认: 20.0）")
+                .defineInRange("splashRadius", 20.0D, 0.0D, 64.0D);
+        SHESHA_SPLASH_PERCENT = builder
+                .comment("溅射伤害占狙击面板伤害的比例（比例值，默认: 0.30）")
+                .defineInRange("splashPercent", 0.30D, 0.0D, 1.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ yuduchen_tdk 系列
+
+        builder.comment("T1「羽渡尘」（yuduchen）—— 近战限制；概率定身，按自身护甲追加虚数伤害")
+                .push("yuduchen");
+        YUDUCHEN_STOP_CHANCE = builder
+                .comment("命中时定身目标的概率（比例值，默认: 0.05）")
+                .defineInRange("stopChance", 0.05D, 0.0D, 1.0D);
+        YUDUCHEN_ARMOR_IMAGINARY_SCALE = builder
+                .comment("虚数伤害倍数（伤害 = 自身护甲 × 该值，默认: 0.30）")
+                .defineInRange("armorImaginaryScale", 0.30D, 0.0D, 100.0D);
+        YUDUCHEN_STOP_SLOWNESS_AMPLIFIER = builder
+                .comment("定身用的缓慢等级（0~9，越大越接近定身，默认: 6）")
+                .defineInRange("stopSlownessAmplifier", 6, 0, 9);
+        YUDUCHEN_STOP_SLOWNESS_DURATION_TICKS = builder
+                .comment("定身持续时间（tick，默认: 100）")
+                .defineInRange("stopSlownessDurationTicks", 100, 1, 1200);
+        builder.pop();
+
+        builder.comment("T2「凡尘难度」（fanchen_nandu）—— 近战限制；定身概率与虚数伤害更高")
+                .push("fanchen_nandu");
+        FANCHEN_NANDU_STOP_CHANCE = builder
+                .comment("命中时定身目标的概率（比例值，默认: 0.15）")
+                .defineInRange("stopChance", 0.15D, 0.0D, 1.0D);
+        FANCHEN_NANDU_ARMOR_IMAGINARY_SCALE = builder
+                .comment("虚数伤害倍数（伤害 = 自身护甲 × 该值，默认: 0.50）")
+                .defineInRange("armorImaginaryScale", 0.50D, 0.0D, 100.0D);
+        FANCHEN_NANDU_STOP_SLOWNESS_AMPLIFIER = builder
+                .comment("定身用的缓慢等级（0~9，默认: 6）")
+                .defineInRange("stopSlownessAmplifier", 6, 0, 9);
+        FANCHEN_NANDU_STOP_SLOWNESS_DURATION_TICKS = builder
+                .comment("定身持续时间（tick，默认: 100）")
+                .defineInRange("stopSlownessDurationTicks", 100, 1, 1200);
+        builder.pop();
+
+        builder.comment("T3「不是事物」（bushi_shiwu）—— 近战限制；定身概率由虚数抗性驱动，命中附加侵染")
+                .push("bushi_shiwu");
+        BUSHI_SHIWU_ARMOR_IMAGINARY_SCALE = builder
+                .comment("虚数伤害倍数（伤害 = 自身护甲 × 虚数抗性比例 × 该值，默认: 1.0）")
+                .defineInRange("armorImaginaryScale", 1.0D, 0.0D, 100.0D);
+        BUSHI_SHIWU_STOP_SLOWNESS_AMPLIFIER = builder
+                .comment("定身用的缓慢等级（0~9，默认: 6）")
+                .defineInRange("stopSlownessAmplifier", 6, 0, 9);
+        BUSHI_SHIWU_STOP_SLOWNESS_DURATION_TICKS = builder
+                .comment("定身持续时间（tick，默认: 100）")
+                .defineInRange("stopSlownessDurationTicks", 100, 1, 1200);
+        builder.pop();
+
+        // ------------------------------------------------------ huanmeng_tdk 系列
+
+        builder.comment("T1「往事·幻梦」（wangshi_de_huanmeng）—— 霰弹限制；按虚数抗性概率放大整次伤害")
+                .push("wangshi_de_huanmeng");
+        WANGSHI_DE_HUANMENG_DAMAGE_MULTIPLIER = builder
+                .comment("触发时的伤害倍率（倍，默认: 1.5）")
+                .defineInRange("damageMultiplier", 1.5D, 0.1D, 100.0D);
+        builder.pop();
+
+        builder.comment("T2「叶之瞳」（ye_zhi_tong）—— 霰弹限制；倍率更高")
+                .push("ye_zhi_tong");
+        YE_ZHI_TONG_DAMAGE_MULTIPLIER = builder
+                .comment("触发时的伤害倍率（倍，默认: 1.8）")
+                .defineInRange("damageMultiplier", 1.8D, 0.1D, 100.0D);
+        builder.pop();
+
+        builder.comment("T3「蜡之焰」（la_zhi_yan）—— 霰弹限制；倍率最高，枪伤转虚数，枪击命中附崩解")
+                .push("la_zhi_yan");
+        LA_ZHI_YAN_DAMAGE_MULTIPLIER = builder
+                .comment("触发时的伤害倍率（倍，默认: 2.0）")
+                .defineInRange("damageMultiplier", 2.0D, 0.1D, 100.0D);
         builder.pop();
 
         SPEC = builder.build();

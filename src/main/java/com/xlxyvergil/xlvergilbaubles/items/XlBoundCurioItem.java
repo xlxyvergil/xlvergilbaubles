@@ -243,14 +243,12 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 当前档位是否允许直接卸下（无需崩坏结晶）。
      *
-     * <p>档位来自变体 JSON 的 {@code tier} 字段（经 {@link KeyTier}）。
-     * {@link KeyTier#NONE} 是两种截然不同的情况，必须分开处理：</p>
-     * <ol>
-     *   <li><b>变体定义整体没装载</b>（数据包缺失 / JSON 坏）：视为一次环境事故，<b>放行卸下</b>——
-     *       一次环境错误不该把全部神之键永久锁死；</li>
-     *   <li><b>定义正常但该变体的 tier 缺失或非法</b>：沿用旧行为<b>保守锁住</b>（宁可锁住，也不让玩家绕过崩坏结晶
-     *       白嫖一次卸下），同时 warn 一次把数据缺口暴露出来。</li>
-     * </ol>
+     * <p>档位来自变体 JSON 的 {@code tier} 字段（经 {@link KeyTier}）。</p>
+     *
+     * <p><b>{@link KeyTier#NONE} 一律放行卸下。</b>取不到档位只可能是"变体定义没装载"——
+     * 数据包缺失、JSON 写坏被整条拒绝、或有人绕开本模组注册的工厂。这几种情况该饰品<b>本来就没有任何效果</b>，
+     * 再把它锁在槽位里只会让玩家拿着一件既没效果又卸不下来的东西，凑齐崩坏结晶也解不开；
+     * 数据写错是我们的事故，不该由玩家承担。所以这里开闸并 warn 一次，把缺口暴露在日志里。</p>
      */
     protected static boolean isTierRemovable(ItemStack stack) {
         return switch (KeyTier.tierOf(stack)) {
@@ -259,13 +257,8 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
             case T3 -> XlvbConfig.TIER3_CURIO_REMOVABLE.get();
             case SPECIAL -> XlvbConfig.SPECIAL_CURIO_REMOVABLE.get();
             case NONE -> {
-                // 变体定义整体没装载（数据包缺失/JSON 坏）：开闸。一次环境错误不该把全部神之键永久锁死。
-                if (KeyTier.isTableEmpty()) {
-                    yield true;
-                }
-                // 定义正常但这个变体没有合法 tier：保守锁住（旧行为），并 warn 一次把数据缺口暴露出来。
                 KeyTier.warnUnknownVariant(stack);
-                yield false;
+                yield true;
             }
         };
     }

@@ -44,16 +44,11 @@ public enum KeyTier {
         return tierOf(stack) == KeyTier.SPECIAL;
     }
 
-    /** 等价旧实现的「档位表整体没装载」：一个变体定义都没有（数据包缺失或全部解析失败）。 */
-    public static boolean isTableEmpty() {
-        return VariantDatapackSource.all().isEmpty();
-    }
-
     /** 对查不到档位的变体只 warn 一次。 */
     public static void warnUnknownVariant(@Nullable ItemStack stack) {
         VariantDefinition definition = definitionOf(stack);
         warnOnce("tier:" + (definition == null ? "<no-variant>" : definition.id()),
-                "定义缺失或未装载，该饰品按「不可直接卸下」处理");
+                "定义缺失或未装载，该饰品无任何效果且允许直接卸下（按环境事故处理）");
     }
 
     private static KeyTier resolve(@Nullable VariantDefinition definition) {

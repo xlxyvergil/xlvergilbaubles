@@ -38,7 +38,7 @@ import net.minecraft.tags.FluidTags;
  * 三者逐行同构 —— 差别只有「配置段名 + 一条修饰符 UUID + tooltip 文本」，
  * 所以折叠成一个物品类、按 {@code definitionOf(stack).id().getPath()} 分派：
  * <b>一个物品 id {@code aponia} + 变体 NBT 才是档位</b>（{@code aponia} / {@code shenzui_zhijian} /
- * {@code jielv}，按 {@code key_tiers.json} 分别对应 T1 / T2 / T3）。</p>
+ * {@code jielv}，按变体 JSON 的 {@code tier} 字段分别对应 T1 / T2 / T3）。</p>
  *
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@link #uuidFor}，RFC 4122 v3）：
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
