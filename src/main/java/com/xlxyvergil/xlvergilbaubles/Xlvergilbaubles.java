@@ -140,8 +140,8 @@ public class Xlvergilbaubles {
     private static void intermodStuff(InterModEnqueueEvent event) {
         registerCurioType("tcc_3rd", 1, false, id("slot/tcc_3rd"));
         registerCurioType("tcc_tdk", 1, false, id("slot/tcc_tdk"));
-        // 空白之键：touhou_little_maid:maid 也要用这个槽位；旧工程这里是「无 tcc_3rd 标签 =
-        // 所有饰品都能进」的写法，S2 只先注册槽位本身，谁可进由物品 canEquip 决定
+        // 空白之键：女仆刻意不支持（产品口径）。槽位实体数据（data/xlvergilbaubles/curios/entities/tcc_kb.json）
+        // 只列 player，KongbaiZhijian.canEquip 也只接受 Player，故女仆不可佩戴；将来接 MaidCompat 需两处同时放开。
         registerCurioType("tcc_kb", 1, false, id("item/kongbai_zhijian"));
     }
 
