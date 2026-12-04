@@ -135,7 +135,7 @@ public class EvolutionRecipeCategory implements IRecipeCategory<EvolutionRecipe>
                 .getString();
     }
 
-    /** 成就 id（{@code xlvergilbaubles:raven_to_island}）→ 语言键（{@code advancement.xlvergilbaubles.raven_to_island.title}）。 */
+    /** 成就 id（{@code xlvergilbaubles:raven_to_island}）→ 语言键（{@code advancement.<命名空间>.<路径>.title}）。 */
     private static String achievementKey(String achievementId) {
         return "advancement." + achievementId.replace(':', '.').replace('/', '.') + ".title";
     }

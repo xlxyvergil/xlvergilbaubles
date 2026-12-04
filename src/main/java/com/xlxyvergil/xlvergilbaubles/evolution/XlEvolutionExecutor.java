@@ -12,6 +12,7 @@ import com.xlxyvergil.tcclib.variant.VariantNbt;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem;
+import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -272,7 +273,28 @@ public final class XlEvolutionExecutor {
             if (!XlAchievementMachine.arePrerequisitesMet(player, definition)) {
                 continue;
             }
-            XlAchievementMachine.awardAll(player, id, definition.targetCount());
+            // awardAll 在「已达成 / 找不到 advancement」时返回 false，只有本次真的首次授予才返回 true
+            // —— 这正是旧工程 `if (RuleAdvancementMapping.isAdvancementDone(player, def.id())) return;`
+            // 早返回所要表达的「只发一次」，因此奖励判定挂在返回值上。
+            boolean awarded = XlAchievementMachine.awardAll(player, id, definition.targetCount());
+            if (awarded && XlAchievementHandler.ZHEN_WO_ACHIEVEMENT.equals(id)) {
+                grantZhenWoReward(player);
+            }
+        }
+    }
+
+    /**
+     * 真我首次达成奖励：2 个纠缠之缘（旧 {@code AchievementEventListener} :63-68 同款）。
+     *
+     * <p><b>为什么要和旧实现逐字一致</b>：先 {@code getInventory().add}，塞不下才
+     * {@code player.drop(stack, false)}——{@code false} 表示「不抛向视线方向、直接落在脚下」。
+     * 不走 {@link #give}：那条路径会先尝试空饰品槽，纠缠之缘不是饰品、结果虽相同，
+     * 但会引入一条旧实现不存在的分支。</p>
+     */
+    private static void grantZhenWoReward(ServerPlayer player) {
+        ItemStack reward = new ItemStack(XlItems.JIU_CHAN_ZHI_YUAN.get(), 2);
+        if (!player.getInventory().add(reward)) {
+            player.drop(reward, false);
         }
     }
 

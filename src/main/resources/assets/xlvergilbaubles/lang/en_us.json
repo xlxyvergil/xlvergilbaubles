@@ -255,6 +255,8 @@
   "item.xlvergilbaubles.imer.special_damage": "Deals ~%1$s bonus imaginary damage",
   "item.xlvergilbaubles.jielv": "§4Discipline",
   "item.xlvergilbaubles.jielv.curio_effect": "Applies %1$s random debuffs to the target on hit",
+  "item.xlvergilbaubles.jiu_chan_zhi_yuan": "§dKnot of Entanglement",
+  "item.xlvergilbaubles.jiu_chan_zhi_yuan.usage": "§7Duplicate a Divine Key / Fire Moth curio. (True Self and Heiyuan Baihua are excluded)",
   "item.xlvergilbaubles.judgement_key": "§4Judgement Key",
   "item.xlvergilbaubles.judgement_key.aim_amp": "Increases aim zoom by %2$s after aiming for %1$s seconds",
   "item.xlvergilbaubles.judgement_key.collapse_chance": "%1$s chance to trigger Imaginary Collapse",
@@ -449,5 +451,6 @@
   "tooltip.xlvergilbaubles.achievement.cond_dimension": "§7Dimension",
   "tooltip.xlvergilbaubles.achievement.cond_weapon": "§7Weapon held",
   "tooltip.xlvergilbaubles.achievement.cond_unknown": "§c???",
-  "tooltip.xlvergilbaubles.achievement.awaiting_sync": "§7Achievement progress not synced from server yet"
+  "tooltip.xlvergilbaubles.achievement.awaiting_sync": "§7Achievement progress not synced from server yet",
+  "tooltip.xlvergilbaubles.achievement.next_evolution_hint": "§7§oHold Shift for Evolution Condition"
 }

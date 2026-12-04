@@ -255,6 +255,8 @@
   "item.xlvergilbaubles.imer.special_damage": "造成伤害时附加约%1$s点虚数伤害",
   "item.xlvergilbaubles.jielv": "§4戒律",
   "item.xlvergilbaubles.jielv.curio_effect": "攻击时对目标施加%1$s个随机debuff",
+  "item.xlvergilbaubles.jiu_chan_zhi_yuan": "§d纠缠之缘",
+  "item.xlvergilbaubles.jiu_chan_zhi_yuan.usage": "§7复制神之键/逐火之蛾。（真我与黑渊白花除外）",
   "item.xlvergilbaubles.judgement_key": "§4裁决之键",
   "item.xlvergilbaubles.judgement_key.aim_amp": "瞄准%1$s秒后提升%2$s瞄准倍率",
   "item.xlvergilbaubles.judgement_key.collapse_chance": "%1$s概率触发崩坏结晶",
@@ -449,5 +451,6 @@
   "tooltip.xlvergilbaubles.achievement.cond_dimension": "§7维度",
   "tooltip.xlvergilbaubles.achievement.cond_weapon": "§7手持武器",
   "tooltip.xlvergilbaubles.achievement.cond_unknown": "§c???",
-  "tooltip.xlvergilbaubles.achievement.awaiting_sync": "§7成就进度尚未从服务端同步"
+  "tooltip.xlvergilbaubles.achievement.awaiting_sync": "§7成就进度尚未从服务端同步",
+  "tooltip.xlvergilbaubles.achievement.next_evolution_hint": "§7§o按住Shift显示进化条件"
 }
