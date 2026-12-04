@@ -443,6 +443,9 @@
   "tooltip.xlvergilbaubles.kongbai_zhijian.awaiting_sync": "Link rules not synced from server yet",
   "tooltip.xlvergilbaubles.kongbai_zhijian.bound_marker": "Link mark engraved",
 
+  "tooltip.xlvergilbaubles.achievement.how_to_obtain": "§7§oObtain 「%1$s」: %2$s",
+  "tooltip.xlvergilbaubles.achievement.how_to_obtain_title": "§7§oObtain 「%1$s」:",
+  "tooltip.xlvergilbaubles.achievement.how_to_obtain_body": "§7§o  %1$s",
   "tooltip.xlvergilbaubles.achievement.header": "§7How to earn:",
   "tooltip.xlvergilbaubles.achievement.cond_progress": "§7Progress",
   "tooltip.xlvergilbaubles.achievement.cond_any_entity": "§7Any entity",
@@ -452,5 +455,9 @@
   "tooltip.xlvergilbaubles.achievement.cond_weapon": "§7Weapon held",
   "tooltip.xlvergilbaubles.achievement.cond_unknown": "§c???",
   "tooltip.xlvergilbaubles.achievement.awaiting_sync": "§7Achievement progress not synced from server yet",
-  "tooltip.xlvergilbaubles.achievement.next_evolution_hint": "§7§oHold Shift for Evolution Condition"
+  "tooltip.xlvergilbaubles.achievement.next_evolution_hint": "§7§oHold Shift for Evolution Condition",
+
+  "stat.xlvergilbaubles.items_crafted": "Items Crafted",
+  "stat.xlvergilbaubles.zombie_villager_cured": "Zombie Villagers Cured",
+  "stat.xlvergilbaubles.play_time_qishi_zhijian": "Time played with Qishi Zhijian (ticks)"
 }

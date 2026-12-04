@@ -6,6 +6,7 @@ import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementDefinition;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -46,6 +47,16 @@ public final class XlvbAchievementTooltip {
     /** tcclib 的枪械类型译名前缀：{@code gun_type.tcclib.pistol} 等七个键（见 tcclib 的 lang）。 */
     private static final String GUN_TYPE_PREFIX = "gun_type.tcclib.";
 
+    /**
+     * 固定句单行允许多宽（像素），超过就按旧实现拆成「标题行 + 缩进描述行」。
+     *
+     * <p>数值照抄旧工程 {@code CurioFusionTooltipHandler#MAX_TOOLTIP_WIDTH}（160），
+     * 旧 {@code TaczCuriosClientTooltip#appendAchievementCondition} 就是拿它与
+     * {@code Minecraft#font} 量出来的宽度比较。用 160 而非原版 tooltip 的 240，
+     * 是因为这句常与其它 mod 的长 tooltip 并排，旧版在 160 处折行。</p>
+     */
+    private static final int MAX_TOOLTIP_WIDTH = 160;
+
     private XlvbAchievementTooltip() {
     }
 
@@ -59,6 +70,21 @@ public final class XlvbAchievementTooltip {
      * 若逐个遍历就会出现两块「达成条件：」（希奥拉：{@code xiora_mission} 经 grant 命中 +
      * {@code xiora_to_raven} 经 equippedCurios 命中）。这里在 tooltip 侧收口成单值，
      * 选择规则见 {@link #selectAchievement}。</p>
+     *
+     * <p><b>段的顺序照抄旧工程 {@code TaczCuriosClientTooltip#onItemTooltip}（:32-56）</b>（旧版四段里
+     * 本工程只有前三段，第四段见下）：</p>
+     * <ol>
+     *   <li>固定句「达成「标题」：描述」——{@link #appendObtainLine}，对应旧
+     *       {@code appendAchievementCondition}；已达成也照旧显示。</li>
+     *   <li>「达成条件：」标题 + 条件行——{@link #appendProgressBlock}，对应旧
+     *       {@code AchievementProgressRenderer#appendProgress}；已达成整段跳过。</li>
+     *   <li>进化提示（未按 Shift 只给一行提示，按住 Shift 换成描述）——{@link #appendNextEvolutionHint}，
+     *       对应旧 {@code appendNextEvolutionCondition}。</li>
+     * </ol>
+     * <p>旧工程的第四段（{@code appendEvolutionCondition}，「成长条件：」+ 成长规则描述）本工程没有：
+     * 那 25 条成长规则（{@code tcc_defaults/evolution_rules.json}）已按设计舍弃，见
+     * {@link com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper} 的类注释 ——
+     * 没有数据就整段不出现，不拿硬编码文案冒充。</p>
      */
     public static void append(ItemStack stack, List<Component> tooltip) {
         if (stack == null || stack.isEmpty()) {
@@ -70,11 +96,17 @@ public final class XlvbAchievementTooltip {
         }
         XlvbClientAchievements.ensureLoaded();
         String selected = selectAchievement(XlvbClientAchievements.achievementsForItem(itemId.toString()));
-        // 先把要显示的行算出来：一行都算不出（全部已达成/无展示条件）时不插入空段
+        // 先把要显示的行算出来：一行都算不出（无定义/无描述/无进化链）时不插入空段
         java.util.List<Component> lines = new java.util.ArrayList<>();
         if (selected != null) {
-            appendProgressBlock(selected, lines);
+            // ① 固定句「达成「标题」：描述」——旧 appendAchievementCondition 不看达成状态
+            appendObtainLine(selected, lines);
+            // ② 「达成条件：」段——旧 doAppendProgress 在已达成时整段早退
+            if (!isCompleted(selected)) {
+                appendProgressBlock(selected, lines);
+            }
         }
+        // ③ 进化提示
         appendNextEvolutionHint(itemId.toString(), lines);
         if (lines.isEmpty()) {
             return;
@@ -90,6 +122,43 @@ public final class XlvbAchievementTooltip {
     }
 
     /**
+     * 追加旧工程 {@code appendAchievementCondition}（{@code TaczCuriosClientTooltip.java:107-135}）
+     * 的那句固定文案：{@code §7§o达成「<标题>」：<描述>}。
+     *
+     * <p><b>两个占位都来自定义表</b>：标题 {@code display.title}、描述 {@code display.description}
+     * （{@link XlvbClientAchievements#title} / {@link XlvbClientAchievements#description}）。
+     * 成就界面用的 {@code advancement.<id>.description} 是另一套短句，不能替代。</p>
+     *
+     * <p><b>折行规则照抄旧实现</b>：先把标题与描述拼成一整行，宽度超过
+     * {@link #MAX_TOOLTIP_WIDTH}（160）时拆成两行 —— 首行只有「达成「标题」：」、次行缩进两格只放描述，
+     * 两行同为灰色斜体。描述缺失时整句不显示（连空行也不留，旧代码同样在取文案前就 return）；
+     * 标题缺失时回落成成就 id（旧 {@code AchievementDefinitions#title} 的 {@code return id} 行为）。</p>
+     *
+     * <p>这也正是「进度」块上方那一行：旧版把成就标题藏在句子里，不单独占一行标题栏。</p>
+     */
+    private static void appendObtainLine(String id, List<Component> lines) {
+        Component description = XlvbClientAchievements.description(id);
+        if (description == null) {
+            return;
+        }
+        Component title = XlvbClientAchievements.title(id);
+        if (title == null) {
+            title = Component.literal(id);
+        }
+        separate(lines);
+        Component oneLine = Component.translatable(PREFIX + "how_to_obtain", title, description)
+                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+        if (Minecraft.getInstance().font.width(oneLine) <= MAX_TOOLTIP_WIDTH) {
+            lines.add(oneLine);
+            return;
+        }
+        lines.add(Component.translatable(PREFIX + "how_to_obtain_title", title)
+                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        lines.add(Component.translatable(PREFIX + "how_to_obtain_body", description)
+                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+    }
+
+    /**
      * 从该物品的候选成就里选出唯一要显示的那条。
      *
      * <p><b>依据（旧工程两段代码合成一条规则）</b>：</p>
@@ -102,22 +171,37 @@ public final class XlvbAchievementTooltip {
      *   <li>已达成的不显示：{@code AchievementProgressRenderer.java:120}
      *       {@code if (isAchievementCompleted(def)) return;}。</li>
      * </ul>
-     * <p>合起来：按候选顺序取第一条<b>尚未达成</b>的；全部已达成就整段不显示。
-     * 这样「同时命中自身成就与进化成就」时优先给还没完成的那条，两个都未完成则给自身成就，
-     * 两个都已完成则一个都不给。</p>
+     * <p>合起来：按候选顺序取第一条<b>尚未达成</b>的；全部已达成时仍取第一条（旧工程
+     * 的固定句与进化提示不随达成状态消失，只有「进度」块早退，见 {@link #append}）。</p>
      *
-     * @return 选中的成就 id；无需显示时 {@code null}
+     * @return 选中的成就 id；该物品没有任何候选成就时 {@code null}
      */
     private static String selectAchievement(List<String> candidates) {
+        String first = null;
         for (String id : candidates) {
             if (XlvbClientAchievements.definition(id) == null) {
                 continue;
+            }
+            if (first == null) {
+                first = id;
             }
             if (!isCompleted(id)) {
                 return id;
             }
         }
-        return null;
+        return first;
+    }
+
+    /**
+     * 段间空行：块与块之间空一行；第一块之前不加（外层 {@code builder.blank()} 已经给过）。
+     *
+     * <p>旧工程每个 append 方法自己 {@code tooltip.add("")}，因此「达成句 / 进度块 / 进化提示」
+     * 之间各有一行空白；这里把这件事收口成一个调用，避免空行数量随分支漂移。</p>
+     */
+    private static void separate(List<Component> lines) {
+        if (!lines.isEmpty()) {
+            lines.add(Component.literal(""));
+        }
     }
 
     /** 追加进度块（标题 + 条件行）；全工程的「达成条件：」标题只在 {@link #headerLine()} 的调用点产生。 */
@@ -126,6 +210,7 @@ public final class XlvbAchievementTooltip {
         if (definition == null) {
             return;
         }
+        separate(lines);
         lines.add(headerLine());
         if (!XlvbClientAchievementProgress.isSynced()) {
             lines.add(indent(Component.translatable(PREFIX + "awaiting_sync").withStyle(ChatFormatting.GRAY)));
@@ -152,7 +237,7 @@ public final class XlvbAchievementTooltip {
      * 这里不打印任何「达成条件：」标题，也不打印条件进度行。</p>
      *
      * <p>与旧代码的唯一差别：旧代码先 {@code tooltip.add("")} 再判断 Shift，Shift 且无描述时会留下
-     * 一行悬空空行；这里只在确实要追加一行时才补空行。</p>
+     * 一行悬空空行；这里只在确实要追加一行时才补空行（见 {@link #separate}）。</p>
      */
     private static void appendNextEvolutionHint(String itemId, List<Component> lines) {
         String id = XlvbClientAchievements.evolveSourceForItem(itemId);
@@ -160,7 +245,7 @@ public final class XlvbAchievementTooltip {
             return;
         }
         if (!Screen.hasShiftDown()) {
-            lines.add(Component.literal(""));
+            separate(lines);
             lines.add(Component.translatable(LocaleKeys.NEXT_EVOLUTION_HINT)
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             return;
@@ -169,7 +254,7 @@ public final class XlvbAchievementTooltip {
         if (description == null) {
             return;
         }
-        lines.add(Component.literal(""));
+        separate(lines);
         // Component 是接口，withStyle 在 MutableComponent 上：copy() 拿可变副本再染灰
         lines.add(description.copy().withStyle(ChatFormatting.GRAY));
     }
@@ -353,6 +438,12 @@ public final class XlvbAchievementTooltip {
     /** 语言键集合（避免拼写漂移；lang 文件里必须有对应项）。 */
     public static final class LocaleKeys {
         public static final String PREFIX = XlvbAchievementTooltip.PREFIX;
+        /** 固定句「达成「%1$s」：%2$s」（旧工程 {@code tcc.tooltip.how_to_obtain}）。 */
+        public static final String HOW_TO_OBTAIN = PREFIX + "how_to_obtain";
+        /** 固定句折行后的首行「达成「%1$s」：」（旧工程 {@code tcc.tooltip.how_to_obtain_title}）。 */
+        public static final String HOW_TO_OBTAIN_TITLE = PREFIX + "how_to_obtain_title";
+        /** 固定句折行后的描述行（旧工程 {@code tcc.tooltip.how_to_obtain_body}）。 */
+        public static final String HOW_TO_OBTAIN_BODY = PREFIX + "how_to_obtain_body";
         /** 进化源物品上、未按住 Shift 时的提示行（旧工程 {@code tcc.tooltip.next_evolution_hint}）。 */
         public static final String NEXT_EVOLUTION_HINT = PREFIX + "next_evolution_hint";
 

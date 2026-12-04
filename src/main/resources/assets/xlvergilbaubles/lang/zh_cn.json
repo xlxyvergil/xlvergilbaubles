@@ -443,6 +443,9 @@
   "tooltip.xlvergilbaubles.kongbai_zhijian.awaiting_sync": "联动规则尚未从服务端同步",
   "tooltip.xlvergilbaubles.kongbai_zhijian.bound_marker": "已铭刻联动印记",
 
+  "tooltip.xlvergilbaubles.achievement.how_to_obtain": "§7§o达成「%1$s」：%2$s",
+  "tooltip.xlvergilbaubles.achievement.how_to_obtain_title": "§7§o达成「%1$s」：",
+  "tooltip.xlvergilbaubles.achievement.how_to_obtain_body": "§7§o  %1$s",
   "tooltip.xlvergilbaubles.achievement.header": "§7达成条件：",
   "tooltip.xlvergilbaubles.achievement.cond_progress": "§7进度",
   "tooltip.xlvergilbaubles.achievement.cond_any_entity": "§7任意实体",
@@ -452,5 +455,9 @@
   "tooltip.xlvergilbaubles.achievement.cond_weapon": "§7手持武器",
   "tooltip.xlvergilbaubles.achievement.cond_unknown": "§c???",
   "tooltip.xlvergilbaubles.achievement.awaiting_sync": "§7成就进度尚未从服务端同步",
-  "tooltip.xlvergilbaubles.achievement.next_evolution_hint": "§7§o按住Shift显示进化条件"
+  "tooltip.xlvergilbaubles.achievement.next_evolution_hint": "§7§o按住Shift显示进化条件",
+
+  "stat.xlvergilbaubles.items_crafted": "合成物品次数",
+  "stat.xlvergilbaubles.zombie_villager_cured": "治愈僵尸村民次数",
+  "stat.xlvergilbaubles.play_time_qishi_zhijian": "佩戴启示之键存活时间(tick)"
 }

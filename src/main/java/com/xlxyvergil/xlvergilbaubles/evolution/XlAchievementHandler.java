@@ -33,8 +33,26 @@ public final class XlAchievementHandler {
     /** 终章「真我」的成就 id：任何成就达成后都试一次，前置全完成才真正授予（旧 {@code AchievementEventListener} 同款兜底）。 */
     public static final ResourceLocation ZHEN_WO_ACHIEVEMENT = Xlvergilbaubles.id("zhen_wo");
 
-    /** 击杀去重表：被击杀实体 → 处理时的 gameTime。 */
+    /** 击杀去重表：被击杀实体 → 处理时的 gameTime（{@code gun_kill} / 死亡视角共用）。 */
     private static final Map<UUID, Long> COUNTED_KILLS = new HashMap<>();
+
+    /**
+     * 爆头击杀去重表：与 {@link #COUNTED_KILLS} <b>完全独立</b>。
+     *
+     * <p>TACZ 的致死顺序是「先 {@code hurt()} 致死 → 死亡事件 → 之后才 post
+     * {@code EntityKillByGunEvent}」，若两张表共用，死亡事件那一跳会先把
+     * {@code (UUID, gameTime)} 写进去，随后的枪械击杀事件必定被判为重复而整段 return，
+     * {@code gun_headshot_kill} 就永远加不到进度。旧工程本来就是
+     * {@code GUN_KILL_DEDUPE} / {@code HEADSHOT_KILL_DEDUPE} 两张表，这里回归同口径。</p>
+     */
+    private static final Map<UUID, Long> COUNTED_HEADSHOT_KILLS = new HashMap<>();
+
+    /**
+     * 运行时调试开关：{@code -Dxlvb.debug=true} 才输出成就记账日志，默认关闭。
+     *
+     * <p>只读系统属性，不影响游戏行为；正式环境不传该参数即为全静默。</p>
+     */
+    private static final boolean DEBUG = Boolean.getBoolean("xlvb.debug");
 
     private XlAchievementHandler() {
     }
@@ -91,13 +109,29 @@ public final class XlAchievementHandler {
         }
         Entity killerEntity = resolveKillerEntity(event.getSource(), killed);
         if (isDuplicate(killed)) {
+            if (DEBUG) {
+                Xlvergilbaubles.LOGGER.info(
+                        "[XLVB][achievements][debug] onLivingDeath -> 同实体同 tick 已结算，跳过 killed={} tick={}",
+                        killed.getUUID(), killed.level().getGameTime());
+            }
             return;
         }
         ServerPlayer killerPlayer = killerEntity instanceof ServerPlayer serverPlayer ? serverPlayer : null;
         if (killerPlayer != null) {
+            if (DEBUG) {
+                Xlvergilbaubles.LOGGER.info(
+                        "[XLVB][achievements][debug] onLivingDeath -> living_death 记账 player={} killed={} tick={}",
+                        killerPlayer.getGameProfile().getName(), killed.getUUID(), killed.level().getGameTime());
+            }
             runTrigger(killerPlayer, XlAchievementDefinition.TRIGGER_LIVING_DEATH, false, killed, killerEntity, null);
             ResourceLocation gunId = resolveGunId(event.getSource());
             if (gunId != null) {
+                if (DEBUG) {
+                    Xlvergilbaubles.LOGGER.info(
+                            "[XLVB][achievements][debug] onLivingDeath -> gun_kill 记账 player={} killed={} gun={} tick={}",
+                            killerPlayer.getGameProfile().getName(), killed.getUUID(), gunId,
+                            killed.level().getGameTime());
+                }
                 runTrigger(killerPlayer, XlAchievementDefinition.TRIGGER_GUN_KILL, false, killed, killerEntity, gunId);
             }
         }
@@ -107,9 +141,12 @@ public final class XlAchievementHandler {
     }
 
     /**
-     * TACZ 的「枪械击杀」事件（带了爆头信息），用于 {@code gun_headshot_kill}。
+     * TACZ 的「枪械击杀」事件（带了爆头信息），用于 {@code gun_kill} 与 {@code gun_headshot_kill}。
      *
-     * <p>与 {@link #onLivingDeath} 共用去重表：同一次击杀不会既加 1 又加 1。</p>
+     * <p><b>两张去重表分开记账</b>：{@code gun_kill} 与死亡事件共用 {@link #COUNTED_KILLS}
+     * （死亡事件里已经用 {@code resolveGunId} 反查过一次子弹击杀，这里不能重复加），
+     * 而 {@code gun_headshot_kill} 只用 {@link #COUNTED_HEADSHOT_KILLS}——死亡事件永远不碰这张表，
+     * 所以同一次击杀在「死亡事件已经记过 gun_kill」之后仍然能记一次爆头击杀。</p>
      */
     public static void onGunKill(@Nullable LivingEntity attacker, @Nullable LivingEntity killed,
             @Nullable ResourceLocation gunId, boolean headshot) {
@@ -119,12 +156,31 @@ public final class XlAchievementHandler {
         if (killed.level().isClientSide) {
             return;
         }
-        if (isDuplicate(killed)) {
-            return;
+        if (!isDuplicate(killed)) {
+            if (DEBUG) {
+                Xlvergilbaubles.LOGGER.info(
+                        "[XLVB][achievements][debug] onGunKill -> gun_kill 记账 player={} killed={} gun={} tick={}",
+                        player.getGameProfile().getName(), killed.getUUID(), gunId,
+                        killed.level().getGameTime());
+            }
+            runTrigger(player, XlAchievementDefinition.TRIGGER_GUN_KILL, false, killed, attacker, gunId);
+        } else if (DEBUG) {
+            Xlvergilbaubles.LOGGER.info(
+                    "[XLVB][achievements][debug] onGunKill -> gun_kill 被判重复，跳过（死亡事件已记）killed={} tick={}",
+                    killed.getUUID(), killed.level().getGameTime());
         }
-        runTrigger(player, XlAchievementDefinition.TRIGGER_GUN_KILL, false, killed, attacker, gunId);
-        if (headshot) {
+        if (headshot && !isDuplicateHeadshot(killed)) {
+            if (DEBUG) {
+                Xlvergilbaubles.LOGGER.info(
+                        "[XLVB][achievements][debug] onGunKill -> gun_headshot_kill 记账 player={} killed={} gun={} tick={}",
+                        player.getGameProfile().getName(), killed.getUUID(), gunId,
+                        killed.level().getGameTime());
+            }
             runTrigger(player, XlAchievementDefinition.TRIGGER_GUN_HEADSHOT_KILL, false, killed, attacker, gunId);
+        } else if (headshot && DEBUG) {
+            Xlvergilbaubles.LOGGER.info(
+                    "[XLVB][achievements][debug] onGunKill -> gun_headshot_kill 被判重复，跳过 killed={} tick={}",
+                    killed.getUUID(), killed.level().getGameTime());
         }
     }
 
@@ -378,17 +434,36 @@ public final class XlAchievementHandler {
         }
     }
 
-    /** 同一次击杀只结算一次（同实体 + 同 gameTime）。 */
+    /** 同一次击杀的 {@code gun_kill} / 死亡视角只结算一次（同实体 + 同 gameTime）。 */
     private static boolean isDuplicate(LivingEntity killed) {
+        return countOnce(COUNTED_KILLS, killed);
+    }
+
+    /**
+     * 同一次击杀的 {@code gun_headshot_kill} 只结算一次（同实体 + 同 gameTime）。
+     *
+     * <p>独立于 {@link #isDuplicate}：死亡事件不会写这张表，所以「死亡事件已经记过 gun_kill」
+     * 不会把随后枪械击杀事件里的爆头分支一起吞掉；同一 tick 里多颗弹丸打同一目标仍只算一次。</p>
+     */
+    private static boolean isDuplicateHeadshot(LivingEntity killed) {
+        return countOnce(COUNTED_HEADSHOT_KILLS, killed);
+    }
+
+    /**
+     * 「按 UUID + gameTime 只算一次」的统一实现：检查时顺手写入，容量超 256 时清掉 40 tick 前的旧记录。
+     *
+     * @return {@code true} 表示这次是重复（调用方应跳过记账）
+     */
+    private static boolean countOnce(Map<UUID, Long> table, LivingEntity killed) {
         long gameTime = killed.level().getGameTime();
         UUID uuid = killed.getUUID();
-        Long previous = COUNTED_KILLS.get(uuid);
+        Long previous = table.get(uuid);
         if (previous != null && previous == gameTime) {
             return true;
         }
-        COUNTED_KILLS.put(uuid, gameTime);
-        if (COUNTED_KILLS.size() > 256) {
-            COUNTED_KILLS.entrySet().removeIf(entry -> gameTime - entry.getValue() > 40L);
+        table.put(uuid, gameTime);
+        if (table.size() > 256) {
+            table.entrySet().removeIf(entry -> gameTime - entry.getValue() > 40L);
         }
         return false;
     }
