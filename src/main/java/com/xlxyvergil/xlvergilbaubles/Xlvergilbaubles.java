@@ -5,6 +5,7 @@ import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
+import com.xlxyvergil.xlvergilbaubles.evolution.XlDefinitionReloadListener;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
@@ -70,6 +71,11 @@ public class Xlvergilbaubles {
         // ② 必须在数据包监听器（本轮没有）之前 —— 数据包重载会读饰品变体定义，
         // 分派器先接线可以保证重载期间的 tick 与伤害事件已有归属。
         XlvbEvents.register(MinecraftForge.EVENT_BUS);
+
+        // S6 成就/进化数据包监听器。AddReloadListenerEvent 不是 IModBusEvent，只能挂 game bus；
+        // 必须晚于 VariantDatapackSource.setDefinitionFactory —— 本监听器解析 evolves.json 时
+        // 会按变体 id 反查宿主物品，变体工厂没落地就查不到（整条进化链静默失效）。
+        MinecraftForge.EVENT_BUS.addListener(XlDefinitionReloadListener::onAddReloadListener);
 
         LOGGER.info("Xlvergil's BH3 Baubles initialising");
     }

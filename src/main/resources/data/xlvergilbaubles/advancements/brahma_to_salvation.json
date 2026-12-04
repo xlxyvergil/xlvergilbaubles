@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:summer_to_brahma",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:summer_beach"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.brahma_to_salvation.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.brahma_to_salvation.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

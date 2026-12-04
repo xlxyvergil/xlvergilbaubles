@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:wangshi_de_huanmeng_grant",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:pado_philipis"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.pado_philipis_to_lueji_zhi_shou.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.pado_philipis_to_lueji_zhi_shou.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

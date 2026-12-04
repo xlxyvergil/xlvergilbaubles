@@ -285,7 +285,7 @@
 | 旧 | 新 | 规则 |
 |---|---|---|
 | `resources/tcc_defaults/achievement_definitions.json`（配置文件，73 条） | `data/xlvergilbaubles/achievements/definitions.json`（数据包，`SimpleJsonResourceReloadListener` 目录 `achievements`） | 保留 `enabled/trigger/conditions/prerequisites/reward`；`display` 段**丢弃**（与 advancement 文件的 display 重复，客户端 tooltip 由 S8/S10 决定） |
-| 同上里的 `reward.type==evolve` + `linkedEvolves` | `data/xlvergilbaubles/evolution/evolves.json`（目录 `evolution`） | 只保留进化边：`achievement → {source,target,linkedEvolves[]}`，与成就定义分离（读方不同、失败模式不同） |
+| 同上里的 `reward.type==evolve` + `linkedEvolves` | `data/xlvergilbaubles/achievements/evolves.json`（与 `definitions.json` 同目录，同一个 `SimpleJsonResourceReloadListener` 一次载入） | 只保留进化边：`{"evolves":[{achievement,from,to,bindToPlayer,linked[],autoAchievements[]}]}`，与成就定义分离（读方不同、失败模式不同） |
 | id 里的 `item` / `to`（`tcc:<变体 id>`） | `xlvergilbaubles:<变体 id>` → 解析时取裸路径 | 变体 id 的 path 与旧物品 id 一致（WBS §0.00 已定） |
 
 ### 5.3 非变体 icon 的裁定
@@ -299,7 +299,25 @@
 
 | 旧 | 新 | 说明 |
 |---|---|---|
-| `TccPlayerDataCapability.getAchievementProgress/setAchievementProgress`（411 行 capability 的一部分） | `evolution/XlAchievementProgress`（`INBTSerializable<CompoundTag>` 的 `Capability<Integer>` 映射，`RegisterCapabilitiesEvent` 挂 mod bus、`AttachCapabilitiesEvent<Entity>` 挂 game bus、`PlayerEvent.Clone` 拷贝） | 只保留成就进度一张表；击杀统计/群系集合等旧字段按 S6 实际消费面重建 |
+| `TccPlayerDataCapability.getAchievementProgress/setAchievementProgress`（411 行 capability 的一部分） | `evolution/XlAchievementMachine` 的四个玩家持久键：`XlvbAchProgress`（CompoundTag：成就 id → 已授予步数）、`XlvbAchCounters`（CompoundTag：`成就id|实体键` → 击杀数；`play_time*`/自定义 stat → 计时/计数）、`XlvbVisitedBiomes`、`XlvbVisitedDimensions`（ListTag），全部存在 `player.getPersistentData()` | 只保留成就进度一张表；击杀统计/群系集合等旧字段按 S6 实际消费面重建。**不注册 Forge Capability**（本工程 S6 无 capability 依赖，capability 化留给 S13） |
+
+### 5.6 触发类型 → 新工程触发点（实现清单）
+
+| trigger | 旧触发点 | 新工程触发点 |
+|---|---|---|
+| `gun_kill` | `GunKillEventHandler`（LivingDeathEvent + `EntityKineticBullet.getGunId`） | `XlvbMiscEvents#onLivingDeath`(LOWEST) → `XlAchievementHandler.onLivingDeath`（反射取 bullet 的 gunId）；`XlvbGunEvents#onGunKill`(LOWEST) → `onGunKill` |
+| `gun_headshot_kill` | `GunHeadshotEventHandler` | 同上（`event.isHeadShot()`） |
+| `living_death` | `LivingDeathEventHandler` | `XlvbMiscEvents#onLivingDeath`（击杀者视角 + 被击杀者是玩家时 `playerKilled=true` 视角） |
+| `bleeding_settlement` | `HeavenFireSettlementHandler`（旧为**空实现**） | `XlvbMiscEvents#onBleedingSettlement`(NORMAL)（tcclib 同一事件、同一「未死亡玩家」守卫） |
+| `stat_polling` | `StatPollingEventHandler#onPlayerTick` | `XlvbTickEvents#onPlayerTick` → 每 20 tick `XlAchievementHandler.onPlayerTick` |
+| `play_time` | 同上（自定义计时） | 同上（`play_time*` 走原版 `Stats.PLAY_TIME`） |
+| `biome_visit` | 同上（记录 visited biomes/dimensions） | 同上 |
+| `fish_caught` | `ItemFishedEvent` | `XlvbMiscEvents#onItemFished`(NORMAL) |
+| `fish_food_eaten` | `LivingEntityUseItemEvent.Finish` + 食物标签 | `XlvbMiscEvents#onItemUseFinish`(NORMAL，`ItemTags.FISHES`) |
+| `items_crafted` | `PlayerEvent.ItemCraftedEvent` | `XlvbMiscEvents#onItemCrafted`(NORMAL) |
+| `zombie_villager_cured` | 转换完成事件 + capability 计数 | `XlvbMiscEvents#onCureZombieVillager`(NORMAL)：金苹果右键虚弱僵尸村民 |
+| `raid_victory` | `RaidMixin` | `PlayerAdvancementDoneEvent` 里识别原版 `minecraft:adventure/hero_of_the_village` |
+| `auto` | `AchievementEventListener`（advancement 达成后回授） | 同上事件 → `XlEvolutionExecutor.awardAutoAchievements` |
 
 ### 5.5 lang
 
@@ -313,3 +331,16 @@
 2. 进化触发点从「铁砧手动合成」改为「成就达成自动替换」（本任务 §3 明确要求）——旧工程是铁砧，二者语义不同。
 3. 源 stack 在背包（未佩戴）时的行为。
 4. `zhen_wo` 达成时附赠 2 个「纠缠之缘」（`TccItems.JIU_CHAN_ZHI_YUAN`，旧工程代码硬编码）——新工程有无该物品。
+
+## 7. 实现落地记录（2026-12-05）
+
+| 项 | 结果 |
+|---|---|
+| 新增 Java | 9 个（`evolution/`）：`XlAchievementDefinition` 384 / `XlAchievementDefinitions` 83 / `XlAchievementHandler` 393 / `XlAchievementMachine` 316 / `XlAchievementMatcher` 277 / `XlDefinitionReloadListener` 178 / `XlEvolutionDefinition` 80 / `XlEvolutionExecutor` 344 / `XlEvolutionRegistry` 72（行） |
+| 修改 Java | `Xlvergilbaubles` 112 / `event/XlvbMiscEvents` 296 / `event/XlvbGunEvents` 189 / `event/XlvbTickEvents` 120（行） |
+| 数据包 | `data/xlvergilbaubles/advancements/*.json` 75；`data/xlvergilbaubles/achievements/{definitions,evolves}.json` 2 |
+| lang | `zh_cn` / `en_us` 各 +150 键（总 191） |
+| 自定义 `CriteriaTrigger` | **0 个**（旧 advancement 全部用 `minecraft:impossible` + 代码 `award(adv,"step_1")`） |
+| `@SubscribeEvent` | 24 → **29**（+5，全 NORMAL） |
+| JSON 校验 | `files=170 bad=0`（UTF-8 直读，PowerShell 5.1 的 `Get-Content` 会按 GBK 误解码而误报） |
+| 构建 | `clean` 4s + `build` 13s，BUILD SUCCESSFUL，`build/libs/xlvergilbaubles-0.1.0.jar` = 398 356 B |

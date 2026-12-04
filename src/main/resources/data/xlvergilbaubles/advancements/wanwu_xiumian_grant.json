@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:su_grant",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:wanwu_xiumian"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.wanwu_xiumian_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.wanwu_xiumian_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

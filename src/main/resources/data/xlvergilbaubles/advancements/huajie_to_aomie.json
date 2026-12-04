@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:imer_to_dominance_key",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:kalpas"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.huajie_to_aomie.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.huajie_to_aomie.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

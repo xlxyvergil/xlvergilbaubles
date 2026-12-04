@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:qianjie_to_yongjie_zhijian",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:griseo"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.huishi_to_fanxing.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.huishi_to_fanxing.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

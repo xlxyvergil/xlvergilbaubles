@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:heiyuan_baihua"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.tcc_root.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.tcc_root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

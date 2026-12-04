@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:zhen_wo_series",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:eden"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.eden_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.eden_grant.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

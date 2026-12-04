@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:yuxi_zhixia_grant",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:xukong_wancang"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.qishi_zhijian_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.qishi_zhijian_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

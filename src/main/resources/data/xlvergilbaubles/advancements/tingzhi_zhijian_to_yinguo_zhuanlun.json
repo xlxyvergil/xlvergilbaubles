@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:wanwu_xiumian_to_tingzhi_zhijian",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:wanwu_xiumian"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.tingzhi_zhijian_to_yinguo_zhuanlun.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.tingzhi_zhijian_to_yinguo_zhuanlun.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

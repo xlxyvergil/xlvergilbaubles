@@ -6,6 +6,8 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import com.xlxyvergil.tcclib.event.HeavenFireBleedingSettlementEvent;
+import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
 import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
 import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
 import com.xlxyvergil.xlvergilbaubles.items.Mebius;
@@ -13,18 +15,27 @@ import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.minecraftforge.event.entity.player.AdvancementEvent;
 import net.minecraftforge.event.entity.player.ItemFishedEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -70,6 +81,9 @@ public final class XlvbMiscEvents {
         if (killed.level().isClientSide) {
             return;
         }
+        // S6：成就结算先于「击杀者必须是生物」这条守卫 —— 玩家自身死亡（playerKilled 视角）
+        // 同样要结算，且原版末影龙这类目标的致死伤害责任实体常为空，被守卫挡掉就永远拿不到成就。
+        XlAchievementHandler.onLivingDeath(event);
         if (!(event.getSource().getEntity() instanceof LivingEntity killer)) {
             return;
         }
@@ -121,6 +135,76 @@ public final class XlvbMiscEvents {
             return;
         }
         PadoPhilipis.rollFishingBonus(player);
+        // S6：griseo→huishi_zhijuan 主链要求钓 200 条鱼
+        XlAchievementHandler.onItemFished(player);
+    }
+
+    // ------------------------------------------------------------------ S6 成就计数
+
+    /**
+     * 天火流血结算：{@code bleeding_settlement} 触发器的唯一入口。
+     *
+     * <p>旧工程在同一位置（tcclib 的结算事件、实体为未死亡玩家）挂了监听器，但函数体是空的，
+     * 这条成就的授予逻辑实际从未生效；本工程按旧挂点的守卫语义（只认未死亡的玩家）补上授予。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onBleedingSettlement(HeavenFireBleedingSettlementEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity == null || entity.level().isClientSide) {
+            return;
+        }
+        if (event.isDead()) {
+            return;
+        }
+        if (entity instanceof ServerPlayer player) {
+            XlAchievementHandler.onBleedingSettlement(player);
+        }
+    }
+
+    /** 吃鱼：{@code fish_food_eaten} 计数（只认鱼类，不认其它食物）。 */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onItemUseFinish(LivingEntityUseItemEvent.Finish event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack stack = event.getItem();
+        if (stack.isEmpty() || !stack.is(ItemTags.FISHES)) {
+            return;
+        }
+        XlAchievementHandler.onFishEaten(player);
+    }
+
+    /** 合成物品：{@code items_crafted} 计数。 */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            XlAchievementHandler.onItemsCrafted(player);
+        }
+    }
+
+    /**
+     * 治愈僵尸村民：{@code zombie_villager_cured} 计数。
+     *
+     * <p>挂在「喂金苹果」这一次交互上而不是转换完成时：{@code LivingConversionEvent.Post} 不带
+     * 施治者信息（{@code ZombieVillager.conversionStarter} 是私有字段且无 getter），
+     * 而玩家手持金苹果对虚弱僵尸村民右键即必定开始转换，计数点在这里既准确又不依赖反射。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onCureZombieVillager(PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(event.getTarget() instanceof ZombieVillager zombieVillager)) {
+            return;
+        }
+        if (!zombieVillager.hasEffect(MobEffects.WEAKNESS)) {
+            return;
+        }
+        ItemStack held = player.getItemInHand(event.getHand());
+        if (!held.is(Items.GOLDEN_APPLE)) {
+            return;
+        }
+        XlAchievementHandler.onZombieVillagerCured(player);
     }
 
     /**
@@ -179,6 +263,21 @@ public final class XlvbMiscEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onSpreadPlayersCommand(EntityTeleportEvent.SpreadPlayersCommand event) {
         blockTeleport(event, event.getEntity());
+    }
+
+    /**
+     * 玩家达成成就（{@link AdvancementEvent.AdvancementEarnEvent}）→ 进化链结算 + 自动成就回授。
+     *
+     * <p>这是整条 S6 进化链的<b>唯一入口</b>：旧工程在同一个事件上由
+     * {@code AchievementEventListener} 承担同样职责（{@code AchievementRewards.execute} +
+     * {@code autoAchievements} + 真我兜底）。本类只做「服务端 + 玩家」守卫后转调
+     * {@link XlAchievementHandler#onAdvancementEarned}。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onAdvancementEarned(AdvancementEvent.AdvancementEarnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            XlAchievementHandler.onAdvancementEarned(player, event.getAdvancement().getId());
+        }
     }
 
     /**

@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:tcc_root",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:heiyuan_baihua"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.zhen_wo_series.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.zhen_wo_series.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

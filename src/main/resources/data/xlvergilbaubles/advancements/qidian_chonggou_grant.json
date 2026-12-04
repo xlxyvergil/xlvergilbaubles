@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:eden_star"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.qidian_chonggou_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.qidian_chonggou_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

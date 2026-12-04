@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
@@ -61,6 +62,11 @@ public final class XlvbTickEvents {
         }
         tickEdenAura(player);
         AimChargeTracker.tick(player);
+        // S6：统计/群系轮询每 20 tick 一次（旧 StatPollingEventHandler 同频同口径）。
+        // 放到 tick 末尾，条件里读到的佩戴状态是本 tick 结算后的最终值。
+        if (player.tickCount % 20 == 0) {
+            XlAchievementHandler.onPlayerTick(player);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)

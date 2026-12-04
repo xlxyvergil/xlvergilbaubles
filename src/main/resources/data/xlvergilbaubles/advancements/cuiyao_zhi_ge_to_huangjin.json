@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:eden_star_to_tuntian_zhijian",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:eden"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.cuiyao_zhi_ge_to_huangjin.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.cuiyao_zhi_ge_to_huangjin.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

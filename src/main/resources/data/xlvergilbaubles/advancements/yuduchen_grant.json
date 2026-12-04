@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:hua_grant",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:yuduchen"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.yuduchen_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.yuduchen_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

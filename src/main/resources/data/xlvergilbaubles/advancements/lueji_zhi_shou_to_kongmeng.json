@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:wangshi_de_huanmeng_to_ye_zhi_tong",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:pado_philipis"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.lueji_zhi_shou_to_kongmeng.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.lueji_zhi_shou_to_kongmeng.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

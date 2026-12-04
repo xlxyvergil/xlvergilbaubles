@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:mebius_to_shijie_zhi_she",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:wangshi_de_sheying"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.shesha_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.shesha_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

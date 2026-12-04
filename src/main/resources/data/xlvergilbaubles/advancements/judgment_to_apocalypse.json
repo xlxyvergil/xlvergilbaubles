@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:summer_beach_grant",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:heaven_fire_judgment"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.judgment_to_apocalypse.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.judgment_to_apocalypse.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

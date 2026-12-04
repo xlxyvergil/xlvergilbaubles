@@ -1,0 +1,23 @@
+{
+  "parent": "xlvergilbaubles:my_island",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:xiora"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.xiora_mission.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.xiora_mission.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
