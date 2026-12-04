@@ -43,8 +43,10 @@ import net.minecraft.world.level.material.FluidState;
  * 把上一次的加成永久留在实体身上。</p>
  *
  * <p>熔岩行走沿用旧实现的 {@link IFluidWalk} 契约（{@code state.is(FluidTags.LAVA)}）；
- * 真正把该契约接到实体行为上的是 tcclib 的 {@code FluidWalkHelper}，目前尚无调用方
- * （属未搬运的切片），这里只保留契约本身。</p>
+ * 契约的接线由本模组的 {@code mixin/FluidWalkMixin} 完成：它在
+ * {@code LivingEntity#canStandOnFluid} 的 {@code HEAD} 处询问 {@code FluidWalkHelper},
+ * 并在 {@code aiStep} 的 {@code TAIL} 处补一次托举。因此「谁走哪种流体」仍由本类这类
+ * 物品决定，库侧只提供与具体饰品无关的判定与托举实现。</p>
  */
 public class Kosma extends XlBoundCurioItem implements IFluidWalk {
 

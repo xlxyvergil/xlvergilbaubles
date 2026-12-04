@@ -17,12 +17,34 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
     copyIdeResources = true
+    // 双端实测必须让客户端与服务端各用独立目录：共用 run/ 时两个进程会抢同一份
+    // logs/latest.log 与 world/（服务端持有 session.lock，客户端进服即崩或被踢）。
+    // gameTestServer/data 仍用 run/，它们不会与 client/server 同时启动。
+    //
+    // xlvb_debug=true（gradle.properties，默认 false）才会给两个 run 注入系统属性
+    // xlvb.debug=true；调试命令 /xlvbdebug 默认不注册，交付态保持 false。
+    // 同一开关顺带打开 mixin 的 verbose 日志与导出：Mixin 0.8.5 里
+    // "Mixing A from B into C" 是 DEBUG 级，只在不加开关时看不见（现象上像「没生效」）。
+    def xlvbDebug = providers.gradleProperty('xlvb_debug').getOrElse('false') == 'true'
     runs {
         client {
-            workingDirectory project.file('run')
+            workingDirectory project.file('run-client')
+            // 自动进服，免去手工点菜单；端口与 run-server/server.properties 的 server-port 一致
+            args '--quickPlayMultiplayer', '127.0.0.1:25565'
+            if (xlvbDebug) {
+                property 'xlvb.debug', 'true'
+                property 'mixin.debug.verbose', 'true'
+                property 'mixin.debug.export', 'true'
+            }
         }
         server {
-            workingDirectory project.file('run')
+            workingDirectory project.file('run-server')
+            args '--nogui'
+            if (xlvbDebug) {
+                property 'xlvb.debug', 'true'
+                property 'mixin.debug.verbose', 'true'
+                property 'mixin.debug.export', 'true'
+            }
         }
         gameTestServer {
             workingDirectory project.file('run')
@@ -57,6 +79,14 @@ repositories {
         url = 'https://www.cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
+    // Fused Critical Core 官方 maven（GitHub Pages 托管）；只认 fusedcrit-core 这一个模块。
+    // mods.toml 里 fusedcritical 是 mandatory 硬依赖，缺它 dev 服务端启动即崩
+    // （Missing or unsupported mandatory dependencies: 'fusedcritical'）。
+    maven {
+        name = "FusedCritCore"
+        url = uri("https://xlxyvergil.github.io/fusedcrit-core/")
+        content { includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}") }
+    }
 }
 
 dependencies {
@@ -73,6 +103,12 @@ dependencies {
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
     // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:8996993")
+    // Fused Critical Core（modId: fusedcritical）：mods.toml 中为 mandatory 硬依赖，
+    // 必须作为运行时依赖进入 dev 类路径，否则 runServer/runClient 直接报缺依赖。
+    // transitive = false：其 POM 的传递依赖由本工程显式管理（与 tcclib/build.gradle 一致）。
+    implementation fg.deobf("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}") {
+        transitive = false
+    }
 
     // Mixin 注解处理器：生成 xlvergilbaubles.refmap.json（official 名 → SRG 名映射表）
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'

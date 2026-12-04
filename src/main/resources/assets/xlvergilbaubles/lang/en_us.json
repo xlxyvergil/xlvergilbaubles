@@ -1,4 +1,7 @@
 {
+  "curios.identifier.tcc_3rd": "Fire Moth",
+  "curios.identifier.tcc_tdk": "Divine Key",
+  "curios.identifier.tcc_kb": "Key of Blankness",
   "attribute.name.xlvergilbaubles.imaginary_damage_resistance": "Imaginary Damage Resistance",
   "attribute.name.xlvergilbaubles.imaginary_damage_resistance.desc": "Percentage reduction of incoming imaginary damage",
   "death.attack.imaginary_damage": "%1$s was consumed by the imaginary",

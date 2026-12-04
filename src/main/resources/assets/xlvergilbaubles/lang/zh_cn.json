@@ -1,4 +1,7 @@
 {
+  "curios.identifier.tcc_3rd": "逐火之蛾",
+  "curios.identifier.tcc_tdk": "神之键",
+  "curios.identifier.tcc_kb": "空白之键",
   "attribute.name.xlvergilbaubles.imaginary_damage_resistance": "虚数抗性",
   "attribute.name.xlvergilbaubles.imaginary_damage_resistance.desc": "按百分比减免受到的虚数伤害",
   "death.attack.imaginary_damage": "%1$s被虚数吞噬了",

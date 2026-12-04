@@ -4,6 +4,7 @@ import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.debug.XlvbDebugCommand;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlDefinitionReloadListener;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
@@ -78,6 +79,10 @@ public class Xlvergilbaubles {
         // 必须晚于 VariantDatapackSource.setDefinitionFactory —— 本监听器解析 evolves.json 时
         // 会按变体 id 反查宿主物品，变体工厂没落地就查不到（整条进化链静默失效）。
         MinecraftForge.EVENT_BUS.addListener(XlDefinitionReloadListener::onAddReloadListener);
+
+        // 开发期调试命令（默认关闭）：仅当 -Dxlvb.debug=true 时才把 /xlvbdebug 注册进命令树。
+        // 监听器本身无害 —— XlvbDebugCommand#onRegisterCommands 在开关为假时立即返回。
+        MinecraftForge.EVENT_BUS.addListener(XlvbDebugCommand::onRegisterCommands);
 
         // S8 网络层：通道与包注册（幂等，重复调用无副作用）。必须早于下面的同步触发点接线，
         // 否则 PlayChannelHandler 还没注册，登录事件里发第一个包就会抛「missing channel」。
