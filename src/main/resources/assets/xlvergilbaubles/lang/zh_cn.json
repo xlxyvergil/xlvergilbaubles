@@ -1,0 +1,19 @@
+{
+  "attribute.name.xlvergilbaubles.imaginary_damage_resistance": "虚数抗性",
+  "attribute.name.xlvergilbaubles.imaginary_damage_resistance.desc": "按百分比减免受到的虚数伤害",
+  "death.attack.imaginary_damage": "%1$s被虚数吞噬了",
+  "death.attack.imaginary_damage.player": "%1$s在与%2$s战斗时被虚数吞噬了",
+  "death.attack.imaginary_damage_melee": "%1$s被虚数吞噬了",
+  "death.attack.imaginary_damage_melee.player": "%1$s在与%2$s战斗时被虚数吞噬了",
+
+  "effect.xlvergilbaubles.imaginary_infection": "虚数侵染",
+  "effect.xlvergilbaubles.imaginary_infection.description": "每级降低 5 点虚数抗性，层数上限取决于施加者的阶位",
+  "effect.xlvergilbaubles.imaginary_collapse": "虚数崩解",
+  "effect.xlvergilbaubles.imaginary_collapse.description": "每秒按目标最大生命值的比例造成无视无敌帧的虚数伤害；侵染层数越高，崩解伤害越高",
+
+  "tooltip.xlvergilbaubles.gun_to_imaginary": "伤害转化为虚数伤害",
+  "tooltip.xlvergilbaubles.affected_by_imaginary_resistance": "效果受到虚数抗性影响",
+  "tooltip.xlvergilbaubles.always_infection": "攻击必定触发虚数侵染",
+  "tooltip.xlvergilbaubles.always_imaginary_collapse": "攻击必定触发虚数崩解",
+  "tooltip.xlvergilbaubles.gun_imaginary_collapse": "枪械攻击必定触发虚数崩解"
+}

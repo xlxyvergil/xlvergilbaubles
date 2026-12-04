@@ -1,0 +1,9 @@
+{
+  "series": "kosma_3rd",
+  "modelPredicateValue": 1.0,
+  "icon": "xlvergilbaubles:kosma",
+  "slot": "tcc_3rd",
+  "rarity": "minecraft:epic",
+  "translationKey": "item.xlvergilbaubles.liming_zhi_shao",
+  "evolutionTarget": "xuguang"
+}

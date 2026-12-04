@@ -1,0 +1,137 @@
+package com.xlxyvergil.xlvergilbaubles.registry;
+
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.items.Aponia;
+import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
+import com.xlxyvergil.xlvergilbaubles.items.Eden;
+import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
+import com.xlxyvergil.xlvergilbaubles.items.Griseo;
+import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
+import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
+import com.xlxyvergil.xlvergilbaubles.items.Hua;
+import com.xlxyvergil.xlvergilbaubles.items.Imer;
+import com.xlxyvergil.xlvergilbaubles.items.Kalpas;
+import com.xlxyvergil.xlvergilbaubles.items.Kosma;
+import com.xlxyvergil.xlvergilbaubles.items.Mebius;
+import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
+import com.xlxyvergil.xlvergilbaubles.items.QianjieYicheng;
+import com.xlxyvergil.xlvergilbaubles.items.SevenThunders;
+import com.xlxyvergil.xlvergilbaubles.items.Su;
+import com.xlxyvergil.xlvergilbaubles.items.SummerBeach;
+import com.xlxyvergil.xlvergilbaubles.items.VillV;
+import com.xlxyvergil.xlvergilbaubles.items.WangshiDeHuanmeng;
+import com.xlxyvergil.xlvergilbaubles.items.WangshiDeKuqiu;
+import com.xlxyvergil.xlvergilbaubles.items.WangshiDeSheying;
+import com.xlxyvergil.xlvergilbaubles.items.WanwuXiumian;
+import com.xlxyvergil.xlvergilbaubles.items.Xiora;
+import com.xlxyvergil.xlvergilbaubles.items.XukongWancang;
+import com.xlxyvergil.xlvergilbaubles.items.Yuduchen;
+import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.List;
+
+/**
+ * 26 个变体饰品的物品注册表。
+ *
+ * <p><b>为什么每个 id 只有一个物品：</b>旧工程的 74 个物品 id 收拢成 26 个「系列宿主物品」，
+ * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code tcc_variant} 等）加数据包定义
+ * （{@code data/xlvergilbaubles/curio_variants/}）承载。物品 id 取该链 T1 的旧 id，
+ * 保证旧存档里的物品 id 仍可对应（变体 id 也沿用旧 id 全集）。</p>
+ *
+ * <p><b>Properties 里不写稀有度：</b>稀有度由变体定义的 {@code rarity} 字段决定
+ * （{@code CurioVariantItem#getRarity} 走 {@code LibRarities}），写死会盖掉 T2/T3。</p>
+ */
+public final class XlItems {
+
+    /** 物品注册器；ModID 写死在 {@link Xlvergilbaubles#MODID}，禁止出现别的命名空间。 */
+    public static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create(Registries.ITEM, Xlvergilbaubles.MODID);
+
+    // ---------------------------------------------------------------- tcc_3rd 的 13 个宿主物品
+
+    public static final RegistryObject<Item> XIORA =
+            ITEMS.register("xiora", () -> new Xiora(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SUMMER_BEACH =
+            ITEMS.register("summer_beach", () -> new SummerBeach(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> GRISEO =
+            ITEMS.register("griseo", () -> new Griseo(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> KALPAS =
+            ITEMS.register("kalpas", () -> new Kalpas(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SU =
+            ITEMS.register("su", () -> new Su(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> VILL_V =
+            ITEMS.register("vill_v", () -> new VillV(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> APONIA =
+            ITEMS.register("aponia", () -> new Aponia(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> EDEN =
+            ITEMS.register("eden", () -> new Eden(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> KOSMA =
+            ITEMS.register("kosma", () -> new Kosma(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> MEBIUS =
+            ITEMS.register("mebius", () -> new Mebius(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> HUA =
+            ITEMS.register("hua", () -> new Hua(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PADO_PHILIPIS =
+            ITEMS.register("pado_philipis", () -> new PadoPhilipis(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ZHEN_WO =
+            ITEMS.register("zhen_wo", () -> new ZhenWo(new Item.Properties().stacksTo(1)));
+
+    // ---------------------------------------------------------------- tcc_tdk 的 13 个宿主物品
+
+    public static final RegistryObject<Item> SEVEN_THUNDERS =
+            ITEMS.register("seven_thunders", () -> new SevenThunders(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> HEAVEN_FIRE_JUDGMENT =
+            ITEMS.register("heaven_fire_judgment",
+                    () -> new HeavenFireJudgment(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> QIANJIE_YICHENG =
+            ITEMS.register("qianjie_yicheng", () -> new QianjieYicheng(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> IMER =
+            ITEMS.register("imer", () -> new Imer(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> WANWU_XIUMIAN =
+            ITEMS.register("wanwu_xiumian", () -> new WanwuXiumian(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> XUKONG_WANCANG =
+            ITEMS.register("xukong_wancang", () -> new XukongWancang(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> WANGSHI_DE_KUQIU =
+            ITEMS.register("wangshi_de_kuqiu", () -> new WangshiDeKuqiu(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> EDEN_STAR =
+            ITEMS.register("eden_star", () -> new EdenStar(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> DIZANG_YUHUN =
+            ITEMS.register("dizang_yuhun", () -> new DizangYuhun(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> WANGSHI_DE_SHEYING =
+            ITEMS.register("wangshi_de_sheying",
+                    () -> new WangshiDeSheying(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> YUDUCHEN =
+            ITEMS.register("yuduchen", () -> new Yuduchen(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> WANGSHI_DE_HUANMENG =
+            ITEMS.register("wangshi_de_huanmeng",
+                    () -> new WangshiDeHuanmeng(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> HEIYUAN_BAIHUA =
+            ITEMS.register("heiyuan_baihua", () -> new HeiyuanBaihua(new Item.Properties().stacksTo(1)));
+
+    private XlItems() {
+    }
+
+    /** 挂 mod 总线（DeferredRegister 必须挂在 mod 事件总线上，不能挂 forge 总线）。 */
+    public static void register(IEventBus modBus) {
+        ITEMS.register(modBus);
+    }
+
+    /**
+     * 按「先 tcc_3rd 后 tcc_tdk、组内按 WBS §1.2 系列顺序」列出全部 26 个宿主物品。
+     *
+     * <p>创造页与客户端模型谓词都按这个顺序消费；改变顺序会直接改变创造页排版。</p>
+     */
+    public static List<RegistryObject<Item>> orderedHosts() {
+        return List.of(
+                XIORA, SUMMER_BEACH, GRISEO, KALPAS, SU, VILL_V, APONIA, EDEN, KOSMA, MEBIUS, HUA,
+                PADO_PHILIPIS, ZHEN_WO,
+                SEVEN_THUNDERS, HEAVEN_FIRE_JUDGMENT, QIANJIE_YICHENG, IMER, WANWU_XIUMIAN,
+                XUKONG_WANCANG, WANGSHI_DE_KUQIU, EDEN_STAR, DIZANG_YUHUN, WANGSHI_DE_SHEYING,
+                YUDUCHEN, WANGSHI_DE_HUANMENG, HEIYUAN_BAIHUA);
+    }
+}

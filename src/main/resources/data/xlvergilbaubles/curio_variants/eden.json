@@ -1,0 +1,9 @@
+{
+  "series": "eden_3rd",
+  "modelPredicateValue": 0.0,
+  "icon": "xlvergilbaubles:eden",
+  "slot": "tcc_3rd",
+  "rarity": "minecraft:rare",
+  "translationKey": "item.xlvergilbaubles.eden",
+  "evolutionTarget": "cuiyao_zhi_ge"
+}

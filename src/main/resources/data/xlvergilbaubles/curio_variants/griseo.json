@@ -1,0 +1,9 @@
+{
+  "series": "griseo_3rd",
+  "modelPredicateValue": 0.0,
+  "icon": "xlvergilbaubles:griseo",
+  "slot": "tcc_3rd",
+  "rarity": "minecraft:rare",
+  "translationKey": "item.xlvergilbaubles.griseo",
+  "evolutionTarget": "huishi_zhijuan"
+}

@@ -1,0 +1,9 @@
+{
+  "series": "seven_thunders_tdk",
+  "modelPredicateValue": 0.0,
+  "icon": "xlvergilbaubles:seven_thunders",
+  "slot": "tcc_tdk",
+  "rarity": "minecraft:rare",
+  "translationKey": "item.xlvergilbaubles.seven_thunders",
+  "evolutionTarget": "seven_thunders_thunder_seen"
+}

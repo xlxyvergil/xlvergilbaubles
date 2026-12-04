@@ -1,0 +1,9 @@
+{
+  "series": "vill_v_3rd",
+  "modelPredicateValue": 0.0,
+  "icon": "xlvergilbaubles:vill_v",
+  "slot": "tcc_3rd",
+  "rarity": "minecraft:rare",
+  "translationKey": "item.xlvergilbaubles.vill_v",
+  "evolutionTarget": "yuxi_zhixia"
+}

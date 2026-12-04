@@ -1,0 +1,9 @@
+{
+  "series": "yuduchen_tdk",
+  "modelPredicateValue": 0.0,
+  "icon": "xlvergilbaubles:yuduchen",
+  "slot": "tcc_tdk",
+  "rarity": "minecraft:rare",
+  "translationKey": "item.xlvergilbaubles.yuduchen",
+  "evolutionTarget": "fanchen_nandu"
+}

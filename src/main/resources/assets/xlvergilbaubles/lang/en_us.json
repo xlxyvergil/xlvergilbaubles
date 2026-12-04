@@ -1,0 +1,19 @@
+{
+  "attribute.name.xlvergilbaubles.imaginary_damage_resistance": "Imaginary Damage Resistance",
+  "attribute.name.xlvergilbaubles.imaginary_damage_resistance.desc": "Percentage reduction of incoming imaginary damage",
+  "death.attack.imaginary_damage": "%1$s was consumed by the imaginary",
+  "death.attack.imaginary_damage.player": "%1$s was consumed by the imaginary whilst fighting %2$s",
+  "death.attack.imaginary_damage_melee": "%1$s was consumed by the imaginary",
+  "death.attack.imaginary_damage_melee.player": "%1$s was consumed by the imaginary whilst fighting %2$s",
+
+  "effect.xlvergilbaubles.imaginary_infection": "Imaginary Infection",
+  "effect.xlvergilbaubles.imaginary_infection.description": "Each level lowers Imaginary Damage Resistance by 5; the level cap depends on the attacker's tier",
+  "effect.xlvergilbaubles.imaginary_collapse": "Imaginary Collapse",
+  "effect.xlvergilbaubles.imaginary_collapse.description": "Deals a share of the target's max health as imaginary damage every second, ignoring invulnerability frames; more Infection levels means more Collapse damage",
+
+  "tooltip.xlvergilbaubles.gun_to_imaginary": "Damage becomes imaginary damage",
+  "tooltip.xlvergilbaubles.affected_by_imaginary_resistance": "Effect is affected by Imaginary Resistance",
+  "tooltip.xlvergilbaubles.always_infection": "Attacks always inflict Imaginary Infection",
+  "tooltip.xlvergilbaubles.always_imaginary_collapse": "Attacks always inflict Imaginary Collapse",
+  "tooltip.xlvergilbaubles.gun_imaginary_collapse": "Gun attacks always inflict Imaginary Collapse"
+}

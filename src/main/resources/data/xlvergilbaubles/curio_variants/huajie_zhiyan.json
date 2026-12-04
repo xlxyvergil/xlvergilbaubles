@@ -1,0 +1,9 @@
+{
+  "series": "kalpas_3rd",
+  "modelPredicateValue": 1.0,
+  "icon": "xlvergilbaubles:kalpas",
+  "slot": "tcc_3rd",
+  "rarity": "minecraft:epic",
+  "translationKey": "item.xlvergilbaubles.huajie_zhiyan",
+  "evolutionTarget": "aomie"
+}

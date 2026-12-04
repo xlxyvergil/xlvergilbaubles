@@ -1,19 +1,72 @@
 modLoader="javafml"
-loaderVersion="${loader_version_range}"
-license="${mod_license}"
+loaderVersion="[47,)"
+license="GPL-3.0"
 
 [[mods]]
-modId="${mod_id}"
-version="${mod_version}"
-displayName="${mod_name}"
-description="${mod_description}"
+modId="xlvergilbaubles"
+version="0.1.0"
+displayName="Xlvergil's BH3 Baubles"
+authors="xlxyvergil"
+description='''崩坏3系列饰品（Honkai Impact 3rd / BH3）：神之键与逐火之蛾守护者系 Curios 饰品，每链 3 档进化、虚数伤害与成就链。'''
 
-[[dependencies.${mod_id}]]
+[[dependencies.xlvergilbaubles]]
 modId="forge"
-versionRange="${forge_version_range}"
 mandatory=true
+versionRange="[47.4.0,)"
+ordering="NONE"
+side="BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.xlvergilbaubles]]
 modId="minecraft"
-versionRange="${minecraft_version_range}"
 mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+# tcclib：属性 / 伤害 / 工具助手来源于它，硬依赖
+[[dependencies.xlvergilbaubles]]
+modId="tcclib"
+mandatory=true
+versionRange="[0.1.0,)"
+ordering="AFTER"
+side="BOTH"
+
+# Curios：饰品槽位载体，硬依赖
+[[dependencies.xlvergilbaubles]]
+modId="curios"
+mandatory=true
+versionRange="[5.0,)"
+ordering="AFTER"
+side="BOTH"
+
+# TACZ（modId 仍为 tacz）：枪械类型判定，硬依赖
+[[dependencies.xlvergilbaubles]]
+modId="tacz"
+mandatory=true
+versionRange="[1.2.0,)"
+ordering="AFTER"
+side="BOTH"
+
+# TAA（TaczAttributeAdd）：属性创建走它的 AttributesLibCompat，硬依赖
+[[dependencies.xlvergilbaubles]]
+modId="taa"
+mandatory=true
+versionRange="[1.4.2,)"
+ordering="NONE"
+side="BOTH"
+
+# Fused Critical Core（modId: fusedcritical）：暴击联动，硬依赖
+[[dependencies.xlvergilbaubles]]
+modId="fusedcritical"
+mandatory=true
+versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"
+
+# JEI：仅客户端可选
+[[dependencies.xlvergilbaubles]]
+modId="jei"
+mandatory=false
+versionRange="*"
+ordering="AFTER"
+side="CLIENT"

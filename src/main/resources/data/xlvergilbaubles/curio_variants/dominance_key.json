@@ -1,0 +1,9 @@
+{
+  "series": "imer_tdk",
+  "modelPredicateValue": 1.0,
+  "icon": "xlvergilbaubles:imer",
+  "slot": "tcc_tdk",
+  "rarity": "minecraft:epic",
+  "translationKey": "item.xlvergilbaubles.dominance_key",
+  "evolutionTarget": "meta_morph"
+}

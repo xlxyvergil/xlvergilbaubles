@@ -1,0 +1,8 @@
+{
+  "series": "imer_tdk",
+  "modelPredicateValue": 2.0,
+  "icon": "xlvergilbaubles:imer",
+  "slot": "tcc_tdk",
+  "rarity": "tcclib:rift",
+  "translationKey": "item.xlvergilbaubles.meta_morph"
+}

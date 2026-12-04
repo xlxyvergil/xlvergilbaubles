@@ -1,0 +1,9 @@
+{
+  "series": "su_3rd",
+  "modelPredicateValue": 0.0,
+  "icon": "xlvergilbaubles:su",
+  "slot": "tcc_3rd",
+  "rarity": "minecraft:rare",
+  "translationKey": "item.xlvergilbaubles.su",
+  "evolutionTarget": "juezhe"
+}

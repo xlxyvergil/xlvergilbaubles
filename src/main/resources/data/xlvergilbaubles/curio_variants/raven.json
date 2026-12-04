@@ -1,0 +1,9 @@
+{
+  "series": "raven_3rd",
+  "modelPredicateValue": 1.0,
+  "icon": "xlvergilbaubles:xiora",
+  "slot": "tcc_3rd",
+  "rarity": "minecraft:epic",
+  "translationKey": "item.xlvergilbaubles.raven",
+  "evolutionTarget": "island_boom_raven"
+}

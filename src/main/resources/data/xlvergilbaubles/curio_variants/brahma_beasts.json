@@ -1,0 +1,9 @@
+{
+  "series": "heaven_fire_3rd",
+  "modelPredicateValue": 1.0,
+  "icon": "xlvergilbaubles:summer_beach",
+  "slot": "tcc_3rd",
+  "rarity": "minecraft:epic",
+  "translationKey": "item.xlvergilbaubles.brahma_beasts",
+  "evolutionTarget": "salvation"
+}

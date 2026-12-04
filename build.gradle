@@ -6,9 +6,9 @@ plugins {
     id 'maven-publish'
 }
 
-version = "0.1.0"
-group = "com.xlxyvergil.xlvergilbaubles"
-archivesBaseName = "xlvergilbaubles"
+version = mod_version
+group = mod_group_id
+archivesBaseName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
@@ -33,14 +33,53 @@ minecraft {
 }
 
 repositories {
+    // 本地 maven 必须第一行：同仓库 tcclib 发布的 official 映射（dev）jar 从这里取
+    mavenLocal()
     mavenCentral()
+    // Modrinth maven：Curios 走这里（与 tcclib/build.gradle 同源）
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        forRepositories(fg.repository)
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    // CurseForge 产物（TAA / TACZ 等）
+    maven {
+        name = 'CurseMaven'
+        url = 'https://www.cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // tcclib：同仓库库工程发布的 official 映射（dev）jar，不需要 fg.deobf。
+    // transitive = false 是硬要求：其 POM 带 CurseMaven/Modrinth 坐标，传递解析在缺仓库时会失败，
+    // 故下面三项第三方依赖手动补齐（版本与 tcclib/build.gradle 完全一致）。
+    implementation('com.xlxyvergil:tcclib-1.20.1:0.1.0') { transitive = false }
+
+    // Curios：BaseCurioItem 的公共签名出现 SlotContext / ICurioItem
+    implementation fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
+    // TACZ：MagazineState 的 record 组件类型是 com.tacz.guns.api.item.builder.FeedType（类型泄漏在签名上）
+    implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
+    // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat
+    implementation fg.deobf("curse.maven:taczattributeadd-1393583:8996993")
 }
 
-// mods.toml / pack.mcmeta 里的 ${mod_id} 等由 Gradle expand 替换（与 scaffold 的 {{}} 不冲突）。
+// Java 源码里含中文注释，必须显式 UTF-8，否则中文 Windows 下按 GBK 读会报 illegal character。
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// pack.mcmeta 的 ${mod_name} 由 Gradle expand 替换；META-INF/mods.toml 用字面量（含中文），
+// 不参与 expand —— 避免 Gradle 以平台默认字符集读取 UTF-8 中文造成乱码。
 def replaceProperties = [
     minecraft_version: minecraft_version, forge_version: forge_version,
     minecraft_version_range: minecraft_version_range,
@@ -51,7 +90,9 @@ def replaceProperties = [
 ]
 
 processResources {
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand replaceProperties }
+    filteringCharset = 'UTF-8'
+    inputs.properties replaceProperties
+    filesMatching(['pack.mcmeta']) { expand replaceProperties }
 }
 
 jar {

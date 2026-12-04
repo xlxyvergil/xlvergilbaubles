@@ -1,0 +1,9 @@
+{
+  "series": "xukong_tdk",
+  "modelPredicateValue": 0.0,
+  "icon": "xlvergilbaubles:xukong_wancang",
+  "slot": "tcc_tdk",
+  "rarity": "minecraft:rare",
+  "translationKey": "item.xlvergilbaubles.xukong_wancang",
+  "evolutionTarget": "qishi_zhijian"
+}

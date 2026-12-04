@@ -1,15 +1,100 @@
 package com.xlxyvergil.xlvergilbaubles;
 
+import com.xlxyvergil.tcclib.registry.LibRarities;
+import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
+import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.registry.KeyTierRegistry;
+import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
+import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
+import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import top.theillusivec4.curios.api.SlotTypeMessage;
 
+/**
+ * Xlvergil's BH3 Baubles —— 碧蓝档案（Honkai Impact 3rd）系列 Curios 饰品。
+ *
+ * <p>本类只负责 mod 总线上的注册接线：属性 DeferredRegister、属性注入监听、效果注册、配置装载。
+ * 物品、进化、网络等由后续切片各自挂载，不放这里。</p>
+ */
 @Mod(Xlvergilbaubles.MODID)
 public class Xlvergilbaubles {
     public static final String MODID = "xlvergilbaubles";
+    public static final Logger LOGGER = LoggerFactory.getLogger("XlvergilBaubles");
 
-    public Xlvergilbaubles() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        // TODO: DeferredRegister 注册（mod bus）+ 游戏事件监听（MinecraftForge.EVENT_BUS）。
+    /**
+     * Forge 47.x 起支持构造器注入 {@link FMLJavaModLoadingContext}（替代已过时的
+     * 无参构造器 + {@code FMLJavaModLoadingContext.get()} 静态取值）。
+     */
+    public Xlvergilbaubles(FMLJavaModLoadingContext context) {
+        IEventBus modBus = context.getModEventBus();
+
+        // 属性注册（DeferredRegister 必须挂 mod 总线）
+        XlAttributes.register(modBus);
+        // 属性注入：对所有 LivingEntity 类型补齐，不能只补 Player（否则狼 / 僵尸当攻击者会抛
+        // "Can't find attribute ..."，旧工程实测崩溃）
+        modBus.addListener(XlAttributes::injectIntoEntities);
+
+        // 配置：COMMON，S3 只建虚数三段，S9 在同一 SPEC 上扩展（见 XlvbConfig 类注释）
+        XlvbConfig.register(context);
+
+        // 效果注册：本切片只挂虚数两件，其余 18 件在 tcclib
+        XlMobEffects.register(modBus);
+
+        // 变体稀有度：minecraft:rare / minecraft:epic 需要在启用阶段之前登记进 LibRarities，
+        // 否则 CurioVariantItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
+        LibRarities.declare();
+
+        // 档位表 key_tiers：AddReloadListenerEvent 没有实现 IModBusEvent，必须挂 game bus——
+        // 挂 mod bus 会永远收不到且不报错。档位是本 mod 独有的规则，不进 tcclib。
+        MinecraftForge.EVENT_BUS.addListener(
+                (AddReloadListenerEvent event) -> KeyTierRegistry.onAddReloadListener(event));
+
+        // 26 个变体饰品宿主与创造页
+        XlItems.register(modBus);
+        XlCreativeTab.register(modBus);
+
+        // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb 保持旧 id，只换注册方）
+        modBus.addListener(Xlvergilbaubles::intermodStuff);
+
+        LOGGER.info("Xlvergil's BH3 Baubles initialising");
+    }
+
+    /**
+     * Curios 槽位注册（IMC）。槽位 id、尺寸、是否隐藏、图标路径全部沿用旧工程，避免旧存档与
+     * 数据包里的 {@code curio_variants.slot} / 标签目录对不上。
+     */
+    private static void intermodStuff(InterModEnqueueEvent event) {
+        registerCurioType("tcc_3rd", 1, false, id("slot/tcc_3rd"));
+        registerCurioType("tcc_tdk", 1, false, id("slot/tcc_tdk"));
+        // 空白之键：touhou_little_maid:maid 也要用这个槽位；旧工程这里是「无 tcc_3rd 标签 =
+        // 所有饰品都能进」的写法，S2 只先注册槽位本身，谁可进由物品 canEquip 决定
+        registerCurioType("tcc_kb", 1, false, id("item/kongbai_zhijian"));
+    }
+
+    private static void registerCurioType(final String identifier, final int slots,
+                                          final boolean isHidden, final ResourceLocation icon) {
+        final SlotTypeMessage.Builder message = new SlotTypeMessage.Builder(identifier);
+        message.size(slots);
+        if (isHidden) {
+            message.hide();
+        }
+        if (icon != null) {
+            message.icon(icon);
+        }
+        InterModComms.sendTo("curios", SlotTypeMessage.REGISTER_TYPE, () -> message.build());
+    }
+
+    /** 统一的资源路径构造，namespace 恒为 {@link #MODID}。 */
+    public static ResourceLocation id(String path) {
+        return new ResourceLocation(MODID, path);
     }
 }

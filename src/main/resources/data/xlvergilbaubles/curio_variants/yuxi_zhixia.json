@@ -1,0 +1,9 @@
+{
+  "series": "vill_v_3rd",
+  "modelPredicateValue": 1.0,
+  "icon": "xlvergilbaubles:vill_v",
+  "slot": "tcc_3rd",
+  "rarity": "minecraft:epic",
+  "translationKey": "item.xlvergilbaubles.yuxi_zhixia",
+  "evolutionTarget": "luoxuan"
+}

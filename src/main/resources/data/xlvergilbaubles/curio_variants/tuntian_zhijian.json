@@ -1,0 +1,9 @@
+{
+  "series": "eden_tdk",
+  "modelPredicateValue": 1.0,
+  "icon": "xlvergilbaubles:eden_star",
+  "slot": "tcc_tdk",
+  "rarity": "minecraft:epic",
+  "translationKey": "item.xlvergilbaubles.tuntian_zhijian",
+  "evolutionTarget": "qidian_chonggou"
+}

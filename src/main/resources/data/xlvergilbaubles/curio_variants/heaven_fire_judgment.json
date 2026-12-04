@@ -1,0 +1,9 @@
+{
+  "series": "heaven_fire_tdk",
+  "modelPredicateValue": 0.0,
+  "icon": "xlvergilbaubles:heaven_fire_judgment",
+  "slot": "tcc_tdk",
+  "rarity": "minecraft:rare",
+  "translationKey": "item.xlvergilbaubles.heaven_fire_judgment",
+  "evolutionTarget": "heaven_fire_apocalypse"
+}

@@ -1,0 +1,9 @@
+{
+  "series": "dizang_tdk",
+  "modelPredicateValue": 1.0,
+  "icon": "xlvergilbaubles:dizang_yuhun",
+  "slot": "tcc_tdk",
+  "rarity": "minecraft:epic",
+  "translationKey": "item.xlvergilbaubles.qinshi_zhijian",
+  "evolutionTarget": "yuhun_shixian"
+}
