@@ -43,6 +43,7 @@
   "item.xlvergilbaubles.zhen_wo.effect.duration.line3": "is healed for 100%% health and 100%% saturation",
   "item.xlvergilbaubles.zhen_wo.effect.damage": "Each second hostile targets inside are slowed by %1$s and take %2$s imaginary damage",
   "key.xlvergilbaubles.activate_zhen_wo_barrier": "Open True Self Barrier",
+  "key.xlvergilbaubles.activate_highlight": "Activate Explorer Highlight",
   "advancement.xlvergilbaubles.tcc_root.title": "Fire Moth",
   "advancement.xlvergilbaubles.tcc_root.description": "Fire Moth",
   "advancement.xlvergilbaubles.my_island.title": "My Island",

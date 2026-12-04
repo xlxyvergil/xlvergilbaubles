@@ -1,6 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkDirection;
@@ -29,7 +30,7 @@ import java.util.Optional;
 public final class XlvbNet {
 
     /** 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "5";
+    public static final String PROTOCOL_VERSION = "6";
 
     /** 通道名（{@code xlvergilbaubles:main}）。 */
     private static final String CHANNEL_PATH = "main";
@@ -97,6 +98,18 @@ public final class XlvbNet {
         CHANNEL.registerMessage(nextMessageId++, ResetRavenChargeS2CPacket.class,
                 ResetRavenChargeS2CPacket::encode, ResetRavenChargeS2CPacket::decode,
                 ResetRavenChargeS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // 探索高亮（本包把 PROTOCOL_VERSION 提到 6）：一个 C2S 意图 + 两个 S2C 目标表。
+        // Lootr 与刷怪笼分成两包，因为刷怪笼段不依赖 Lootr（未装 Lootr 时它照样要有内容）。
+        CHANNEL.registerMessage(nextMessageId++, ActivateHighlightC2SPacket.class,
+                ActivateHighlightC2SPacket::encode, ActivateHighlightC2SPacket::decode,
+                ActivateHighlightC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(nextMessageId++, SyncLootrHighlightsS2CPacket.class,
+                SyncLootrHighlightsS2CPacket::encode, SyncLootrHighlightsS2CPacket::decode,
+                SyncLootrHighlightsS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(nextMessageId++, SyncSpawnerHighlightsS2CPacket.class,
+                SyncSpawnerHighlightsS2CPacket::encode, SyncSpawnerHighlightsS2CPacket::decode,
+                SyncSpawnerHighlightsS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
         Xlvergilbaubles.LOGGER.debug("Registered {} network packets on channel {}", nextMessageId, CHANNEL_PATH);
     }
@@ -232,8 +245,37 @@ public final class XlvbNet {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ResetRavenChargeS2CPacket());
     }
 
+    /**
+     * 下发「尚未开启的 Lootr 战利品」坐标表（箱子与矿车混在一起，客户端负责分色）。
+     *
+     * <p>空表照发：摘掉饰品、刚开完箱子、换维度都必须能把客户端的旧线框覆盖成空；
+     * 未装 Lootr 时服务端也会走到这里（列表恒空），客户端因此不会残留上一次世界的数据。</p>
+     */
+    public static void sendLootrHighlights(@Nullable ServerPlayer player, @Nullable List<BlockPos> positions) {
+        if (player == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncLootrHighlightsS2CPacket(positions));
+    }
+
+    /**
+     * 下发刷怪笼坐标表。
+     *
+     * <p>与 Lootr 包分开的理由：刷怪笼段不依赖 Lootr，未装 Lootr 的整合包里它照样要有内容。</p>
+     */
+    public static void sendSpawnerHighlights(@Nullable ServerPlayer player, @Nullable List<BlockPos> positions) {
+        if (player == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncSpawnerHighlightsS2CPacket(positions));
+    }
+
     // ================================================================== C2S 发送
 
+    /** 客户端按键：请求服务端执行探索高亮（服务端会复核变体佩戴与扫描半径）。 */
+    public static void requestHighlight() {
+        CHANNEL.sendToServer(new ActivateHighlightC2SPacket());
+    }
     /** 客户端按键：请求服务端执行真我结界（服务端会复核佩戴与激活状态）。 */
     public static void requestZhenWoBarrier() {
         CHANNEL.sendToServer(new ActivateZhenWoBarrierC2SPacket());

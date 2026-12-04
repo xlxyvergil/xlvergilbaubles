@@ -73,3 +73,12 @@ mandatory=false
 versionRange="*"
 ordering="AFTER"
 side="CLIENT"
+
+# Lootr：可选（软依赖）。装了才高亮「尚未开启的战利品箱子 / 矿车」，
+# 没装时高亮功能只剩刷怪笼一段，加载顺序与两侧都不受影响。
+[[dependencies.xlvergilbaubles]]
+modId="lootr"
+mandatory=false
+versionRange="[0.7.0,)"
+ordering="AFTER"
+side="BOTH"

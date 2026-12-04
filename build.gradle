@@ -183,6 +183,12 @@ dependencies {
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
 
+    // Lootr（可选，compileOnly）：只服务于「高亮未开启的战利品」这一个功能。
+    // 运行期软依赖 —— 所有 noobanidus.mods.lootr.* 引用封在 compat/lootr/LootrCompatInternal
+    // （包私有），由 LootrCompat 以 ModList.get().isLoaded("lootr") 短路；缺 Lootr 时
+    // 该类永不被主动使用，因此不会 NoClassDefFoundError。发布 jar 不携带、也不硬依赖。
+    compileOnly fg.deobf("curse.maven:lootr-361276:7263076")
+
     // MixinExtras：当前 mixin 未用，但保持与 tcclib 一致，避免下游扩展时缺类
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))
     compileOnly("io.github.llamalad7:mixinextras-forge:0.5.3")
