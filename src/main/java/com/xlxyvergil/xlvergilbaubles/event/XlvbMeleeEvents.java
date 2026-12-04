@@ -19,6 +19,7 @@ import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -42,6 +43,50 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public final class XlvbMeleeEvents {
 
     private XlvbMeleeEvents() {
+    }
+
+    // ------------------------------------------------------------------ HIGHEST：真我结界整次取消
+
+    /**
+     * 真我结界激活期间：<b>整次攻击被取消</b>（连击退、护甲损耗、穿甲伤害都不发生）。
+     *
+     * <p><b>旧实现 → 本处</b>：{@code OLD/event/DamageResistanceHandler.java:32-39}
+     * （{@code onLivingAttack(LivingAttackEvent)}：服务端 + {@code ZhenWo.isBarrierActiveWearer(entity)}
+     * 即 {@code event.setCanceled(true)}）。旧版注释把它和 {@code LivingDamageEvent} 里的比例减伤
+     * 明确分成两层（{@code DamageResistanceHandler.java:24-27}）：</p>
+     * <ul>
+     *   <li>{@code LivingAttackEvent} = 结界期<b>整体取消</b>（本次 {@code hurt()} 直接 return，
+     *       不扣血、不进护甲、不产生击退）；</li>
+     *   <li>{@code LivingDamageEvent} = 常驻比例减伤 / 受伤冷却（护甲与吸收<b>之后</b>、实际扣血之前）。</li>
+     * </ul>
+     *
+     * <p><b>与本类 {@link #onLivingHurtAmount} 的关系</b>：Forge 的 {@code LivingAttackEvent} 一旦被取消，
+     * 原版 {@code LivingEntity#hurt} 立即返回，{@code LivingHurtEvent} / {@code LivingDamageEvent} 都<b>不会</b>
+     * 再触发。所以本类 NORMAL 档里的 {@code ZhenWo.retainFactor()} 返回 {@code 0.0F} 的那条分支
+     * 在本监听器之后变成「兜底」而不是主路径：只有别的模组绕过 {@code hurt()} 直接改
+     * {@code LivingHurtEvent} 的 amount 时才会用到。两处不重复结算 —— 取消优先于归零。</p>
+     *
+     * <p><b>为什么取 HIGHEST</b>：本类是唯一需要「整次取消」的入口，比 {@code XlvbImmunityEvents}
+     * 的硬免疫（同为 HIGHEST，但注册更晚，见 {@code XlvbEvents#register}）先跑，免疫与否都不影响结界。</p>
+     *
+     * <p><b>耐久 / 冷却</b>：旧版结界<b>没有</b>耐久条，也<b>没有</b>冷却 ——
+     * {@code OLD/items/curios/bound/ZhenWo.java:186-188} 明写「没有任何自动触发、没有冷却、也没有按键关闭，
+     * 结束只靠计时走完」，{@code :355-366} 的 {@code activateBarrier} 也只写 {@code BARRIER_KEY}。
+     * 新工程 {@code items/ZhenWo.java:226-231} 的 {@code curioTick} 逐 tick 递减同一个键，语义一致，
+     * 因此这里不需要补任何扣减逻辑，本监听器只读状态、不写 NBT。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onLivingAttackBarrier(LivingAttackEvent event) {
+        LivingEntity target = event.getEntity();
+        if (target.level().isClientSide) {
+            return;
+        }
+        // 真我是单变体宿主（没有档位差异），佩戴 + 计时状态的判定由物品侧统一给出：
+        // items/ZhenWo.java:337-345 isBarrierActiveWearer → 内部按 instanceof ZhenWo 查饰品槽。
+        // 「按变体 id 判佩戴」的规则在这里不适用：该物品不属于任何三档系列（见 XlvbWornVariants）。
+        if (ZhenWo.isBarrierActiveWearer(target)) {
+            event.setCanceled(true);
+        }
     }
 
     // ------------------------------------------------------------------ HIGH：追加虚数伤害

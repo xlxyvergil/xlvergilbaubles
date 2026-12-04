@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -16,13 +17,16 @@ import com.xlxyvergil.xlvergilbaubles.capability.XlPlayerDataCapability;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
 import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementMachine;
 import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
+import com.xlxyvergil.xlvergilbaubles.items.Kalpas;
 import com.xlxyvergil.xlvergilbaubles.items.Mebius;
 import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
+import com.xlxyvergil.xlvergilbaubles.items.Xiora;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -31,12 +35,20 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.VanillaGameEvent;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraftforge.event.entity.living.LivingConversionEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.AdvancementEvent;
 import net.minecraftforge.event.entity.player.ItemFishedEvent;
@@ -376,6 +388,213 @@ public final class XlvbMiscEvents {
                 ? existing
                 : new ArrayList<>(drops);
         PadoPhilipis.applyDropDoubling(attacker, dropList);
+    }
+
+    // ------------------------------------------------------------------ 佩戴类被动（旧 4 个处理器）
+    //
+    // 本段对应旧工程的四个独立处理器，全部按「变体 id」判佩戴（见 XlvbWornVariants），
+    // 不按物品 id、不自行遍历背包：
+    //   OLD/event/CookedDropsHandler.java       → onLivingDropsCooked
+    //   OLD/event/SilentMovementHandler.java    → onVanillaGameEvent
+    //   OLD/event/FallDamageProtectionHandler.java → onLivingFall
+    //   OLD/event/FishingSpeedHandler.java      → onPlayerTickFishing
+
+    /**
+     * 烤熟掉落：击杀者佩戴千劫系任意一档时，把掉落物里<b>可食用</b>的东西按熔炉配方烤一遍。
+     *
+     * <p><b>旧实现 → 本处</b>：{@code OLD/event/CookedDropsHandler.java:29-62}。映射表不是我决定的 ——
+     * 旧代码就没有硬编码映射，而是对每个可食用掉落物查一次 {@code RecipeType.SMELTING}
+     * （{@code :50-56}），命中就把整堆替换成 {@code result.copyWithCount(原数量)}（{@code :60}）。
+     * 所以生牛肉→牛排、生猪排→熟猪排、生鳕鱼→熟鳕鱼以及其它模组的熔炉配方，全由数据包决定，
+     * 一条也不写进代码。此处逐行照搬。</p>
+     *
+     * <p><b>配置开关</b>：旧版<b>没有</b>开关（{@code hasCookedDrops} 只判佩戴），新工程
+     * {@code XlvbConfig} 也没有对应键 —— 本次不新增配置键（增量键需要另一个代理的配置类，
+     * 已列入交付报告）。</p>
+     *
+     * <p><b>与 {@link #onLivingDrops}（帕多掉落翻倍）的关系</b>：两者都挂 NORMAL，互不读写对方的状态；
+     * 翻倍走 {@code stack.grow(count)}、烤熟走 {@code setItem(…, 原 count)}，无论谁先跑，
+     * 结果都是「翻倍后的熟肉」或「熟肉翻倍」，数量都对得上。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onLivingDropsCooked(LivingDropsEvent event) {
+        if (event.getEntity().level().isClientSide) {
+            return;
+        }
+        if (!(event.getSource().getEntity() instanceof LivingEntity killer) || killer.level().isClientSide) {
+            return;
+        }
+        if (!XlvbWornVariants.wears(killer, Kalpas.class, XlvbWornVariants.KALPAS_SERIES)) {
+            return;
+        }
+        Level level = killer.level();
+        for (ItemEntity drop : event.getDrops()) {
+            if (drop == null || drop.isRemoved()) {
+                continue;
+            }
+            ItemStack stack = drop.getItem();
+            if (stack.isEmpty() || !stack.isEdible()) {
+                continue;
+            }
+            SimpleContainer container = new SimpleContainer(stack.copyWithCount(1));
+            Optional<SmeltingRecipe> recipe = level.getRecipeManager()
+                    .getRecipeFor(RecipeType.SMELTING, container, level);
+            if (recipe.isEmpty()) {
+                continue;
+            }
+            ItemStack result = recipe.get().getResultItem(level.registryAccess());
+            if (result.isEmpty()) {
+                continue;
+            }
+            drop.setItem(result.copyWithCount(stack.getCount()));
+        }
+    }
+
+    /**
+     * 振动静默：佩戴羽系任意一档时，该生物产生的移动类 {@code GameEvent} 不再广播给侦测器。
+     *
+     * <p><b>旧实现 → 本处</b>：{@code OLD/event/SilentMovementHandler.java:28-44}。旧版监听
+     * {@code net.minecraftforge.event.VanillaGameEvent}，只拦 {@code STEP} / {@code HIT_GROUND} /
+     * {@code SWIM} / {@code SPLASH} 四种（{@code :31-36}），来源实体是佩戴者时取消事件。取消后
+     * Forge 不会把该 {@code GameEvent} 投递给附近的 {@code GameEventListener}（幽匿传感器、
+     * 监守者、幽匿尖啸体），这正是「移动不产生振动」的原版通路。</p>
+     *
+     * <p><b>不需要 mixin</b>：这条通路在 1.20.1 Forge 上是纯事件（{@code VanillaGameEvent} 标了
+     * {@code @Cancelable}，Forge 在 {@code Level#gameEvent} 里先发事件、被取消就 return），
+     * 因此本项完全没有触碰 {@code mixin/}。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onVanillaGameEvent(VanillaGameEvent event) {
+        GameEvent gameEvent = event.getVanillaEvent();
+        if (gameEvent != GameEvent.STEP
+                && gameEvent != GameEvent.HIT_GROUND
+                && gameEvent != GameEvent.SWIM
+                && gameEvent != GameEvent.SPLASH) {
+            return;
+        }
+        if (!(event.getCause() instanceof LivingEntity living)) {
+            return;
+        }
+        if (XlvbWornVariants.wears(living, Xiora.class, XlvbWornVariants.RAVEN_SERIES)) {
+            event.setCanceled(true);
+        }
+    }
+
+    /**
+     * 摔落免疫：佩戴帕多系任意一档时，落地伤害整体免掉。
+     *
+     * <p><b>旧实现 → 本处</b>：{@code OLD/event/FallDamageProtectionHandler.java:19-28}
+     * （服务端 + 三档任一佩戴 → {@code event.setCanceled(true)}）。</p>
+     *
+     * <p><b>与旧版的唯一有意偏差</b>：额外 {@code event.setDistance(0.0F)}。取消事件只挡住
+     * {@code causeFallDamage} 里的伤害，落地距离仍会被读走（着地的粒子/音效音量、以及读
+     * {@code LivingFallEvent#getDistance()} 的其它模组都会看到完整高度）。用户要求把距离也归零，
+     * 语义上前者已免疫、后者只是把「没摔」这件事说完整，不算行为改变。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onLivingFall(LivingFallEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide) {
+            return;
+        }
+        if (!XlvbWornVariants.wears(entity, PadoPhilipis.class, XlvbWornVariants.PADO_SERIES)) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setDistance(0.0F);
+    }
+
+    /**
+     * 钓鱼加速：佩戴帕多系任意一档时，浮标的等待咬钩时间每 tick 多扣 1 tick（等效减半）。
+     *
+     * <p><b>旧实现 → 本处</b>：{@code OLD/event/FishingSpeedHandler.java:22-41}
+     * （{@code TickEvent.PlayerTickEvent} 仅 END 相位、只认服务端；{@code player.fishing} 为空或
+     * {@code timeUntilLured <= 1} 时不动；否则 {@code hook.timeUntilLured = max(1, timeUntilLured - 1)}）。
+     * 旧版注释（{@code :16-17}）明说只碰 {@code timeUntilLured}、不碰 {@code lureSpeed}，
+     * 因此能与 Aquaculture 之类各改各的、可叠加。</p>
+     *
+     * <p><b>为什么用反射</b>：1.20.1 的 {@code FishingHook.timeUntilLured} 是 {@code private}
+     * （旧工程靠 {@code accesstransformer.cfg:19-20} 把它 public 化）。新工程没有 AT 文件，
+     * 且 AT/mixin 资源由另一个改动占用，不能去抢 —— 于是照本类 {@link #conversionStarterOf} 的既有做法，
+     * 用反射写同一个字段：dev 环境字段名 {@code timeUntilLured}、生产（SRG）{@code f_37090_}，
+     * 两个名字都试，只解析一次并缓存。写失败时打一次 WARN 并放弃（不影响其它逻辑）。</p>
+     *
+     * <p><b>为什么仍然用事件而不是别的手段</b>：{@code PlayerTickEvent} 是 Forge 原生事件，
+     * 不需要 mixin、不需要 hook 原版 tick 逻辑，和旧实现完全同一条通路。</p>
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onPlayerTickFishing(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Player player = event.player;
+        if (player.level().isClientSide) {
+            return;
+        }
+        FishingHook hook = player.fishing;
+        // 至少保留 1 tick，避免 0/负数让原版下一 tick 立刻咬钩或越界
+        if (hook == null) {
+            return;
+        }
+        Field field = timeUntilLuredField();
+        if (field == null) {
+            return;
+        }
+        try {
+            int timeUntilLured = field.getInt(hook);
+            if (timeUntilLured <= 1) {
+                return;
+            }
+            if (!XlvbWornVariants.wears(player, PadoPhilipis.class, XlvbWornVariants.PADO_SERIES)) {
+                return;
+            }
+            // 每 tick 额外扣减 1 tick，相当于等待时间减半（旧 FishingSpeedHandler.java:39-40）
+            field.setInt(hook, Math.max(1, timeUntilLured - 1));
+        } catch (IllegalAccessException exception) {
+            Xlvergilbaubles.LOGGER.warn("写入 FishingHook.timeUntilLured 失败：{}", exception.toString());
+        }
+    }
+
+    /**
+     * {@code FishingHook.timeUntilLured} 的候选字段名：dev（mojmap）与生产（SRG）不同。
+     *
+     * <p>与 {@link #CONVERSION_STARTER_FIELDS} 同一套降级策略：先按 mojmap 名找，再按 SRG 名找；
+     * 两个都失败就缓存「没有」并只 WARN 一次，避免每玩家每 tick 反射失败刷屏。</p>
+     */
+    private static final String[] TIME_UNTIL_LURED_FIELDS = { "timeUntilLured", "f_37090_" };
+
+    /** 已解析的 {@code timeUntilLured} 字段；{@code null} = 尚未解析或解析失败。 */
+    @Nullable
+    private static Field timeUntilLuredField;
+
+    /** 解析失败标记：避免每 tick 重试 {@code getDeclaredField}。 */
+    private static boolean timeUntilLuredUnavailable;
+
+    @Nullable
+    private static Field timeUntilLuredField() {
+        if (timeUntilLuredField != null) {
+            return timeUntilLuredField;
+        }
+        if (timeUntilLuredUnavailable) {
+            return null;
+        }
+        for (String fieldName : TIME_UNTIL_LURED_FIELDS) {
+            try {
+                Field field = FishingHook.class.getDeclaredField(fieldName);
+                field.setAccessible(true);
+                timeUntilLuredField = field;
+                return field;
+            } catch (NoSuchFieldException ignored) {
+                // 换下一个候选名；全部失败走下面的降级
+            } catch (RuntimeException exception) {
+                Xlvergilbaubles.LOGGER.warn("解析 FishingHook.{} 失败：{}", fieldName, exception.toString());
+                break;
+            }
+        }
+        timeUntilLuredUnavailable = true;
+        Xlvergilbaubles.LOGGER.warn(
+                "读不到 FishingHook 的 timeUntilLured（候选名全部失败），钓鱼加速（帕多系三档）本局不生效");
+        return null;
     }
 
     // ------------------------------------------------------------------ 传送拦截

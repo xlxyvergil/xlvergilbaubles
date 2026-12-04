@@ -1,0 +1,85 @@
+package com.xlxyvergil.xlvergilbaubles.event;
+
+import java.util.Set;
+
+import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
+
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * 事件层专用的「佩戴了哪一档变体」判定。
+ *
+ * <p><b>为什么单独一个类</b>：旧工程是一件饰品一个类，{@code Kalpas.isEquipped} /
+ * {@code Xiora.isEquipped} 这类静态入口天然带「哪一档」的信息。新工程是「宿主物品 + NBT 变体」，
+ * 三个旧类合成一个宿主类（见 {@code items/Kalpas.java} 的 {@code SERIES = kalpas_3rd}），
+ * 因此事件层必须自己按<b>变体 id</b> 分辨档位 —— 按物品 id 判会把同宿主的三档全部糊成同一件事。</p>
+ *
+ * <p><b>身份键的唯一取法</b>：{@link ItemVariantKey#of}（变体 id → 物品注册名回落）。
+ * 三个集合里写的都是「裸变体路径」，与旧工程物品 id 的尾部一致：</p>
+ * <ul>
+ *   <li>千劫系（旧 {@code Kalpas} / {@code HuajieZhiyan} / {@code AoMie}）：
+ *       {@code kalpas} / {@code huajie_zhiyan} / {@code aomie}；</li>
+ *   <li>羽系（旧 {@code Xiora} / {@code Raven} / {@code IslandBoomRaven}）：
+ *       {@code xiora} / {@code raven} / {@code island_boom_raven}；</li>
+ *   <li>帕多系（旧 {@code PadoPhilipis} / {@code LuejiZhiShou} / {@code Kongmeng}）：
+ *       {@code pado_philipis} / {@code lueji_zhi_shou} / {@code kongmeng}。</li>
+ * </ul>
+ *
+ * <p><b>NBT 缺失时放行基础档</b>：与 {@code XlvbImmunityEvents#matchesVariant} 同一口径 ——
+ * 变体 NBT 不存在的残缺 stack（{@code /give} 手搓、NBT 被别的模组洗过）按 T1 处理，
+ * 否则「给到手就没有机制」比「按最低档生效」更容易被当成 bug。旧工程按物品类判定时
+ * 这类 stack 也是生效的。</p>
+ *
+ * <p><b>为什么不用 {@code XlAchievementMatcher.hasEquipped}</b>：那个入口只接受 {@link net.minecraft.world.entity.player.Player}，
+ * 而本类的调用方里既有玩家也有女仆等任意 {@link LivingEntity}（击杀者、被摔者、振动源）。</p>
+ */
+public final class XlvbWornVariants {
+
+    /** 本模组命名空间前缀（{@link ItemVariantKey#of} 的返回值一律带它）。 */
+    private static final String NAMESPACE = "xlvergilbaubles:";
+
+    /** 千劫系三档：旧 {@code Kalpas} / {@code HuajieZhiyan} / {@code AoMie}。 */
+    public static final Set<String> KALPAS_SERIES = Set.of("kalpas", "huajie_zhiyan", "aomie");
+
+    /** 羽系三档：旧 {@code Xiora} / {@code Raven} / {@code IslandBoomRaven}。 */
+    public static final Set<String> RAVEN_SERIES = Set.of("xiora", "raven", "island_boom_raven");
+
+    /** 帕多系三档：旧 {@code PadoPhilipis} / {@code LuejiZhiShou} / {@code Kongmeng}。 */
+    public static final Set<String> PADO_SERIES = Set.of("pado_philipis", "lueji_zhi_shou", "kongmeng");
+
+    private XlvbWornVariants() {
+    }
+
+    /**
+     * 该生物身上是否戴着 {@code host} 宿主物品的、且变体 id 落在 {@code variantPaths} 里的某一档。
+     *
+     * @param entity       被检查的生物（玩家、女仆或任意 LivingEntity）
+     * @param host         宿主物品类（{@code Kalpas.class} 之类）
+     * @param variantPaths 裸变体路径集合（{@link #KALPAS_SERIES} 之类）
+     */
+    public static boolean wears(LivingEntity entity, Class<?> host, Set<String> variantPaths) {
+        if (entity == null || host == null || variantPaths == null || variantPaths.isEmpty()) {
+            return false;
+        }
+        for (ItemStack stack : CurioSearchHelper.equippedStacks(entity)) {
+            if (stack == null || stack.isEmpty() || !host.isInstance(stack.getItem())) {
+                continue;
+            }
+            // 变体 NBT 缺失：按基础档（T1）放行，见类 javadoc 的说明
+            if (!ItemVariantKey.hasVariant(stack)) {
+                return true;
+            }
+            String key = ItemVariantKey.of(stack);
+            if (key == null) {
+                continue;
+            }
+            String path = key.startsWith(NAMESPACE) ? key.substring(NAMESPACE.length()) : key;
+            if (variantPaths.contains(path)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

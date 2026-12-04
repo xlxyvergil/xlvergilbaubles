@@ -2,11 +2,10 @@ package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.xlxyvergil.tcclib.client.LibClientTooltip;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
-import com.xlxyvergil.tcclib.variant.VariantNbt;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
+import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -102,14 +101,23 @@ public final class XlvbTooltipExtension implements LibClientTooltip.TooltipExten
     /**
      * 三档共用 {@link Eden} 类，靠变体 id 决定读哪张 TOML 表
      * （{@code eden} / {@code cuiyao_zhi_ge} / {@code huangjin}，与 XlvbConfig 的表名一一对应）。
+     *
+     * <p><b>修复（2026-12）</b>：旧版本直接拿 NBT 里的<b>裸值</b>比 {@code "cuiyao_zhi_ge"}，但变体 NBT
+     * 存的是全 id（{@code xlvergilbaubles:cuiyao_zhi_ge}），于是三条字符串比较恒为 {@code false}，
+     * 三档永远读 {@code eden} 表。现在统一走 {@link ItemVariantKey#of}（变体 id → 物品注册名回落，
+     * 裸路径自动补本模组命名空间），比较前再取一次路径段，两种写法（裸值 / 全 id）都能命中。</p>
      */
     private static String edenTable(ItemStack stack) {
-        VariantNbt variant = CurioVariantItem.variantOf(stack);
-        String id = variant == null ? null : variant.variantId();
-        if ("cuiyao_zhi_ge".equals(id)) {
+        String id = ItemVariantKey.of(stack);
+        if (id == null) {
+            return "eden";
+        }
+        int colon = id.indexOf(':');
+        String path = colon >= 0 ? id.substring(colon + 1) : id;
+        if ("cuiyao_zhi_ge".equals(path)) {
             return "cuiyao_zhi_ge";
         }
-        if ("huangjin".equals(id)) {
+        if ("huangjin".equals(path)) {
             return "huangjin";
         }
         return "eden";
