@@ -42,6 +42,20 @@ public final class XlvbConfig {
     /** 虚数崩解每级每秒造成 目标最大生命 × 本值 的虚数伤害。 */
     public static final ForgeConfigSpec.DoubleValue COLLAPSE_PERCENT_PER_LEVEL;
 
+    // ---------------------------------------------------------- curio_removable_by_tier
+    //
+    // 档位由 key_tiers.json 决定（xlvb 私有数据），tcclib 不认识档位，所以这四个开关只能在本 mod。
+    // 段名/键名/默认值全部照抄旧工程 TaczCuriosConfig，保证旧 toml 可按键名迁移。
+
+    /** 一档饰品是否可直接卸下（true 则无需崩坏结晶）。 */
+    public static final ForgeConfigSpec.BooleanValue TIER1_CURIO_REMOVABLE;
+    /** 二档饰品是否可直接卸下。 */
+    public static final ForgeConfigSpec.BooleanValue TIER2_CURIO_REMOVABLE;
+    /** 三档饰品是否可直接卸下。 */
+    public static final ForgeConfigSpec.BooleanValue TIER3_CURIO_REMOVABLE;
+    /** 特殊阶（终章）饰品是否可直接卸下。 */
+    public static final ForgeConfigSpec.BooleanValue SPECIAL_CURIO_REMOVABLE;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -73,6 +87,24 @@ public final class XlvbConfig {
         COLLAPSE_PERCENT_PER_LEVEL = builder
                 .comment("虚数崩解每级每秒造成 目标最大生命 × 本值 的虚数伤害（0.025 = 2.5%）")
                 .defineInRange("percentPerLevel", 0.025D, 0.0D, 1.0D);
+        builder.pop();
+
+        builder.comment("按阶位控制神之键/逐火之蛾饰品能否直接卸下"
+                        + "（阶位由 data/xlvergilbaubles/key_tiers.json 决定；"
+                        + "true = 可直接卸下且不消耗崩坏结晶，false = 维持原限制）")
+                .push("curio_removable_by_tier");
+        TIER1_CURIO_REMOVABLE = builder
+                .comment("1阶饰品是否可直接卸下 (默认: true)")
+                .define("tier1", true);
+        TIER2_CURIO_REMOVABLE = builder
+                .comment("2阶饰品是否可直接卸下 (默认: true)")
+                .define("tier2", true);
+        TIER3_CURIO_REMOVABLE = builder
+                .comment("3阶饰品是否可直接卸下 (默认: false)")
+                .define("tier3", false);
+        SPECIAL_CURIO_REMOVABLE = builder
+                .comment("特殊饰品(黑渊白花/天火劫灭·无烬终焉/神恩结界/真我)是否可直接卸下 (默认: false)")
+                .define("special", false);
         builder.pop();
 
         SPEC = builder.build();

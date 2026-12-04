@@ -15,5 +15,8 @@
   "tooltip.xlvergilbaubles.affected_by_imaginary_resistance": "Effect is affected by Imaginary Resistance",
   "tooltip.xlvergilbaubles.always_infection": "Attacks always inflict Imaginary Infection",
   "tooltip.xlvergilbaubles.always_imaginary_collapse": "Attacks always inflict Imaginary Collapse",
-  "tooltip.xlvergilbaubles.gun_imaginary_collapse": "Gun attacks always inflict Imaginary Collapse"
+  "tooltip.xlvergilbaubles.gun_imaginary_collapse": "Gun attacks always inflict Imaginary Collapse",
+  "tooltip.xlvergilbaubles.bound": "Bound to: %1$s",
+  "tooltip.xlvergilbaubles.bound_unknown": "Bound to an unknown player",
+  "tooltip.xlvergilbaubles.requires_collapse_crystal": "After use, requires a Collapse Crystal in inventory to unequip."
 }

@@ -15,5 +15,8 @@
   "tooltip.xlvergilbaubles.affected_by_imaginary_resistance": "效果受到虚数抗性影响",
   "tooltip.xlvergilbaubles.always_infection": "攻击必定触发虚数侵染",
   "tooltip.xlvergilbaubles.always_imaginary_collapse": "攻击必定触发虚数崩解",
-  "tooltip.xlvergilbaubles.gun_imaginary_collapse": "枪械攻击必定触发虚数崩解"
+  "tooltip.xlvergilbaubles.gun_imaginary_collapse": "枪械攻击必定触发虚数崩解",
+  "tooltip.xlvergilbaubles.bound": "已绑定至：%1$s",
+  "tooltip.xlvergilbaubles.bound_unknown": "已绑定至未知玩家",
+  "tooltip.xlvergilbaubles.requires_collapse_crystal": "使用后，需要拥有崩坏结晶，才可卸下。"
 }
