@@ -78,6 +78,12 @@ public class KongbaiZhijian extends BaseCurioItem {
     /**
      * 佩戴条件：玩家 + 栏位标签 + 未重复佩戴 + （规则表非空，或「装上过」豁免）。
      *
+     * <p><b>女仆刻意排除</b>（产品口径）：空白之键不是给女仆用的。Curios 5.14.1 的槽位注册
+     * （{@code SlotTypeMessage.Builder}）本来就没有实体白名单参数，{@code ISlotType} 也没有
+     * {@code getValidEntities()} —— 槽位层面无法区分实体，所以「谁能戴」唯一的落点就是这里。
+     * 旧版也是 {@code instanceof Player}，本方法保持该语义，<b>不要</b>改成
+     * {@code MaidCompat.isPlayerOrMaid}：那会让女仆戴上联动饰品，而规则表是给玩家配装设计的。</p>
+     *
      * <p>规则表全空时新拿到的空白之键戴不上（旧行为）。{@link #BOUND_TAG} 豁免照旧版
      * 「快照豁免」的用途保留：Curios 在重生 / 换维度恢复饰品栏时会重新校验一次
      * {@code canEquip}，而那一刻数据包刚落地、规则可能还没解析完，不放行会把已戴着的
