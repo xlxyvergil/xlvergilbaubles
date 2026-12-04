@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
+import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -20,17 +21,20 @@ import net.minecraftforge.server.ServerLifecycleHooks;
 /**
  * S5 的节拍分派器。
  *
- * <p>只做两件与事件无关、必须按 tick 驱动的事：</p>
+ * <p>只做三件与事件无关、必须按 tick 驱动的事：</p>
  * <ul>
  *   <li><b>伊甸光环</b>：{@link Eden} 的 {@code applyAura} / {@code auraCooldownTicks}
  *       按 javadoc 由 S5 分派，且 Eden 本身<b>没有</b> {@code curioTick} 实现，
  *       所以节奏只能落在玩家 tick 上。冷却读的是变体配置（{@code cooldownSeconds}），
  *       未佩戴时清掉记录，换档后立刻按新档重算。</li>
+ *   <li><b>七雷开镜计时</b>：{@link AimChargeTracker#tick} 每 tick 推进一次连续开镜 tick 数
+ *       （旧工程住在 {@code RavenKeyAimHandler}，本工程不新建注册入口，挂在这里）。</li>
  *   <li><b>适应记忆清理</b>：{@link XlvbMeleeEvents} 的苦痛记忆按过期时间惰性失效，
- *       这里每 200 tick 扫一次，避免长期在线玩家的条目堆积。</li>
+ *       这里每 200 tick 扫一次，避免长期在线玩家的条目堆积；同一节拍顺带回收
+ *       {@link AimChargeTracker} 里已离线玩家的条目。</li>
  * </ul>
  *
- * <p>两者都只读者服务端状态，不参与任何数值改写，优先级取 NORMAL（与 §2.0 的
+ * <p>三者都只读服务端状态，不参与任何数值改写，优先级取 NORMAL（与 §2.0 的
  * 事件分档无关，tick 事件不与 LivingHurt / Gun 事件共用优先级队列）。</p>
  */
 public final class XlvbTickEvents {
@@ -56,6 +60,7 @@ public final class XlvbTickEvents {
             return;
         }
         tickEdenAura(player);
+        AimChargeTracker.tick(player);
     }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
@@ -76,6 +81,9 @@ public final class XlvbTickEvents {
             return;
         }
         XlvbMeleeEvents.pruneAdaptation(overworld.getGameTime());
+        // 七雷开镜计时：离线玩家的条目不会被再读，跟着同一节拍回收，避免长期在线/多次登录后堆积
+        AimChargeTracker.pruneOffline(server.getPlayerList().getPlayers().stream()
+                .map(player -> player.getUUID()).toList());
     }
 
     /**

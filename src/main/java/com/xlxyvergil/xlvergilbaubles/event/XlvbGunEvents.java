@@ -13,8 +13,11 @@ import com.xlxyvergil.xlvergilbaubles.items.WangshiDeHuanmeng;
 import com.xlxyvergil.xlvergilbaubles.items.WangshiDeSheying;
 import com.xlxyvergil.xlvergilbaubles.items.WanwuXiumian;
 import com.xlxyvergil.xlvergilbaubles.items.XukongWancang;
+import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
+import com.xlxyvergil.xlvergilbaubles.util.SplashMagic;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
@@ -133,6 +136,16 @@ public final class XlvbGunEvents {
      */
     private static void dispatchGunAftermath(LivingEntity attacker, @Nullable LivingEntity target,
                                              boolean headshot, float headshotMultiplier) {
+        // 开镜蓄力：先把「清零前」的连续开镜 tick 数取走，再立刻归零。
+        // 清零口径照旧工程 RavenKeyAimHandler#onGunHurtPost / onGunKill（都在 LOWEST、无条件清零）：
+        // 任何一次枪械命中之后都要重新蓄力，不看这一发是否真的触发了七雷的后效。
+        // 取到的 tick 数只供第 4 步的七雷溅射增幅使用（旧工程也是在这一档读、然后清零）。
+        int aimTicks = 0;
+        if (attacker instanceof Player player) {
+            aimTicks = AimChargeTracker.chargeTicks(player);
+            AimChargeTracker.clear(player);
+        }
+
         // 1. 天火审判：三档命中后效（审判 / 天启 / 无尽）
         HeavenFireJudgment.applyJudgmentAftermath(attacker);
         HeavenFireJudgment.applyApocalypseAftermath(attacker);
@@ -154,10 +167,11 @@ public final class XlvbGunEvents {
         Aponia.applyDebuffsOnGunHit(attacker, target, attacker.getRandom());
 
         // 4. 七雷：爆头溅射 + 崩解
-        //    TODO(S5 后续)：旧工程的连续开镜计时住在 RavenKeyAimHandler，本批未搬，
-        //    故蓄力增幅按「未开镜」传 0；计时器落地后把 tick 数传进 computeAimAmp 即可。
+        //    蓄力增幅的真实来源：AimChargeTracker（服务端每 tick 读 TACZ 的
+        //    IGunOperator#getSynIsAiming() 累加连续开镜 tick，松镜/命中清零），
+        //    aimTicks 是本次命中结算前一刻的值 —— 与旧工程 RavenKeyAimHandler 的分发时机一致。
         if (SevenThunders.shouldProc(attacker, target, headshot)) {
-            double aimAmp = SevenThunders.computeAimAmp(attacker, 0);
+            double aimAmp = SevenThunders.computeAimAmp(attacker, aimTicks);
             float splash = SevenThunders.computeSplashAmount(attacker, target, headshotMultiplier, aimAmp);
             SplashMagic.apply(attacker, target, SevenThunders.splashRadius(attacker), splash);
             if (SevenThunders.shouldCollapse(attacker, target, headshot)) {

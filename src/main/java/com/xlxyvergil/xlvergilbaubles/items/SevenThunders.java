@@ -232,6 +232,25 @@ public class SevenThunders extends XlBoundCurioItem {
     // ================================================================== 事件入口（S5 调用）
 
     /**
+     * 是否佩戴本系列任一档。
+     *
+     * <p><b>(调用点, 条件)</b>：唯一调用方是 {@code AimChargeTracker#countsFor} 的 tick 短路 ——
+     * 不佩戴就不必去读 TACZ 的开镜同步值。其它入口（{@link #shouldConvert} / {@link #shouldProc} /
+     * {@link #computeAimAmp} 等）内部已自查档位，不走本方法。</p>
+     *
+     * <p>与 {@code HeavenFireJudgment#isSeriesWorn} 同一写法：一次 {@code CurioSearchHelper} 快照查询，
+     * 只判「是不是本系列的物品」，不看变体是否有效（无效变体在数值入口里会返回 0）。</p>
+     */
+    public static boolean isSeriesWorn(@Nullable LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+                stack -> stack.getItem() instanceof SevenThunders);
+        return worn != null && !worn.isEmpty();
+    }
+
+    /**
      * T3 的枪伤转虚数判定 —— 旧 {@code JudgementKey.onGunHurtPre} 的条件。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
@@ -363,9 +382,9 @@ public class SevenThunders extends XlBoundCurioItem {
     /**
      * 开镜蓄力增幅的纯函数：{@code maxAmp × clamp(连续开镜秒数 ÷ timeToMax, 0, 1)}。
      *
-     * <p><b>TODO(S5)</b>：旧工程的蓄力计时住在 {@code RavenKeyAimHandler}
-     * （每 tick 累计 {@code IGunOperator.getSynIsAiming()}），本批不搬计时器，
-     * 只提供这份纯函数 —— S5 的 HUD / 分派器持有计时后把 tick 数传进来即可。</p>
+     * <p><b>tick 数的来源</b>：{@code com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker}
+     * （服务端权威，每 tick 读 TACZ 的 {@code IGunOperator#getSynIsAiming()} 累加，松镜/命中即清零）。
+     * 本方法保持纯函数，不自行计时。</p>
      *
      * <p>与旧实现的差异：旧代码 {@code elapsedSeconds = ticks / 20} 是整数除法（阶梯式跳变），
      * 这里改成 {@code ticks / 20.0} 连续取值。</p>
