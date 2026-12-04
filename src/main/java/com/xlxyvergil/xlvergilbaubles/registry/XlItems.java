@@ -57,7 +57,8 @@ public final class XlItems {
     public static final RegistryObject<Item> XIORA =
             ITEMS.register("xiora", () -> new Xiora(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SUMMER_BEACH =
-            ITEMS.register("summer_beach", () -> new SummerBeach(new Item.Properties().stacksTo(1)));
+            // .fireResistant()：旧 SummerBeach / BrahmaBeasts / Salvation 三个类都带，三档共用本 id，不能丢
+            ITEMS.register("summer_beach", () -> new SummerBeach(new Item.Properties().stacksTo(1).fireResistant()));
     public static final RegistryObject<Item> GRISEO =
             ITEMS.register("griseo", () -> new Griseo(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> KALPAS =

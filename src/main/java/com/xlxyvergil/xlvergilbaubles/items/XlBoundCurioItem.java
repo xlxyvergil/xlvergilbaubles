@@ -11,6 +11,8 @@ import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.CurioVariantItem;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.VariantModifier;
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.registry.KeyTierRegistry;
 
@@ -18,10 +20,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -435,12 +439,16 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     }
 
     /**
-     * 同一系列各变体的属性修饰符 UUID 组。
+     * 变体 + 属性 → 稳定 UUID（RFC 4122 v3，同一组合在任何运行/机器上恒定）。
      *
-     * <p>刻意<b>不用</b> tcclib 的 {@code VariantModifier.derive}：契约要求 UUID 与旧工程逐字一致，
-     * 旧存档里已存在的修饰符必须能被同一 UUID 覆盖或移除，派生 UUID 做不到这一点。</p>
+     * <p>本工程不兼容旧存档，因此不再照抄旧工程的魔数 UUID；唯一要求是「同一
+     * (变体, 属性) 永远得到同一个 UUID」—— 否则卸下时摘不掉、重装时叠出第二份修饰符。
+     * 派生走 tcclib 的 {@link VariantModifier#derive}（{@code nameUUIDFromBytes("变体id|属性id")}），
+     * 只用它的派生能力，<b>不用</b> {@code apply/remove}（那是数据驱动属性表走的另一条路）。</p>
      */
-    protected record VariantUuids(UUID armor, UUID movementSpeed, UUID imaginaryResistance) {
+    protected static UUID uuidFor(String variantId, Attribute attribute) {
+        ResourceLocation attrId = BuiltInRegistries.ATTRIBUTE.getKey(attribute);
+        return VariantModifier.derive(new ResourceLocation(Xlvergilbaubles.MODID, variantId), attrId);
     }
 
     // ================================================================== 扩展点

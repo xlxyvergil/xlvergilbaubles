@@ -113,6 +113,139 @@ public final class XlvbConfig {
     /** 伤害吸收补充间隔（秒）。 */
     public static final ForgeConfigSpec.IntValue ZHEN_WO_ABSORPTION_INTERVAL;
 
+    // ---------------------------------------------------------- su_3rd 系列（T1 su / T2 juezhe / T3 tianhui）
+    //
+    // 三个变体共用「最大生命值惩罚 + 虚数抗性 + 抗性提升」一套语义，只差数值与
+    // T3 的「按抗性折算减伤」算法。键名与上下界逐字照抄旧工程 TaczCuriosConfig。
+
+    /** T1「苏」的最大生命值乘数（负数 = 惩罚）。 */
+    public static final ForgeConfigSpec.DoubleValue SU_MAX_HEALTH_REDUCTION;
+    /** T1「苏」的伤害承受比例：保留 (1 - 本值)。 */
+    public static final ForgeConfigSpec.DoubleValue SU_DAMAGE_TAKEN_FACTOR;
+    /** T1「苏」抗性提升效果等级。 */
+    public static final ForgeConfigSpec.IntValue SU_RESISTANCE_LEVEL;
+
+    /** T2「觉醒」的最大生命值乘数（负数 = 惩罚）。 */
+    public static final ForgeConfigSpec.DoubleValue JUEZHE_MAX_HEALTH_REDUCTION;
+    /** T2「觉醒」的伤害承受比例：保留 (1 - 本值)。 */
+    public static final ForgeConfigSpec.DoubleValue JUEZHE_DAMAGE_TAKEN_FACTOR;
+    /** T2「觉醒」抗性提升效果等级。 */
+    public static final ForgeConfigSpec.IntValue JUEZHE_RESISTANCE_LEVEL;
+
+    /** T3「天慧」的最大生命值乘数（负数 = 惩罚，仅手持步枪时生效）。 */
+    public static final ForgeConfigSpec.DoubleValue TIANHUI_MAX_HEALTH_REDUCTION;
+    /** T3「天慧」每点虚数抗性折算的减伤比例。 */
+    public static final ForgeConfigSpec.DoubleValue TIANHUI_RESISTANCE_SCALE;
+    /** T3「天慧」的伤害保留比例下限。 */
+    public static final ForgeConfigSpec.DoubleValue TIANHUI_MIN_DAMAGE_FACTOR;
+    /** T3「天慧」抗性提升效果等级。 */
+    public static final ForgeConfigSpec.IntValue TIANHUI_RESISTANCE_LEVEL;
+
+    // ---------------------------------------------------------- griseo_3rd 系列（T1 griseo / T2 huishi_zhijuan / T3 fanxing）
+
+    /** T1「格蕾修」的受击冷却（tick）。 */
+    public static final ForgeConfigSpec.IntValue GRISEO_HURT_COOLDOWN_TICKS;
+
+    /** T2「绘世之卷」基础受击冷却（tick）。 */
+    public static final ForgeConfigSpec.IntValue HUISHI_ZHIJUAN_BASE_COOLDOWN;
+    /** T2「绘世之卷」每 2 点幸运值增加的冷却（tick）。 */
+    public static final ForgeConfigSpec.IntValue HUISHI_ZHIJUAN_LUCK_PER_TICK;
+    /** T2「绘世之卷」受击冷却上限（tick）。 */
+    public static final ForgeConfigSpec.IntValue HUISHI_ZHIJUAN_MAX_COOLDOWN;
+
+    /** T3「繁星」基础受击冷却（tick）。 */
+    public static final ForgeConfigSpec.IntValue FANXING_BASE_COOLDOWN;
+    /** T3「繁星」每 2 点幸运值增加的冷却（tick）。 */
+    public static final ForgeConfigSpec.IntValue FANXING_LUCK_PER_TICK;
+    /** T3「繁星」受击冷却上限（tick）。 */
+    public static final ForgeConfigSpec.IntValue FANXING_MAX_COOLDOWN;
+    /** T3「繁星」每点虚数抗性折算的幸运值。 */
+    public static final ForgeConfigSpec.DoubleValue FANXING_LUCK_PER_RESISTANCE;
+
+    // ---------------------------------------------------------- heaven_fire_3rd 系列（T1 summer_beach / T2 brahma_beasts / T3 salvation）
+    //
+    // T1/T2 是纯属性饰品，旧工程里 summer_beach 段只有 push/pop、没有任何键，这里也不造键。
+
+    /** T3「救世」的伤害承受比例：保留 (1 - 本值)。 */
+    public static final ForgeConfigSpec.DoubleValue SALVATION_DAMAGE_REDUCTION;
+    /** T3「救世」抗性提升效果等级。 */
+    public static final ForgeConfigSpec.IntValue SALVATION_RESISTANCE_LEVEL;
+
+    // ---------------------------------------------------------- aponia_3rd 系列（T1 aponia / T2 shenzui_zhijian / T3 jielv）
+    //
+    // 三档同一套语义（旧 Aponia / Jielv / ShenzuiZhijian 逐行同构），只有数值不同。
+
+    /** T1「阿波尼亚」：枪击命中后触发负面效果的几率。 */
+    public static final ForgeConfigSpec.DoubleValue APONIA_DEBUFF_CHANCE;
+    /** T1「阿波尼亚」：负面效果持续秒数。 */
+    public static final ForgeConfigSpec.IntValue APONIA_DEBUFF_DURATION_SECONDS;
+    /** T1「阿波尼亚」：一次触发施加几个随机负面效果。 */
+    public static final ForgeConfigSpec.IntValue APONIA_DEBUFF_COUNT;
+
+    /** T2「沉醉之键」：枪击命中后触发负面效果的几率。 */
+    public static final ForgeConfigSpec.DoubleValue SHENZUI_ZHIJIAN_DEBUFF_CHANCE;
+    /** T2「沉醉之键」：负面效果持续秒数。 */
+    public static final ForgeConfigSpec.IntValue SHENZUI_ZHIJIAN_DEBUFF_DURATION_SECONDS;
+    /** T2「沉醉之键」：一次触发施加几个随机负面效果。 */
+    public static final ForgeConfigSpec.IntValue SHENZUI_ZHIJIAN_DEBUFF_COUNT;
+
+    /** T3「戒律」：枪击命中后触发负面效果的几率。 */
+    public static final ForgeConfigSpec.DoubleValue JIELV_DEBUFF_CHANCE;
+    /** T3「戒律」：负面效果持续秒数。 */
+    public static final ForgeConfigSpec.IntValue JIELV_DEBUFF_DURATION_SECONDS;
+    /** T3「戒律」：一次触发施加几个随机负面效果。 */
+    public static final ForgeConfigSpec.IntValue JIELV_DEBUFF_COUNT;
+
+    // ---------------------------------------------------------- kalpas_3rd 系列（T1 kalpas / T2 huajie_zhiyan / T3 aomie）
+
+    /** T1「千劫」：每层适应性减伤比例。 */
+    public static final ForgeConfigSpec.DoubleValue KALPAS_ADAPT_FACTOR;
+    /** T1「千劫」：适应性的保留秒数（超时清空记忆）。 */
+    public static final ForgeConfigSpec.IntValue KALPAS_DECAY_SECONDS;
+
+    /** T2「花解之焰」：每层适应性减伤比例。 */
+    public static final ForgeConfigSpec.DoubleValue HUAJIE_ZHIYAN_ADAPT_FACTOR;
+    /** T2「花解之焰」：适应性的保留秒数。 */
+    public static final ForgeConfigSpec.IntValue HUAJIE_ZHIYAN_DECAY_SECONDS;
+    /** T2「花解之焰」：每点虚数抗性换算的最大生命值。 */
+    public static final ForgeConfigSpec.DoubleValue HUAJIE_ZHIYAN_HEALTH_PER_RESISTANCE;
+
+    /** T3「鏖灭」：每层适应性减伤比例。 */
+    public static final ForgeConfigSpec.DoubleValue AOMIE_ADAPT_FACTOR;
+    /** T3「鏖灭」：适应性的保留秒数。 */
+    public static final ForgeConfigSpec.IntValue AOMIE_DECAY_SECONDS;
+    /** T3「鏖灭」：每点虚数抗性换算的最大生命值。 */
+    public static final ForgeConfigSpec.DoubleValue AOMIE_HEALTH_PER_RESISTANCE;
+
+    /**
+     * 适应性减伤的全局上限（旧 {@code adaptation.maxCount}）。
+     *
+     * <p>S4 只登记配置键：适应性本身由 S5 的伤害分派器维护，见
+     * {@code items/Kalpas.java} 里留给 S5 的 {@code adaptFactor} 纯函数。</p>
+     */
+    public static final ForgeConfigSpec.IntValue ADAPTATION_MAX_COUNT;
+
+    // ---------------------------------------------------------- kosma_3rd 系列（T1 kosma / T2 liming_zhi_shao / T3 xuguang）
+
+    /** T1「科斯摩」：手持近战武器时的攻速加成。 */
+    public static final ForgeConfigSpec.DoubleValue KOSMA_ATTACK_SPEED_PERCENT;
+    /** T1「科斯摩」：手持近战武器时的攻击力加成。 */
+    public static final ForgeConfigSpec.DoubleValue KOSMA_ATTACK_DAMAGE_PERCENT;
+
+    /** T2「黎明之矛」：手持近战武器时的攻速加成。 */
+    public static final ForgeConfigSpec.DoubleValue LIMING_ZHI_SHAO_ATTACK_SPEED_PERCENT;
+    /** T2「黎明之矛」：手持近战武器时的攻击力加成。 */
+    public static final ForgeConfigSpec.DoubleValue LIMING_ZHI_SHAO_ATTACK_DAMAGE_PERCENT;
+    /** T2「黎明之矛」：暴击几率加成；为 0 时不声明暴击属性。 */
+    public static final ForgeConfigSpec.DoubleValue LIMING_ZHI_SHAO_CRIT_CHANCE_PERCENT;
+
+    /** T3「旭光」：手持近战武器时的攻速加成。 */
+    public static final ForgeConfigSpec.DoubleValue XUGUANG_ATTACK_SPEED_PERCENT;
+    /** T3「旭光」：手持近战武器时的攻击力加成。 */
+    public static final ForgeConfigSpec.DoubleValue XUGUANG_ATTACK_DAMAGE_PERCENT;
+    /** T3「旭光」：暴击伤害加成；为 0 时不声明暴击属性。 */
+    public static final ForgeConfigSpec.DoubleValue XUGUANG_CRIT_DAMAGE_PERCENT;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -249,6 +382,223 @@ public final class XlvbConfig {
         ZHEN_WO_ABSORPTION_INTERVAL = builder
                 .comment("伤害吸收补充间隔 (秒, 默认: 5)")
                 .defineInRange("absorptionInterval", 5, 1, 3600);
+        builder.pop();
+
+        // ------------------------------------------------------ su_3rd 系列
+
+        builder.comment("T1「苏」（su）—— 最大生命值惩罚与虚数抗性")
+                .push("su");
+        SU_MAX_HEALTH_REDUCTION = builder
+                .comment("最大生命值乘数 (默认: -0.3 = 最大生命降低30%)")
+                .defineInRange("maxHealthReduction", -0.3D, -1.0D, 0.0D);
+        SU_DAMAGE_TAKEN_FACTOR = builder
+                .comment("手持步枪时的伤害承受比例 (默认: 0.1 = 减伤90%)")
+                .defineInRange("damageTakenFactor", 0.1D, 0.0D, 1.0D);
+        SU_RESISTANCE_LEVEL = builder
+                .comment("抗性提升效果等级 (默认: 0 = 抗性I；每 200 tick 续期一次)")
+                .defineInRange("resistanceLevel", 0, 0, 10);
+        builder.pop();
+
+        builder.comment("T2「觉醒」（juezhe）—— 与苏同语义，仅数值不同")
+                .push("juezhe");
+        JUEZHE_MAX_HEALTH_REDUCTION = builder
+                .comment("最大生命值乘数 (默认: -0.4 = 最大生命降低40%)")
+                .defineInRange("maxHealthReduction", -0.4D, -1.0D, 0.0D);
+        JUEZHE_DAMAGE_TAKEN_FACTOR = builder
+                .comment("手持步枪时的伤害承受比例 (默认: 0.3 = 减伤70%)")
+                .defineInRange("damageTakenFactor", 0.3D, 0.0D, 1.0D);
+        JUEZHE_RESISTANCE_LEVEL = builder
+                .comment("抗性提升效果等级 (默认: 2 = 抗性III)")
+                .defineInRange("resistanceLevel", 2, 0, 10);
+        builder.pop();
+
+        builder.comment("T3「天慧」（tianhui）—— 最大生命惩罚仅手持步枪生效，减伤按虚数抗性折算")
+                .push("tianhui");
+        TIANHUI_MAX_HEALTH_REDUCTION = builder
+                .comment("最大生命值乘数 (默认: -0.5 = 最大生命降低50%；仅手持步枪时生效)")
+                .defineInRange("maxHealthReduction", -0.5D, -1.0D, 0.0D);
+        TIANHUI_RESISTANCE_SCALE = builder
+                .comment("每点虚数抗性折算的减伤比例 (默认: 0.01)")
+                .defineInRange("resistanceScale", 0.01D, 0.0D, 1.0D);
+        TIANHUI_MIN_DAMAGE_FACTOR = builder
+                .comment("伤害保留比例下限 (默认: 0.1 = 最多减伤90%)")
+                .defineInRange("minDamageFactor", 0.1D, 0.0D, 1.0D);
+        TIANHUI_RESISTANCE_LEVEL = builder
+                .comment("抗性提升效果等级 (默认: 1 = 抗性II)")
+                .defineInRange("resistanceLevel", 1, 0, 10);
+        builder.pop();
+
+        // ------------------------------------------------------ griseo_3rd 系列
+
+        builder.comment("T1「格蕾修」（griseo）—— 受击冷却")
+                .push("griseo");
+        GRISEO_HURT_COOLDOWN_TICKS = builder
+                .comment("手持枪械时的受击冷却 (tick, 默认: 10)")
+                .defineInRange("hurtCooldownTicks", 10, 1, 12000);
+        builder.pop();
+
+        builder.comment("T2「绘世之卷」（huishi_zhijuan）—— 受击冷却随幸运值增长")
+                .push("huishi_zhijuan");
+        HUISHI_ZHIJUAN_BASE_COOLDOWN = builder
+                .comment("基础受击冷却 (tick, 默认: 10)")
+                .defineInRange("baseCooldown", 10, 1, 12000);
+        HUISHI_ZHIJUAN_LUCK_PER_TICK = builder
+                .comment("每 2 点幸运值增加的冷却 (tick, 默认: 1)")
+                .defineInRange("luckPerTick", 1, 0, 100);
+        HUISHI_ZHIJUAN_MAX_COOLDOWN = builder
+                .comment("受击冷却上限 (tick, 默认: 40)")
+                .defineInRange("maxCooldown", 40, 1, 12000);
+        builder.pop();
+
+        builder.comment("T3「繁星」（fanxing）—— 受击冷却随幸运值增长，且虚数抗性折算幸运值")
+                .push("fanxing");
+        FANXING_BASE_COOLDOWN = builder
+                .comment("基础受击冷却 (tick, 默认: 20)")
+                .defineInRange("baseCooldown", 20, 1, 12000);
+        FANXING_LUCK_PER_TICK = builder
+                .comment("每 2 点幸运值增加的冷却 (tick, 默认: 1)")
+                .defineInRange("luckPerTick", 1, 0, 100);
+        FANXING_MAX_COOLDOWN = builder
+                .comment("受击冷却上限 (tick, 默认: 120)")
+                .defineInRange("maxCooldown", 120, 1, 12000);
+        FANXING_LUCK_PER_RESISTANCE = builder
+                .comment("每点虚数抗性折算的幸运值 (默认: 1.0)")
+                .defineInRange("luckPerResistance", 1.0D, 0.0D, 100.0D);
+        builder.pop();
+
+        // ------------------------------------------------------ heaven_fire_3rd 系列
+
+        builder.comment("T3「救世」（salvation）—— 击退抗性、抗性提升与减伤")
+                .push("salvation");
+        SALVATION_DAMAGE_REDUCTION = builder
+                .comment("手持手枪时的伤害承受比例 (默认: 0.5 = 减伤50%)")
+                .defineInRange("damageReduction", 0.5D, 0.0D, 1.0D);
+        SALVATION_RESISTANCE_LEVEL = builder
+                .comment("抗性提升效果等级 (默认: 2 = 抗性III)")
+                .defineInRange("resistanceLevel", 2, 0, 10);
+        builder.pop();
+
+        // ------------------------------------------------------ aponia_3rd 系列（三档同一套键）
+
+        builder.comment("T1「阿波尼亚」（aponia）—— 枪击命中后按几率施加随机负面效果")
+                .push("aponia");
+        APONIA_DEBUFF_CHANCE = builder
+                .comment("触发几率 (默认: 0.05)")
+                .defineInRange("debuffChance", 0.05D, 0.0D, 1.0D);
+        APONIA_DEBUFF_DURATION_SECONDS = builder
+                .comment("负面效果持续秒数 (默认: 3)")
+                .defineInRange("debuffDurationSeconds", 3, 1, 3600);
+        APONIA_DEBUFF_COUNT = builder
+                .comment("一次触发施加的负面效果个数 (默认: 1)")
+                .defineInRange("debuffCount", 1, 1, 100);
+        builder.pop();
+
+        builder.comment("T2「沉醉之键」（shenzui_zhijian）—— 枪击命中后按几率施加随机负面效果")
+                .push("shenzui_zhijian");
+        SHENZUI_ZHIJIAN_DEBUFF_CHANCE = builder
+                .comment("触发几率 (默认: 0.1)")
+                .defineInRange("debuffChance", 0.1D, 0.0D, 1.0D);
+        SHENZUI_ZHIJIAN_DEBUFF_DURATION_SECONDS = builder
+                .comment("负面效果持续秒数 (默认: 3)")
+                .defineInRange("debuffDurationSeconds", 3, 1, 3600);
+        SHENZUI_ZHIJIAN_DEBUFF_COUNT = builder
+                .comment("一次触发施加的负面效果个数 (默认: 1)")
+                .defineInRange("debuffCount", 1, 1, 100);
+        builder.pop();
+
+        builder.comment("T3「戒律」（jielv）—— 枪击命中后按几率施加随机负面效果")
+                .push("jielv");
+        JIELV_DEBUFF_CHANCE = builder
+                .comment("触发几率 (默认: 0.15)")
+                .defineInRange("debuffChance", 0.15D, 0.0D, 1.0D);
+        JIELV_DEBUFF_DURATION_SECONDS = builder
+                .comment("负面效果持续秒数 (默认: 3)")
+                .defineInRange("debuffDurationSeconds", 3, 1, 3600);
+        JIELV_DEBUFF_COUNT = builder
+                .comment("一次触发施加的负面效果个数 (默认: 1)")
+                .defineInRange("debuffCount", 1, 1, 100);
+        builder.pop();
+
+        // ------------------------------------------------------ kalpas_3rd 系列
+
+        builder.comment("T1「千劫」（kalpas）—— 近战武器的适应性减伤")
+                .push("kalpas");
+        KALPAS_ADAPT_FACTOR = builder
+                .comment("每层适应性减伤比例 (默认: 0.2)")
+                .defineInRange("adaptFactor", 0.2D, 0.0D, 1.0D);
+        KALPAS_DECAY_SECONDS = builder
+                .comment("适应性保留秒数 (默认: 20)")
+                .defineInRange("decaySeconds", 20, 1, 3600);
+        builder.pop();
+
+        builder.comment("T2「花解之焰」（huajie_zhiyan）—— 适应性减伤 + 按虚数抗性换最大生命值")
+                .push("huajie_zhiyan");
+        HUAJIE_ZHIYAN_ADAPT_FACTOR = builder
+                .comment("每层适应性减伤比例 (默认: 0.3)")
+                .defineInRange("adaptFactor", 0.3D, 0.0D, 1.0D);
+        HUAJIE_ZHIYAN_DECAY_SECONDS = builder
+                .comment("适应性保留秒数 (默认: 20)")
+                .defineInRange("decaySeconds", 20, 1, 3600);
+        HUAJIE_ZHIYAN_HEALTH_PER_RESISTANCE = builder
+                .comment("每点虚数抗性换算的最大生命值 (默认: 1.0)")
+                .defineInRange("healthPerResistance", 1.0D, 0.0D, 1000.0D);
+        builder.pop();
+
+        builder.comment("T3「鏖灭」（aomie）—— 适应性减伤 + 按虚数抗性换最大生命值")
+                .push("aomie");
+        AOMIE_ADAPT_FACTOR = builder
+                .comment("每层适应性减伤比例 (默认: 0.5)")
+                .defineInRange("adaptFactor", 0.5D, 0.0D, 1.0D);
+        AOMIE_DECAY_SECONDS = builder
+                .comment("适应性保留秒数 (默认: 20)")
+                .defineInRange("decaySeconds", 20, 1, 3600);
+        AOMIE_HEALTH_PER_RESISTANCE = builder
+                .comment("每点虚数抗性换算的最大生命值 (默认: 2.0)")
+                .defineInRange("healthPerResistance", 2.0D, 0.0D, 1000.0D);
+        builder.pop();
+
+        builder.comment("适应性减伤（被 S5 伤害分派器使用）").push("adaptation");
+        ADAPTATION_MAX_COUNT = builder
+                .comment("同一种伤害类型最多叠几层适应 (默认: 4)")
+                .defineInRange("maxCount", 4, 1, 1000);
+        builder.pop();
+
+        // ------------------------------------------------------ kosma_3rd 系列
+
+        builder.comment("T1「科斯摩」（kosma）—— 手持近战武器时的攻速 / 攻击力加成")
+                .push("kosma");
+        KOSMA_ATTACK_SPEED_PERCENT = builder
+                .comment("攻速加成百分数 (0.08 = +8%, 默认: 0.08)")
+                .defineInRange("attackSpeedPercent", 0.08D, -10.0D, 100.0D);
+        KOSMA_ATTACK_DAMAGE_PERCENT = builder
+                .comment("攻击力加成百分数 (0.05 = +5%, 默认: 0.05)")
+                .defineInRange("attackDamagePercent", 0.05D, -10.0D, 100.0D);
+        builder.pop();
+
+        builder.comment("T2「黎明之矛」（liming_zhi_shao）—— 攻速 / 攻击力 / 暴击几率")
+                .push("liming_zhi_shao");
+        LIMING_ZHI_SHAO_ATTACK_SPEED_PERCENT = builder
+                .comment("攻速加成百分数 (默认: 0.15)")
+                .defineInRange("attackSpeedPercent", 0.15D, -10.0D, 100.0D);
+        LIMING_ZHI_SHAO_ATTACK_DAMAGE_PERCENT = builder
+                .comment("攻击力加成百分数 (默认: 0.1)")
+                .defineInRange("attackDamagePercent", 0.1D, -10.0D, 100.0D);
+        LIMING_ZHI_SHAO_CRIT_CHANCE_PERCENT = builder
+                .comment("暴击几率加成百分数 (默认: 0.05；0 = 不声明该属性)")
+                .defineInRange("critChancePercent", 0.05D, -10.0D, 100.0D);
+        builder.pop();
+
+        builder.comment("T3「旭光」（xuguang）—— 攻速 / 攻击力 / 暴击伤害")
+                .push("xuguang");
+        XUGUANG_ATTACK_SPEED_PERCENT = builder
+                .comment("攻速加成百分数 (默认: 0.25)")
+                .defineInRange("attackSpeedPercent", 0.25D, -10.0D, 100.0D);
+        XUGUANG_ATTACK_DAMAGE_PERCENT = builder
+                .comment("攻击力加成百分数 (默认: 0.2)")
+                .defineInRange("attackDamagePercent", 0.2D, -10.0D, 100.0D);
+        XUGUANG_CRIT_DAMAGE_PERCENT = builder
+                .comment("暴击伤害加成百分数 (默认: 0.3；0 = 不声明该属性)")
+                .defineInRange("critDamagePercent", 0.3D, -10.0D, 100.0D);
         builder.pop();
 
         SPEC = builder.build();
