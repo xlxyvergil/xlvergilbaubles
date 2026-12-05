@@ -61,11 +61,11 @@ repositories {
 }
 
 dependencies {
-    // 本仓的库依赖：编译期用普通 jar，运行期由 jarJar 内嵌（1.21.1 无 reobf，
-    // 内嵌的就是同一个官方映射产物，不再有 -prod SRG jar 的概念）。
-    // moddev 的 jarJar 不接受旧的 jarJar.ranged()；版本区间在 jarJar 依赖闭包里用 version{} 表达，
-    // 这里直接内嵌固定版本，避免把区间写死在构建脚本里。
-    jarJar(implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}")) {
+    // tcclib 改为「独立必需模组」，不再 jarJar 内嵌（1.21.1 起与 tcc 同构）：
+    // jarJar 只能嵌一层（FML 的依赖定位器只跑一轮），而 tcclib 自己还要内嵌 fusedcrit-core；
+    // 若本模组再内嵌 tcclib，内层的 fusedcrit-core 永远不会被加载。
+    // 运行期由玩家安装的 tcclib 提供，neoforge.mods.toml 里已声明 required。
+    implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}") {
         transitive = false
     }
 
