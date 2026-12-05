@@ -31,3 +31,6 @@ logs/
 # 无头自测与压力测试用的隔离 run 目录（由 -Pxlvb_selftest / -Pxlvb_achtest 生成）
 run-selftest/
 run-achtest/
+
+# CI 从 CHANGELOG.md 生成的发布说明
+release-notes.md

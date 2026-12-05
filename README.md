@@ -1,27 +1,52 @@
-# xlvergilbaubles
+# XLVerGil Baubles
 
-xlvergilbaubles — a Forge mod for Minecraft 1.20.1 (Forge 47.3.0), scaffolded by minecraft-dev.
+Curio accessories for TACZ gun builds: 74 variants across 26 host items, tier upgrades, achievements and evolution
+chains, themed after Honkai Impact 3rd. Runs on both client and server.
 
-## Build
+## Requirements
+
+| | Version |
+|---|---|
+| Minecraft | 1.20.1 |
+| Mod loader | Forge 47.x |
+| Java | 17 |
+| Required mods | **TCC Lib**, Curios, TACZ (Timeless and Classics Zero), TAA (TACZ Attribute Add) |
+| Optional | JEI |
+
+## Install
+
+1. Install the loader for 1.20.1.
+2. Drop `xlvergilbaubles-0.1.0.jar`, TCC Lib and the required mods above into your `mods/` folder.
+3. Launch the game; the curios appear in the Baubles tab of the creative menu.
+
+The same jar works on a dedicated server; nothing is client-only.
+
+## Versions
+
+| Minecraft | Branch | Loader | Artifact |
+|---|---|---|---|
+| 1.20.1 | `1.20.1` | Forge 47.x | `xlvergilbaubles-<version>.jar` |
+| 1.21.1 | `1.21.1` | NeoForge 21.1.x | `xlvergilbaubles-<version>.jar` |
+
+## Build from source
 
 ```sh
-# Windows
-gradlew.bat build
-
-# Linux / macOS
-./gradlew build
+gradlew.bat build     # Windows
+./gradlew build       # Linux / macOS
 ```
 
-产物 `build/libs/xlvergilbaubles-0.1.0.jar` 拖入 `mods/` 启动测试；`gradlew runClient`/`runServer`/`runData` 可用。
+The first build takes a while (mappings download). Output: `build/libs/xlvergilbaubles-0.1.0.jar`.
+In an IDE, `gradlew runClient` / `runServer`.
 
-## Wrapper
+## Release
 
-本模板自带 `gradle/wrapper/gradle-wrapper.properties`，钉 **Gradle 8.8**（distributionUrl 指向 `gradle-8.8-bin.zip`，官方 MDK 钉 8.8）；`gradlew` / `gradlew.bat` / `gradle-wrapper.jar` 由脚手架从全局 `assets/templates/common/wrapper/` 复制（wrapper jar 时代无关）。common 的 properties 指向 8.14.3，仅作模板漏放时的兜底，本模板以自带 properties 为准。构建报错先核对 distributionUrl 与 JDK 配对（Gradle 8.8 需 JDK 17+，settings.gradle 的 foojay 可自动装 toolchain，见 minecraft-java-build）。
+Pushing a tag `v<mod_version>-<minecraft_version>` triggers `.github/workflows/build.yml`: build, GitHub release,
+CurseForge upload. Release notes come from [CHANGELOG.md](CHANGELOG.md).
 
-## Layout
+## License
 
-- `src/main/java/com/xlxyvergil/xlvergilbaubles/Xlvergilbaubles.java` — `@Mod` 主类 + mod bus / game bus 注册点
-- `src/main/resources/META-INF/mods.toml` — mods.toml（`${mod_id}` 等由 Gradle expand 替换）
-- `src/main/resources/pack.mcmeta` — pack_format 15
-- `build.gradle` — ForgeGradle 6（坐标 `net.minecraftforge.gradle:ForgeGradle:6.0.54`）+ official 映射 + Java 17 toolchain + reobfJar
-- `settings.gradle` — foojay 0.7.0 自动装 JDK
+GPL-3.0. See [LICENSE.md](LICENSE.md).
+
+---
+
+XLVerGil Baubles 是从 TACZ Curios 拆出的非枪械饰品线，需与 TCC Lib 一起安装。
