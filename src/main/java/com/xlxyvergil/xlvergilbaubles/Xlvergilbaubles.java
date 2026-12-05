@@ -71,7 +71,9 @@ public class Xlvergilbaubles {
 
         // 档位已并入每份变体 JSON 的 tier 字段。共用库不认识这个字段，所以由本模组提供
         // 变体定义的构造方式（子类 XlBoundVariantDefinition），必须早于数据包重载。
-        VariantDatapackSource.setDefinitionFactory(XlBoundVariantDefinition::parse);
+        // 只登记本模组的命名空间：全局替换会把这套「tier 必填」的校验套到别的内容模组头上，
+        // 例如 tcc 的 88 条变体没有 tier，会整批被拒绝、创造页直接空掉。
+        VariantDatapackSource.registerDefinitionFactory(Xlvergilbaubles.MODID, XlBoundVariantDefinition::parse);
 
         // 26 个变体饰品宿主与创造页
         XlItems.register(modBus);

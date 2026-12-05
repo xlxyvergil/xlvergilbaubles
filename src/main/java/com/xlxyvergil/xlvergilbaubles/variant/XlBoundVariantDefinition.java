@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p><b>为什么是子类而不是让库记住这个字段</b>：档位是 xlvb 独有的语义，tcc 的裂罅没有"阶"这回事。
  * 共用库若替我们保存 {@code tier}（例如做一个通用字段袋），等于把内容模组的私有概念写进公共类型；
  * 而 {@code tcc} 只要看到公共类型上有这个入口，就得靠约定不去碰它。所以私有字段留在本子类，
- * 由 {@link VariantDatapackSource#setDefinitionFactory} 挂进装载流程 —— 库既不懂它，也不为它留位。</p>
+ * 由 {@link VariantDatapackSource#registerDefinitionFactory} 挂进装载流程 —— 库既不懂它，也不为它留位。</p>
  *
  * <p><b>校验策略（内置数据包，从严）</b>：{@code tier} 缺失或非法 → <b>整条拒绝</b>
  * （返回 {@code null}，该变体不生效、物品装不上），并 warn。不做"缺省按 T1 处理"这类兜底 ——
