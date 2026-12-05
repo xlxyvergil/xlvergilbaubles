@@ -57,14 +57,8 @@ versionRange="[1.4.2,)"
 ordering="NONE"
 side="BOTH"
 
-# Fused Critical Core（modId: fusedcritical）：暴击联动，硬依赖
-# 区间与 jarJar 内嵌的 1.0.3 对齐；上限 2.0.0 是格式变动警戒线。
-[[dependencies.xlvergilbaubles]]
-modId="fusedcritical"
-mandatory=true
-versionRange="[1.0.3,2.0.0)"
-ordering="AFTER"
-side="BOTH"
+# Fused Critical Core（modId: fusedcritical）：由 tcclib 以 jarJar 内嵌提供，玩家无需单独安装，
+# 因此这里**不**声明它——声明 mandatory 会强制用户再去下一个文件，内嵌就白做了。
 
 # JEI：仅客户端可选
 [[dependencies.xlvergilbaubles]]

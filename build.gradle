@@ -148,19 +148,13 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib：编译/dev 类路径用 maven 主构件（dev = official 名 jar），直接引用，不需要 fg.deobf
-    // （与 tcc 的用法一致：tcc/build.gradle 明确写了「不要再 fg.deobf」）。
-    // transitive = false 是硬要求：其 POM 带 CurseMaven/Modrinth 坐标，传递解析在缺仓库时会失败，
-    // 故第三方依赖由各工程显式管理（与 fusedcrit-core 一致）。
+    // tcclib：自本版起是「独立必需模组」，不再 jarJar 内嵌（mods.toml 里 mandatory=true）。
+    // jarJar 只能嵌一层（Forge 的依赖定位器只处理顶层 mod 的内嵌清单），而 tcclib 自己还要
+    // 内嵌 fusedcrit-core；若本模组再内嵌 tcclib，内层永远不会被加载。
+    // 编译/dev 类路径用 maven 主构件（dev = official 名 jar），直接引用，不需要 fg.deobf
+    // （与 tcc 的用法一致）。transitive = false 是硬要求：其 POM 带 CurseMaven/Modrinth 坐标，
+    // 传递解析在缺仓库时会失败，故第三方依赖由各工程显式管理（与 fusedcrit-core 一致）。
     implementation('com.xlxyvergil:tcclib-1.20.1:0.1.0') { transitive = false }
-
-    // jarJar 内嵌：取同版本号的 **-prod** 构件（reobf 后的 SRG 生产 jar）——真机运行时 Minecraft
-    // 的成员名是 m_xxxxx_，内嵌 official 名的 dev jar 会在真机 NoSuchMethodError（tcclib 里有 49
-    // 个类直接引用 SRG 名成员）。为什么不用 classifier：jarJar.ranged() 内部要写版本约束，而 Gradle
-    // 禁止对带 artifact 信息的依赖加约束；所以 tcclib 把生产 jar 以 tcclib-<mc>-prod 单独发布。
-    // 内嵌区间 [0.1.0,1.0.0)：0.2 起要重新做兼容验证。
-    def tcclibJarJar = jarJar("com.xlxyvergil:tcclib-${minecraft_version}-prod:0.1.0")
-    jarJar.ranged(tcclibJarJar, '[0.1.0,1.0.0)')
 
     // Curios：BaseCurioItem 的公共签名出现 SlotContext / ICurioItem
     implementation fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
@@ -168,15 +162,11 @@ dependencies {
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
     // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:8996993")
-    // Fused Critical Core（modId: fusedcritical）：mods.toml 中为 mandatory 硬依赖，
-    // 必须作为运行时依赖进入 dev 类路径，否则 runServer/runClient 直接报缺依赖。
+    // Fused Critical Core（modId: fusedcritical）：运行期由 tcclib 内嵌提供，
+    // 这里只需要编译期类型与 dev 运行期 classpath，因此不再 jarJar、也不再在 mods.toml 里声明。
     // transitive = false：其 POM 的传递依赖由本工程显式管理（与 tcclib/build.gradle 一致）。
-    // fg.deobf 只作用于 implementation 的副本（编译/dev 类路径用 official 名）；
-    // jarJar(...) 这个 configuration 保留 maven 里的原始生产 jar，供 jarJar 内嵌。
-    // 内嵌区间 [1.0.3,2.0.0) 与 mods.toml 的 versionRange 逐字一致。
-    implementation fg.deobf(jarJar("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}")) {
+    implementation fg.deobf("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}") {
         transitive = false
-        jarJar.ranged(it, '[1.0.3,2.0.0)')
     }
 
     // Mixin 注解处理器：生成 xlvergilbaubles.refmap.json（official 名 → SRG 名映射表）
@@ -229,10 +219,6 @@ processResources {
 }
 
 jar {
-    // jarJar 的产物必须落在 build/libs 并占用正式文件名；plain jar（dev 名 + 不含内嵌件）
-    // 挪到 build/jar-plain，避免玩家在 libs 里看到两个 jar 挑错。reobfJar 仍作用在 jar 任务
-    // 的输出上（原地改写），所以 jar-plain 里的那份也是 SRG jar，只是不含内嵌依赖。
-    destinationDirectory = layout.buildDirectory.dir('jar-plain')
     // 双保险：debug 源码集本来就不在 main.output 里，这里再显式排除一次，
     // 防止将来有人把调试类挪回 src/main/java 而忘了「不进发布 jar」这条约束。
     exclude 'com/xlxyvergil/xlvergilbaubles/debug/**'
@@ -263,13 +249,7 @@ jar {
     }
 }
 
-// ── jarJar：把 tcclib / fusedcrit-core 内嵌进发布 jar ──────────────────────────
-// build/libs/xlvergilbaubles-0.1.0.jar = reobfJarJar 的输出，即「唯一可发布 jar」。
-// 注意：jarJar 未单独 enable() 到 publication 上，所以 build/ 下不会额外产出 -all 之类的 jar。
-jarJar.enable()
-tasks.named('jarJar') {
-    // 与 jar 任务共用 xlvergilbaubles-<version>.jar 的名字（落在 build/libs）
-    archiveClassifier = ''
-    // FG6 必须显式把 jarJar 产物再 reobf，否则外层类还是 official 名，真机直接崩
-    finalizedBy 'reobfJarJar'
-}
+// ── 不再 jarJar 内嵌任何东西（1.20.1 线同样改为「tcclib 是独立必需模组」）────────────
+// jarJar 只能嵌一层（Forge 的依赖定位器只处理顶层 mod 的内嵌清单），tcclib 自己还要内嵌
+// fusedcrit-core；若本模组再内嵌 tcclib，内层永远不会被加载。
+// 因此这里没有 jarJar.enable()，jar 直接落在 build/libs，reobf 后就是唯一可发布产物。
