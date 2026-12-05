@@ -104,6 +104,17 @@ repositories {
     // （tcclib 主构件是 official 名 dev jar；jarJar 内嵌用的是 -prod 生产构件）
     mavenLocal()
     mavenCentral()
+    // tcclib 公共 maven：库工程的 maven 分支整棵就是 maven 布局根，由 tcclib 的
+    // publish 任务 -PmavenBranchDir 直出。GitHub Actions 上没有 mavenLocal，CI 必须
+    // 能从这里解析 com.xlxyvergil:tcclib-<mc>（dev 主构件）与 -prod（生产构件）。
+    maven {
+        name = 'TcclibMaven'
+        url = uri('https://raw.githubusercontent.com/xlxyvergil/tcclib/maven/')
+        content {
+            includeModule 'com.xlxyvergil', "tcclib-${minecraft_version}"
+            includeModule 'com.xlxyvergil', "tcclib-${minecraft_version}-prod"
+        }
+    }
     // Modrinth maven：Curios 走这里（与 tcclib/build.gradle 同源）
     exclusiveContent {
         forRepository {
