@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.xlxyvergil.tcclib.client.VariantSubtypeInterpreter;
+import com.xlxyvergil.tcclib.variant.VariantNbt;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
@@ -21,15 +22,22 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.forgespi.locating.IModFile;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.RegistryObject;
 
 import javax.annotation.Nullable;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * 本模组自己的 JEI 插件（每个模组一份，不跨模组共用）。
@@ -61,6 +69,16 @@ public final class XlvbJeiPlugin implements IModPlugin {
             "data/xlvergilbaubles/tags/items/heiyuan_baihua_materials.json",
             "data/xlvergilbaubles/tags/item/heiyuan_baihua_materials.json"
     };
+
+    /** 变体定义目录：和素材 tag 同源，一样直接读模组文件，不看客户端定义表同步到没到。 */
+    private static final String VARIANT_DIR = "data/xlvergilbaubles/curio_variants";
+
+    /** 素材展示的那一档：{@code modelPredicateValue} = 3（3 阶 / special，每个宿主唯一一份）。 */
+    private static final double MATERIAL_TIER_PREDICATE = 3.0D;
+
+    /** 宿主物品 id → 该宿主的最高档变体 NBT；{@code null} 表示还没算过。 */
+    @Nullable
+    private static Map<String, VariantNbt> topTierVariants;
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -139,6 +157,11 @@ public final class XlvbJeiPlugin implements IModPlugin {
             Xlvergilbaubles.LOGGER.debug("JEI：{} 的素材 tag 读不到条目，跳过该展示配方", variantPath);
             return;
         }
+        if (materials.size() != CollapseCrystalData.REQUIRED_COUNT) {
+            // 素材只写 3 阶、查不到就略过，所以这里点名到具体缺口，别让残缺配方静默上线
+            Xlvergilbaubles.LOGGER.warn("JEI：{} 的素材只凑到 {}/{} 种 3 阶变体",
+                    variantPath, materials.size(), CollapseCrystalData.REQUIRED_COUNT);
+        }
         recipes.add(new CollapseCrystalRecipe(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get()),
                 materials, output));
     }
@@ -185,7 +208,18 @@ public final class XlvbJeiPlugin implements IModPlugin {
                         Xlvergilbaubles.LOGGER.debug("JEI：素材 id 无注册项 {}（{}）", id, path);
                         continue;
                     }
-                    stacks.add(new ItemStack(item.get()));
+                    ItemStack stack = new ItemStack(item.get());
+                    // 素材表里是宿主物品 id，但结晶要的素材一律是「3 阶」饰品（见 CollapseCrystalData 的 tag 注释），
+                    // 写成宿主 id 只会得到 1 阶模型，所以必须写 3 阶变体的 id。
+                    // 变体 id 照样从模组文件里查（{@link #topTierVariants()}），不依赖客户端定义表是否已同步。
+                    VariantNbt variant = topTierVariants().get(location.toString());
+                    if (variant == null) {
+                        // 只写 3 阶：查不到就是数据缺失，不回退到基础变体（那会画成 1 阶模型，等于显示错素材）
+                        Xlvergilbaubles.LOGGER.warn("JEI：素材 {} 找不到 3 阶变体，已从展示配方中略过", id);
+                        continue;
+                    }
+                    variant.write(stack);
+                    stacks.add(stack);
                 }
                 if (!stacks.isEmpty()) {
                     return stacks;
@@ -195,6 +229,67 @@ public final class XlvbJeiPlugin implements IModPlugin {
             }
         }
         return List.of();
+    }
+
+    /**
+     * 扫 {@code data/xlvergilbaubles/curio_variants} 建立「宿主物品 id → 最高档变体」的映射。
+     *
+     * <p><b>为什么不查 {@code VariantDatapackSource}：</b>JEI 在 {@code registerRecipes} 阶段注册条目，
+     * 那时客户端定义表可能还没同步（同素材 tag 的坑），查表会把整条配方跳过。这里走模组自带文件，
+     * 结果与同步时序无关，也与 tag 的读法一致。</p>
+     *
+     * <p><b>为什么是 {@code modelPredicateValue = 3}：</b>每个宿主恰好有 3 档变体，谓词 1/2/3 各一份；
+     * 结晶的两张素材表要的都是 3 阶（{@code special} 档在数据里也占谓词 3），所以取谓词最大的那份。
+     * 素材必须拿到 3 阶，<b>没有基础变体回退</b>。</p>
+     *
+     * @return 宿主物品 id → 3 阶变体 NBT；模组文件读不到时返回空表（不是 {@code null}）
+     */
+    private static Map<String, VariantNbt> topTierVariants() {
+        if (topTierVariants != null) {
+            return topTierVariants;
+        }
+        Map<String, VariantNbt> variants = new HashMap<>();
+        IModFile modFile = ModList.get().getModFileById(Xlvergilbaubles.MODID).getFile();
+        Path directory = modFile.findResource(VARIANT_DIR);
+        try (Stream<Path> files = Files.walk(directory)) {
+            for (Path file : files.toList()) {
+                if (!file.getFileName().toString().endsWith(".json")) {
+                    continue;
+                }
+                // 单份定义出错只跳过这一份，不让整张映射表作废
+                try {
+                    JsonElement root = JsonParser.parseString(
+                            Files.readString(file, StandardCharsets.UTF_8));
+                    if (!root.isJsonObject()) {
+                        continue;
+                    }
+                    JsonObject definition = root.getAsJsonObject();
+                    JsonElement predicate = definition.get("modelPredicateValue");
+                    JsonElement icon = definition.get("icon");
+                    if (predicate == null || !predicate.isJsonPrimitive()
+                            || !predicate.getAsJsonPrimitive().isNumber()
+                            || icon == null || !icon.isJsonPrimitive()
+                            || predicate.getAsDouble() < MATERIAL_TIER_PREDICATE) {
+                        continue;
+                    }
+                    String hostId = icon.getAsString();
+                    if (!hostId.contains(":")) {
+                        hostId = Xlvergilbaubles.MODID + ":" + hostId;
+                    }
+                    JsonElement series = definition.get("series");
+                    ResourceLocation variantId = Xlvergilbaubles.id(
+                            file.getFileName().toString().replace(".json", ""));
+                    variants.put(hostId, new VariantNbt(variantId.toString(),
+                            series == null ? null : series.getAsString()));
+                } catch (Exception exception) {
+                    Xlvergilbaubles.LOGGER.debug("JEI：变体定义 {} 解析失败，已跳过", file, exception);
+                }
+            }
+        } catch (Exception exception) {
+            Xlvergilbaubles.LOGGER.debug("JEI：读取变体定义目录失败，素材将退回基础变体", exception);
+        }
+        topTierVariants = variants;
+        return variants;
     }
 
     @Nullable
