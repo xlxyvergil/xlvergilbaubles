@@ -1,6 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 
@@ -12,7 +13,6 @@ import com.tacz.guns.config.common.AmmoConfig;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.registry.LibMobEffects;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.LibEffectValues;
@@ -92,6 +92,9 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
     /**
      * IGNITE 加成硬编码 +2.0：{@code taa:ignitefire} 是 RangedAttribute、默认 1.0、范围 0.01~3.0，
      * 旧三档都写死 2.0（&gt;= 2.0 才点燃），旧实现也没有配置键，故保持一致。
+     *
+     * <p>属性删除后本常量<b>不再参与任何判定</b>，只作为 {@link #igniteSeconds} 等价推导里的历史值保留
+     * （旧的「+2 点燃效果」tooltip 行已改成行为文案）。</p>
      */
     private static final double IGNITE_BONUS = 2.0D;
 
@@ -603,8 +606,12 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 枪伤%（有爆伤的档位再来一行）→ IGNITE +2 → 燃烧加成（系列共用）→
-     * 各档专属行（扣血/流血/延迟/近周增益/转伤/崩解）→ 绑定提示（由父类追加）。
+     * tooltip：空行 → 枪伤（行为文案，special 档再来一行虚数抗性转化说明）→ 爆伤（有爆伤的档位）→
+     * 生命值门（T1/T2）→ 命中点燃 → 燃烧加成（系列共用）→ 各档专属行（扣血/流血/延迟/近周增益/转伤/崩解）
+     * → 绑定提示（由父类追加）。
+     *
+     * <p>前三行原本是属性修饰符句式，属性删除后必须改成行为文案：本类已不声明任何属性，
+     * 用「+X% 枪械伤害倍率」的写法会让人以为戴着就一直有这条加成。</p>
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -619,16 +626,37 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
         builder.blank();
 
+        // 数值由命中 / 爆炸时现场判定，属性面板不再显示这三条加成，所以这几行不能再走
+        // TooltipBuilder#modifierPercent 或 formatModifierTooltip：那两个助手渲染的是「属性修饰符」
+        // 句式（「+100% 枪械伤害倍率」+ 属性名），会被读成「戴着就一直有这条属性加成」，
+        // 与现在的实现（命中瞬间按事件时刻的生命值现场判定）不符。改用专用键写清「哪一步、加多少」。
         if (profile.damageBoost() != null) {
-            builder.modifierPercent(profile.damageBoost().getAsDouble(), "%.0f%%",
-                    AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId(), style);
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire.hit_damage",
+                    fmtPercent(profile.damageBoost().getAsDouble())).withStyle(style));
+        }
+        if (profile == ENDLESS) {
+            // 虚数抗性转化：事件里是「抗性值 × 每点转化率」，转化率来自配置，故按配置值展示
+            builder.line(Component.translatable(
+                            "tooltip.xlvergilbaubles.heaven_fire_apocalypse_endless.resistance_scaling",
+                            String.format(Locale.ROOT, "%.0f",
+                                    XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get()))
+                    .withStyle(style));
         }
         if (profile.explosionDamage() != null) {
-            builder.modifierPercent(profile.explosionDamage().getAsDouble(), "%.0f%%",
-                    AttributeHelper.EXPLOSION_DAMAGE.getDescriptionId(), style);
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire.explosion_damage",
+                    fmtPercent(profile.explosionDamage().getAsDouble())).withStyle(style));
         }
-        builder.line(formatModifierTooltip(IGNITE_BONUS, "%.0f",
-                Component.translatable(AttributeHelper.IGNITE.getDescriptionId())).withStyle(ChatFormatting.GOLD));
+        // 生命值门同时管住上面两条加成与下一行的点燃，所以单独一行写明条件
+        if (profile == JUDGMENT) {
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire_judgment.health_gate",
+                    fmtPercent(JUDGMENT_HEALTH_GATE)).withStyle(ChatFormatting.GRAY));
+        } else if (profile == APOCALYPSE) {
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire_apocalypse.health_gate")
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        // 旧「IGNITE +2」是属性开关语义（>= 2.0 为真），实际点燃时长来自弹药数据，无法预先写死
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire.ignite_on_hit")
+                .withStyle(ChatFormatting.GOLD));
 
         // 天火系列共用：目标燃烧时的枪伤加成
         builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_tdk.burning_bonus",

@@ -38,24 +38,21 @@ public class CollapseCrystal extends Item {
         super.appendHoverText(stack, level, tooltip, flag);
         // 无条件：这是一件「放在背包里才生效」的消耗品，不说明玩家不会知道要留着它
         tooltip.add(Component.translatable(KEY_PREFIX + "usage"));
+        // 旧版在这里固定空一行，再出进度行。空行照旧保留 —— 去掉它整块 tooltip 的排版
+        // 就与旧版对不上（玩家一眼就能看出「不一样」）。
+        tooltip.add(Component.literal(""));
 
-        // 进度行按「有没有这个键」逐条显示：干净结晶（从工作台刚做出来）不该假装自己有 0/12 的记录，
-        // 那会让玩家以为已经吸收了 12 种里的 0 种 —— 实际是「还没开始」。
+        // 进度行口径照旧版：未锁定时两组都显示（刚做出来的干净结晶是 0/12，不是「不显示」），
+        // 锁定后只显示被锁的那一组 —— 另一组永远记不进去，显示出来只会误导。
         CollapseCrystalData.Group bound = CollapseCrystalData.getBoundGroup(stack);
-        boolean any = false;
-        for (CollapseCrystalData.Group group : CollapseCrystalData.Group.values()) {
-            if (CollapseCrystalData.hasProgress(stack, group)) {
-                tooltip.add(progressLine(stack, group));
-                any = true;
-            }
-        }
-        // 尚未锁定：提示「首次合成会锁组」，否则玩家不知道还有另一条收集线
         if (bound == null) {
-            if (any) {
-                tooltip.add(Component.literal(""));
+            for (CollapseCrystalData.Group group : CollapseCrystalData.Group.values()) {
+                tooltip.add(progressLine(stack, group));
             }
             tooltip.add(Component.translatable(KEY_PREFIX + "select_group")
                     .withStyle(ChatFormatting.GRAY));
+        } else {
+            tooltip.add(progressLine(stack, bound));
         }
     }
 
