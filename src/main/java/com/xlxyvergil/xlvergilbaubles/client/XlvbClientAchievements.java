@@ -200,15 +200,23 @@ public final class XlvbClientAchievements {
 
     /**
      * 建「物品 → 成就」索引，优先级照旧工程 {@code TaczCuriosClientTooltip#getRewardMap}：
-     * ① 发奖成就要发的饰品；② 进化目标（{@code reward.to}）；③ 联动进化目标；④ 必须佩戴的饰品。
+     * ① 发奖成就要发的饰品；② 进化目标（{@code reward.to}）；③ 联动进化目标；④ 必须佩戴的饰品；
+     * ⑤ 只有 id 能说明归属的自动成就（神之键 T3 那一批）。
+     *
+     * <p><b>为什么需要 ⑤</b>：T3 变体在定义表里没有 {@code reward}，只有两种引用方式 ——
+     * 成就 id 本身就是变体名（{@code xlvergilbaubles:judgement_key}）、
+     * 或 id 是 {@code <变体>_grant} / {@code <来源>_to_<变体>}。这类成就的 {@code trigger} 是
+     * {@code auto}，靠 {@code reward.autoAchievements} 或进化联动发出来，四条旧规则一条都命中不了，
+     * 于是 T3 的 tooltip 连「达成「…」：…」那行都没有（T1/T2 有 {@code reward.item}/{@code reward.to} 所以正常）。</p>
      *
      * <p>同一物品被多条成就引用时保持插入顺序（grant 优先），tooltip 只显示第一条，
-     * 与旧工程「一个物品一个成就」的取值口径一致。</p>
+     * 与旧工程「一个物品一个成就」的取值口径一致；⑤ 排在最后，只补空位，绝不覆盖 ①~④ 的选择。</p>
      */
     private static Map<String, List<String>> buildItemIndex(Map<String, XlAchievementDefinition> definitions) {
         Map<String, List<String>> grants = new LinkedHashMap<>();
         Map<String, List<String>> evolves = new LinkedHashMap<>();
         Map<String, List<String>> worn = new LinkedHashMap<>();
+        Map<String, List<String>> autos = new LinkedHashMap<>();
         for (XlAchievementDefinition definition : definitions.values()) {
             if (!definition.isEnabled()) {
                 // 旧工程 TaczCuriosClientTooltip#getRewardMap 在索引层就跳过停用的定义；
@@ -233,12 +241,39 @@ public final class XlvbClientAchievements {
                     index(worn, curio, id);
                 }
             }
+            index(autos, variantPathOf(definition.id().getPath()), id);
         }
         Map<String, List<String>> out = new LinkedHashMap<>();
         merge(out, grants);
         merge(out, evolves);
         merge(out, worn);
+        merge(out, autos);
         return out;
+    }
+
+    /**
+     * 从成就 id 的路径反推它「说明的是哪个变体」，供 {@code buildItemIndex} 的第 ⑤ 桶使用。
+     *
+     * <p>三种命名约定（定义表里实际存在的写法，逐条核对过 73 条定义）：</p>
+     * <ul>
+     *   <li>{@code judgement_key}、{@code heaven_fire_apocalypse_endless} —— id 就是变体名。</li>
+     *   <li>{@code shesha_grant}、{@code meta_morph_grant} —— 去掉 {@code _grant} 后缀。</li>
+     *   <li>{@code tingzhi_zhijian_to_yinguo_zhuanlun} —— 取最后一个 {@code _to_} 之后。</li>
+     * </ul>
+     *
+     * @param path 定义 id 的路径部分（不含命名空间）
+     * @return 推导出的变体路径；推不出来时返回原路径（索引不到就是空桶，不会误配）
+     */
+    private static String variantPathOf(String path) {
+        String value = path;
+        if (value.endsWith("_grant")) {
+            value = value.substring(0, value.length() - "_grant".length());
+        }
+        int cut = value.lastIndexOf("_to_");
+        if (cut > 0) {
+            value = value.substring(cut + "_to_".length());
+        }
+        return value;
     }
 
     private static void index(Map<String, List<String>> map, @Nullable String item, String achievementId) {

@@ -108,8 +108,10 @@ public final class XlvbAchievementTooltip {
         if (selected != null) {
             // ① 固定句「达成「标题」：描述」——旧 appendAchievementCondition 不看达成状态
             appendObtainLine(selected, lines);
-            // ② 「达成条件：」段——旧 doAppendProgress 在已达成时整段早退
-            if (!isCompleted(selected)) {
+            // ② 「达成条件：」段——旧 doAppendProgress 在已达成时整段早退；
+            //    另：神之键 T3 那批自动成就（judgement_key / *_grant）本身没有任何 conditions，
+            //    硬渲染只剩一个「达成条件：」标题加一行 0 进度，属于噪声，这里直接不出现。
+            if (!isCompleted(selected) && hasConditions(selected)) {
                 appendProgressBlock(selected, lines);
             }
         }
@@ -266,6 +268,18 @@ public final class XlvbAchievementTooltip {
         separate(lines);
         // Component 是接口，withStyle 在 MutableComponent 上：copy() 拿可变副本再染灰
         lines.add(description.copy().withStyle(ChatFormatting.GRAY));
+    }
+
+    /**
+     * 该成就是否有可描述的条件块。
+     *
+     * <p>自动成就（{@code trigger = auto}，例如神之键 T3 的 {@code shesha_grant}）在定义表里没有
+     * {@code conditions} 对象，{@link #appendProgressBlock} 会打成「达成条件：」+ 一行 0 进度；
+     * 那种段落对玩家没有信息量，所以整块跳过，只保留「达成「标题」：描述」那一行。</p>
+     */
+    private static boolean hasConditions(String id) {
+        XlAchievementDefinition definition = XlvbClientAchievements.definition(id);
+        return definition != null && definition.conditions() != null;
     }
 
     private static Component headerLine() {
