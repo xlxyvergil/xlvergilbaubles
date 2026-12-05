@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:judgment_to_apocalypse",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:summer_beach",
+      "nbt": "{tcc_variant:\"brahma_beasts\",tcc_series:\"heaven_fire_3rd\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.summer_to_brahma.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.summer_to_brahma.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

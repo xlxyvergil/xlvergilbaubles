@@ -1,0 +1,10 @@
+{
+    "series":  "mebius_3rd",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:mebius",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.mebius",
+    "evolutionTarget":  "shijie_zhi_she"
+}

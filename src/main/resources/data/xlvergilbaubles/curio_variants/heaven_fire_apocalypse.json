@@ -1,0 +1,10 @@
+{
+    "series":  "heaven_fire_tdk",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:heaven_fire_judgment",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.heaven_fire_apocalypse",
+    "evolutionTarget":  "heaven_fire_apocalypse_endless"
+}

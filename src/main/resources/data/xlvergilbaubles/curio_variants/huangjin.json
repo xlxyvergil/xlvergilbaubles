@@ -1,0 +1,9 @@
+{
+    "series":  "eden_3rd",
+    "tier":  3,
+    "modelPredicateValue":  3,
+    "icon":  "xlvergilbaubles:eden",
+    "slot":  "tcc_3rd",
+    "rarity":  "tcclib:rift",
+    "translationKey":  "item.xlvergilbaubles.huangjin"
+}

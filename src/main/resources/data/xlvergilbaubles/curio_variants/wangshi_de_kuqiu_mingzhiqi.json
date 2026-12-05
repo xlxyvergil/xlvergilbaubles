@@ -1,0 +1,10 @@
+{
+    "series":  "kuqiu_tdk",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:wangshi_de_kuqiu",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.wangshi_de_kuqiu_mingzhiqi",
+    "evolutionTarget":  "shenen_jiejie"
+}

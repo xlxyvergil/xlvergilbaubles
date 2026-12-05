@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:kosma_grant",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:dizang_yuhun",
+      "nbt": "{tcc_variant:\"dizang_yuhun\",tcc_series:\"dizang_tdk\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.dizang_yuhun_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.dizang_yuhun_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

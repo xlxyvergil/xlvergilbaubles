@@ -1,0 +1,82 @@
+package com.xlxyvergil.xlvergilbaubles.event;
+
+import net.neoforged.neoforge.common.NeoForge;
+import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
+import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementDataStore;
+import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
+import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
+
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+
+/**
+ * S5 的节拍分派器。
+ *
+ * <p>只做三件与事件无关、必须按 tick 驱动的事：</p>
+ * <ul>
+ *   <li><b>七雷开镜计时</b>：{@link AimChargeTracker#tick} 每 tick 推进一次连续开镜 tick 数
+ *       （旧工程住在 {@code RavenKeyAimHandler}，本工程不新建注册入口，挂在这里）。</li>
+ *   <li><b>苦痛适应衰减</b>：{@link XlAdaptationCapability#tickDecay} 每 tick 检查佩戴者的适应实例，
+ *       超过 {@code decayTicks} 没再挨同类伤害就清空记忆（旧 {@code CurioAdaptationCapability.checkDecay}
+ *       的语义，但由节拍主动驱动而非惰性判断，所以 {@code /data get} 能立刻看到归零）。</li>
+ *   <li><b>离线条目回收</b>：每 200 tick 顺带回收 {@link AimChargeTracker} 里已离线玩家的条目。</li>
+ * </ul>
+ *
+ * <p><b>伊甸光环不在这里</b>：旧 {@code Eden}（141 行）没有 {@code curioTick}，光环只由按键
+ * {@code EdenSeriesSkillHandler} 触发；本工程同样只保留按键路径
+ * （{@code EdenSeriesSkillC2SPacket} → {@link com.xlxyvergil.xlvergilbaubles.items.Eden#applyAura}），
+ * tick 侧不再自动施放，避免「自动放一次 + 按键再放一次」。</p>
+ *
+ * <p>这些职责都只读服务端状态，不参与任何数值改写，优先级取 NORMAL（与 §2.0 的
+ * 事件分档无关，tick 事件不与 LivingHurt / Gun 事件共用优先级队列）。</p>
+ */
+public final class XlvbTickEvents {
+
+    /** 服务端 tick 计数，用于低频清理。 */
+    private static long serverTickCounter;
+
+    private XlvbTickEvents() {
+    }
+
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player.level().isClientSide) {
+            return;
+        }
+        // 伊甸光环已有意移除：旧 Eden 没有 curioTick，光环只由按键触发（见类 javadoc）
+        AimChargeTracker.tick(player);
+        XlAdaptationCapability.tickDecay(player);
+        // S6：统计/群系轮询每 20 tick 一次（旧 StatPollingEventHandler 同频同口径）。
+        // 放到 tick 末尾，条件里读到的佩戴状态是本 tick 结算后的最终值。
+        if (player.tickCount % 20 == 0) {
+            XlAchievementHandler.onPlayerTick(player);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onServerTick(ServerTickEvent.Post event) {
+        serverTickCounter++;
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return;
+        }
+        // 成就进度脏刷新：记账侧只置脏，这里每 10 tick 统一发一次（无变化时不发包）。
+        if (serverTickCounter % XlAchievementDataStore.PROGRESS_FLUSH_INTERVAL_TICKS == 0L) {
+            XlAchievementDataStore.flushDirtyProgress(server);
+        }
+        if (serverTickCounter % 200L != 0L) {
+            return;
+        }
+        // 七雷开镜计时：离线玩家的条目不会被再读，跟着同一节拍回收，避免长期在线/多次登录后堆积
+        AimChargeTracker.pruneOffline(server.getPlayerList().getPlayers().stream()
+                .map(player -> player.getUUID()).toList());
+    }
+}

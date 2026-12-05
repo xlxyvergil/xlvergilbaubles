@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:mebius_to_shijie_zhi_she",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:wangshi_de_sheying",
+      "nbt": "{tcc_variant:\"si_zhi_yi\",tcc_series:\"sheying_tdk\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_sheying_to_si_zhi_yi.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_sheying_to_si_zhi_yi.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

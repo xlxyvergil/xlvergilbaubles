@@ -1,0 +1,7 @@
+{
+    "parent":  "item/generated",
+    "textures":  {
+                     "layer0":  "xlvergilbaubles:item/qianjie_yicheng",
+                     "layer1": "xlvergilbaubles:item/border_rare"
+                 }
+}

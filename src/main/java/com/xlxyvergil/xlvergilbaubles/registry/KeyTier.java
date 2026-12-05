@@ -1,0 +1,105 @@
+package com.xlxyvergil.xlvergilbaubles.registry;
+
+import com.xlxyvergil.tcclib.variant.CurioVariantItem;
+import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition;
+import net.minecraft.world.item.ItemStack;
+
+import javax.annotation.Nullable;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * 神之键档位：从变体定义里现读，无静态表、无 reload listener、不建索引。
+ *
+ * <p>档位字段 {@code tier} 由 {@link XlBoundVariantDefinition} 从变体 JSON 原文里读，本枚举只做三件事：
+ * 取档位、校验进化目标、限频告警。共用库不认识「档位」这个概念，也不为它保留任何字段位。</p>
+ *
+ * <p>缺失/类型错的 {@code tier} 由 {@link XlBoundVariantDefinition#tierOf(ResourceLocation)} 记一次 warn
+ * 并返回 {@link #NONE}，此时依赖档位的效果全部不生效；{@link #NONE} 也用于「定义未装载」的情形。</p>
+ */
+public enum KeyTier {
+    T1, T2, T3, SPECIAL, NONE;
+
+    /** 已 warn 过的键（{@code tier:<id>} / {@code evolution:<id>}），避免只读 tick 路径刷屏。 */
+    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+
+    /** 变体 id（带不带命名空间均可）→ 档位；查不到定义返回 {@link #NONE}。 */
+    public static KeyTier tierOf(@Nullable String variantId) {
+        String id = normalizeId(variantId);
+        return id == null ? KeyTier.NONE : resolve(VariantDatapackSource.get(id));
+    }
+
+    /** 物品栈 → 档位；栈上没有合法变体 NBT（或定义未装载）返回 {@link #NONE}。 */
+    public static KeyTier tierOf(@Nullable ItemStack stack) {
+        return resolve(definitionOf(stack));
+    }
+
+    /** 该物品栈的变体是否为特殊阶。 */
+    public static boolean isSpecial(@Nullable ItemStack stack) {
+        return tierOf(stack) == KeyTier.SPECIAL;
+    }
+
+    /** 对查不到档位的变体只 warn 一次。 */
+    public static void warnUnknownVariant(@Nullable ItemStack stack) {
+        VariantDefinition definition = definitionOf(stack);
+        warnOnce("tier:" + (definition == null ? "<no-variant>" : definition.id()),
+                "定义缺失或未装载，该饰品无任何效果且允许直接卸下（按环境事故处理）");
+    }
+
+    private static KeyTier resolve(@Nullable VariantDefinition definition) {
+        if (definition == null) {
+            return KeyTier.NONE;
+        }
+        KeyTier tier = XlBoundVariantDefinition.tierOf(definition.id());
+        if (tier == KeyTier.NONE) {
+            // tierOf 自己已经对「字段缺失/非法」warn 过一次，这里只补一句后果
+            warnOnce("tier:" + definition.id(), "变体没有可用档位，依赖档位的效果全部不生效");
+            return KeyTier.NONE;
+        }
+        validateEvolution(definition, tier);
+        return tier;
+    }
+
+    /** T1/T2 必须有 evolutionTarget，T3/SPECIAL 必须没有；违反只 warn 一次，不改变返回值。 */
+    private static void validateEvolution(VariantDefinition definition, KeyTier tier) {
+        boolean expected = tier == KeyTier.T1 || tier == KeyTier.T2;
+        String target = definition.evolutionTarget();
+        boolean present = target != null && !target.isBlank();
+        if (expected == present) {
+            return;
+        }
+        if (expected) {
+            warnOnce("evolution:" + definition.id(),
+                    "档位为 " + tier + "，缺少 evolutionTarget（T1/T2 必须指向同系列下一档）");
+        } else {
+            warnOnce("evolution:" + definition.id(),
+                    "档位为 " + tier + "，却有 evolutionTarget=" + target + "（T3/special 不该有进化目标）");
+        }
+    }
+
+    private static void warnOnce(String key, String detail) {
+        if (WARNED.add(key)) {
+            Xlvergilbaubles.LOGGER.warn("变体 {}：{}；本条只提示一次", key, detail);
+        }
+    }
+
+    @Nullable
+    private static VariantDefinition definitionOf(@Nullable ItemStack stack) {
+        return stack == null || stack.isEmpty() ? null : CurioVariantItem.definitionOf(stack);
+    }
+
+    /** 去掉命名空间：{@code xlvergilbaubles:zhen_wo} 与 {@code zhen_wo} 等价；空白返回 {@code null}。 */
+    @Nullable
+    private static String normalizeId(@Nullable String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String id = raw.trim();
+        int colon = id.indexOf(':');
+        id = (colon >= 0 ? id.substring(colon + 1) : id).trim();
+        return id.isEmpty() ? null : id;
+    }
+}

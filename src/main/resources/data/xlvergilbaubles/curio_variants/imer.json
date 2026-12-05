@@ -1,0 +1,10 @@
+{
+    "series":  "imer_tdk",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:imer",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.imer",
+    "evolutionTarget":  "dominance_key"
+}

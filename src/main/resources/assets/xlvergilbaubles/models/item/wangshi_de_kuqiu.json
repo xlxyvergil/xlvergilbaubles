@@ -1,0 +1,26 @@
+{
+    "parent":  "item/generated",
+    "textures":  {
+                     "layer0":  "xlvergilbaubles:item/invalid_variant"
+                 },
+    "overrides":  [
+                      {
+                          "predicate":  {
+                                            "tcclib:variant":  1
+                                        },
+                          "model":  "xlvergilbaubles:item/wangshi_de_kuqiu_v"
+                      },
+                      {
+                          "predicate":  {
+                                            "tcclib:variant":  2
+                                        },
+                          "model":  "xlvergilbaubles:item/wangshi_de_kuqiu_mingzhiqi"
+                      },
+                      {
+                          "predicate":  {
+                                            "tcclib:variant":  3
+                                        },
+                          "model":  "xlvergilbaubles:item/shenen_jiejie"
+                      }
+                  ]
+}

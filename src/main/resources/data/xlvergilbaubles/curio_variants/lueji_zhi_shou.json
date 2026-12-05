@@ -1,0 +1,10 @@
+{
+    "series":  "pado_3rd",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:pado_philipis",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.lueji_zhi_shou",
+    "evolutionTarget":  "kongmeng"
+}

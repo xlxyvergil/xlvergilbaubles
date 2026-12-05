@@ -1,0 +1,10 @@
+{
+    "series":  "su_3rd",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:su",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.juezhe",
+    "evolutionTarget":  "tianhui"
+}

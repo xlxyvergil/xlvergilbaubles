@@ -24,7 +24,73 @@ repositories {
         name = 'NeoForged'
         url = 'https://maven.neoforged.net/releases'
     }
+    // CurseForge 的 curse.maven 坐标（Curios / TACZ / TAA / 车万女仆）
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'CurseForge'
+                url = 'https://cursemaven.com'
+            }
+        }
+        filter {
+            includeGroup 'curse.maven'
+        }
+    }
+    // JEI
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com/'
+    }
+    // TACZ 的附属属性库（cn.chloeprime 系）
+    maven {
+        name = 'ChloePrime'
+        url = 'https://maven.theillusivec4.top/'
+    }
+    // fusedcrit-core：1.21.1 线已发布的库坐标
+    maven {
+        name = 'FusedCritCore'
+        url = 'https://xlxyvergil.github.io/fusedcrit-core/'
+        content {
+            includeGroup 'com.xlxyvergil'
+            includeModule 'com.xlxyvergil', "fusedcrit-core-${minecraft_version}"
+        }
+    }
     mavenCentral()
+    // 本机发布的 tcclib-1.21.1（先于本工程构建，见 1.21.1 迁移报告）
+    mavenLocal()
+}
+
+dependencies {
+    // 本仓的库依赖：编译期用普通 jar，运行期由 jarJar 内嵌（1.21.1 无 reobf，
+    // 内嵌的就是同一个官方映射产物，不再有 -prod SRG jar 的概念）。
+    // moddev 的 jarJar 不接受旧的 jarJar.ranged()；版本区间在 jarJar 依赖闭包里用 version{} 表达，
+    // 这里直接内嵌固定版本，避免把区间写死在构建脚本里。
+    jarJar(implementation("com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_version}")) {
+        transitive = false
+    }
+
+    // 硬依赖的第三方模组（与 tcclib 保持同一组坐标，避免两套 API 版本同时上 classpath）
+    implementation "curse.maven:curios-309927:${curios_cf}"
+    compileOnly "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
+    compileOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
+    compileOnly "com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}"
+    compileOnly "curse.maven:lootr-361276:${lootr_cf}"
+    // 车万女仆兼容层的编译期类型
+    compileOnly "curse.maven:touhou-little-maid-355044:${touhou_maid_cf}"
+
+    // JEI：本模组自己一个插件
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+
+    // 仅 dev 运行（runServer / runClient）需要真实模组在场：tcclib 的 neoforge.mods.toml
+    // 把 tacz / taa / fusedcritical 声明成 required，缺一个 dev 服就起不来。
+    // runtimeOnly 不会进产物 jar，也不内嵌，只补运行时 classpath。
+    runtimeOnly "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
+    runtimeOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
+    runtimeOnly "com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}"
+    runtimeOnly "curse.maven:lootr-361276:${lootr_cf}"
+    runtimeOnly "curse.maven:touhou-little-maid-355044:${touhou_maid_cf}"
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -71,7 +137,43 @@ jar {
                 "Implementation-Title"    : project.name,
                 "Implementation-Version"  : project.jar.archiveVersion,
                 "Implementation-Vendor"   : mod_authors,
-                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                // 1.21.1 的 NeoForge 靠 MANIFEST 属性发现 mixin 配置，缺这行 mixins.json 不会被加载。
+                "MixinConfigs"            : "META-INF/xlvergilbaubles.mixins.json"
         ])
+    }
+}
+
+// Java 源码含中文注释与中文字面量，必须显式 UTF-8：
+// 中文 Windows 下 javac 默认按 GBK 解码，会把中文读成乱码且**不报错**（只悄悄损坏 lang/tooltip 文本）。
+// 这条与 1.20.1 蓝本 build.gradle 的同名块一致（蓝本第 209-212 行）。
+// -Xmaxerrs 400：一次看到更多编译错误，少跑几轮收敛。
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '400'])
+}
+// ---------------------------------------------------------------------------
+// mavenLocal 发布：下游 tcc 通过 `com.xlxyvergil:xlvergilbaubles-1.21.1:<ver>` 依赖本模组。
+// 与 tcclib 的发布块同构（同样发「普通」与「-prod」两个坐标）：
+// 1.20.1 线发两个名字是因为 FG6 的 jarJar.ranged() 需要 SRG 名；1.21.1 运行期即 mojmap、没有 reobf，
+// 两个名字背后是同一个 jar，只为保持下游坐标写法一致。
+// ---------------------------------------------------------------------------
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = 'com.xlxyvergil'
+            artifactId = "xlvergilbaubles-${minecraft_version}"
+            version = mod_version
+            artifact tasks.named('jar')
+        }
+        mavenProd(MavenPublication) {
+            groupId = 'com.xlxyvergil'
+            artifactId = "xlvergilbaubles-${minecraft_version}-prod"
+            version = mod_version
+            artifact tasks.named('jar')
+        }
+    }
+    repositories {
+        mavenLocal()
     }
 }

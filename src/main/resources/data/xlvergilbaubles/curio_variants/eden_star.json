@@ -1,0 +1,10 @@
+{
+    "series":  "eden_tdk",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:eden_star",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.eden_star",
+    "evolutionTarget":  "tuntian_zhijian"
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlvergilbaubles:item/shijie_zhi_she",
+    "layer1": "xlvergilbaubles:item/border_epic"
+  }
+}

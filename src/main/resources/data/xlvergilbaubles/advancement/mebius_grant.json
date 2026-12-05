@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:zhen_wo_series",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:mebius",
+      "nbt": "{tcc_variant:\"mebius\",tcc_series:\"mebius_3rd\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.mebius_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.mebius_grant.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

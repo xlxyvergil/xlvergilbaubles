@@ -1,0 +1,14 @@
+{
+    "parent":  "item/generated",
+    "textures":  {
+                     "layer0":  "xlvergilbaubles:item/invalid_variant"
+                 },
+    "overrides":  [
+                      {
+                          "predicate":  {
+                                            "tcclib:variant":  3
+                                        },
+                          "model":  "xlvergilbaubles:item/zhen_wo_v"
+                      }
+                  ]
+}

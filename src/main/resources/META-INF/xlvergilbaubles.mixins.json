@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.xlxyvergil.xlvergilbaubles.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "xlvergilbaubles.refmap.json",
+  "mixins": [
+    "FluidWalkMixin",
+    "ImaginaryDeathDropMixin",
+    "LivingEntityEffectProtectionMixin",
+    "MobEffectInstanceDurationAccessor",
+    "QiXiZheBiMixin",
+    "QiXiZheBiTargetingMixin",
+    "RaidMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

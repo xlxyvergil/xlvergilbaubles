@@ -1,0 +1,10 @@
+{
+    "series":  "kosma_3rd",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:kosma",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.kosma",
+    "evolutionTarget":  "liming_zhi_shao"
+}

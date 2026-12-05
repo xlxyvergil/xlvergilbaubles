@@ -1,0 +1,9 @@
+{
+    "series":  "seven_thunders_tdk",
+    "tier":  3,
+    "modelPredicateValue":  3,
+    "icon":  "xlvergilbaubles:seven_thunders",
+    "slot":  "tcc_tdk",
+    "rarity":  "tcclib:rift",
+    "translationKey":  "item.xlvergilbaubles.judgement_key"
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:qishi_zhijian_grant",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:vill_v",
+      "nbt": "{tcc_variant:\"luoxuan\",tcc_series:\"vill_v_3rd\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.luoxuan_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.luoxuan_grant.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

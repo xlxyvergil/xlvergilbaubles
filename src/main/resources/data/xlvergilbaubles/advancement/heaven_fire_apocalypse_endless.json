@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:summer_to_brahma",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:heaven_fire_judgment",
+      "nbt": "{tcc_variant:\"heaven_fire_apocalypse_endless\",tcc_series:\"heaven_fire_tdk\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.heaven_fire_apocalypse_endless.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.heaven_fire_apocalypse_endless.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

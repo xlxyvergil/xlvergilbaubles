@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:griseo_to_huishi_zhijuan",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:qianjie_yicheng",
+      "nbt": "{tcc_variant:\"yongjie_zhijian\",tcc_series:\"qianjie_tdk\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.qianjie_to_yongjie_zhijian.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.qianjie_to_yongjie_zhijian.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

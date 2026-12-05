@@ -1,0 +1,10 @@
+{
+    "series":  "qianjie_tdk",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:qianjie_yicheng",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.qianjie_yicheng",
+    "evolutionTarget":  "yongjie_zhijian"
+}

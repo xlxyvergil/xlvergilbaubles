@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:qianjie_to_yongjie_zhijian",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:qianjie_yicheng",
+      "nbt": "{tcc_variant:\"shijie_fanyan\",tcc_series:\"qianjie_tdk\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.shijie_fanyan_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.shijie_fanyan_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

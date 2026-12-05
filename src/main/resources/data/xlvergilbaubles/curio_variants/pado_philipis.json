@@ -1,0 +1,10 @@
+{
+    "series":  "pado_3rd",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:pado_philipis",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.pado_philipis",
+    "evolutionTarget":  "lueji_zhi_shou"
+}

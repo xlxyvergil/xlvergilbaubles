@@ -1,0 +1,9 @@
+{
+    "series":  "wanwu_tdk",
+    "tier":  3,
+    "modelPredicateValue":  3,
+    "icon":  "xlvergilbaubles:wanwu_xiumian",
+    "slot":  "tcc_tdk",
+    "rarity":  "tcclib:rift",
+    "translationKey":  "item.xlvergilbaubles.yinguo_zhuanlun"
+}

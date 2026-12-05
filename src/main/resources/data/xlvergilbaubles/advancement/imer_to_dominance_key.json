@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:kalpas_to_huajie_zhiyan",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:imer",
+      "nbt": "{tcc_variant:\"dominance_key\",tcc_series:\"imer_tdk\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.imer_to_dominance_key.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.imer_to_dominance_key.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

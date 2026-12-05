@@ -1,0 +1,10 @@
+{
+    "series":  "xukong_tdk",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:xukong_wancang",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.qishi_zhijian",
+    "evolutionTarget":  "xukong_wancang_yzth"
+}

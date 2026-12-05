@@ -1,0 +1,10 @@
+{
+    "series":  "yuduchen_tdk",
+    "tier":  2,
+    "modelPredicateValue":  2,
+    "icon":  "xlvergilbaubles:yuduchen",
+    "slot":  "tcc_tdk",
+    "rarity":  "minecraft:epic",
+    "translationKey":  "item.xlvergilbaubles.fanchen_nandu",
+    "evolutionTarget":  "bushi_shiwu"
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:eden_grant",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:eden_star",
+      "nbt": "{tcc_variant:\"eden_star\",tcc_series:\"eden_tdk\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.eden_star_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.eden_star_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

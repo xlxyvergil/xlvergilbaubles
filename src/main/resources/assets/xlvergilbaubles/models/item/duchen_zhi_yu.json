@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlvergilbaubles:item/duchen_zhi_yu",
+    "layer1": "xlvergilbaubles:item/border_epic"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:wangshi_de_kuqiu_grant",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:aponia",
+      "nbt": "{tcc_variant:\"shenzui_zhijian\",tcc_series:\"aponia_3rd\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.aponia_to_shenzui_zhijian.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.aponia_to_shenzui_zhijian.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

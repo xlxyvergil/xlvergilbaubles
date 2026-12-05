@@ -1,0 +1,10 @@
+{
+    "series":  "raven_3rd",
+    "tier":  1,
+    "modelPredicateValue":  1,
+    "icon":  "xlvergilbaubles:xiora",
+    "slot":  "tcc_3rd",
+    "rarity":  "minecraft:rare",
+    "translationKey":  "item.xlvergilbaubles.xiora",
+    "evolutionTarget":  "raven"
+}

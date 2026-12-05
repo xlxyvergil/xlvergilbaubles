@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlvergilbaubles:item/liming_zhi_shao",
+    "layer1": "xlvergilbaubles:item/border_epic"
+  }
+}

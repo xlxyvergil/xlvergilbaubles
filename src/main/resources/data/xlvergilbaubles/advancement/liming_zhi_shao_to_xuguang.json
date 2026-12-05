@@ -1,0 +1,24 @@
+{
+  "parent": "xlvergilbaubles:dizang_yuhun_to_qinshi_zhijian",
+  "display": {
+    "icon": {
+      "item": "xlvergilbaubles:kosma",
+      "nbt": "{tcc_variant:\"xuguang\",tcc_series:\"kosma_3rd\"}"
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.liming_zhi_shao_to_xuguang.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.liming_zhi_shao_to_xuguang.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "step_1": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
