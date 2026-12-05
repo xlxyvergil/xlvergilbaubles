@@ -174,7 +174,7 @@ dependencies {
     // 编译/dev 类路径用 maven 主构件（dev = official 名 jar），直接引用，不需要 fg.deobf
     // （与 tcc 的用法一致）。transitive = false 是硬要求：其 POM 带 CurseMaven/Modrinth 坐标，
     // 传递解析在缺仓库时会失败，故第三方依赖由各工程显式管理（与 fusedcrit-core 一致）。
-    implementation('com.xlxyvergil:tcclib-1.20.1:0.1.0') { transitive = false }
+    implementation("com.xlxyvergil:tcclib-1.20.1:${tcclib_version}") { transitive = false }
 
     // Curios：BaseCurioItem 的公共签名出现 SlotContext / ICurioItem
     implementation fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
