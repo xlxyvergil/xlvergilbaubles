@@ -14,13 +14,11 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 神之键档位：从变体定义里现读，无静态表、无 reload listener、不建索引。
  *
- * <p>档位本身住在 {@link XlBoundVariantDefinition}（本模组私有的变体定义子类），
- * 本枚举只做三件事：取档位、校验进化目标、限频告警。共用库不认识"档位"这个概念，
- * 也不为它保留任何字段位。</p>
+ * <p>档位字段 {@code tier} 由 {@link XlBoundVariantDefinition} 从变体 JSON 原文里读，本枚举只做三件事：
+ * 取档位、校验进化目标、限频告警。共用库不认识「档位」这个概念，也不为它保留任何字段位。</p>
  *
- * <p>缺失/越界/类型错的 {@code tier} 在解析阶段就整条拒绝（变体不生效、物品装不上），
- * 所以正常情况下这里只会取到四个合法值；{@link #NONE} 只在"定义未装载"或
- * "有人绕开本模组注册的工厂、塞了基类定义"时出现。</p>
+ * <p>缺失/类型错的 {@code tier} 由 {@link XlBoundVariantDefinition#tierOf(ResourceLocation)} 记一次 warn
+ * 并返回 {@link #NONE}，此时依赖档位的效果全部不生效；{@link #NONE} 也用于「定义未装载」的情形。</p>
  */
 public enum KeyTier {
     T1, T2, T3, SPECIAL, NONE;
@@ -55,18 +53,18 @@ public enum KeyTier {
         if (definition == null) {
             return KeyTier.NONE;
         }
-        if (!(definition instanceof XlBoundVariantDefinition bound)) {
-            // 只有本模组注册的工厂会构造变体定义；走到这里说明工厂没换上，或有人绕开了它
-            warnOnce("tier:" + definition.id(), "定义不是 XlBoundVariantDefinition（工厂未注册？）");
+        KeyTier tier = XlBoundVariantDefinition.tierOf(definition.id());
+        if (tier == KeyTier.NONE) {
+            // tierOf 自己已经对「字段缺失/非法」warn 过一次，这里只补一句后果
+            warnOnce("tier:" + definition.id(), "变体没有可用档位，依赖档位的效果全部不生效");
             return KeyTier.NONE;
         }
-        KeyTier tier = bound.tier();
-        validateEvolution(bound, tier);
+        validateEvolution(definition, tier);
         return tier;
     }
 
     /** T1/T2 必须有 evolutionTarget，T3/SPECIAL 必须没有；违反只 warn 一次，不改变返回值。 */
-    private static void validateEvolution(XlBoundVariantDefinition definition, KeyTier tier) {
+    private static void validateEvolution(VariantDefinition definition, KeyTier tier) {
         boolean expected = tier == KeyTier.T1 || tier == KeyTier.T2;
         String target = definition.evolutionTarget();
         boolean present = target != null && !target.isBlank();

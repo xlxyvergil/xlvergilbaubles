@@ -2,7 +2,6 @@ package com.xlxyvergil.xlvergilbaubles;
 
 import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
-import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -15,7 +14,6 @@ import com.xlxyvergil.xlvergilbaubles.recipe.XlRecipes;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
-import com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.OnDatapackSyncEvent;
@@ -69,11 +67,8 @@ public class Xlvergilbaubles {
         // 否则 CurioVariantItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
         LibRarities.declare();
 
-        // 档位已并入每份变体 JSON 的 tier 字段。共用库不认识这个字段，所以由本模组提供
-        // 变体定义的构造方式（子类 XlBoundVariantDefinition），必须早于数据包重载。
-        // 只登记本模组的命名空间：全局替换会把这套「tier 必填」的校验套到别的内容模组头上，
-        // 例如 tcc 的 88 条变体没有 tier，会整批被拒绝、创造页直接空掉。
-        VariantDatapackSource.registerDefinitionFactory(Xlvergilbaubles.MODID, XlBoundVariantDefinition::parse);
+        // 档位（tier）是每份变体 JSON 里的私有字段，由本模组自己的 XlBoundVariantDefinition
+        // 从 VariantDatapackSource.rawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
 
         // 26 个变体饰品宿主与创造页
         XlItems.register(modBus);
