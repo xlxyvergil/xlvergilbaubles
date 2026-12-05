@@ -45,7 +45,7 @@ import net.minecraft.world.level.Level;
  *
  * <p><b>关于「投射物 / 箭矢」</b>：旧工程这三个类<b>完全不涉及</b>
  * {@code ProjectileImpactEvent} / {@code EntityJoinLevelEvent}，也没有任何箭矢增益或转化逻辑，
- * 只有上面这些近战数值，因此本类没有对应占位，报告中已说明该描述不成立。</p>
+ * 只有上面这些近战数值，所以本类不涉及任何投射物逻辑。</p>
  *
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@link #uuidFor}）：同一 (变体, 属性) 永远算出同一个
  * UUID，否则卸下时装不上、重装会叠加修饰符。</p>

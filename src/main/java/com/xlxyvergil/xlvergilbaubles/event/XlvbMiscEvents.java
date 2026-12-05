@@ -409,8 +409,7 @@ public final class XlvbMiscEvents {
      * 一条也不写进代码。此处逐行照搬。</p>
      *
      * <p><b>配置开关</b>：旧版<b>没有</b>开关（{@code hasCookedDrops} 只判佩戴），新工程
-     * {@code XlvbConfig} 也没有对应键 —— 本次不新增配置键（增量键需要另一个代理的配置类，
-     * 已列入交付报告）。</p>
+     * {@code XlvbConfig} 也没有对应键，所以只要击杀者佩戴千劫系，烤熟行为恒开。</p>
      *
      * <p><b>与 {@link #onLivingDrops}（帕多掉落翻倍）的关系</b>：两者都挂 NORMAL，互不读写对方的状态；
      * 翻倍走 {@code stack.grow(count)}、烤熟走 {@code setItem(…, 原 count)}，无论谁先跑，

@@ -227,8 +227,11 @@ public class PadoPhilipis extends XlBoundCurioItem {
     /**
      * tooltip：空行 → 虚数抗性 → 鱼获说明 → 掉落翻倍说明 → 受虚数抗性影响 → 绑定提示。
      *
-     * <p>旧实现的 {@code fall_immunity} / {@code fishing_speed} / Lootr 与刷怪笼高亮行依赖
-     * 旧工程独有的事件与兼容层，本批未搬运，见交付报告 TODO 清单。</p>
+     * <p>旧实现的 {@code fall_immunity} / {@code fishing_speed} / Lootr 与刷怪笼高亮行，对应机制在本工程
+     * 都已存在，只是不由本类的 tooltip 渲染：摔落免疫在 {@code XlvbMiscEvents#onLivingFall}
+     * （{@code LivingFallEvent}），钓鱼加速在 {@code XlvbMiscEvents#onPlayerTickFishing}
+     * （{@code TickEvent.PlayerTickEvent}），Lootr 与刷怪笼高亮在 {@code client.HighlightOutlineRenderer}
+     * 与 {@code compat.lootr.LootrCompat}（数据由对应的 S2C 包下发）。本类只渲染上一段列出的行。</p>
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,

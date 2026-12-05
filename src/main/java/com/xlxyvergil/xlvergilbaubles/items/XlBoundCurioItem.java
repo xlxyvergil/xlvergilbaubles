@@ -80,8 +80,9 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 崩坏结晶的注册名。
      *
-     * <p>用注册名而不是类引用：材料物品尚未在本阶段注册，按 id 判定可以避免前向依赖，
-     * 材料一注册即刻生效。为了同时认旧工程仍在使用的 {@code tcc:collapse_crystal}，
+     * <p>用注册名而不是类引用：崩坏结晶在本工程注册为 {@code xlvergilbaubles:collapse_crystal}
+     * （{@code registry.XlItems}），按 id 判定可以让物品基类不依赖注册表，换注册名或换物品类时
+     * 只改这一处。为了同时认旧工程仍在使用的 {@code tcc:collapse_crystal}，
      * 这里只比 path、不比命名空间。</p>
      */
     private static final String COLLAPSE_CRYSTAL_PATH = "collapse_crystal";

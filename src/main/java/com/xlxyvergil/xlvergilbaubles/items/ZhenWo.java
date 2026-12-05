@@ -45,17 +45,19 @@ import top.theillusivec4.curios.api.SlotContext;
  * 神之键「真我」（{@link #SERIES} = {@code finale_3rd}，单变体 {@link #VARIANT_ID}）。
  *
  * <p>这是全 mod 机制最重的一件：结界 + 队友治疗 + 敌对减速 + 虚数光柱伤害 + 负面效果免疫。
- * 本阶段只做<b>物品侧</b>，边界写死在这里，避免同一件事被两个切片各写一半：</p>
+ * 本类只做<b>物品侧</b>，边界写在这里，避免同一件事被两处各写一半：</p>
  * <ul>
  *   <li><b>本类负责</b>：三条属性修饰符、{@code curioTick} 里的结界维护/抗性续期/伤害吸收保底、
  *       结界内的队友治疗与敌对减速、{@code isInsideActiveBarrier} 判定、{@code activateByKey}
  *       的「开结界」入口、tooltip；</li>
- *   <li><b>S5 负责</b>：{@code MobEffectEvent.Applicable} 的负面效果否决、{@link #retainFactor}
- *       在伤害链上的分派（旧类是静态 {@code @SubscribeEvent}，折叠后统一由 xlvb 的
- *       mitigation 分派器调用，本类只提供纯函数）；</li>
- *   <li><b>S8 负责</b>：粉色光柱的粒子渲染与「延迟 20 tick 后结算」的时序、C2S 开界包与客户端倒计时。
- *       在它们落地前，光柱那一击按<b>瞬时结算</b>（见 {@link #strikeTarget}），
- *       伤害公式与旧实现完全一致，损失的是视觉与 20 tick 的延迟。</li>
+ *   <li><b>事件层负责</b>：{@code MobEffectEvent.Applicable} 的负面效果否决（{@code event.XlvbImmunityEvents}）、
+ *       {@link #retainFactor} 在伤害链上的分派（旧类是静态
+ *       {@code @SubscribeEvent}，折叠后统一由 {@code XlvbMeleeEvents} 的 mitigation 分派器调用，
+ *       本类只提供纯函数）；</li>
+ *   <li><b>网络与渲染负责</b>：开界 C2S 包 {@code ActivateZhenWoBarrierC2SPacket}、状态广播
+ *       {@code XlvbNet#broadcastBarrier} 与客户端 {@code ZhenWoBarrierRenderer} 的结界绘制都已接线。
+ *       旧实现里「粉色光柱在第 20 tick 结算」的时序没有回填，光柱那一击仍是<b>瞬时结算</b>
+ *       （见 {@link #strikeTarget}），伤害公式与旧实现一致。</li>
  * </ul>
  *
  * <p><b>NBT 键 {@code tcc_zhen_wo_barrier} 保持旧名不改</b>：结界剩余 tick 存在物品上，
@@ -307,8 +309,8 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
     /**
      * 对单个目标结算虚数伤害（旧实现由粉色光柱在第 20 tick 调用，公式逐字保留）。
      *
-     * <p><b>S8 待办</b>：这里应改回「挂一根光柱、20 tick 后结算」，并把粒子渲染接回
-     * {@code ZhenWoBarrierRenderer}。当前瞬时结算，伤害数值不变。</p>
+     * <p>旧实现的「延迟 20 tick 后结算」没有回填，这里仍是<b>瞬时结算</b>，伤害数值不变；
+     * 结界本体的绘制在客户端 {@code ZhenWoBarrierRenderer}，与本方法无关。</p>
      */
     private static void strikeTarget(LivingEntity owner, LivingEntity target) {
         float imaginaryResistance = (float) owner.getAttributeValue(XlAttributes.imaginaryDamageResistance());
@@ -416,8 +418,9 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         ItemNbtHelper.updateTag(stack, tag -> tag.putInt(BARRIER_KEY, duration));
         ACTIVE_BARRIER_WEARERS.add(player.getUUID());
         player.setHealth(player.getMaxHealth());
-        // S8 待办：此处需要 NetworkHandler 的 syncZhenWoBarrier(player, duration) 包，
-        // 客户端据此自行倒计时并绘制光柱；本阶段刻意不引入网络层（见类 javadoc）。
+        // 客户端展现不在这里做：结界状态由 XlvbNet.broadcastBarrier 广播（开界 C2S 路径在
+        // ActivateZhenWoBarrierC2SPacket 里广播，登录补发见 XlvbNetSync），客户端
+        // ZhenWoBarrierRenderer 按服务端下发的时长绘制结界。光柱打击特效不在这条同步链上。
     }
 
     // ================================================================== tooltip

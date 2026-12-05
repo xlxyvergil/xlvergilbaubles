@@ -39,8 +39,7 @@ import top.theillusivec4.curios.api.SlotContext;
  *
  * <p><b>关于「死亡 / 濒死保命逻辑」</b>：旧 {@code ShenenJiejie} <b>没有</b>
  * {@code LivingDeathEvent} / {@code LivingDamageEvent} 订阅，也没有任何免死、复活、血量兜底代码
- * —— 作为 kuqiu 线终章，它只有「更大范围的光环 + 转伤」，因此本类没有对应占位，
- * 报告中已说明该描述不成立。</p>
+ * —— 作为 kuqiu 线终章，它只有「更大范围的光环 + 转伤」，所以本类不实现免死或复活机制。</p>
  */
 public class WangshiDeKuqiu extends XlBoundCurioItem {
 

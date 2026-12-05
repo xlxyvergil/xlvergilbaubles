@@ -234,9 +234,10 @@ public class SevenThunders extends XlBoundCurioItem {
     /**
      * 是否佩戴本系列任一档。
      *
-     * <p><b>(调用点, 条件)</b>：唯一调用方是 {@code AimChargeTracker#countsFor} 的 tick 短路 ——
-     * 不佩戴就不必去读 TACZ 的开镜同步值。其它入口（{@link #shouldConvert} / {@link #shouldProc} /
-     * {@link #computeAimAmp} 等）内部已自查档位，不走本方法。</p>
+     * <p><b>(调用点, 条件)</b>：两个调用点 —— 服务端 {@code AimChargeTracker#countsFor} 的 tick 短路
+     * （不佩戴就不必去读 TACZ 的开镜同步值），与客户端 HUD {@code RavenKeyChargeHud#tick} 的蓄力显示。
+     * 其它入口（{@link #shouldConvert} / {@link #shouldProc} / {@link #computeAimAmp} 等）内部已自查档位，
+     * 不走本方法。</p>
      *
      * <p>与 {@code HeavenFireJudgment#isSeriesWorn} 同一写法：一次 {@code CurioSearchHelper} 快照查询，
      * 只判「是不是本系列的物品」，不看变体是否有效（无效变体在数值入口里会返回 0）。</p>

@@ -41,7 +41,7 @@ import net.minecraft.world.level.Level;
  *
  * <p><b>关于「伊甸线的治疗 / 复生效果」</b>：旧 T1/T2/T3 三个类<b>完全没有</b>治疗、回血、
  * 复活或 {@code LivingDeathEvent} / {@code LivingDamageEvent} 逻辑，只有上面两条，
- * 因此本类没有对应占位，报告中已说明该描述不成立。</p>
+ * 所以本类不实现任何治疗或复生机制。</p>
  *
  * <p><b>属性</b>：三档都不声明修饰符（旧 {@code declareModifiers} / {@code removeModifiers} 全空）。
  * 将来若加属性，必须三档都声明（不生效写 {@code 0.0}），不能靠 {@code removeModifier}。</p>

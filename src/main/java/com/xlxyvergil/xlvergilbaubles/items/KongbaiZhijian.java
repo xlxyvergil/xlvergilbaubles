@@ -57,11 +57,11 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
  *
  * <p><b>为什么清理按名称前缀扫、且只发生在非收集模式：</b>声明收集模式
  * （{@code AttributeHelper.isCollecting()}）下 {@code removeModifier} 直接 return，收集阶段只能
- * 「声明」。而 {@code applyDeclaredEffects} 的既有语义是「先按账本差集撤销、再写入」——账本只能
- * 撤掉「本轮声明里仍有同 UUID」的那部分，上一轮规则表里有、这一轮被数据包删掉的规则，UUID 不再
- * 出现在声明里，账本也就不知道要撤哪一条。只有「先按前缀全清、再按当前表声明」才能把删掉的
- * 规则真正清干净，所以该动作放在 {@link #applySideEffects}（{@code BaseCurioItem} 只在真正写入
- * 实体时调用它），不会破坏收集模式的整体替换。</p>
+ * 「声明」。而 {@code applyDeclaredEffects} 的语义是「只写入本轮声明到的 UUID」，它不会撤销
+ * 上一轮有、这一轮没有的规则——数据包里删掉一条规则后，那个 UUID 不再出现在声明里，
+ * 没有任何环节会去摘它。只有「先按前缀全清、再按当前表声明」才能把删掉的规则真正清干净，
+ * 所以该动作放在 {@link #applySideEffects}（{@code BaseCurioItem} 只在真正写入实体时调用它），
+ * 不会破坏收集模式的整体替换。</p>
  */
 public class KongbaiZhijian extends BaseCurioItem {
 
@@ -125,9 +125,9 @@ public class KongbaiZhijian extends BaseCurioItem {
     /**
      * 真正写入实体后执行：先清掉本模组前缀的全部联动修饰符，再按当前规则表重新声明。
      *
-     * <p>这就是「数据包里被删掉的规则也能清掉」的落点：账本差集只知道本轮声明过的 UUID，
-     * 前缀扫描才认得出上一轮留下、这一轮已不存在的规则。{@code BaseCurioItem} 只在
-     * {@code applyDeclaredEffects} 的非收集分支末尾调用本方法。</p>
+     * <p>这就是「数据包里被删掉的规则也能清掉」的落点：{@code applyDeclaredEffects} 只写本轮
+     * 声明到的 UUID，认不出上一轮留下、这一轮已消失的规则；前缀扫描才认得出。
+     * {@code BaseCurioItem} 只在 {@code applyDeclaredEffects} 的非收集分支末尾调用本方法。</p>
      */
     @Override
     protected void applySideEffects(LivingEntity entity, ItemStack stack) {

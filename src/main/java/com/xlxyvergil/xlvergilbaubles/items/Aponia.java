@@ -162,7 +162,8 @@ public class Aponia extends XlBoundCurioItem implements IFluidWalk {
     /**
      * 水面行走：旧 {@code Aponia.canStandOnFluid} 原样搬运（三档都是水，不走岩浆）。
      *
-     * <p>{@link IFluidWalk} 的调用方在 S5（流体碰撞判定分派器），本类只声明规则。</p>
+     * <p>{@link IFluidWalk} 由 {@code mixin.FluidWalkMixin} 在两处调用（{@code canStandOnFluid} 与
+     * {@code tickFluidWalk}），装备后即时生效；本类只声明规则。</p>
      */
     @Override
     public boolean canStandOnFluid(LivingEntity wearer, FluidState state) {

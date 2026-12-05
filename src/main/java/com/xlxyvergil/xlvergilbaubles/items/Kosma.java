@@ -202,9 +202,9 @@ public class Kosma extends XlBoundCurioItem implements IFluidWalk {
     /**
      * 熔岩表面可行走（旧 {@code Kosma.canStandOnFluid} 原样搬运）。
      *
-     * <p>只声明「能不能站」，真正的 {@code onLivingTick} 判定在 tcclib 的
-     * {@code FluidWalkHelper.canStandOnFluid/tickFluidWalk} 里，目前还没有调用方，
-     * 等 S5 接线后自动生效。</p>
+     * <p>这里只声明「能不能站」，实体侧判定在 tcclib 的
+     * {@code FluidWalkHelper.canStandOnFluid/tickFluidWalk}，由 {@code mixin/FluidWalkMixin}
+     * 在流体高度计算与实体 tick 两处调用，装备后即时生效。</p>
      */
     @Override
     public boolean canStandOnFluid(LivingEntity wearer, FluidState state) {

@@ -34,7 +34,7 @@ import net.minecraft.world.level.Level;
  * </ul>
  *
  * <p><b>关于「梦境内外的状态切换」</b>：旧工程这三档<b>并没有</b>任何梦境维度/状态机逻辑，
- * 只有上面这条抗性概率倍率，因此本类无需 {@code TODO(S5)} 占位——已在报告中说明该描述不成立。</p>
+ * 只有上面这条抗性概率倍率，所以本类不实现任何梦境状态切换（该描述在旧工程里同样不成立）。</p>
  */
 public class WangshiDeHuanmeng extends XlBoundCurioItem {
 

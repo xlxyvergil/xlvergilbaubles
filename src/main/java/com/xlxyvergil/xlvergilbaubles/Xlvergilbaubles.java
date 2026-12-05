@@ -32,8 +32,9 @@ import top.theillusivec4.curios.api.SlotTypeMessage;
 /**
  * Xlvergil's BH3 Baubles —— 碧蓝档案（Honkai Impact 3rd）系列 Curios 饰品。
  *
- * <p>本类只负责 mod 总线上的注册接线：属性 DeferredRegister、属性注入监听、效果注册、配置装载。
- * 物品、进化、网络等由后续切片各自挂载，不放这里。</p>
+ * <p>本类只负责注册接线：属性 DeferredRegister 与注入监听、效果注册、配置装载、物品与创造页、
+ * 配方序列化器、事件分派层、玩家能力、成就/进化装载、空白之键规则表、网络层 —— 全部集中在这里，
+ * 不散落在各类的静态初始化里。</p>
  */
 @Mod(Xlvergilbaubles.MODID)
 public class Xlvergilbaubles {
@@ -87,7 +88,7 @@ public class Xlvergilbaubles {
 
         // S5 事件分派层。顺序理由：① 必须在 curios 槽位 IMC 之后 —— 分派器用
         // CurioSearchHelper 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位；
-        // ② 必须在数据包监听器（本轮没有）之前 —— 数据包重载会读饰品变体定义，
+        // ② 在下面的空白之键 AddReloadListenerEvent 之前 —— 数据包重载会读饰品变体定义，
         // 分派器先接线可以保证重载期间的 tick 与伤害事件已有归属。
         XlvbEvents.register(MinecraftForge.EVENT_BUS);
 

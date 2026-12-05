@@ -40,7 +40,8 @@ public final class XlvbEvents {
      *
      * <p>必须在 curios 槽位注册（IMC）之后调用：分派器里用
      * {@code CurioSearchHelper} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
-     * 数据包监听器注册可以放在其后（本轮没有数据包注册，位置问题不影响行为）。</p>
+     * 空白之键的数据包监听器（{@code CurioLinkRegistry::onAddReloadListener}）在
+     * {@code Xlvergilbaubles} 里注册于本方法之后：重载只读物品注册表，紧随其后即可。</p>
      *
      * @param gameBus Forge 游戏总线，通常是 {@code MinecraftForge.EVENT_BUS}
      */
