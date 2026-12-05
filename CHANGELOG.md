@@ -6,7 +6,7 @@
 2. 去掉前导 `v` 的 tag，例如 `## 0.1.0-1.20.1`
 3. gradle.properties 里的 `mod_version`，例如 `## 0.1.0`
 
-小节内容只用于 Modrinth / CurseForge 的更新说明；GitHub Release 的说明始终由提交历史自动生成。
+同一段落同时用于 GitHub Release、Modrinth 与 CurseForge 的更新说明：发布前改这里就够了，不再从提交历史拼文案。
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
