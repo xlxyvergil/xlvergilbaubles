@@ -1,29 +1,52 @@
-# xlvergilbaubles
+# XLVerGil Baubles
 
-xlvergilbaubles — a NeoForge mod for Minecraft 1.21.1 (NeoForge 21.1.249), scaffolded by minecraft-dev.
+Curio accessories for TACZ gun builds: 74 variants across 26 host items, tier upgrades, achievements and evolution
+chains, themed after Honkai Impact 3rd. Runs on both client and server.
 
-## Build
+## Requirements
+
+| | Version |
+|---|---|
+| Minecraft | 1.21.1 |
+| Mod loader | NeoForge 21.1.x |
+| Java | 21 |
+| Required mods | **TCC Lib**, Curios, TACZ (Timeless and Classics Zero), TAA (TACZ Attribute Add) |
+| Optional | JEI |
+
+## Install
+
+1. Install the loader for 1.21.1.
+2. Drop `xlvergilbaubles-0.1.0.jar`, TCC Lib and the required mods above into your `mods/` folder.
+3. Launch the game; the curios appear in the Baubles tab of the creative menu.
+
+The same jar works on a dedicated server; nothing is client-only.
+
+## Versions
+
+| Minecraft | Branch | Loader | Artifact |
+|---|---|---|---|
+| 1.20.1 | `1.20.1` | Forge 47.x | `xlvergilbaubles-<version>.jar` |
+| 1.21.1 | `1.21.1` | NeoForge 21.1.x | `xlvergilbaubles-<version>.jar` |
+
+## Build from source
 
 ```sh
-# Windows
-gradlew.bat build
-
-# Linux / macOS
-./gradlew build
+gradlew.bat build     # Windows
+./gradlew build       # Linux / macOS
 ```
 
-产物 `build/libs/xlvergilbaubles-0.1.0.jar` 拖入客户端 `mods/` 启动测试；`gradlew runClient`/`runServer`/`runData` 可用（runServer 需改 eula.txt 与 online-mode=false）。
+The first build takes a while (mappings download). Output: `build/libs/xlvergilbaubles-0.1.0.jar`.
+In an IDE, `gradlew runClient` / `runServer`.
 
-## Notes
+## Release
 
-- 首次构建 NeoForm 反编译可达一小时（R9），请设足够超时。
-- 1.21.1 走 NeoForge 21.1.x：`neoforge.mods.toml` **必须**声明 `modLoader="javafml"` 与 `loaderVersion`，
-  否则客户端加载即报 `Missing ModLoader`（javafml 成为默认值是更晚的 21.x 才有的）。
-- 本线不启用 Parchment（少一个版本猜测点；需要参数名可自行加回）。
-- 无 pack.mcmeta（官方 MDK 现状）。
+Pushing a tag `v<mod_version>-<minecraft_version>` triggers `.github/workflows/build.yml`: build, GitHub release,
+CurseForge upload. Release notes come from [CHANGELOG.md](CHANGELOG.md).
 
-## Layout
+## License
 
-- `src/main/java/com/xlxyvergil/xlvergilbaubles/Xlvergilbaubles.java` — `@Mod` 主类 + mod bus / game bus 注册点
-- `src/main/resources/META-INF/neoforge.mods.toml` — 1.21.1 形态（含 modLoader / loaderVersion，license 必填）
-- `build.gradle` — moddev 2.0.144 + Java 21 toolchain
+GPL-3.0. See [LICENSE.md](LICENSE.md).
+
+---
+
+XLVerGil Baubles 是从 TACZ Curios 拆出的非枪械饰品线，需与 TCC Lib 一起安装。
