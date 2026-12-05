@@ -6,6 +6,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 
+import java.util.List;
+
 /**
  * 本 mod 的 COMMON 配置。
  *
@@ -654,6 +656,11 @@ public final class XlvbConfig {
 
     /** special「黑渊白花」：虚数伤害倍率（比例，作用于 最大生命 × 虚数抗性%）。 */
     public static final ModConfigSpec.DoubleValue HEIYUAN_BAIHUA_IMAGINARY_DAMAGE_SCALE;
+
+    /** {@code fish_food_tags.tags}：判定为「鱼类」的物品标签。 */
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> FISH_FOOD_TAGS;
+    /** {@code fish_food_items.items}：补充的「鱼类」物品注册名（标签覆盖不到的那些）。 */
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> FISH_FOOD_ITEMS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -1706,6 +1713,64 @@ public final class XlvbConfig {
                 .defineInRange("imaginaryDamageScale", 1.0D, 0.0D, 1000.0D);
         builder.pop();
 
+        // 鱼类判定：默认值逐条照搬旧工程 TaczCuriosConfig 的 fish_food_tags / fish_food_items
+        builder.comment("统计为「食用鱼类」的判定：吃到命中「鱼类标签」或「鱼类物品列表」的食物后 fish_food_eaten +1",
+                        "标签优先；未安装对应模组时该标签解析为空集，不报错，也不影响物品列表判定",
+                        "默认只把标签覆盖不到的物品（各类鱼料理、贝类与头足类食材）留在物品列表里")
+                .push("fish_food_tags");
+        FISH_FOOD_TAGS = builder
+                .comment("鱼类物品标签列表。")
+                .defineListAllowEmpty(List.of("tags"), List.of(
+                        "minecraft:fishes",
+                        "forge:raw_fishes", "forge:cooked_fishes",
+                        "crabbersdelight:raw_seafood", "crabbersdelight:cooked_seafood",
+                        "crabbersdelight:raw_squid", "crabbersdelight:cooked_squid"
+                ), o -> o instanceof String);
+        builder.pop();
+
+        builder.comment("统计为食用鱼类的物品注册名列表（如 minecraft:cod），吃到该列表中的物品后 fish_food_eaten +1",
+                        "这里只补标签覆盖不到的物品；已被 fish_food_tags 覆盖的不要再重复加",
+                        "Aquaculture 的 jellyfish / box_turtle / arrau_turtle / starshell_turtle 不可食用，已从默认列表移除")
+                .push("fish_food_items");
+        FISH_FOOD_ITEMS = builder
+                .comment("鱼类物品注册名列表：Miner's Delight / Crabber's Delight 料理 / Farmer's Delight 料理 / Youkai's Feasts")
+                .defineListAllowEmpty(List.of("items"), List.of(
+                        "miners_delight:squid", "miners_delight:glow_squid",
+                        "miners_delight:tentacles", "miners_delight:baked_squid",
+                        "miners_delight:baked_tentacles", "miners_delight:squid_sandwich",
+                        "miners_delight:takoyaki", "miners_delight:tentacles_on_a_stick",
+                        "miners_delight:bowl_of_stuffed_squid", "miners_delight:glow_ink_pasta",
+                        "miners_delight:fish_stew_cup", "miners_delight:baked_cod_stew_cup",
+                        "crabbersdelight:clam", "crabbersdelight:squid_kebab",
+                        "crabbersdelight:fish_stick", "crabbersdelight:shrimp_skewer",
+                        "crabbersdelight:crab_cakes", "crabbersdelight:crab_legs",
+                        "crabbersdelight:clam_bake", "crabbersdelight:clam_chowder",
+                        "crabbersdelight:bisque", "crabbersdelight:seafood_gumbo",
+                        "crabbersdelight:surf_and_turf", "crabbersdelight:shrimp_fried_rice",
+                        "crabbersdelight:stuffed_nautilus_shell",
+                        "farmersdelight:fish_stew", "farmersdelight:baked_cod_stew",
+                        "farmersdelight:grilled_salmon", "farmersdelight:squid_ink_pasta",
+                        "farmersdelight:salmon_roll", "farmersdelight:cod_roll",
+                        "youkaisfeasts:raw_lamprey", "youkaisfeasts:raw_lamprey_fillet",
+                        "youkaisfeasts:roasted_lamprey", "youkaisfeasts:roasted_lamprey_fillet",
+                        "youkaisfeasts:raw_tuna", "youkaisfeasts:raw_tuna_slice",
+                        "youkaisfeasts:seared_tuna", "youkaisfeasts:seared_tuna_slice",
+                        "youkaisfeasts:otoro", "youkaisfeasts:roe",
+                        "youkaisfeasts:lamprey_skewer", "youkaisfeasts:kabayaki",
+                        "youkaisfeasts:grilled_eel_over_rice", "youkaisfeasts:tuna_nigiri",
+                        "youkaisfeasts:otoro_nigiri", "youkaisfeasts:tobiko_gunkan",
+                        "youkaisfeasts:tuscan_salmon", "youkaisfeasts:salmon_futomaki",
+                        "youkaisfeasts:salmon_futomaki_slice", "youkaisfeasts:salmon_lover_roll",
+                        "youkaisfeasts:salmon_lover_roll_slice", "youkaisfeasts:tekka_maki",
+                        "youkaisfeasts:tekka_maki_slice", "youkaisfeasts:california_roll",
+                        "youkaisfeasts:california_roll_slice", "youkaisfeasts:rainbow_roll",
+                        "youkaisfeasts:rainbow_roll_slice", "youkaisfeasts:rainbow_futomaki",
+                        "youkaisfeasts:rainbow_futomaki_slice", "youkaisfeasts:volcano_roll",
+                        "youkaisfeasts:volcano_roll_slice", "youkaisfeasts:roe_california_roll",
+                        "youkaisfeasts:roe_california_roll_slice"
+                ), o -> o instanceof String);
+        builder.pop();
+
         SPEC = builder.build();
     }
 
@@ -1718,5 +1783,34 @@ public final class XlvbConfig {
      */
     public static void register(ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, SPEC);
+    }
+
+    /**
+     * 配置键 {@code fish_food_tags.tags} 的当前值：判定为「鱼类」的物品标签。
+     *
+     * <p>消费方 {@code util/XlvbFishFood} 用 {@code ItemStack#is(TagKey)} 逐个判断，标签解析为空集时
+     * 该条目自然不命中（未装对应模组不报错）。配置在 mod 构造期登记、进世界前必定已载入，
+     * 未载入分支只是防御性兜底。</p>
+     */
+    public static List<String> fishFoodTagIds() {
+        if (!SPEC.isLoaded()) {
+            return List.of();
+        }
+        List<? extends String> raw = FISH_FOOD_TAGS.get();
+        return raw == null ? List.of() : List.copyOf(raw);
+    }
+
+    /**
+     * 配置键 {@code fish_food_items.items} 的当前值：补充的「鱼类」物品注册名。
+     *
+     * <p>只补标签覆盖不到的物品（各类鱼料理、贝类与头足类食材），与 {@link #fishFoodTagIds()}
+     * 是「或」的关系。条目写物品注册名，解析失败的条目被跳过。</p>
+     */
+    public static List<String> fishFoodItemIds() {
+        if (!SPEC.isLoaded()) {
+            return List.of();
+        }
+        List<? extends String> raw = FISH_FOOD_ITEMS.get();
+        return raw == null ? List.of() : List.copyOf(raw);
     }
 }

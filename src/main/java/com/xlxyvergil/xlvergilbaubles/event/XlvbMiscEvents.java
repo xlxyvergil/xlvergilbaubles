@@ -23,10 +23,10 @@ import com.xlxyvergil.xlvergilbaubles.items.Mebius;
 import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
 import com.xlxyvergil.xlvergilbaubles.items.Xiora;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFishFood;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -265,14 +265,14 @@ public final class XlvbMiscEvents {
         }
     }
 
-    /** 吃鱼：{@code fish_food_eaten} 计数（只认鱼类，不认其它食物）。 */
+    /** 吃鱼：{@code fish_food_eaten} 计数（只认鱼类，判定见 {@link XlvbFishFood}）。 */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onItemUseFinish(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
         ItemStack stack = event.getItem();
-        if (stack.isEmpty() || !stack.is(ItemTags.FISHES)) {
+        if (!XlvbFishFood.isFishFood(stack)) {
             return;
         }
         XlAchievementHandler.onFishEaten(player);
