@@ -10,6 +10,26 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v0.1.1-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 修复
+
+- 适配 tcclib 0.1.2：变体定义改由服务端权威下发，多人服与客户端资源重载后变体不再丢失。
+- 依赖升级到 tcclib 0.1.2；Curios / TACZ / TAA 依赖不变。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+#### Fixed
+
+- Updated for tcclib 0.1.2: variant definitions are now pushed by the server, so variants survive multiplayer sessions and client resource reloads.
+- Dependency bumped to tcclib 0.1.2; Curios / TACZ / TAA requirements are unchanged.
+
 ## v0.1.0-1.20.1
 
 ### 中文
