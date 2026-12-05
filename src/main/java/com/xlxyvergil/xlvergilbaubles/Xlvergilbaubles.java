@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles;
 
-import com.xlxyvergil.tcclib.net.VariantSync;
 import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
@@ -122,13 +121,7 @@ public class Xlvergilbaubles {
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogin);
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogout);
 
-        // 变体定义（服务端 → 客户端，按命名空间）：OnDatapackSyncEvent 同时覆盖玩家登录与 /reload，
-        // 客户端拿不到定义时变体物品会渲染成紫黑缺贴图格、tooltip 报「数据缺失」、创造页为空。
-        // 必须用 addListener(Class, Consumer) 的重载 —— 裸 lambda 在泛型擦除下推断不出事件类型。
-        MinecraftForge.EVENT_BUS.addListener((OnDatapackSyncEvent e) ->
-                VariantSync.onDatapackSync(e, "xlvergilbaubles"));
-
-        // 空白之键联动规则同步：同一个 OnDatapackSyncEvent（登录 + /reload 都覆盖）。
+        // 空白之键联动规则同步：OnDatapackSyncEvent（登录 + /reload 都覆盖）。
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onDatapackSync);
 
         // 成就 / 进化定义的下发：OnDatapackSyncEvent 覆盖登录与 /reload（/reload 时 getPlayer()==null

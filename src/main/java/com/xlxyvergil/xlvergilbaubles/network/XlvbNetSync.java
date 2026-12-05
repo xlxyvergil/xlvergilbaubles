@@ -76,8 +76,7 @@ public final class XlvbNetSync {
     /**
      * 数据包同步（登录补齐 + {@code /reload} 后的全量重发）。
      *
-     * <p>与 {@link com.xlxyvergil.tcclib.net.VariantSync} 同一个入口：重载时
-     * {@code getPlayer()} 为 null，只对全体在线玩家发；登录时只有一个目标。规则表本身在
+     * <p>重载时 {@code getPlayer()} 为 null，只对全体在线玩家发；登录时只有一个目标。规则表本身在
      * {@link CurioLinkRegistry#apply} 里已经落地并刷新过佩戴者，这里只负责让客户端 tooltip
      * 跟上新表。</p>
      */
