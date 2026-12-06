@@ -171,6 +171,11 @@ public class AltarBlock extends BaseEntityBlock {
 
         ItemStack held = player.getItemInHand(hand);
 
+        // 设计图要自己处理右键（标记祭坛位置），不能被当成材料塞进基座检查
+        if (held.getItem() instanceof com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem) {
+            return InteractionResult.PASS;
+        }
+
         // 取出
         if (held.isEmpty() && altar.hasTarget()) {
             ItemStack out = altar.getTarget();

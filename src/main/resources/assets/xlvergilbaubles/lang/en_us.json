@@ -530,5 +530,9 @@
   "tooltip.xlvergilbaubles.event.dimension.pending": "No dimension recorded",
   "tooltip.xlvergilbaubles.dimension.overworld": "Overworld",
   "tooltip.xlvergilbaubles.dimension.the_nether": "Nether",
-  "tooltip.xlvergilbaubles.dimension.the_end": "End"
+  "tooltip.xlvergilbaubles.dimension.the_end": "End",
+  "item.xlvergilbaubles.altar_blueprint": "Altar Blueprint",
+  "tooltip.xlvergilbaubles.blueprint.usage": "§7Right-click an altar to mark its layout, then hold this nearby to see the outline.",
+  "message.xlvergilbaubles.blueprint.marked": "Altar marked. Hold the blueprint nearby to see the outline.",
+  "message.xlvergilbaubles.blueprint.not_altar": "That is not an altar. Use it on the altar or its pedestals."
 }

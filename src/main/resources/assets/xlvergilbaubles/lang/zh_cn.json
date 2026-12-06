@@ -539,5 +539,9 @@
   "tooltip.xlvergilbaubles.event.dimension.pending": "未到访任何维度",
   "tooltip.xlvergilbaubles.dimension.overworld": "主世界",
   "tooltip.xlvergilbaubles.dimension.the_nether": "下界",
-  "tooltip.xlvergilbaubles.dimension.the_end": "末地"
+  "tooltip.xlvergilbaubles.dimension.the_end": "末地",
+  "item.xlvergilbaubles.altar_blueprint": "祭坛设计图",
+  "tooltip.xlvergilbaubles.blueprint.usage": "§7右键祭坛标出摆放结构，之后拿着它靠近即可查看虚影。",
+  "message.xlvergilbaubles.blueprint.marked": "已记录这座祭坛，拿着设计图靠近可查看虚影。",
+  "message.xlvergilbaubles.blueprint.not_altar": "这不是祭坛。请对着祭坛或它的基座使用。"
 }

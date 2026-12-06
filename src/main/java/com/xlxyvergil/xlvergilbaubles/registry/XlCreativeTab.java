@@ -130,6 +130,9 @@ public final class XlCreativeTab {
         // 泰辛工作台：方块类物品，同样给干净栈（放在基座之后）。
         VariantTabExpander.registerStacks(key(),
                 () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
+        // 祭坛设计图：工具类物品，排在所有方块之后。
+        VariantTabExpander.registerStacks(key(),
+                () -> List.of(new ItemStack(XlItems.ALTAR_BLUEPRINT.get())));
     }
 
     /**

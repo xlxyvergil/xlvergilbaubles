@@ -1,6 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
 import com.xlxyvergil.xlvergilbaubles.items.CollapseCrystal;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
@@ -172,6 +173,22 @@ public final class XlItems {
      */
     public static final RegistryObject<Item> KONGBAI_ZHIJIAN =
             ITEMS.register("kongbai_zhijian", () -> new KongbaiZhijian(new Item.Properties().stacksTo(1)));
+
+    // ---------------------------------------------------------------- 工具类（非饰品）
+
+    /**
+     * 祭坛设计图：右键祭坛把整套摆放结构画成线框虚影。
+     *
+     * <p>祭坛要求「信标 4 层金字塔 + 12 个基座严格卡在固定格点」，一格之差基座就搜不到。
+     * 光靠文档玩家很难一次摆对，所以做成一次性工具：右键祭坛记住位置，
+     * 之后拿着它靠近就会看到虚影。不消耗、可堆叠 1 张。</p>
+     *
+     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主，混进去会让变体工具链
+     * 去查不存在的 {@code curio_variants} 定义。</p>
+     */
+    public static final RegistryObject<Item> ALTAR_BLUEPRINT =
+            ITEMS.register("altar_blueprint",
+                    () -> new AltarBlueprintItem(new Item.Properties().stacksTo(1)));
 
     private XlItems() {
     }

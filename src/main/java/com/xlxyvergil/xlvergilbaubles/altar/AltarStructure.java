@@ -1,5 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.altar;
 
+import com.xlxyvergil.xlvergilbaubles.mixin.BeaconBlockEntityPrimaryPowerAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -85,31 +86,19 @@ public final class AltarStructure {
      *
      * <p>1.20.1 的 {@code BeaconBlockEntity} 没有公开读取效果等级的入口，{@code getBeamSections()}
      * 是给渲染器用的光柱分段、服务端侧为空，拿它判断会让仪式在专用服务器上永远起不来。
-     * 唯一可靠来源是私有的 {@code primaryPower} 字段，这里反射读一次并缓存句柄。</p>
+     * 唯一可靠来源是 {@code primaryPower} 字段，经 Mixin {@code @Accessor} 读取。</p>
+     *
+     * <p><b>不要退回字符串反射</b>：字段在正式环境叫 SRG 名 {@code f_58670_}，
+     * {@code getDeclaredField("primaryPower")} 会静默失败并把句柄置 null，
+     * 随后 {@code Field#get} 抛 NPE（1.20.1 整合包服务器实测）。</p>
      */
     public static boolean isBeaconActive(Level level, BlockPos altarPos) {
         BeaconBlockEntity beacon = beaconUnder(level, altarPos);
         if (beacon == null) {
             return false;
         }
-        try {
-            // 字段类型是 MobEffect：非空即表示玩家选过效果
-            return PRIMARY_POWER.get(beacon) != null;
-        } catch (IllegalAccessException e) {
-            return false;
-        }
-    }
-
-    private static final java.lang.reflect.Field PRIMARY_POWER = findPrimaryPower();
-
-    private static java.lang.reflect.Field findPrimaryPower() {
-        try {
-            var f = BeaconBlockEntity.class.getDeclaredField("primaryPower");
-            f.setAccessible(true);
-            return f;
-        } catch (NoSuchFieldException e) {
-            return null;
-        }
+        // 字段类型是 MobEffect：非空即表示玩家选过效果
+        return ((BeaconBlockEntityPrimaryPowerAccessor) beacon).xlvb$getPrimaryPower() != null;
     }
 
     /**
