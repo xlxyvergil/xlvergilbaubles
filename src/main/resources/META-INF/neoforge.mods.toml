@@ -30,3 +30,47 @@ type="required"
 versionRange="[0.1.0,1.0.0)"
 ordering="AFTER"
 side="BOTH"
+
+# Curios：饰品槽位载体，硬依赖——本模组所有饰品都实现 ICurioItem。
+[[dependencies.${mod_id}]]
+modId="curios"
+type="required"
+versionRange="[9.0,)"
+ordering="AFTER"
+side="BOTH"
+
+# TACZ（modId 仍是 tacz）：枪械伤害事件与子弹实体，硬依赖。
+[[dependencies.${mod_id}]]
+modId="tacz"
+type="required"
+versionRange="[1.2.0,)"
+ordering="AFTER"
+side="BOTH"
+
+# TAA（TaczAttributeAdd）：1.21.1 线已不调用它的 AttributesLibCompat#create
+# （taa 的 1.21.1 产物里没有这个类），源码只在注释里提到它，因此降为可选：
+# 装了照旧，不装也不会 NoClassDefFoundError。
+[[dependencies.${mod_id}]]
+modId="taa"
+type="optional"
+versionRange="[1.4.2,)"
+ordering="NONE"
+side="BOTH"
+
+# JEI：仅客户端可选（配方查看）。
+[[dependencies.${mod_id}]]
+modId="jei"
+type="optional"
+versionRange="*"
+ordering="AFTER"
+side="CLIENT"
+
+# Lootr：软依赖。只有「高亮尚未开启的战利品箱 / 矿车」用得到它；
+# 未安装时 LootrCompat.isLoaded() 短路，noobanidus.mods.lootr.* 的引用不会触发类链接
+# （所有接触点封在包私有的 LootrCompatInternal 里）。
+[[dependencies.${mod_id}]]
+modId="lootr"
+type="optional"
+versionRange="[1.11.0,)"
+ordering="AFTER"
+side="BOTH"
