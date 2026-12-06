@@ -89,10 +89,6 @@ public final class XlvbMiscEvents {
             return;
         }
         Mebius.recordKill(killer, killed);
-        // S3：事件饰品 kill / kill_undead / kill_arthropod / kill_illager —— 由本方法（全工程唯一的
-        // LivingDeathEvent 监听器）转调 XlvbEventCurioEvents，绝不在那边再挂一个同名 handler，
-        // 否则同一次死亡会被计两遍。
-        XlvbEventCurioEvents.onLivingDeath(event);
 
         // survival_time 是「连续存活」，玩家本人死亡就清零重来。
         // 放在这里而不是 XlvbEventCurioEvents 单独挂监听器：全工程只能有一个 LivingDeathEvent 入口。

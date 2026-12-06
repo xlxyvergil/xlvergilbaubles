@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:summer_beach",
+    "nbt": "{tcc_variant:\"summer_beach\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:ender_dragon\",gunTypes:[\"pistol\"]}}",
+      "nbt_min": {
+        "event_count": 1
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:summer_beach",
+    "count": 1,
+    "nbt": "{tcc_variant:\"brahma_beasts\",tcc_series:\"heaven_fire_3rd\"}"
+  }
+}

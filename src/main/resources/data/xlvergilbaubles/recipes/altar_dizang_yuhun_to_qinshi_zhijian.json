@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:dizang_yuhun",
+    "nbt": "{tcc_variant:\"dizang_yuhun\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:the_nether\"}}",
+      "nbt_min": {
+        "event_count": 500
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:dizang_yuhun",
+    "count": 1,
+    "nbt": "{tcc_variant:\"qinshi_zhijian\",tcc_series:\"dizang_tdk\"}"
+  }
+}

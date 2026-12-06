@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:wanwu_xiumian",
+    "nbt": "{tcc_variant:\"tingzhi_zhijian\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_ender_dragon\",eventCond:{victim:{healthMax:8.0}}}",
+      "nbt_min": {
+        "event_count": 1
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:wanwu_xiumian",
+    "count": 1,
+    "nbt": "{tcc_variant:\"yinguo_zhuanlun\",tcc_series:\"wanwu_tdk\"}"
+  }
+}

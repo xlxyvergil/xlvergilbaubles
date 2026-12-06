@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:pado_philipis",
+    "nbt": "{tcc_variant:\"lueji_zhi_shou\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_ender_dragon\"}",
+      "nbt_min": {
+        "event_count": 1
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:pado_philipis",
+    "count": 1,
+    "nbt": "{tcc_variant:\"kongmeng\",tcc_series:\"pado_3rd\"}"
+  }
+}

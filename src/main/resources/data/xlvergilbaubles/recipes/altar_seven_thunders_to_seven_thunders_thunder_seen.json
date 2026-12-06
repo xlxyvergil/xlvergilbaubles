@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:seven_thunders",
+    "nbt": "{tcc_variant:\"seven_thunders\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_headshot\",eventCond:{gunTypes:[\"sniper\"]}}",
+      "nbt_min": {
+        "event_count": 10
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:seven_thunders",
+    "count": 1,
+    "nbt": "{tcc_variant:\"seven_thunders_thunder_seen\",tcc_series:\"seven_thunders_tdk\"}"
+  }
+}

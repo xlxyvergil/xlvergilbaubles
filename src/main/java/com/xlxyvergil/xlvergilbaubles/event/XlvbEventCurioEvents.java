@@ -8,9 +8,16 @@ import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
+import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.entity.EntityKineticBullet;
+import com.tacz.guns.resource.index.CommonGunIndex;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.raid.Raider;
@@ -26,26 +33,33 @@ import top.theillusivec4.curios.api.event.CurioChangeEvent;
 /**
  * 事件饰品的「事件源」接线（S3）。
  *
- * <p>本类只做两件事：把游戏事件翻译成 {@code eventType} + 目标玩家，转交
- * {@link XlvbEventCounter} 累加；以及维护 {@code survival_time} 的佩戴时间戳。</p>
+ * <p>本类只做三件事：把游戏事件翻译成 {@code eventType} + 目标玩家，转交
+ * {@link XlvbEventCounter} 累加；维护 {@code survival_time} 的佩戴时间戳；
+ * 对外提供 {@link #matchesTarget} 等共用判定。</p>
  *
  * <h2>去重铁律：一个 eventType 只由一个事件源写</h2>
  * <table>
- *   <tr><td>{@code gunkill} / {@code headshot}</td><td>只由 TACZ 的 {@code EntityKillByGunEvent}
- *       写（经 {@code XlvbGunEvents} 转调 {@link #onGunKill}）</td></tr>
- *   <tr><td>{@code kill} / {@code kill_undead} / {@code kill_arthropod} / {@code kill_illager}</td>
- *       <td>只由 {@link LivingDeathEvent} 写（经 {@code XlvbMiscEvents#onLivingDeath} 转调
- *       {@link #onLivingDeath}）</td></tr>
+ *   <tr><td>{@code kill} / {@code kill_undead} / {@code kill_arthropod} / {@code kill_illager}
+ *       / {@code kill_taller} / {@code kill_shorter}</td>
+ *       <td>只由 {@code XlvbLivingDeathHandler} 写（{@link LivingDeathEvent}）</td></tr>
+ *   <tr><td>{@code gunkill}</td><td>只由 {@code XlvbGunKillHandler} 写（{@link LivingDeathEvent}
+ *       + {@code source.getDirectEntity() instanceof EntityKineticBullet}）</td></tr>
+ *   <tr><td>{@code headshot}</td><td>只由 {@code XlvbGunEvents#onGunKill} 写
+ *       （{@code EntityKillByGunEvent}，唯一带 {@code isHeadShot()} 的地方）</td></tr>
  *   <tr><td>{@code raid}</td><td>只由 {@code RaidMixin} 写（{@link #onRaidVictory}）</td></tr>
  *   <tr><td>{@code fishing}</td><td>只由 {@code ItemFishedEvent} 写（{@link #onItemFished}）</td></tr>
+ *   <tr><td>{@code mine} / {@code craft} / {@code trade} / {@code breed} / {@code fisheaten}</td>
+ *       <td>各自单一入口（{@code BreakEvent} / {@code ItemCraftedEvent} / {@code MerchantResultSlotMixin}
+ *       / {@code BabyEntitySpawnEvent} / {@code LivingEntityUseItemEvent.Finish}）</td></tr>
  *   <tr><td>{@code survival_time}</td><td>不用事件，走佩戴/取下时间戳结算</td></tr>
+ *   <tr><td>{@code dimension_visit}</td><td>佩戴瞬间记录（{@link #recordDimension}）</td></tr>
  * </table>
  *
- * <p><b>本类刻意不监听 {@code LivingDeathEvent}</b>：{@code XlvbMiscEvents} 已经挂了一个
- * {@code LivingDeathEvent} 监听器，再挂一个会让同一次死亡被处理两遍（NeoForge 的注释也一样要求
- * 复用现有分派点）。同理，一次枪杀会同时触发 {@code LivingDeathEvent} 与
- * {@code EntityKillByGunEvent}：前者加 {@code kill}、后者加 {@code gunkill}，这是两条独立记录，
- * 各加一次是正确的 —— 但同一条事件被二次投递时必须挡掉，{@link #isDuplicateDeath} 负责这一点。</p>
+ * <p><b>为什么不把击杀类全塞进一个监听器</b>：{@code gunkill} 要判定「致死源是不是子弹」，
+ * 而末影龙飞行阶段被打到 0 血时 {@code EnderDragon#hurt(DragonPart, …)} 会 {@code setHealth(1.0F)}
+ * 并切到 DYING，TACZ 结算完 {@code isDeadOrDying()} 得到 false、不会发 {@code EntityKillByGunEvent} ——
+ * 所以枪杀类必须回到 {@link LivingDeathEvent} 用子弹实体反查。它和通用击杀是两个独立入口，
+ * 各自持一张去重表：一次枪杀在两边各计一次是正确的（{@code kill} 与 {@code gunkill} 是两条记录）。</p>
  */
 public final class XlvbEventCurioEvents {
 
@@ -74,10 +88,15 @@ public final class XlvbEventCurioEvents {
     public static final String EVENT_BREED = "breed";
     /** 高度比较容差：浮点尺寸差 1e-3 以内算同高，避免 1.8 vs 1.8 被判成「更高」。 */
     private static final double HEIGHT_EPSILON = 1.0E-3;
+
+    /** TACZ 的枪械原始类型 → 本模组统一类型；与 tcclib 的 {@code GunTypeChecker} 保持一致。 */
+    static final Map<String, String> GUN_TYPE_ALIASES = Map.of("dmr", "rifle");
     public static final String EVENT_KILL_TALLER = "kill_taller";
     public static final String EVENT_KILL_SHORTER = "kill_shorter";
     /** 佩戴时长（1 秒 = 1 点）。 */
     public static final String EVENT_SURVIVAL_TIME = "survival_time";
+    /** 在指定维度里戴上饰品（条件走 {@code eventCond.dimension}）。 */
+    public static final String EVENT_DIMENSION_VISIT = "dimension_visit";
 
     /** 佩戴起始时刻（毫秒时间戳）；取下时删除。 */
     public static final String TAG_EQUIP_AT = "equip_at";
@@ -88,6 +107,9 @@ public final class XlvbEventCurioEvents {
     private static final long OFFLINE_GRACE_MS = 5L * 60L * 1000L;
 
     /** eventTarget 前缀：按原版 MobType 分类。 */
+    /** eventTarget 的通用标签前缀：写成 {@code #minecraft:undead} 即按原版 tag 判定。 */
+    private static final String TAG_PREFIX = "#";
+
     private static final String MOB_TYPE_PREFIX = "mob_type:";
     /** eventTarget 前缀：按精确实体类型。 */
     private static final String ENTITY_PREFIX = "entity:";
@@ -115,70 +137,15 @@ public final class XlvbEventCurioEvents {
     /** survival_time 折算比例：1000 ms = 1 点（1 秒 = 1 点，与 JSON 的 eventGoal 无关）。 */
     private static final long MS_PER_POINT = 1000L;
 
-    /** 同一死亡事件的幂等窗口（tick）。 */
-    private static final long DEATH_DEDUP_WINDOW_TICKS = 40L;
-    /** 每处理多少次死亡清理一次幂等表。 */
-    private static final int DEATH_DEDUP_SWEEP_EVERY = 256;
-
     /** 玩家下线时刻，用于登录时扣除离线时长。服务器重启后为空，靠 {@link #OFFLINE_GRACE_MS} 兜底。 */
     private static final Map<UUID, Long> LAST_LOGOUT = new ConcurrentHashMap<>();
-    /** victim UUID → 首次处理该死亡时的 gameTime。 */
-    private static final Map<UUID, Long> RECENT_DEATHS = new ConcurrentHashMap<>();
-
-    private static int deathSweepCounter;
 
     private XlvbEventCurioEvents() {
     }
 
     // ------------------------------------------------------------------
-    // 击杀类：LivingDeathEvent（由 XlvbMiscEvents 转调，本类不注册该事件）
+    // 击杀类：拆到 XlvbLivingDeathHandler（通用）/ XlvbGunKillHandler（枪械）
     // ------------------------------------------------------------------
-
-    /**
-     * 处理一次死亡：给击杀者身上匹配的事件饰品加 {@code kill*} 计数。
-     *
-     * <p>只由 {@code XlvbMiscEvents#onLivingDeath} 在 LOWEST 阶段转调，不再单独注册监听器。</p>
-     */
-    public static void onLivingDeath(LivingDeathEvent event) {
-        LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide) {
-            return;
-        }
-        if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) {
-            return;
-        }
-        if (killer == victim) {
-            return;
-        }
-        if (isDuplicateDeath(victim)) {
-            return;
-        }
-        // 通用击杀：由每个变体自己的 eventTarget 决定收不收这一记。
-        // eventTarget 为空的变体（"任意击杀"）在这里恒为 true。
-        XlvbEventCounter.addFiltered(killer, EVENT_KILL, 1, target -> matchesTarget(target, victim));
-
-        // 旧类型保留为兼容别名：这些变体的 eventType 本身就带着筛选语义，不再看 eventTarget。
-        MobType mobType = victim.getMobType();
-        if (mobType == MobType.UNDEAD) {
-            XlvbEventCounter.add(killer, EVENT_KILL_UNDEAD, 1);
-        }
-        if (mobType == MobType.ARTHROPOD) {
-            XlvbEventCounter.add(killer, EVENT_KILL_ARTHROPOD, 1);
-        }
-        // 1.20.1 的 MobType 没有 ILLAGER 常量，用 Raider 基类判定（掠夺者/卫道士/唤魔者/幻术师/劫掠兽）。
-        if (victim instanceof Raider) {
-            XlvbEventCounter.add(killer, EVENT_KILL_ILLAGER, 1);
-        }
-
-        // 体型差：拿碰撞箱高度比。玩家的 1.8 格是所有生物尺寸表里的基准线，
-        // 用 getBbHeight() 而不是模型 JSON，才能把蜘蛛（0.9）、末影人（2.9）这类
-        // 碰撞箱与外观一致的实体和坐着/游泳等姿态变化一起算对。
-        if (victim.getBbHeight() > killer.getBbHeight() + HEIGHT_EPSILON) {
-            XlvbEventCounter.add(killer, EVENT_KILL_TALLER, 1);
-        } else if (victim.getBbHeight() < killer.getBbHeight() - HEIGHT_EPSILON) {
-            XlvbEventCounter.add(killer, EVENT_KILL_SHORTER, 1);
-        }
-    }
 
     /**
      * 判断一只被击杀的生物是否命中变体的 {@code eventTarget}。
@@ -191,9 +158,12 @@ public final class XlvbEventCurioEvents {
      *   <li>{@code entity:<命名空间:id>} —— 精确 {@code EntityType}，僵尸村民不算僵尸。</li>
      * </ul>
      */
-    private static boolean matchesTarget(@Nullable String target, LivingEntity victim) {
+    static boolean matchesTarget(@Nullable String target, LivingEntity victim) {
         if (target == null || target.isEmpty()) {
             return true;
+        }
+        if (target.startsWith(TAG_PREFIX)) {
+            return victim.getType().is(entityTag(target));
         }
         if (target.startsWith(MOB_TYPE_PREFIX)) {
             Predicate<LivingEntity> test = MOB_TYPES.get(target.substring(MOB_TYPE_PREFIX.length()));
@@ -204,6 +174,18 @@ public final class XlvbEventCurioEvents {
             return id != null && id.equals(ForgeRegistries.ENTITY_TYPES.getKey(victim.getType()));
         }
         return false;
+    }
+
+    /**
+     * 把 {@code "#minecraft:undead"} 解析成实体标签。
+     *
+     * <p>裸路径（{@code "#undead"}）由 {@link ResourceLocation#tryParse} 补上 {@code minecraft:}，
+     * 与数据包里其它 id 的写法一致。</p>
+     */
+    private static TagKey<EntityType<?>> entityTag(String target) {
+        ResourceLocation id = ResourceLocation.tryParse(target.substring(TAG_PREFIX.length()));
+        return TagKey.create(Registries.ENTITY_TYPE,
+                id == null ? new ResourceLocation("minecraft", "empty") : id);
     }
 
     /**
@@ -238,42 +220,29 @@ public final class XlvbEventCurioEvents {
         }
     }
 
-    /**
-     * 同一条 {@code LivingDeathEvent} 被二次投递时的幂等判断。
-     *
-     * <p>正常情况 {@code LivingDeathEvent} 只投递一次；但 TACZ / 第三方模组可能重复触发，
-     * 而「同一 victim 在同一个 gameTime 内再次死亡」物理上不可能，故以 (uuid, gameTime) 去重。
-     * 记录会按窗口懒惰清理，不会无限增长。</p>
-     */
-    private static boolean isDuplicateDeath(LivingEntity victim) {
-        long gameTime = victim.level().getGameTime();
-        UUID id = victim.getUUID();
-        Long previous = RECENT_DEATHS.put(id, gameTime);
-        if (previous != null && gameTime - previous <= DEATH_DEDUP_WINDOW_TICKS) {
-            return true;
-        }
-        if (++deathSweepCounter % DEATH_DEDUP_SWEEP_EVERY == 0) {
-            RECENT_DEATHS.entrySet().removeIf(entry -> gameTime - entry.getValue() > DEATH_DEDUP_WINDOW_TICKS);
-        }
-        return false;
-    }
-
     // ------------------------------------------------------------------
-    // 枪杀类：TACZ EntityKillByGunEvent（由 XlvbGunEvents 转调）
+    // 枪杀类：gunkill 走 XlvbGunKillHandler，headshot 走 TACZ EntityKillByGunEvent
     // ------------------------------------------------------------------
 
     /**
-     * TACZ 枪杀结算。调用点是 {@code XlvbGunEvents} 已有的「同一 killed + 同一 gameTime 只处理一次」
-     * 守卫之后，所以这里只认结果、不重复判重。
+     * 枪械爆头击杀计数，由 {@code XlvbGunEvents} 的 {@code EntityKillByGunEvent} 转调。
      *
-     * @param attacker 开枪者（已由调用方确认非 null 且为服务端玩家）
-     * @param headshot 是否爆头
+     * <p>TACZ 只在致死时带上爆头标记，所以 {@code event_headshot} 只能挂那条事件；
+     * 它能覆盖的生物（普通怪、玩家）都不会踩到末影龙那个坑。
+     * 普通枪杀由 {@link XlvbGunKillHandler} 走死亡事件处理，两者分工不重叠。</p>
+     *
+     * <p>调用点已做过「同一 killed + 同一 gameTime」去重，这里不再判重。</p>
+     *
+     * @param attacker 开枪者（已由调用方确认是服务端玩家）
+     * @param victim   被击杀者
+     * @param gunId    本次击杀所用枪械的注册 id，可为 {@code null}
      */
-    public static void onGunKill(ServerPlayer attacker, boolean headshot) {
-        XlvbEventCounter.add(attacker, EVENT_GUNKILL, 1);
-        if (headshot) {
-            XlvbEventCounter.add(attacker, EVENT_HEADSHOT, 1);
-        }
+    public static void onGunHeadshot(ServerPlayer attacker, LivingEntity victim,
+                                     @Nullable ResourceLocation gunId) {
+        String gunType = XlvbGunKillHandler.gunTypeOf(gunId);
+        XlvbEventCounter.addFiltered(attacker, EVENT_HEADSHOT, 1,
+                (def, tag) -> matchesTarget(def.effectiveTarget(tag), victim)
+                        && def.effectiveCondition(tag).matches(attacker, victim, gunType));
     }
 
     // ------------------------------------------------------------------
@@ -373,6 +342,10 @@ public final class XlvbEventCurioEvents {
         if (isSurvivalCharm(to)) {
             startSurvival(to);
         }
+        if (!to.isEmpty()) {
+            // 维度到访不计数：把当前维度 id 作为键写进饰品的 NBT，配方用 nbt 子集匹配指定维度。
+            XlvbEventCounter.recordDimension((ServerPlayer) event.getEntity());
+        }
     }
 
     /**
@@ -432,7 +405,8 @@ public final class XlvbEventCurioEvents {
             return;
         }
         net.minecraft.world.level.block.state.BlockState state = event.getState();
-        XlvbEventCounter.addFiltered(player, EVENT_MINE, 1, target -> matchesBlockTarget(target, state));
+        XlvbEventCounter.addFiltered(player, EVENT_MINE, 1,
+                (def, tag) -> matchesBlockTarget(def.effectiveTarget(tag), state));
     }
 
     /** 合成产物。{@code eventTarget} 支持 {@code item:} 与 {@code item_tag:}。 */
@@ -442,7 +416,8 @@ public final class XlvbEventCurioEvents {
             return;
         }
         ItemStack crafted = event.getCrafting();
-        XlvbEventCounter.addFiltered(player, EVENT_CRAFT, 1, target -> matchesItemTarget(target, crafted));
+        XlvbEventCounter.addFiltered(player, EVENT_CRAFT, 1,
+                (def, tag) -> matchesItemTarget(def.effectiveTarget(tag), crafted));
     }
 
     /**
@@ -472,6 +447,11 @@ public final class XlvbEventCurioEvents {
         if (target.startsWith(BLOCK_PREFIX)) {
             return id != null && target.substring(BLOCK_PREFIX.length()).equals(id.toString());
         }
+        if (target.startsWith(TAG_PREFIX)) {
+            var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+                    new ResourceLocation(target.substring(TAG_PREFIX.length())));
+            return state.is(tag);
+        }
         if (target.startsWith(BLOCK_TAG_PREFIX)) {
             var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
                     new ResourceLocation(target.substring(BLOCK_TAG_PREFIX.length())));
@@ -491,6 +471,11 @@ public final class XlvbEventCurioEvents {
         if (target.startsWith(ITEM_PREFIX)) {
             ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
             return id != null && target.substring(ITEM_PREFIX.length()).equals(id.toString());
+        }
+        if (target.startsWith(TAG_PREFIX)) {
+            var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                    new ResourceLocation(target.substring(TAG_PREFIX.length())));
+            return stack.is(tag);
         }
         if (target.startsWith(ITEM_TAG_PREFIX)) {
             var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,

@@ -1,6 +1,5 @@
 {
   "series": "event",
-  "tier": 1,
   "slot": "tcc_event",
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 15,
@@ -8,5 +7,6 @@
   "eventType": "trade",
   "shopPrice": 5,
   "flavor": "tooltip.xlvergilbaubles.flavor.event_trade",
-  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_trade"
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_trade",
+  "rarity": "minecraft:rare"
 }

@@ -56,11 +56,14 @@ public final class XlvbEventCounter {
     /**
      * 给玩家身上所有匹配 {@code eventType} <b>且目标符合</b>的事件饰品加计数。
      *
-     * @param targetAcceptor 变体的 {@code eventTarget} 判定；{@code null} 表示不筛目标
-     *                       （用于 {@code gunkill} / {@code raid} / {@code fishing} 这类没有目标的类型）
+     * @param acceptor 变体侧判定，入参是「变体定义」与「这件物品自己的 NBT」；
+     *                 {@code null} 表示不筛（用于 {@code raid} / {@code fishing}
+     *                 这类没有击杀对象的类型）。物品 NBT 传进来是为了让配方写在材料上的
+     *                 {@code eventCond} 能覆盖变体默认条件。
      */
     public static void addFiltered(@Nullable ServerPlayer player, @Nullable String eventType,
-                                   int delta, @Nullable java.util.function.Predicate<String> targetAcceptor) {
+                                   int delta,
+                                   @Nullable java.util.function.BiPredicate<com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition, net.minecraft.nbt.CompoundTag> acceptor) {
         if (player == null || eventType == null || eventType.isEmpty() || delta <= 0) {
             return;
         }
@@ -80,10 +83,9 @@ public final class XlvbEventCounter {
             if (!eventType.equals(XlEventVariantDefinition.eventTypeOf(variantId))) {
                 continue;
             }
-            // eventTarget 为 null 的变体（"任意击杀"）由 targetAcceptor 自行决定放不放行；
-            // 传 null 的实现直接放行，保持 add() 原有语义。
-            if (targetAcceptor != null
-                    && !targetAcceptor.test(XlEventVariantDefinition.eventTargetOf(variantId))) {
+            // eventTarget / eventCond 全部由 acceptor 自己判；传 null 的实现直接放行，保持 add() 原有语义。
+            if (acceptor != null
+                    && !acceptor.test(XlEventVariantDefinition.of(variantId), stack.getTag())) {
                 continue;
             }
             if (addToStack(stack, delta)) {
@@ -120,6 +122,41 @@ public final class XlvbEventCounter {
         }
         ItemNbtHelper.updateTag(stack, mutable -> mutable.putInt(TAG_EVENT_COUNT, next));
         return true;
+    }
+
+    /**
+     * 把玩家当前所在维度写进所有 {@code dimension_visit} 饰品的 NBT。
+     *
+     * <p>存在 {@code dimension} 这一个键上，值是完整维度 id（例如 {@code minecraft:the_end}），
+     * 每次佩戴直接覆盖 —— 语义就是「最后戴着它的那个维度」。配方用 {@code nbt} 子集匹配即可指定维度。</p>
+     */
+    public static void recordDimension(@Nullable ServerPlayer player) {
+        if (player == null || player.level().isClientSide) {
+            return;
+        }
+        String dimension = player.level().dimension().location().toString();
+        boolean changed = false;
+        for (ItemStack stack : CurioSearchHelper.equippedStacks(player)) {
+            if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof EventCharm)) {
+                continue;
+            }
+            ResourceLocation variantId = variantIdOf(stack);
+            if (variantId == null) {
+                continue;
+            }
+            if (!XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(
+                    XlEventVariantDefinition.eventTypeOf(variantId))) {
+                continue;
+            }
+            if (dimension.equals(ItemNbtHelper.getTag(stack).getString(EventCharm.TAG_DIMENSION))) {
+                continue;
+            }
+            ItemNbtHelper.updateTag(stack, tag -> tag.putString(EventCharm.TAG_DIMENSION, dimension));
+            changed = true;
+        }
+        if (changed) {
+            CurioSearchHelper.invalidate(player);
+        }
     }
 
     /** 读计数；空栈/无 NBT 视为 0。 */

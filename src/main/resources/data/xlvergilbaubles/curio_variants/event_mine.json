@@ -1,6 +1,5 @@
 {
   "series": "event",
-  "tier": 1,
   "slot": "tcc_event",
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 13,
@@ -8,5 +7,6 @@
   "eventType": "mine",
   "shopPrice": 6,
   "flavor": "tooltip.xlvergilbaubles.flavor.event_mine",
-  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_mine"
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_mine",
+  "rarity": "minecraft:rare"
 }

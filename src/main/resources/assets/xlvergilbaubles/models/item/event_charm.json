@@ -111,6 +111,12 @@
         "tcclib:variant": 18
       },
       "model": "xlvergilbaubles:item/event_charm_v18"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 19
+      },
+      "model": "xlvergilbaubles:item/event_charm_v19"
     }
   ]
 }

@@ -1,0 +1,45 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill\",eventCond:{target:\"entity:minecraft:zombie_villager\"}}",
+      "nbt_min": {
+        "event_count": 100
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_shorter\"}",
+      "nbt_min": {
+        "event_count": 10
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:wanwu_xiumian",
+    "count": 1,
+    "nbt": "{tcc_variant:\"wanwu_xiumian\",tcc_series:\"wanwu_tdk\"}"
+  }
+}

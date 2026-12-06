@@ -68,6 +68,8 @@ public final class XlvbEvents {
         // 击杀/枪杀/钓鱼/袭击不在这里监听 —— 分别由 XlvbMiscEvents、XlvbGunEvents、RaidMixin 转调，
         // 避免同一条事件被两个 handler 各记一次。
         gameBus.register(XlvbEventCurioEvents.class);
+        gameBus.register(XlvbLivingDeathHandler.class);
+        gameBus.register(XlvbGunKillHandler.class);
         // 气息遮蔽域：MobEffectEvent.Added（三档渡鸦的脱战）+ LivingHurtEvent（出手即压时长）。
         // 由 mixin 承担「隐身可见度 / 索敌拦截」，事件层只做一次性的范围脱战。
         gameBus.register(QiXiZheBiHandler.class);

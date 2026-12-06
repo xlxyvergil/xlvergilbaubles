@@ -1,0 +1,45 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"mob_type:undead\",gunTypes:[\"rifle\"]}}",
+      "nbt_min": {
+        "event_count": 100
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt_min": {
+        "event_count": 1800
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:su",
+    "count": 1,
+    "nbt": "{tcc_variant:\"su\",tcc_series:\"su_3rd\"}"
+  }
+}

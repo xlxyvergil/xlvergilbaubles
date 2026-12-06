@@ -1,0 +1,45 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_trade\"}",
+      "nbt_min": {
+        "event_count": 200
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_arthropod\"}",
+      "nbt_min": {
+        "event_count": 20
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:xukong_wancang",
+    "count": 1,
+    "nbt": "{tcc_variant:\"xukong_wancang\",tcc_series:\"xukong_tdk\"}"
+  }
+}

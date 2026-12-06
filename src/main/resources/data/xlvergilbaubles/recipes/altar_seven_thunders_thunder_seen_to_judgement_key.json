@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:seven_thunders",
+    "nbt": "{tcc_variant:\"seven_thunders_thunder_seen\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{distance:{min:100.0},target:\"entity:minecraft:ender_dragon\",gunTypes:[\"sniper\"]}}",
+      "nbt_min": {
+        "event_count": 1
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:seven_thunders",
+    "count": 1,
+    "nbt": "{tcc_variant:\"judgement_key\",tcc_series:\"seven_thunders_tdk\"}"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:aponia",
+    "nbt": "{tcc_variant:\"shenzui_zhijian\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:ender_dragon\",gunTypes:[\"shotgun\"]}}",
+      "nbt_min": {
+        "event_count": 1
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:aponia",
+    "count": 1,
+    "nbt": "{tcc_variant:\"jielv\",tcc_series:\"aponia_3rd\"}"
+  }
+}

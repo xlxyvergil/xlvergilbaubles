@@ -1,0 +1,45 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{dimension:\"minecraft:the_nether\",gunTypes:[\"sniper\"]}}",
+      "nbt_min": {
+        "event_count": 25
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_mine\"}",
+      "nbt_min": {
+        "event_count": 100
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:wangshi_de_sheying",
+    "count": 1,
+    "nbt": "{tcc_variant:\"wangshi_de_sheying\",tcc_series:\"sheying_tdk\"}"
+  }
+}

@@ -521,5 +521,13 @@
   "tooltip.xlvergilbaubles.flavor.event_kill_taller": "It stood taller than you. It fell first.",
   "tooltip.xlvergilbaubles.flavor.event_kill_shorter": "It stood smaller than you. It came anyway.",
   "tooltip.xlvergilbaubles.event.desc.event_kill_taller": "Kill something taller than you",
-  "tooltip.xlvergilbaubles.event.desc.event_kill_shorter": "Kill something shorter than you"
+  "tooltip.xlvergilbaubles.event.desc.event_kill_shorter": "Kill something shorter than you",
+  "item.xlvergilbaubles.event_dimension_visit": "Dimension Traveler",
+  "tooltip.xlvergilbaubles.event.desc.event_dimension_visit": "Wear it in a given dimension",
+  "tooltip.xlvergilbaubles.flavor.dimension_visit": "Remember where the door opens.",
+  "tooltip.xlvergilbaubles.event.dimension.recorded": "Visited: %s",
+  "tooltip.xlvergilbaubles.event.dimension.pending": "No dimension recorded",
+  "tooltip.xlvergilbaubles.dimension.overworld": "Overworld",
+  "tooltip.xlvergilbaubles.dimension.the_nether": "Nether",
+  "tooltip.xlvergilbaubles.dimension.the_end": "End"
 }

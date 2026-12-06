@@ -13,6 +13,7 @@ import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -32,6 +33,9 @@ public class EventCharm extends CurioVariantItem {
 
     /** 栈根 tag 上的事件计数键。 */
     public static final String TAG_EVENT_COUNT = "event_count";
+
+    /** 维度到访类变体专用：最后一次佩戴时所在的维度 id。 */
+    public static final String TAG_DIMENSION = "dimension";
 
     public EventCharm(Properties properties) {
         super(properties);
@@ -59,10 +63,22 @@ public class EventCharm extends CurioVariantItem {
 
         // 只显示当前计数。计数无上限、也没有「满了就停」这回事，写 x / goal 会让玩家
         // 以为 goal 是封顶值。goal 只在商店条目里作为解锁价的门槛出现。
-        if (XlvbEventCurioEvents.EVENT_SURVIVAL_TIME.equals(
-                XlEventVariantDefinition.eventTypeOf(definition.id()))) {
+        String eventType = XlEventVariantDefinition.eventTypeOf(definition.id());
+        if (XlvbEventCurioEvents.EVENT_SURVIVAL_TIME.equals(eventType)) {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.survive",
                     formatDuration(count)).withStyle(ChatFormatting.GRAY));
+        } else if (XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(eventType)) {
+            // 维度到访不计数：NBT 的 dimension 键记「最后一次佩戴时所在的维度」，每次佩戴覆盖。
+            String visited = tag == null ? "" : tag.getString(TAG_DIMENSION);
+            if (visited.isEmpty()) {
+                tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.dimension.pending")
+                        .withStyle(ChatFormatting.GRAY));
+            } else {
+                ResourceLocation id = ResourceLocation.tryParse(visited);
+                tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.dimension.recorded",
+                        id == null ? Component.literal(visited) : dimensionName(id))
+                        .withStyle(ChatFormatting.GREEN));
+            }
         } else {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.count",
                     count).withStyle(ChatFormatting.GRAY));
@@ -92,5 +108,17 @@ public class EventCharm extends CurioVariantItem {
         return h > 0
                 ? String.format("%d:%02d:%02d", h, m, s)
                 : String.format("%02d:%02d", m, s);
+    }
+
+    /** 目标维度 → 本地化名。原版三维度走 lang，其余直接显示 id。 */
+    private static Component dimensionName(@Nullable ResourceLocation id) {
+        if (id == null) {
+            return Component.literal("?");
+        }
+        return switch (id.getPath()) {
+            case "overworld", "the_nether", "the_end" ->
+                    Component.translatable("tooltip.xlvergilbaubles.dimension." + id.getPath());
+            default -> Component.literal(id.toString());
+        };
     }
 }

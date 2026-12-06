@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:heaven_fire_judgment",
+    "nbt": "{tcc_variant:\"heaven_fire_judgment\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill\"}",
+      "nbt_min": {
+        "event_count": 100
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:heaven_fire_judgment",
+    "count": 1,
+    "nbt": "{tcc_variant:\"heaven_fire_apocalypse\",tcc_series:\"heaven_fire_tdk\"}"
+  }
+}

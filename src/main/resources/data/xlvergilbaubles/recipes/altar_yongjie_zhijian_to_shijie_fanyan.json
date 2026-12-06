@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:qianjie_yicheng",
+    "nbt": "{tcc_variant:\"yongjie_zhijian\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt_min": {
+        "event_count": 10800
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:qianjie_yicheng",
+    "count": 1,
+    "nbt": "{tcc_variant:\"shijie_fanyan\",tcc_series:\"qianjie_tdk\"}"
+  }
+}

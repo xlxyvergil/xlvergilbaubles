@@ -128,7 +128,7 @@ public final class XlvbGunEvents {
 
     /** 致死命中：与非致死命中走同一套后效（见类注释的理由），并做同一刻去重。 */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onGunKill(EntityKillByGunEvent event) {
+    public static void onGunKillPost(EntityKillByGunEvent event) {
         if (event.getLogicalSide() != LogicalSide.SERVER) {
             return;
         }
@@ -146,10 +146,11 @@ public final class XlvbGunEvents {
         }
         lastKilledEntity = killed;
         lastKillGameTime = gameTime;
-        // S3：事件饰品 gunkill / headshot —— 只在这里写（LivingDeathEvent 侧永远不写这两个类型），
-        // 且位于上面的「同一 killed + 同一 gameTime」守卫之后，一次枪杀最多各加 1。
-        if (attacker instanceof ServerPlayer serverPlayer) {
-            XlvbEventCurioEvents.onGunKill(serverPlayer, event.isHeadShot());
+        // headshot：TACZ 只在致死时带爆头标记，所以这条只能挂击杀事件。
+        // gunkill 不在这里写：末影龙飞行阶段打死不发 EntityKillByGunEvent，
+        // 那一类改由 XlvbGunKillHandler#onLivingDeath 走子弹实体反查。
+        if (attacker instanceof ServerPlayer serverPlayer && event.isHeadShot()) {
+            XlvbEventCurioEvents.onGunHeadshot(serverPlayer, killed, event.getGunId());
         }
         dispatchGunAftermath(attacker, killed, event.isHeadShot(), event.getHeadshotMultiplier());
     }

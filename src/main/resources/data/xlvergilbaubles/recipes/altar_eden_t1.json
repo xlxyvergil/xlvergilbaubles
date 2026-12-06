@@ -1,0 +1,45 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{dimension:\"minecraft:overworld\",gunTypes:[\"pistol\"]}}",
+      "nbt_min": {
+        "event_count": 50
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_taller\"}",
+      "nbt_min": {
+        "event_count": 10
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:eden",
+    "count": 1,
+    "nbt": "{tcc_variant:\"eden\",tcc_series:\"eden_3rd\"}"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_dimension_visit",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 19,
+  "eventType": "dimension_visit",
+  "shopPrice": 4,
+  "flavor": "tooltip.xlvergilbaubles.flavor.dimension_visit",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_dimension_visit"
+}

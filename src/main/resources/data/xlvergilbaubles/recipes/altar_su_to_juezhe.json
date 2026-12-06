@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:su",
+    "nbt": "{tcc_variant:\"su\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_raid\"}",
+      "nbt_min": {
+        "event_count": 10
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:su",
+    "count": 1,
+    "nbt": "{tcc_variant:\"juezhe\",tcc_series:\"su_3rd\"}"
+  }
+}

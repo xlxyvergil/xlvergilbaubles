@@ -481,7 +481,7 @@
   "xlvb.shop.balance": "持有：%1$s %2$s",
   "item.xlvergilbaubles.event_survival_time": "久存之证",
   "tooltip.xlvergilbaubles.event.survive": "连续存活：%s",
-  "item.xlvergilbaubles.event_kill_wither": "凋零讨伐",
+  "item.xlvergilbaubles.event_kill_wither": "凋灵讨伐",
   "item.xlvergilbaubles.event_kill_ender_dragon": "终末之龙",
   "block.xlvergilbaubles.counting_bench": "计数素材台",
   "container.xlvergilbaubles.counting_bench": "计数素材",
@@ -508,7 +508,7 @@
   "tooltip.xlvergilbaubles.event.desc.event_raid": "击退一场袭击",
   "tooltip.xlvergilbaubles.event.desc.event_fishing": "钓上鱼",
   "tooltip.xlvergilbaubles.event.desc.event_survival_time": "连续存活",
-  "tooltip.xlvergilbaubles.event.desc.event_kill_wither": "击杀凋零",
+  "tooltip.xlvergilbaubles.event.desc.event_kill_wither": "击杀凋灵",
   "tooltip.xlvergilbaubles.event.desc.event_kill_ender_dragon": "击杀末影龙",
   "item.xlvergilbaubles.event_fish_eaten": "鱼腹之数",
   "tooltip.xlvergilbaubles.flavor.fish_eaten": "吃进去的，都成了自己。",
@@ -530,5 +530,13 @@
   "tooltip.xlvergilbaubles.flavor.event_kill_taller": "它比你还高，可它先倒了。",
   "tooltip.xlvergilbaubles.flavor.event_kill_shorter": "它比你还矮，可它还是来了。",
   "tooltip.xlvergilbaubles.event.desc.event_kill_taller": "击杀比自己高的生物",
-  "tooltip.xlvergilbaubles.event.desc.event_kill_shorter": "击杀比自己矮的生物"
+  "tooltip.xlvergilbaubles.event.desc.event_kill_shorter": "击杀比自己矮的生物",
+  "item.xlvergilbaubles.event_dimension_visit": "界域行者",
+  "tooltip.xlvergilbaubles.event.desc.event_dimension_visit": "在指定维度佩戴",
+  "tooltip.xlvergilbaubles.flavor.dimension_visit": "门开在哪儿，你就得记住。",
+  "tooltip.xlvergilbaubles.event.dimension.recorded": "已到访：%s",
+  "tooltip.xlvergilbaubles.event.dimension.pending": "未到访任何维度",
+  "tooltip.xlvergilbaubles.dimension.overworld": "主世界",
+  "tooltip.xlvergilbaubles.dimension.the_nether": "下界",
+  "tooltip.xlvergilbaubles.dimension.the_end": "末地"
 }

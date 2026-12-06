@@ -6,6 +6,7 @@ import com.google.gson.JsonPrimitive;
 import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
@@ -48,6 +49,9 @@ public final class XlEventVariantDefinition {
     /** 计数方式说明键（tooltip 里「方式：xxx」那一行）。 */
     public static final String DESC_KEY = "eventDesc";
 
+    /** 击杀类附加条件（距离 / 药水 / 效果数量），可选。 */
+    public static final String EVENT_COND_KEY = "eventCond";
+
     /** 已 warn 过的键（{@code 字段:id}），避免每次 reload / 每次 tick 刷同一条。 */
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
@@ -67,18 +71,78 @@ public final class XlEventVariantDefinition {
     @Nullable
     private final String eventDesc;
 
+    private final XlEventCondition eventCondition;
+
     private XlEventVariantDefinition(JsonObject source, @Nullable String eventType,
                                      int shopPrice, @Nullable String eventTarget,
                                      @Nullable String flavor,
-            @Nullable String eventDesc) {
+            @Nullable String eventDesc, XlEventCondition eventCondition) {
         this.source = source;
         this.eventType = eventType;
         this.shopPrice = shopPrice;
         this.eventTarget = eventTarget;
         this.flavor = flavor;
         this.eventDesc = eventDesc;
+        this.eventCondition = eventCondition;
     }
 
+    /** 事件目标串（{@code mob_type:xxx} / {@code entity:xxx} / {@code block:xxx} …）；未写时为 {@code null}。 */
+    @Nullable
+    public String eventTarget() {
+        return eventTarget;
+    }
+
+    /** 击杀类附加条件；未写 {@code eventCond} 时为 {@link XlEventCondition#EMPTY}。 */
+    public XlEventCondition eventCondition() {
+        return eventCondition;
+    }
+
+    /**
+     * 实际用于匹配的目标串：条件里写了 {@code target} 就用它，否则沿用变体自带的。
+     *
+     * <p>变体的 {@code eventTarget} 是「这个饰品默认数什么」，条件的 {@code target} 是
+     * 「这条配方只认其中的哪一部分」。后者更具体，所以优先；两者都没写时返回 {@code null}，
+     * 表示「不限目标」（所有匹配该事件类型的都计数）。</p>
+     *
+     * @return 目标串；无任何限定时为 {@code null}
+     */
+    @Nullable
+    public String effectiveTarget() {
+        return eventCondition.target() != null ? eventCondition.target() : eventTarget;
+    }
+
+    /**
+     * 实际用于判定的条件：物品 NBT 里写了 {@code eventCond} 就用它，否则用变体自带的。
+     *
+     * <p>配方可以给单件材料写更具体的条件，覆盖变体的默认判定 —— 例如 {@code event_gunkill}
+     * 默认数「枪杀任意生物」，某个配方要求「枪杀末影龙」，就在那件材料上写
+     * {@code {eventCond:{target:"entity:minecraft:ender_dragon"}}}。物品 NBT 的条件是
+     * <b>整体覆盖</b>（不是与变体条件合并）：写一半字段就只保留那一半，其余视为不限。</p>
+     *
+     * @param stackTag 物品 NBT；{@code null} 或没有 {@code eventCond} 时返回变体默认条件
+     * @return 生效的条件，永不为 {@code null}
+     */
+    public XlEventCondition effectiveCondition(@Nullable CompoundTag stackTag) {
+        CompoundTag override = stackTag == null
+                ? null
+                : stackTag.getCompound(EVENT_COND_KEY);
+        if (override == null || override.isEmpty()) {
+            return eventCondition;
+        }
+        return XlEventCondition.fromNbt(override);
+    }
+
+    /**
+     * 与 {@link #effectiveCondition(CompoundTag)} 配套的目标串。
+     *
+     * @param stackTag 物品 NBT
+     * @return 目标串；无任何限定时为 {@code null}
+     */
+    @Nullable
+    public String effectiveTarget(@Nullable CompoundTag stackTag) {
+        XlEventCondition cond = effectiveCondition(stackTag);
+        return cond.target() != null ? cond.target() : eventTarget;
+    }
     /**
      * 读某个变体的事件类型。
      *
@@ -137,6 +201,16 @@ public final class XlEventVariantDefinition {
      *
      * @return 未写该字段时返回 {@code null}
      */
+    /**
+     * 变体的击杀附加条件（数据包 {@code eventCond} 字段）。
+     *
+     * <p>没写该字段时返回 {@link XlEventCondition#EMPTY}（判定恒真），不会返回 null。
+     */
+    public static XlEventCondition eventConditionOf(@Nullable ResourceLocation variantId) {
+        XlEventVariantDefinition def = of(variantId);
+        return def == null ? XlEventCondition.EMPTY : def.eventCondition;
+    }
+
     @Nullable
     public static String eventDescOf(@Nullable ResourceLocation variantId) {
         XlEventVariantDefinition def = of(variantId);
@@ -232,7 +306,8 @@ public final class XlEventVariantDefinition {
             }
         }
 
-        return new XlEventVariantDefinition(json, type, price, target, flavor, eventDesc);
+        XlEventCondition cond = XlEventCondition.fromJson(json.get(EVENT_COND_KEY));
+        return new XlEventVariantDefinition(json, type, price, target, flavor, eventDesc, cond);
     }
 
     /**

@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:xukong_wancang",
+    "nbt": "{tcc_variant:\"qishi_zhijian\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt_min": {
+        "event_count": 21600
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:xukong_wancang",
+    "count": 1,
+    "nbt": "{tcc_variant:\"xukong_wancang_yzth\",tcc_series:\"xukong_tdk\"}"
+  }
+}

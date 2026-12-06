@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:kosma",
+    "nbt": "{tcc_variant:\"kosma\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:the_end\"}}",
+      "nbt_min": {
+        "event_count": 100
+      }
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:kosma",
+    "count": 1,
+    "nbt": "{tcc_variant:\"liming_zhi_shao\",tcc_series:\"kosma_3rd\"}"
+  }
+}
