@@ -10,6 +10,40 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.0-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。
+
+#### 新增
+
+- 事件护符首次计数时把事件上下文（目标、维度、枪械、距离、高度、双方生命与效果）快照写进自身 `eventCond`，之后只按这套限定计数；配方匹配改为「记录是否满足配方条件」的门槛语义。
+- 祭坛配方补齐显式成就门：48 条配方写上 `advancement`，并补齐 1.21.1 的 advancement 数据（75 个）与成就文案。
+- JEI 祭坛页显示成就门标题、信标满层与「核心物品须绑定你」两类硬性条件。
+- 祭坛未匹配时改为多行诊断：最接近的配方、缺少的材料、数据不符的基座（带坐标与需要的值）、多余的材料。
+
+#### 变更
+
+- 诊断与 JEI 的 NBT 展示改为游戏内文案：分体道具显示「变体名｛条件｝」，普通物品只列配方用到的 NBT 键。
+- 玩家可见文案里的「目标物」统一改称「核心物品」。
+
+### English
+
+Supported version: NeoForge 1.21.1.
+
+#### Added
+
+- Event charms now snapshot their first counted event (target, dimension, gun type, distance, height, both sides' health and effects) into their own `eventCond`; recipes match with threshold semantics against that record.
+- Altar recipes now carry explicit achievement gates (48 recipes) with the 1.21.1 advancement data (75 files) and their texts.
+- The JEI altar page shows the gate title, the full-beacon requirement and "core item must be bound to you".
+- No-match diagnostics are now multi-line: closest recipe, missing materials, pedestals with wrong data (with coordinates and required values), surplus materials.
+
+#### Changed
+
+- NBT display in diagnostics and JEI is now in-game text: split items show "variant name {conditions}", plain items list only the NBT keys the recipe asks for.
+- Player-facing wording "目标物" is now "核心物品" (core item).
+
 ## v0.1.1-1.21.1
 
 ### 中文
