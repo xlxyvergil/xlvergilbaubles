@@ -167,6 +167,17 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
                     6, HEIGHT - 12, 0x9A9A9A, false);
         }
 
+        // 页面画不出来、但摆对了也合不出来的硬条件，单独一行写清楚：
+        // ① 信标必须满层（tryInsert 对每条配方都查 pyramidLevels）；
+        // ② require_owner 配方要求目标物已绑定当前玩家，否则走 owner 不匹配分支。
+        var hard = Component.empty()
+                .append(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.need_beacon"));
+        if (recipe.requireOwner()) {
+            hard.append(Component.literal("　"))
+                    .append(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.require_owner"));
+        }
+        graphics.drawString(font, hard, 6, HEIGHT - 22, 0x8A8A8A, false);
+
         // 「基座材料 12 / 11」这类提示由空位虚框自己说明，不再画文字
     }
 
