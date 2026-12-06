@@ -12,6 +12,8 @@ import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
 import com.xlxyvergil.xlvergilbaubles.recipe.XlRecipes;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
+import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
+import com.xlxyvergil.xlvergilbaubles.registry.XlEntities;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import net.minecraft.resources.ResourceLocation;
@@ -79,8 +81,16 @@ public class Xlvergilbaubles {
         // 加载时就要求序列化器已注册，晚一步整个数据包会以「Unknown recipe serializer」失败。
         XlRecipes.register(modBus);
 
+        // 祭坛配方类型（12 基座集合匹配）。和上面的崩坏结晶配方是两套并行类型，
+        // 各自独立注册，互不影响。
+        com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes.register(modBus);
+
         // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb 保持旧 id，只换注册方）
         modBus.addListener(Xlvergilbaubles::intermodStuff);
+
+        // 实体类型：祭坛光树（纯表现，见 AltarTreeEntity）。
+        XlEntities.register(modBus);
+        XlBlocks.register(modBus);
 
         // S5 事件分派层。顺序理由：① 必须在 curios 槽位 IMC 之后 —— 分派器用
         // CurioSearchHelper 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位；

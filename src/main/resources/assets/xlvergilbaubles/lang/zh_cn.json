@@ -426,22 +426,15 @@
   "message.xlvergilbaubles.skill.need_pistol": "需要手持手枪才能发动",
   "message.xlvergilbaubles.skill.no_target": "范围内没有可作用的队友或女仆",
   "message.xlvergilbaubles.skill.activated": "技能已发动（%1$s 个目标）",
-
   "item.xlvergilbaubles.collapse_crystal": "§d崩坏结晶",
   "tooltip.xlvergilbaubles.collapse_crystal.usage": "§7放在背包中，尝试取下逐火之蛾或神之键槽位的饰品时消耗一个",
-  "tooltip.xlvergilbaubles.collapse_crystal.progress_true_self": "§d逐火之蛾「真我」记录：%1$s/%2$s",
-  "tooltip.xlvergilbaubles.collapse_crystal.progress_heiyuan": "§d黑渊白花记录：%1$s/%2$s",
-  "tooltip.xlvergilbaubles.collapse_crystal.select_group": "§7与神之键或逐火之蛾首次合成后，将锁定为该组收集。",
-
   "jei.xlvergilbaubles.category.collapse": "崩坏结晶合成",
   "jei.xlvergilbaubles.collapse.complete": "素材 %1$s/%2$s 种",
   "jei.xlvergilbaubles.collapse.hint": "取下饰品时消耗",
-
   "jei.xlvergilbaubles.category.evolution": "进化路径",
   "jei.xlvergilbaubles.evolution.line1": "在铁砧中放入源饰品",
   "jei.xlvergilbaubles.evolution.line2": "与崩坏结晶合成",
   "jei.xlvergilbaubles.evolution.achievement": "成就：",
-
   "item.xlvergilbaubles.kongbai_zhijian": "空白之键",
   "tooltip.xlvergilbaubles.kongbai_zhijian.header": "已配置联动：",
   "tooltip.xlvergilbaubles.kongbai_zhijian.hint": "佩戴后按下列规则联动生效",
@@ -449,7 +442,6 @@
   "tooltip.xlvergilbaubles.kongbai_zhijian.no_rules": "未配置联动",
   "tooltip.xlvergilbaubles.kongbai_zhijian.awaiting_sync": "联动规则尚未从服务端同步",
   "tooltip.xlvergilbaubles.kongbai_zhijian.bound_marker": "已铭刻联动印记",
-
   "tooltip.xlvergilbaubles.achievement.how_to_obtain": "§7§o达成「%1$s」：%2$s",
   "tooltip.xlvergilbaubles.achievement.how_to_obtain_title": "§7§o达成「%1$s」：",
   "tooltip.xlvergilbaubles.achievement.how_to_obtain_body": "§7§o  %1$s",
@@ -463,8 +455,19 @@
   "tooltip.xlvergilbaubles.achievement.cond_unknown": "§c???",
   "tooltip.xlvergilbaubles.achievement.awaiting_sync": "§7成就进度尚未从服务端同步",
   "tooltip.xlvergilbaubles.achievement.next_evolution_hint": "§7§o按住Shift显示进化条件",
-
   "stat.xlvergilbaubles.items_crafted": "合成物品次数",
   "stat.xlvergilbaubles.zombie_villager_cured": "治愈僵尸村民次数",
-  "stat.xlvergilbaubles.play_time_qishi_zhijian": "佩戴启示之键存活时间(tick)"
+  "stat.xlvergilbaubles.play_time_qishi_zhijian": "佩戴启示之键存活时间(tick)",
+  "block.xlvergilbaubles.altar": "祭坛",
+  "block.xlvergilbaubles.pedestal": "祭坛基座",
+  "message.xlvergilbaubles.altar.no_match": "祭坛没有反应，基座上的材料不构成任何配方。",
+  "message.xlvergilbaubles.altar.locked": "祭坛的力量尚未解封。",
+  "message.xlvergilbaubles.altar.crafted": "祭坛完成了转化。",
+  "message.xlvergilbaubles.altar.need_more": "材料不足，还差一些。",
+  "message.xlvergilbaubles.altar.need_beacon": "需要 4 层信标金字塔，当前 %s 层",
+  "message.xlvergilbaubles.altar.need_beacon_lit": "信标未激活，先放入一个矿物",
+  "message.xlvergilbaubles.altar.slot_full": "祭坛上已经放了东西",
+  "jei.xlvergilbaubles.category.altar": "祭坛进化",
+  "jei.xlvergilbaubles.altar.gate": "需要进度：%s",
+  "jei.xlvergilbaubles.altar.count": "基座材料：%s / 12"
 }

@@ -20,7 +20,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
@@ -74,106 +73,6 @@ public final class XlEvolutionExecutor {
     private XlEvolutionExecutor() {
     }
 
-    // ------------------------------------------------------------------ 铁砧入口
-
-    /**
-     * 结算一次铁砧更新：命中进化配方则设置输出与消耗，否则什么都不做。
-     *
-     * <p>由 {@code event/XlvbAnvilEvents} 守卫后转调（分派器只守卫 + 转调，不放业务逻辑）。</p>
-     *
-     * @param event  铁砧更新事件
-     * @param player 操作铁砧的玩家（服务端）
-     */
-    public static void onAnvilUpdate(AnvilUpdateEvent event, ServerPlayer player) {
-        ItemStack left = event.getLeft();
-        ItemStack right = event.getRight();
-        if (left.isEmpty() || right.isEmpty()) {
-            return;
-        }
-        String fromVariant = XlAchievementMatcher.variantIdOf(left);
-        if (fromVariant == null) {
-            // 左槽不是本工程的变体物品：不进铁砧进化流程（旧实现同样只看变体物品）
-            return;
-        }
-        AnvilRecipe recipe = resolveRecipe(player, fromVariant, left, right);
-        if (recipe == null) {
-            return;
-        }
-        ItemStack output = buildTarget(left.copy(), recipe.to(), recipe.bindToPlayer(), player);
-        if (output.isEmpty()) {
-            // 目标变体缺定义/宿主未注册：不给输出，也不扣任何东西
-            return;
-        }
-        event.setOutput(output);
-        // 旧 AnvilEvolutionHandler 的消耗：1 级经验 + 1 份材料
-        event.setCost(1);
-        event.setMaterialCost(1);
-    }
-
-    /**
-     * 在当前数据里找一条命中的进化配方。
-     *
-     * <p>遍历顺序为数据顺序，主链与联动链一视同仁——旧工程 {@code resolveEvolutionTarget} 也是先
-     * 主链后联动链，命中即返回。</p>
-     *
-     * @param player      操作者（用于绑定与成就判定）
-     * @param fromVariant 左槽物品的变体 id（裸路径或全 id 均可）
-     * @param source      左槽 stack（判定绑定用）
-     * @param material    右槽 stack（判定材料用）
-     * @return 命中的配方；未命中返回 {@code null}
-     */
-    @Nullable
-    public static AnvilRecipe resolveRecipe(ServerPlayer player, String fromVariant, ItemStack source,
-            ItemStack material) {
-        String expected = XlAchievementMatcher.normalize(fromVariant);
-        for (XlEvolutionDefinition edge : XlEvolutionRegistry.all()) {
-            if (!isEvolutionMaterial(edge.material(), material)) {
-                continue;
-            }
-            if (edge.requireBound() && !isBoundTo(source, player)) {
-                continue;
-            }
-            if (!XlAchievementMachine.isDone(player, edge.achievement())) {
-                continue;
-            }
-            if (expected.equals(XlAchievementMatcher.normalize(edge.from()))) {
-                return new AnvilRecipe(edge.to(), edge.bindToPlayer());
-            }
-            for (XlEvolutionDefinition.LinkedEdges linked : edge.linked()) {
-                if (expected.equals(XlAchievementMatcher.normalize(linked.item()))) {
-                    return new AnvilRecipe(linked.to(), edge.bindToPlayer());
-                }
-            }
-        }
-        return null;
-    }
-
-    /** 一条命中的铁砧配方：目标变体 + 是否重新绑定。 */
-    public record AnvilRecipe(String to, boolean bindToPlayer) {
-    }
-
-    /**
-     * 右槽是不是这条边要求的材料。
-     *
-     * <p>材料 id 只写 path 时按 path 比对（跨命名空间）——旧工程的崩坏结晶属于 {@code tcc}，
-     * 拆分后晶体物品不在本工程注册，硬写命名空间会变成「没装那个模组就永远无法进化」的隐性依赖。
-     * 同时要求 NBT 为空，对应旧 {@code isPlainCollapseCrystal} 的 {@code tag == null || isEmpty()}。</p>
-     */
-    private static boolean isEvolutionMaterial(@Nullable String configuredId, ItemStack stack) {
-        if (stack.isEmpty() || stack.hasTag()) {
-            return false;
-        }
-        ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (key == null) {
-            return false;
-        }
-        if (configuredId == null || configuredId.isBlank()) {
-            return DEFAULT_MATERIAL_PATH.equals(key.getPath());
-        }
-        return configuredId.contains(":")
-                ? configuredId.equals(key.toString())
-                : configuredId.equals(key.getPath());
-    }
 
     /** 左槽是否「已绑定给该玩家」（旧 :42-44 三连判定）。 */
     public static boolean isBoundTo(ItemStack stack, ServerPlayer player) {

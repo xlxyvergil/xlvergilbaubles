@@ -426,22 +426,15 @@
   "message.xlvergilbaubles.skill.need_pistol": "Requires a pistol in hand",
   "message.xlvergilbaubles.skill.no_target": "No teammates or maids in range",
   "message.xlvergilbaubles.skill.activated": "Skill activated (%1$s targets)",
-
   "item.xlvergilbaubles.collapse_crystal": "§dCollapse Crystal",
   "tooltip.xlvergilbaubles.collapse_crystal.usage": "§7Keep in inventory. Consumed when attempting to remove a curio from Fire Moth or Divine Key slots",
-  "tooltip.xlvergilbaubles.collapse_crystal.progress_true_self": "§dTrue Self record: %1$s/%2$s",
-  "tooltip.xlvergilbaubles.collapse_crystal.progress_heiyuan": "§dHeiyuan Baihua record: %1$s/%2$s",
-  "tooltip.xlvergilbaubles.collapse_crystal.select_group": "§7Once first crafted with a Divine Key or Fire Moth, it locks to that group.",
-
   "jei.xlvergilbaubles.category.collapse": "Collapse Crystal Synthesis",
   "jei.xlvergilbaubles.collapse.complete": "Materials %1$s/%2$s",
   "jei.xlvergilbaubles.collapse.hint": "Consumed on unequip",
-
   "jei.xlvergilbaubles.category.evolution": "Evolution",
   "jei.xlvergilbaubles.evolution.line1": "Put the source curio in an anvil",
   "jei.xlvergilbaubles.evolution.line2": "together with a Collapse Crystal",
   "jei.xlvergilbaubles.evolution.achievement": "Advancement: ",
-
   "item.xlvergilbaubles.kongbai_zhijian": "Key of Blankness",
   "tooltip.xlvergilbaubles.kongbai_zhijian.header": "Configured links:",
   "tooltip.xlvergilbaubles.kongbai_zhijian.hint": "Applies the rules below while worn",
@@ -449,7 +442,6 @@
   "tooltip.xlvergilbaubles.kongbai_zhijian.no_rules": "No link rules configured",
   "tooltip.xlvergilbaubles.kongbai_zhijian.awaiting_sync": "Link rules not synced from server yet",
   "tooltip.xlvergilbaubles.kongbai_zhijian.bound_marker": "Link mark engraved",
-
   "tooltip.xlvergilbaubles.achievement.how_to_obtain": "§7§oObtain 「%1$s」: %2$s",
   "tooltip.xlvergilbaubles.achievement.how_to_obtain_title": "§7§oObtain 「%1$s」:",
   "tooltip.xlvergilbaubles.achievement.how_to_obtain_body": "§7§o  %1$s",
@@ -463,8 +455,10 @@
   "tooltip.xlvergilbaubles.achievement.cond_unknown": "§c???",
   "tooltip.xlvergilbaubles.achievement.awaiting_sync": "§7Achievement progress not synced from server yet",
   "tooltip.xlvergilbaubles.achievement.next_evolution_hint": "§7§oHold Shift for Evolution Condition",
-
   "stat.xlvergilbaubles.items_crafted": "Items Crafted",
   "stat.xlvergilbaubles.zombie_villager_cured": "Zombie Villagers Cured",
-  "stat.xlvergilbaubles.play_time_qishi_zhijian": "Time played with Qishi Zhijian (ticks)"
+  "stat.xlvergilbaubles.play_time_qishi_zhijian": "Time played with Qishi Zhijian (ticks)",
+  "jei.xlvergilbaubles.category.altar": "Altar Evolution",
+  "jei.xlvergilbaubles.altar.gate": "Requires: %s",
+  "jei.xlvergilbaubles.altar.count": "Materials: %s / 12"
 }

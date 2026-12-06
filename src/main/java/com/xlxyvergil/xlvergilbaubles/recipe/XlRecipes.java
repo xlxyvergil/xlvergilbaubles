@@ -22,9 +22,6 @@ public final class XlRecipes {
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, Xlvergilbaubles.MODID);
 
-    /** {@code xlvergilbaubles:collapse_crystal_craft}：崩坏结晶吸素材 / 换终章。 */
-    public static final RegistryObject<RecipeSerializer<?>> COLLAPSE_CRYSTAL_CRAFT =
-            SERIALIZERS.register("collapse_crystal_craft", CollapseCrystalCraftSerializer::new);
 
     /** {@code xlvergilbaubles:jiu_chan_zhi_yuan_craft}：纠缠之缘复制饰品（只消耗 1 个纠缠之缘）。 */
     public static final RegistryObject<RecipeSerializer<?>> JIU_CHAN_ZHI_YUAN_CRAFT =

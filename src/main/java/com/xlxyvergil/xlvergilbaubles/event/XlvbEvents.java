@@ -64,8 +64,6 @@ public final class XlvbEvents {
         gameBus.register(XlvbKongbaiSyncEvents.class);
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
         gameBus.register(XlvbMiscEvents.class);
-        // 铁砧域：AnvilUpdateEvent（进化的唯一入口：已绑定源饰品 + 进化材料 → 目标变体）
-        gameBus.register(XlvbAnvilEvents.class);
         // 气息遮蔽域：MobEffectEvent.Added（三档渡鸦的脱战）+ LivingHurtEvent（出手即压时长）。
         // 由 mixin 承担「隐身可见度 / 索敌拦截」，事件层只做一次性的范围脱战。
         gameBus.register(QiXiZheBiHandler.class);

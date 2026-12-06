@@ -3,6 +3,7 @@ package com.xlxyvergil.xlvergilbaubles.registry;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
 import com.xlxyvergil.tcclib.variant.VariantTabExpander;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
@@ -117,6 +118,10 @@ public final class XlCreativeTab {
         // 创造页给的是还没「装上过」的初始形态（BOUND_TAG 只在真正佩戴时写入）。
         VariantTabExpander.registerStacks(key(),
                 () -> List.of(new ItemStack(XlItems.KONGBAI_ZHIJIAN.get())));
+        // 祭坛与基座：方块类物品，不是变体宿主，直接给干净栈。
+        VariantTabExpander.registerStacks(key(),
+                () -> List.of(new ItemStack(XlBlocks.ALTAR.get()),
+                        new ItemStack(XlBlocks.PEDESTAL.get())));
     }
 
     private static List<ItemStack> buildSeriesStacks(SeriesFill fill) {

@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
  * {@code tcc:JiuChanZhiYuanCraftRecipe} 逐条照抄）。
  *
  * <p><b>可复制的判定</b>：目标饰品必须落在崩坏结晶素材 tag 里，即
- * {@link CollapseCrystalData#groupOf(ItemStack)} 非 {@code null}（真我组 12 种 / 黑渊白花组 12 种，
+ * {@link CollapseCrystalData#isReplicable(ItemStack)} 为 {@code true}（真我组 12 种 / 黑渊白花组 12 种，
  * 共 24 个宿主）。终章本体 {@code zhen_wo}、{@code heiyuan_baihua} 本身不在 tag 内，因此天然不可复制
  * ——不是特判排除，而是 tag 决定的。</p>
  *
@@ -49,7 +49,7 @@ public class JiuChanZhiYuanCraftRecipe extends CustomRecipe {
                     return false;
                 }
                 entanglement = stack;
-            } else if (CollapseCrystalData.groupOf(stack) != null) {
+            } else if (CollapseCrystalData.isReplicable(stack)) {
                 // 两件可复制饰品同样说不清复制哪一件
                 if (!target.isEmpty()) {
                     return false;
@@ -70,7 +70,7 @@ public class JiuChanZhiYuanCraftRecipe extends CustomRecipe {
             if (stack.isEmpty()) {
                 continue;
             }
-            if (CollapseCrystalData.groupOf(stack) != null) {
+            if (CollapseCrystalData.isReplicable(stack)) {
                 ItemStack result = stack.copy();
                 result.setCount(1);
                 return result;

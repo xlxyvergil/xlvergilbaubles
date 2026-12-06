@@ -34,3 +34,5 @@ run-achtest/
 
 # CI 从 CHANGELOG.md 生成的发布说明
 release-notes.md
+docs/GOETY_PEDESTAL_REFERENCE.md
+ALTAR_DESIGN_DRAFT.md

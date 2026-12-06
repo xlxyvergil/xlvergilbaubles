@@ -1,0 +1,199 @@
+package com.xlxyvergil.xlvergilbaubles.client.jei;
+
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
+import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
+import com.xlxyvergil.xlvergilbaubles.altar.ItemReq;
+import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+
+import javax.annotation.Nullable;
+import java.util.List;
+
+/**
+ * 祭坛配方的 JEI 页面 —— 按真实摆位画平面图。
+ *
+ * <p>不是「一排格子」而是<b>俯视图</b>：中心是祭坛，12 个基座按游戏里的钟位摆在半径 6 的圆周上，
+ * 每个基座格子里放它要求的材料。玩家照着这张图摆就能成 —— 这也正是 Goety 的祭坛页做法。</p>
+ *
+ * <pre>
+ *            ·  ·  ·  ·                    ┌──────┐
+ *          ·  ■  ■  ■  ·                  │      │
+ *        ·  ■  ·  ·  ■  ·        →        │ 产物 │
+ *        ·  ■  · ◎  ·  ■  ·               │      │
+ *        ·  ■  ·  ·  ■  ·                └──────┘
+ *          ·  ■  ■  ■  ·
+ *            ·  ·  ·  ·
+ * </pre>
+ *
+ * <p>◎ = 祭坛（目标槽放在它上面），■ = 有材料的基座，· = 空基座（配方没要求这一位）。</p>
+ *
+ * <p><b>为什么用 {@link AltarLayout#offsetX}/{@link AltarLayout#offsetZ}：</b>格子位置必须和
+ * 游戏里 {@code AltarLayout.OFFSETS} 完全一致，否则玩家照着摆会对不上。硬编码一份副本迟早会分叉。</p>
+ *
+ * <p><b>NBT 怎么显示</b>：{@link ItemReq} 带 NBT 时，那一格摆的是带该 NBT 的示例 stack，
+ * 玩家能看见变体名与 tooltip。T1/T2/T3 是同一个物品 id，不显示 NBT 的话三个档位看起来一模一样。</p>
+ */
+public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
+
+    public static final RecipeType<AltarRecipe> TYPE =
+            RecipeType.create(Xlvergilbaubles.MODID, "altar", AltarRecipe.class);
+
+    /** 每格边长。半径 6 的布局 = 13 格宽，13 × 13px = 169px，加上左右留白刚好。 */
+    private static final int CELL = 10;
+    /** 布局区中心（祭坛所在格的中心）。 */
+    private static final int CX = 104;
+    private static final int CY = 104;
+    /** 目标物（祭坛顶上那一格）的竖直中心。 */
+    private static final int TARGET_CY = CY;
+    /** 祭坛图标：贴着目标物下边缘，玩家一眼看出「目标物放在祭坛上」。 */
+    private static final int ALTAR_Y = CY + 9;
+    /** 产物格中心。 */
+    private static final int RESULT_CX = 212;
+    private static final int RESULT_CY = 104;
+
+    private static final int WIDTH = 276;
+    private static final int HEIGHT = 194;
+
+    private final IDrawable background;
+    private final IDrawable icon;
+
+    public AltarRecipeCategory(IGuiHelper helper) {
+        this.background = helper.createBlankDrawable(WIDTH, HEIGHT);
+        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK,
+                new ItemStack(XlBlocks.ALTAR.get()));
+    }
+
+    @Override
+    public RecipeType<AltarRecipe> getRecipeType() {
+        return TYPE;
+    }
+
+    @Override
+    public Component getTitle() {
+        return Component.translatable("jei." + Xlvergilbaubles.MODID + ".category.altar");
+    }
+
+    /**
+     * JEI 23 的 {@code IRecipeCategory} 没有 {@code getBackground}，背景由
+     * {@link #draw} 自己画。这个方法保留只为兼容旧签名，返回空白 drawable。
+     */
+    @Override
+    public IDrawable getBackground() {
+        return background;
+    }
+
+    @Override
+    public IDrawable getIcon() {
+        return icon;
+    }
+
+    @Override
+    public void setRecipe(IRecipeLayoutBuilder builder, AltarRecipe recipe, IFocusGroup focuses) {
+        // 目标物：画在祭坛图标上方一格，视觉上就是「放在祭坛顶上」。
+        // 没有 target 的配方（纯材料合成）不占这一格。
+        ItemReq target = recipe.getTarget();
+        if (target != null) {
+            builder.addSlot(RecipeIngredientRole.INPUT, CX - 8, TARGET_CY - 8)
+                    .addIngredients(toIngredient(target))
+                    .setSlotName("target");
+        }
+
+        // 12 个基座：位置完全照搬游戏里的钟位偏移
+        List<ItemReq> ingredients = recipe.rawIngredients();
+        for (int i = 0; i < ingredients.size() && i < AltarLayout.SLOT_COUNT; i++) {
+            int sx = CX + AltarLayout.offsetX(i) * CELL - 8;
+            int sy = CY + AltarLayout.offsetZ(i) * CELL - 8;
+            builder.addSlot(RecipeIngredientRole.INPUT, sx, sy)
+                    .addIngredients(toIngredient(ingredients.get(i)))
+                    .setSlotName("pedestal_" + i);
+        }
+
+        // 产物：带 NBT 的成品 stack，玩家能看到最终变体
+        builder.addSlot(RecipeIngredientRole.OUTPUT, RESULT_CX - 8, RESULT_CY - 8)
+                .addItemStack(recipe.getResultItem(null))
+                .setSlotName("result");
+    }
+
+    @Override
+    public void draw(AltarRecipe recipe, IRecipeSlotsView slotsView, GuiGraphics graphics,
+                     double mouseX, double mouseY) {
+        var font = Minecraft.getInstance().font;
+
+        // 空基座的虚位：画一个淡格子，让玩家看出「这一位不用放」
+        for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
+            int sx = CX + AltarLayout.offsetX(i) * CELL;
+            int sy = CY + AltarLayout.offsetZ(i) * CELL;
+            if (i >= recipe.rawIngredients().size()) {
+                drawSlotOutline(graphics, sx - 8, sy - 8, 0x30FFFFFF);
+            }
+        }
+
+        // 中心祭坛：把方块图标垫在目标槽下面（先画图标，槽位随后盖上去只露出边缘）
+        graphics.renderItem(new ItemStack(XlBlocks.ALTAR.get()), CX - 8, ALTAR_Y);
+
+        // 材料 → 产物 的箭头
+        // 箭头放在圆环右边界（CX + 6*CELL + 8）和产物左边界之间居中，
+        // 别压到 3 点位置那个空基座槽上。
+        // 箭头图形占 y..y+8，中心在 y+4；要让它的中心对齐产物槽中心（RESULT_CY），就得传 RESULT_CY - 4。
+        drawArrow(graphics, RESULT_CX - 36, RESULT_CY - 4);
+
+        // 成就门：配方要求先达成某个进度才能开始
+        ResourceLocation gate = recipe.getAdvancement();
+        if (gate != null) {
+            graphics.drawString(font,
+                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.gate",
+                            gate.getPath()),
+                    6, HEIGHT - 12, 0x9A9A9A, false);
+        }
+
+        // 「基座材料 12 / 11」这类提示由空位虚框自己说明，不再画文字
+    }
+
+    /** 一格 1px 边框，用来标出「这里可以空着」。 */
+    private static void drawSlotOutline(GuiGraphics graphics, int x, int y, int color) {
+        graphics.fill(x, y, x + 16, y + 1, color);
+        graphics.fill(x, y + 15, x + 16, y + 16, color);
+        graphics.fill(x, y, x + 1, y + 16, color);
+        graphics.fill(x + 15, y, x + 16, y + 16, color);
+    }
+
+    /** 一格小箭头，纯色块画，不依赖贴图。 */
+    private static void drawArrow(GuiGraphics graphics, int x, int y) {
+        int color = 0xFF8A8A8A;
+        graphics.fill(x, y + 3, x + 14, y + 5, color);
+        graphics.fill(x + 12, y, x + 14, y + 8, color);
+        graphics.fill(x + 14, y + 1, x + 16, y + 7, color);
+        graphics.fill(x + 16, y + 2, x + 18, y + 6, color);
+    }
+
+    /**
+     * {@link ItemReq} → JEI 的 {@link Ingredient}。
+     *
+     * <p>原版 {@code Ingredient} 表达不了 NBT 子集匹配，只能塞一个带完整 NBT 的示例栈；
+     * 玩家从 JEI 拖出来拿到的也是这个带变体的 stack，正好能直接放进祭坛。</p>
+     */
+    private static Ingredient toIngredient(ItemReq req) {
+        return Ingredient.of(req.exampleStack());
+    }
+
+    @Nullable
+    @Override
+    public ResourceLocation getRegistryName(AltarRecipe recipe) {
+        return recipe.getId();
+    }
+}
