@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:eden"
+            ],
+            "nbt": "{tcc_variant:\"eden\",tcc_series:\"eden_3rd\"}"
+          }
+        ]
+      }
     }
   }
 }

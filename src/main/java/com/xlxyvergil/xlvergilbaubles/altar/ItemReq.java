@@ -1,8 +1,15 @@
 package com.xlxyvergil.xlvergilbaubles.altar;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.FriendlyByteBuf;
@@ -13,8 +20,11 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
- * 一条材料/目标物的要求：<b>指定物品 + 指定 NBT 子集</b>。
+ * 一条材料/目标物的要求：<b>指定物品 + 指定 NBT 子集 / 数值下限</b>。
  *
  * <p>为什么不用原版 {@code Ingredient}：T1/T2/T3 是同一个物品 id，靠 {@code tcc_variant}
  * 区分。原版 {@code forge:nbt} 走 {@code NbtUtils.compareNbt(required, actual, true)}，
@@ -25,14 +35,20 @@ import org.jetbrains.annotations.Nullable;
  * <p>这里改成<b>子集匹配</b>：配方要求的每个键都必须存在且值相等，多余键不管。绑定与否、
  * 有没有附魔、带不带计数，都不影响身份判定。</p>
  *
- * <p>JSON 三种写法：</p>
+ * <p>{@code nbt_min} 是并列的<b>数值下限</b>：键必须存在、必须是数字、实际值 ≥ 要求值。
+ * 典型用途是事件饰品：「至少 64 次击杀」。它与 {@code nbt} 同时存在时两者都要满足。</p>
+ *
+ * <p>JSON 写法：</p>
  * <pre>
  *   "minecraft:diamond"                                    // 只要求物品
  *   {"item": "minecraft:diamond"}                          // 同上
  *   {"item": "xlvergilbaubles:kalpas", "nbt": "{tcc_variant:\"kalpas\"}"}
+ *   {"item": "xlvergilbaubles:event_charm",
+ *    "nbt": "{tcc_variant:\"event_kill\"}", "nbt_min": {"event_count": 64}}
  * </pre>
  */
-public record ItemReq(Item item, @Nullable CompoundTag nbt) {
+public record ItemReq(Item item, @Nullable CompoundTag nbt,
+                      @Nullable Map<String, Integer> nbtMin) {
 
     /**
      * 需要「忽略命名空间」比较的键：变体 id 与系列 id。
@@ -44,6 +60,13 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt) {
      */
     private static final java.util.Set<String> VARIANT_KEYS =
             java.util.Set.of("tcc_variant", "tcc_series");
+
+    /** 空 map 视为「没有下限要求」，统一归一成 null，避免下游到处判空。 */
+    public ItemReq {
+        if (nbtMin != null) {
+            nbtMin = nbtMin.isEmpty() ? null : Map.copyOf(nbtMin);
+        }
+    }
 
     /**
      * 两个变体 id 是否指向同一变体：裸路径按本模组命名空间补全后再比。
@@ -64,23 +87,81 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt) {
      * 造一个示例 stack：物品 + 配方要求的 NBT。
      *
      * <p>JEI 显示用：原版 {@code Ingredient} 表达不了 NBT 子集匹配，只能塞一个带完整 NBT 的
-     * 示例栈；玩家从 JEI 拖出来的就是这个带变体的 stack，能直接放进祭坛。</p>
+     * 示例栈；玩家从 JEI 拖出来的就是这个带变体的 stack，能直接放进祭坛。{@code nbt_min}
+     * 的键按「刚好达标」写成 int，拖出来的示例栈同样能直接用。</p>
      */
     public ItemStack exampleStack() {
         ItemStack stack = new ItemStack(item);
-        if (nbt != null && !nbt.isEmpty()) {
-            stack.setTag(nbt.copy());
+        CompoundTag tag = nbt == null ? null : nbt.copy();
+        if (nbtMin != null && !nbtMin.isEmpty()) {
+            if (tag == null) {
+                tag = new CompoundTag();
+            }
+            for (Map.Entry<String, Integer> entry : nbtMin.entrySet()) {
+                tag.putInt(entry.getKey(), entry.getValue());
+            }
+        }
+        if (tag != null && !tag.isEmpty()) {
+            stack.setTag(tag);
         }
         return stack;
     }
+
     public boolean test(ItemStack stack) {
         if (stack.isEmpty() || !stack.is(item)) {
             return false;
         }
-        if (nbt == null || nbt.isEmpty()) {
+        CompoundTag actual = stack.getTag();
+        if (nbt != null && !nbt.isEmpty() && !nbtSubset(actual, nbt)) {
+            return false;
+        }
+        return nbtMin == null || nbtMin.isEmpty() || nbtAtLeast(actual, nbtMin);
+    }
+
+    /**
+     * {@code actual} 的每个 {@code nbt_min} 键都存在、都是数字、且实际值 ≥ 要求值。
+     *
+     * <p>键缺失或类型不是数字一律判失败（不猜、不放行）：阈值只对数字键有意义，
+     * 这里也不做 {@code tcc_variant} 那套命名空间归一化。</p>
+     */
+    public static boolean nbtAtLeast(@Nullable CompoundTag actual, Map<String, Integer> required) {
+        if (required.isEmpty()) {
             return true;
         }
-        return nbtSubset(stack.getTag(), nbt);
+        if (actual == null) {
+            return false;
+        }
+        for (Map.Entry<String, Integer> entry : required.entrySet()) {
+            Tag have = actual.get(entry.getKey());
+            double value = numericValue(have);
+            if (Double.isNaN(value) || value < entry.getValue()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 数字标签 → double；非数字/缺失返回 NaN。 */
+    private static double numericValue(@Nullable Tag tag) {
+        if (tag instanceof ByteTag t) {
+            return t.getAsByte();
+        }
+        if (tag instanceof ShortTag t) {
+            return t.getAsShort();
+        }
+        if (tag instanceof IntTag t) {
+            return t.getAsInt();
+        }
+        if (tag instanceof LongTag t) {
+            return t.getAsLong();
+        }
+        if (tag instanceof FloatTag t) {
+            return t.getAsFloat();
+        }
+        if (tag instanceof DoubleTag t) {
+            return t.getAsDouble();
+        }
+        return Double.NaN;
     }
 
     /**
@@ -144,23 +225,56 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt) {
 
     // ---------------------------------------------------------------- 序列化
 
-    public static ItemReq fromJson(com.google.gson.JsonElement element) {
+    public static ItemReq fromJson(JsonElement element) {
         if (element.isJsonPrimitive()) {
-            return ofItem(element.getAsString(), null);
+            return ofItem(element.getAsString(), null, null);
         }
         JsonObject json = element.getAsJsonObject();
         String id = GsonHelper.getAsString(json, "item");
         CompoundTag tag = json.has("nbt") ? parseSnbt(GsonHelper.getAsString(json, "nbt"), id) : null;
-        return ofItem(id, tag);
+        Map<String, Integer> min = parseNbtMin(json, id);
+        return ofItem(id, tag, min);
     }
 
-    private static ItemReq ofItem(String id, @Nullable CompoundTag tag) {
+    private static ItemReq ofItem(String id, @Nullable CompoundTag tag, @Nullable Map<String, Integer> min) {
         ResourceLocation key = ResourceLocation.tryParse(id);
         Item item = key == null ? null : ForgeRegistries.ITEMS.getValue(key);
         if (item == null) {
             throw new IllegalArgumentException("祭坛配方引用了未注册物品: " + id);
         }
-        return new ItemReq(item, tag);
+        return new ItemReq(item, tag, min);
+    }
+
+    /**
+     * 解析 {@code nbt_min}：形如 {@code {"event_count": 64}}，每个值必须是整数。
+     *
+     * <p>这里从严：类型不对直接抛，由配方加载器把整条配方标出来；静默忽略会让数据包
+     * 写成 {@code "64"}（字符串）时「看起来生效了、其实没限制」。</p>
+     */
+    @Nullable
+    private static Map<String, Integer> parseNbtMin(JsonObject json, String owner) {
+        if (!json.has("nbt_min")) {
+            return null;
+        }
+        JsonElement element = json.get("nbt_min");
+        if (element == null || !element.isJsonObject()) {
+            throw new IllegalArgumentException("祭坛配方的 nbt_min 必须是对象（" + owner + "）: " + element);
+        }
+        Map<String, Integer> min = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
+            JsonElement value = entry.getValue();
+            if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+                throw new IllegalArgumentException("祭坛配方的 nbt_min." + entry.getKey()
+                        + " 必须是数字（" + owner + "）: " + value);
+            }
+            double raw = value.getAsDouble();
+            if (raw != Math.rint(raw) || raw > Integer.MAX_VALUE || raw < Integer.MIN_VALUE) {
+                throw new IllegalArgumentException("祭坛配方的 nbt_min." + entry.getKey()
+                        + " 必须是整数（" + owner + "）: " + value);
+            }
+            min.put(entry.getKey(), (int) raw);
+        }
+        return min.isEmpty() ? null : min;
     }
 
     private static CompoundTag parseSnbt(String snbt, String owner) {
@@ -177,14 +291,30 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt) {
         if (nbt != null) {
             buf.writeNbt(nbt);
         }
+        Map<String, Integer> min = nbtMin;
+        buf.writeVarInt(min == null ? 0 : min.size());
+        if (min != null) {
+            for (Map.Entry<String, Integer> entry : min.entrySet()) {
+                buf.writeUtf(entry.getKey());
+                buf.writeVarInt(entry.getValue());
+            }
+        }
     }
 
     public static ItemReq fromNetwork(FriendlyByteBuf buf) {
         Item item = ForgeRegistries.ITEMS.getValue(buf.readResourceLocation());
         CompoundTag tag = buf.readBoolean() ? buf.readNbt() : null;
+        int minSize = buf.readVarInt();
+        Map<String, Integer> min = null;
+        if (minSize > 0) {
+            min = new LinkedHashMap<>();
+            for (int i = 0; i < minSize; i++) {
+                min.put(buf.readUtf(), buf.readVarInt());
+            }
+        }
         if (item == null) {
             throw new IllegalStateException("祭坛配方同步时收到未注册物品");
         }
-        return new ItemReq(item, tag);
+        return new ItemReq(item, tag, min);
     }
 }

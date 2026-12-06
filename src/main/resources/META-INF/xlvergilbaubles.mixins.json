@@ -11,6 +11,7 @@
     "MobEffectInstanceDurationAccessor",
     "QiXiZheBiMixin",
     "QiXiZheBiTargetingMixin",
+    "MerchantResultSlotMixin",
     "RaidMixin"
   ],
   "client": [],

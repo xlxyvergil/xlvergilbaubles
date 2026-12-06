@@ -1,0 +1,12 @@
+{
+  "series": "event",
+  "tier": 1,
+  "slot": "tcc_event",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 18,
+  "translationKey": "item.xlvergilbaubles.event_kill_shorter",
+  "eventType": "kill_shorter",
+  "shopPrice": 8,
+  "flavor": "tooltip.xlvergilbaubles.flavor.event_kill_shorter",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill_shorter"
+}

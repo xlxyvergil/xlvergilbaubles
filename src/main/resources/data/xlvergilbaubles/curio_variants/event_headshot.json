@@ -1,0 +1,12 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_headshot",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 6,
+  "eventType": "headshot",
+  "shopPrice": 12,
+  "flavor": "tooltip.xlvergilbaubles.flavor.headshot",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_headshot"
+}

@@ -25,7 +25,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  *
  * <p><b>返回值一律带命名空间</b>：变体 NBT 里可能存的是裸路径（{@code raven}），而
  * 成就表、{@code BY_ITEM}、{@code EVOLVE_SOURCES} 的键都是 {@code xlvergilbaubles:raven}；
- * 裸路径统一补本模组命名空间（与 {@code XlvbClientAchievements#normalize} 同口径），
+ * 裸路径统一补本模组命名空间（与 {@link #normalize(String)} 同口径），
  * 全 id 与已解析的 {@link ResourceLocation} 原样返回，不改变既有行为。</p>
  *
  * <p><b>客户端/服务端都可用</b>：本类只依赖注册表与 tcclib 的变体读取，不碰任何
@@ -63,6 +63,24 @@ public final class ItemVariantKey {
      */
     public static boolean hasVariant(@Nullable ItemStack stack) {
         return rawVariantId(stack) != null;
+    }
+
+    /**
+     * 去掉命名空间后的裸路径（「变体 id 归一化」的唯一入口）。
+     *
+     * <p><b>来源</b>：逐字搬自已删除的 {@code evolution.XlAchievementMatcher#normalize(String)}
+     * ——语义是<b>剥掉命名空间</b>（{@code xlvergilbaubles:raven} → {@code raven}），
+     * 不是补全命名空间；调用方都用它做「同一变体的宽松比对」，两种写法会收敛到同一个裸路径。</p>
+     *
+     * @param id 任意写法（裸路径 / 全 id / {@code null}）
+     * @return 裸路径；{@code null} 视作空串
+     */
+    public static String normalize(@Nullable String id) {
+        if (id == null) {
+            return "";
+        }
+        int colon = id.indexOf(':');
+        return colon >= 0 ? id.substring(colon + 1) : id;
     }
 
     /** 变体 id 原始值（不做命名空间补全）；没有变体返回 {@code null}。 */

@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:xukong_wancang"
+            ],
+            "nbt": "{tcc_variant:\"xukong_wancang_yzth\",tcc_series:\"xukong_tdk\"}"
+          }
+        ]
+      }
     }
   }
 }

@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:dizang_yuhun"
+            ],
+            "nbt": "{tcc_variant:\"yuhun_shixian\",tcc_series:\"dizang_tdk\"}"
+          }
+        ]
+      }
     }
   }
 }

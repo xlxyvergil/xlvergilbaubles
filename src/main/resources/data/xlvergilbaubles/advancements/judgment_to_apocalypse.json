@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:heaven_fire_judgment"
+            ],
+            "nbt": "{tcc_variant:\"heaven_fire_apocalypse\",tcc_series:\"heaven_fire_tdk\"}"
+          }
+        ]
+      }
     }
   }
 }

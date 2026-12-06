@@ -14,7 +14,7 @@ import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.tcclib.variant.VariantModifier;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.evolution.XlGrowthCounter;
+import com.xlxyvergil.xlvergilbaubles.growth.XlGrowthCounter;
 import com.xlxyvergil.xlvergilbaubles.registry.KeyTier;
 
 import net.minecraft.ChatFormatting;

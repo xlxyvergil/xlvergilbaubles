@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:aponia"
+            ],
+            "nbt": "{tcc_variant:\"aponia\",tcc_series:\"aponia_3rd\"}"
+          }
+        ]
+      }
     }
   }
 }

@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:su"
+            ],
+            "nbt": "{tcc_variant:\"su\",tcc_series:\"su_3rd\"}"
+          }
+        ]
+      }
     }
   }
 }

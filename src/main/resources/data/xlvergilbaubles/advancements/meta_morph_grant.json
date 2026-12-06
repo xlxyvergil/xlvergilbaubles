@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:imer"
+            ],
+            "nbt": "{tcc_variant:\"meta_morph\",tcc_series:\"imer_tdk\"}"
+          }
+        ]
+      }
     }
   }
 }

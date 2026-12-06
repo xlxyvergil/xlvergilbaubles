@@ -6,7 +6,6 @@ import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
-import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementDataStore;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
@@ -15,6 +14,7 @@ import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import com.xlxyvergil.xlvergilbaubles.registry.XlEntities;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
+import com.xlxyvergil.xlvergilbaubles.registry.XlMenus;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
@@ -32,7 +32,7 @@ import top.theillusivec4.curios.api.SlotTypeMessage;
  * Xlvergil's BH3 Baubles —— 碧蓝档案（Honkai Impact 3rd）系列 Curios 饰品。
  *
  * <p>本类只负责注册接线：属性 DeferredRegister 与注入监听、效果注册、配置装载、物品与创造页、
- * 配方序列化器、事件分派层、玩家能力、成就/进化装载、空白之键规则表、网络层 —— 全部集中在这里，
+ * 配方序列化器、事件分派层、玩家能力、空白之键规则表、网络层 —— 全部集中在这里，
  * 不散落在各类的静态初始化里。</p>
  */
 @Mod(Xlvergilbaubles.MODID)
@@ -76,6 +76,10 @@ public class Xlvergilbaubles {
         XlItems.register(modBus);
         XlCreativeTab.register(modBus);
 
+        // 菜单类型（泰辛商店）。必须挂在 mod 总线上，且要早于任何 openScreen ——
+        // 开屏包里含 menuType 的注册名，晚注册会在客户端抛 "Unknown menu type"。
+        XlMenus.register(modBus);
+
         // 崩坏结晶的自定义配方类型。必须在数据包装载之前进 DeferredRegister —— 配方 JSON 里的
         // "type": "xlvergilbaubles:collapse_crystal_craft" 在 ReloadableResourceManager 同步
         // 加载时就要求序列化器已注册，晚一步整个数据包会以「Unknown recipe serializer」失败。
@@ -103,12 +107,6 @@ public class Xlvergilbaubles {
         // XlvbEvents.register 内部挂到 game 总线 —— 保持「事件接线只有一个入口」。
         XlCapabilityEvents.register(modBus);
 
-        // S6 成就 / 进化定义：数据源已从数据包搬到 config 目录
-        // （config/xlvergilbaubles/achievement_definitions.json，jar 内种子首启释放）。
-        // 不再走 AddReloadListenerEvent —— 那份文件不属于数据包，重载时机由 XlAchievementDataStore
-        // 自己挂 OnDatapackSyncEvent 控制。ServerAboutToStartEvent 保证专服（无玩家）也出装载日志。
-        MinecraftForge.EVENT_BUS.addListener(XlAchievementDataStore::onServerAboutToStart);
-
         // 空白之键联动规则：同样是 AddReloadListenerEvent（game bus），挂在上面那条之后 ——
         // 规则表只依赖物品注册表，与进化链解析互不影响，顺序上放在后面便于日志排查。
         MinecraftForge.EVENT_BUS.addListener(CurioLinkRegistry::onAddReloadListener);
@@ -131,13 +129,6 @@ public class Xlvergilbaubles {
         // 空白之键联动规则同步：OnDatapackSyncEvent（登录 + /reload 都覆盖）。
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onDatapackSync);
 
-        // 成就 / 进化定义的下发：OnDatapackSyncEvent 覆盖登录与 /reload（/reload 时 getPlayer()==null
-        // 会先重读 config 文件），PlayerLoggedInEvent 再补一次 —— 两者同 tick 由去重表保证只发一份。
-        MinecraftForge.EVENT_BUS.addListener(XlAchievementDataStore::onDatapackSync);
-        MinecraftForge.EVENT_BUS.addListener(XlAchievementDataStore::onPlayerLogin);
-        // 下线清去重表，避免重连后 UUID + tick 恰好撞上被误判成「刚发过」
-        MinecraftForge.EVENT_BUS.addListener(XlAchievementDataStore::onPlayerLogout);
-
         LOGGER.info("Xlvergil's BH3 Baubles initialising");
     }
 
@@ -151,6 +142,9 @@ public class Xlvergilbaubles {
         // 空白之键：女仆刻意不支持（产品口径）。槽位实体数据（data/xlvergilbaubles/curios/entities/tcc_kb.json）
         // 只列 player，KongbaiZhijian.canEquip 也只接受 Player，故女仆不可佩戴；将来接 MaidCompat 需两处同时放开。
         registerCurioType("tcc_kb", 1, false, id("item/kongbai_zhijian"));
+        // 事件饰品槽位（tcc_event）：1 格、不隐藏、图标复用 event_charm。
+        // 缺了这条 IMC，或缺 data/curios/tags/items/tcc_event.json，右键装备会静默失败。
+        registerCurioType("tcc_event", 1, false, id("item/event_charm"));
     }
 
     private static void registerCurioType(final String identifier, final int slots,

@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:eden_star"
+            ],
+            "nbt": "{tcc_variant:\"qidian_chonggou\",tcc_series:\"eden_tdk\"}"
+          }
+        ]
+      }
     }
   }
 }

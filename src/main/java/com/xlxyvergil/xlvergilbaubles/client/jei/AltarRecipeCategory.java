@@ -28,6 +28,7 @@ import javax.annotation.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 祭坛配方的 JEI 页面 —— 按真实摆位画平面图。
@@ -175,7 +176,8 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
      * 两个终章配方的 12 个材料在 JEI 里看起来完全一样。</p>
      *
      * <p>只列配方<b>要求</b>的键（{@link ItemReq#nbt()} 是子集匹配的必需项），
-     * 不是示例栈的全部 NBT。</p>
+     * 不是示例栈的全部 NBT。{@link ItemReq#nbtMin()} 的键另起「至少 N」行，
+     * 免得把「必须等于」和「至少达到」混成一句。</p>
      */
     @Override
     public List<Component> getTooltipStrings(AltarRecipe recipe, IRecipeSlotsView slotsView,
@@ -203,14 +205,28 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
 
     private static void appendNbt(List<Component> tips, ItemReq req) {
         CompoundTag nbt = req.nbt();
-        if (nbt == null || nbt.isEmpty()) {
+        Map<String, Integer> nbtMin = req.nbtMin();
+        boolean hasNbt = nbt != null && !nbt.isEmpty();
+        boolean hasMin = nbtMin != null && !nbtMin.isEmpty();
+        if (!hasNbt && !hasMin) {
             return;
         }
-        tips.add(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.nbt")
-                .withStyle(ChatFormatting.GRAY));
-        for (String key : nbt.getAllKeys()) {
-            tips.add(Component.literal("  " + key + ": " + nbt.get(key).getAsString())
-                    .withStyle(ChatFormatting.DARK_GRAY));
+        if (hasNbt) {
+            tips.add(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.nbt")
+                    .withStyle(ChatFormatting.GRAY));
+            for (String key : nbt.getAllKeys()) {
+                tips.add(Component.literal("  " + key + ": " + nbt.get(key).getAsString())
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
+        }
+        if (hasMin) {
+            // 下限键单独标「至少 N」：它和上面的精确子集语义不同，不能混在同一段里。
+            for (Map.Entry<String, Integer> entry : nbtMin.entrySet()) {
+                tips.add(Component.literal("  " + entry.getKey() + ": ")
+                        .append(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.nbt_min",
+                                entry.getValue()))
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
         }
     }
 

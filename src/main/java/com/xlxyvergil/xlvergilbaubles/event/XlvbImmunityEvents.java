@@ -7,12 +7,12 @@ import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.variant.VariantNbt;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
-import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementMatcher;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.items.Kosma;
 import com.xlxyvergil.xlvergilbaubles.items.Su;
 import com.xlxyvergil.xlvergilbaubles.items.SummerBeach;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
+import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -301,7 +301,7 @@ public final class XlvbImmunityEvents {
         if (variantId == null || variantId.isBlank()) {
             return true;
         }
-        return variants.contains(XlAchievementMatcher.normalize(variantId.trim()));
+        return variants.contains(ItemVariantKey.normalize(variantId.trim()));
     }
 
     // ------------------------------------------------------------------

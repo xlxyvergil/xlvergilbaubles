@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "tick": {
-      "trigger": "minecraft:tick"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:xiora"
+            ],
+            "nbt": "{tcc_variant:\"xiora\",tcc_series:\"raven_3rd\"}"
+          }
+        ]
+      }
     }
   }
 }

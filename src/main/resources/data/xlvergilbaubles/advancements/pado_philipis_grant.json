@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:pado_philipis"
+            ],
+            "nbt": "{tcc_variant:\"pado_philipis\",tcc_series:\"pado_3rd\"}"
+          }
+        ]
+      }
     }
   }
 }

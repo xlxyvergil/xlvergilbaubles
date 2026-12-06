@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:wangshi_de_huanmeng"
+            ],
+            "nbt": "{tcc_variant:\"la_zhi_yan\",tcc_series:\"huanmeng_tdk\"}"
+          }
+        ]
+      }
     }
   }
 }

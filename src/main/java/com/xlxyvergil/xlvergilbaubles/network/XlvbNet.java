@@ -1,6 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.shop.XlShopEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,7 +12,6 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -30,7 +30,7 @@ import java.util.Optional;
 public final class XlvbNet {
 
     /** 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "6";
+    public static final String PROTOCOL_VERSION = "8";
 
     /** 通道名（{@code xlvergilbaubles:main}）。 */
     private static final String CHANNEL_PATH = "main";
@@ -83,16 +83,10 @@ public final class XlvbNet {
                 SyncCurioLinksS2CPacket::encode, SyncCurioLinksS2CPacket::decode,
                 SyncCurioLinksS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
-        // 成就/进化定义下发（本包把 PROTOCOL_VERSION 提到 3）
-        CHANNEL.registerMessage(nextMessageId++, SyncAchievementDefinitionsS2CPacket.class,
-                SyncAchievementDefinitionsS2CPacket::encode, SyncAchievementDefinitionsS2CPacket::decode,
-                SyncAchievementDefinitionsS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-
-        // 成就进度下发（本包把 PROTOCOL_VERSION 提到 4）：定义表只回答「条件是什么」，
-        // 「现在计数到几」由这一包携带，tooltip 两者合一才能显示 x/y。
-        CHANNEL.registerMessage(nextMessageId++, SyncAchievementProgressS2CPacket.class,
-                SyncAchievementProgressS2CPacket::encode, SyncAchievementProgressS2CPacket::decode,
-                SyncAchievementProgressS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        // 成就/进化定义下发（旧 id 5）与成就进度下发（旧 id 6）随成就链在 S5 整链删除。
+        // id 5/6 永久空出、不得复用：后续所有包（从下面的 ResetRavenCharge 起）的 id 必须保持
+        // 与已发布版本一致，否则旧存档的客户端会按错位的 id 解包。
+        nextMessageId += 2;
 
         // 渡鸦蓄力清零（本包把 PROTOCOL_VERSION 提到 5）：无载荷，命中后让客户端 HUD 归零
         CHANNEL.registerMessage(nextMessageId++, ResetRavenChargeS2CPacket.class,
@@ -107,9 +101,27 @@ public final class XlvbNet {
         CHANNEL.registerMessage(nextMessageId++, SyncLootrHighlightsS2CPacket.class,
                 SyncLootrHighlightsS2CPacket::encode, SyncLootrHighlightsS2CPacket::decode,
                 SyncLootrHighlightsS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        // 祭坛配方的 nbt_min 改了 ItemReq 的网络格式（本包把 PROTOCOL_VERSION 提到 7）。
+        // 旧客户端连新服务端会在配方同步阶段读到错位的字节，所以只升版本号、不兼容旧端。
         CHANNEL.registerMessage(nextMessageId++, SyncSpawnerHighlightsS2CPacket.class,
                 SyncSpawnerHighlightsS2CPacket::encode, SyncSpawnerHighlightsS2CPacket::decode,
                 SyncSpawnerHighlightsS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // 泰辛商店（追加 id 11/12）：C2S 只传「目录下标 + 件数」，价格与货品由服务端重算；
+        // S2C 回执带失败码与结算后余额。
+        CHANNEL.registerMessage(nextMessageId++, ShopBuyC2SPacket.class,
+                ShopBuyC2SPacket::encode, ShopBuyC2SPacket::decode,
+                ShopBuyC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(nextMessageId++, ShopResultS2CPacket.class,
+                ShopResultS2CPacket::encode, ShopResultS2CPacket::decode,
+                ShopResultS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // 商店目录整份下发（追加 id 13，本包把 PROTOCOL_VERSION 提到 8）。
+        // 界面改成参考工程那种「菜单只带坐标」的结构后，目录不再是菜单状态，必须自己走一趟：
+        // 由 XlShopMenuProvider#createMenu 在开屏包构造期间先发（见该方法注释）。
+        CHANNEL.registerMessage(nextMessageId++, SyncShopCatalogS2CPacket.class,
+                SyncShopCatalogS2CPacket::encode, SyncShopCatalogS2CPacket::decode,
+                SyncShopCatalogS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
         Xlvergilbaubles.LOGGER.debug("Registered {} network packets on channel {}", nextMessageId, CHANNEL_PATH);
     }
@@ -161,51 +173,7 @@ public final class XlvbNet {
                 new SyncCurioLinksS2CPacket(payload, SyncCurioLinksS2CPacket.FORMAT_VERSION));
     }
 
-    /**
-     * 把整份「成就 / 进化定义」JSON 发给单个玩家（服务端权威定义表的唯一出口）。
-     *
-     * <p>未加载（{@code json == null}）时<b>不</b>发空包：客户端自己的快照/种子仍然可用，
-     * 发一份空定义表会把 JEI 的进化路径清空，比不同步更糟。</p>
-     */
-    public static void sendAchievements(@Nullable ServerPlayer player, @Nullable String json) {
-        if (player == null) {
-            return;
-        }
-        if (json == null || json.isBlank()) {
-            Xlvergilbaubles.LOGGER.warn("Skip achievement definition sync to {}: nothing loaded yet",
-                    player.getGameProfile().getName());
-            return;
-        }
-        if (json.length() > SyncAchievementDefinitionsS2CPacket.MAX_JSON_LENGTH) {
-            Xlvergilbaubles.LOGGER.warn(
-                    "Skip achievement definition sync to {}: payload {} chars exceeds limit {}",
-                    player.getGameProfile().getName(), json.length(), SyncAchievementDefinitionsS2CPacket.MAX_JSON_LENGTH);
-            return;
-        }
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new SyncAchievementDefinitionsS2CPacket(json, SyncAchievementDefinitionsS2CPacket.FORMAT_VERSION));
-    }
-
-    /**
-     * 把「成就进度快照」发给单个玩家（tooltip 显示 {@code 当前/目标} 的唯一数据源）。
-     *
-     * <p>空表也照样发：进度归零（{@code resetAll}、首次登录）必须让客户端把旧快照覆盖成 0，
-     * 否则 tooltip 会显示上一个世界/上一次会话的计数。</p>
-     */
-    public static void sendAchievementProgress(@Nullable ServerPlayer player,
-            @Nullable Map<String, Integer> progress,
-            @Nullable Map<String, Integer> counters,
-            @Nullable Map<String, Integer> stats,
-            @Nullable List<String> biomes,
-            @Nullable List<String> dimensions,
-            @Nullable List<String> completed) {
-        if (player == null) {
-            return;
-        }
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new SyncAchievementProgressS2CPacket(SyncAchievementProgressS2CPacket.FORMAT_VERSION,
-                        progress, counters, stats, biomes, dimensions, completed));
-    }
+    // ================================================================== 复位包（客户端 → 服务端）
 
     /**
      * 向「正在追踪该佩戴者的人 + 佩戴者本人」广播结界状态。
@@ -270,6 +238,20 @@ public final class XlvbNet {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncSpawnerHighlightsS2CPacket(positions));
     }
 
+    /**
+     * 下发整份泰辛商店目录（客户端存在 {@code XlShopClientCatalog} 里）。
+     *
+     * <p>空表照发：{@code /reload} 后所有 {@code shopPrice} 都被删掉时，必须能把客户端旧目录
+     * 覆盖成空，否则玩家还能点开一个已经下架的商品。由 {@code XlShopMenuProvider#createMenu}
+     * 在开屏包构造期间调用。</p>
+     */
+    public static void sendShopCatalog(@Nullable ServerPlayer player, @Nullable List<XlShopEntry> entries) {
+        if (player == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncShopCatalogS2CPacket(entries));
+    }
+
     // ================================================================== C2S 发送
 
     /** 客户端按键：请求服务端执行探索高亮（服务端会复核变体佩戴与扫描半径）。 */
@@ -284,5 +266,32 @@ public final class XlvbNet {
     /** 客户端按键：请求服务端执行伊甸系列光环（服务端会复核佩戴/枪械/冷却）。 */
     public static void requestEdenSkill() {
         CHANNEL.sendToServer(new EdenSeriesSkillC2SPacket());
+    }
+
+    /** 客户端点击商品：请求购买目录第 {@code index} 件的 {@code count} 件。 */
+    public static void requestShopBuy(int index, int count) {
+        CHANNEL.sendToServer(new ShopBuyC2SPacket(List.of(new ShopBuyC2SPacket.Line(index, count))));
+    }
+
+    /**
+     * 客户端下单：整张购物车一次发出（参考工程的 {@code NetworkHandler#sendShopBuy}）。
+     *
+     * <p>一行一个下标，同下标由服务端合并；空列表不发 —— 服务端对空单只会回
+     * {@code CODE_INVALID}，没必要浪费一趟往返。</p>
+     */
+    public static void sendShopBuy(@Nullable List<ShopBuyC2SPacket.Line> lines) {
+        if (lines == null || lines.isEmpty()) {
+            return;
+        }
+        CHANNEL.sendToServer(new ShopBuyC2SPacket(List.copyOf(lines)));
+    }
+
+    /** 下单回执：成功与否、失败码、结算后玩家背包里的下界合金碎片数。 */
+    public static void sendShopResult(@Nullable ServerPlayer player, boolean success, int code, int newBalance) {
+        if (player == null) {
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new ShopResultS2CPacket(success, code, newBalance));
     }
 }

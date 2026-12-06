@@ -1,0 +1,13 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_kill_illager",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 5,
+  "eventType": "kill",
+  "shopPrice": 10,
+  "eventTarget": "mob_type:illager",
+  "flavor": "tooltip.xlvergilbaubles.flavor.kill_illager",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill_illager"
+}

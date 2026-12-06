@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:yuduchen"
+            ],
+            "nbt": "{tcc_variant:\"bushi_shiwu\",tcc_series:\"yuduchen_tdk\"}"
+          }
+        ]
+      }
     }
   }
 }

@@ -6,6 +6,7 @@ import com.xlxyvergil.xlvergilbaubles.items.CollapseCrystal;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
+import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.items.Griseo;
 import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
 import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
@@ -117,6 +118,20 @@ public final class XlItems {
     public static final RegistryObject<Item> HEIYUAN_BAIHUA =
             ITEMS.register("heiyuan_baihua", () -> new HeiyuanBaihua(new Item.Properties().stacksTo(1)));
 
+    // ---------------------------------------------------------------- 事件饰品（tcc_event）
+
+    /**
+     * 事件饰品 {@code xlvergilbaubles:event_charm}（第 27 个变体宿主）。
+     *
+     * <p>一件物品承载 8 个 {@code event_*} 变体，泰辛工作台商店出货。与 26 个神之键不同，
+     * 它<b>不绑定玩家</b>（可交易/搬运），stack 上限 1（计数写在 NBT 上，堆叠会互相覆盖）。</p>
+     *
+     * <p>必须进 {@link #orderedHosts()}：客户端 {@code tcclib:variant} 模型谓词按那个列表遍历，
+     * 漏掉就会出现「8 个变体全用同一张贴图」。</p>
+     */
+    public static final RegistryObject<Item> EVENT_CHARM =
+            ITEMS.register("event_charm", () -> new EventCharm(new Item.Properties().stacksTo(1)));
+
     // ---------------------------------------------------------------- 消耗品（不是变体宿主）
 
     /**
@@ -167,7 +182,8 @@ public final class XlItems {
     }
 
     /**
-     * 按「先 tcc_3rd 后 tcc_tdk、组内按 WBS §1.2 系列顺序」列出全部 26 个宿主物品。
+     * 按「先 tcc_3rd 后 tcc_tdk、组内按 WBS §1.2 系列顺序」列出全部宿主物品
+     * （26 个神之键 + 排在末尾的第 27 个事件饰品）。
      *
      * <p>创造页与客户端模型谓词都按这个顺序消费；改变顺序会直接改变创造页排版。</p>
      */
@@ -177,6 +193,8 @@ public final class XlItems {
                 PADO_PHILIPIS, ZHEN_WO,
                 SEVEN_THUNDERS, HEAVEN_FIRE_JUDGMENT, QIANJIE_YICHENG, IMER, WANWU_XIUMIAN,
                 XUKONG_WANCANG, WANGSHI_DE_KUQIU, EDEN_STAR, DIZANG_YUHUN, WANGSHI_DE_SHEYING,
-                YUDUCHEN, WANGSHI_DE_HUANMENG, HEIYUAN_BAIHUA);
+                YUDUCHEN, WANGSHI_DE_HUANMENG, HEIYUAN_BAIHUA,
+                // 事件饰品单独一组（既不属于 tcc_3rd 也不属于 tcc_tdk）
+                EVENT_CHARM);
     }
 }

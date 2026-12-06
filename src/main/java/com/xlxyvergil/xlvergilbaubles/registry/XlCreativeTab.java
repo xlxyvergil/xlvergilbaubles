@@ -1,5 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
+import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
 import com.xlxyvergil.tcclib.variant.VariantTabExpander;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
@@ -33,15 +35,18 @@ import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -91,7 +96,7 @@ public final class XlCreativeTab {
     }
 
     private static ItemStack tabIcon() {
-        ItemStack stack = VariantStacks.of(XlItems.XIORA.get(), fullVariantId("xiora"));
+        ItemStack stack = VariantStacks.of(XlItems.XIORA.get(), Xlvergilbaubles.id("xiora").toString());
         return stack.isEmpty() ? new ItemStack(XlItems.XIORA.get()) : stack;
     }
 
@@ -122,13 +127,50 @@ public final class XlCreativeTab {
         VariantTabExpander.registerStacks(key(),
                 () -> List.of(new ItemStack(XlBlocks.ALTAR.get()),
                         new ItemStack(XlBlocks.PEDESTAL.get())));
+        // 泰辛工作台：方块类物品，同样给干净栈（放在基座之后）。
+        VariantTabExpander.registerStacks(key(),
+                () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
     }
 
+    /**
+     * 一个系列：宿主物品 + 系列名。
+     *
+     * <p>变体清单<b>不写死</b>，运行时从 tcclib 的 {@code VariantDatapackSource} 按系列读 ——
+     * 数据包里加一个新变体，创造页自动多一格，不用回来改这里。</p>
+     */
+    private record SeriesFill(RegistryObject<Item> item, String series) {
+    }
+
+    /**
+     * 按系列取变体并造栈。
+     *
+     * <p><b>排序</b>：{@code VariantDatapackSource} 给的是变体 id 字典序，那会把进化后的件排到
+     * 前置件前面（例如 {@code raven} 排在 {@code xiora} 之前）。进化链顺序实际编码在
+     * {@code modelPredicateValue} 上（1/2/3），所以按它升序排；同值时退回 id 字典序保证稳定。</p>
+     *
+     * <p><b>过滤</b>：同一个系列理论上只属于一个宿主物品，但数据包是用户可改的，加一道
+     * {@code icon == 本物品} 的校验，防止某个变体写错 {@code icon} 后串到别的系列上。</p>
+     */
     private static List<ItemStack> buildSeriesStacks(SeriesFill fill) {
         Item item = fill.item().get();
-        List<ItemStack> stacks = new ArrayList<>(fill.variantIds().size());
-        for (String variantId : fill.variantIds()) {
-            ItemStack stack = VariantStacks.of(item, fullVariantId(variantId));
+        ResourceLocation hostId = ForgeRegistries.ITEMS.getKey(item);
+        if (hostId == null) {
+            return List.of();
+        }
+
+        List<VariantDefinition> defs = new ArrayList<>();
+        for (VariantDefinition def : VariantDatapackSource.bySeries(fill.series())) {
+            if (hostId.equals(def.icon())) {
+                defs.add(def);
+            }
+        }
+        defs.sort(Comparator
+                .comparingDouble(VariantDefinition::modelPredicateValue)
+                .thenComparing(def -> def.id().toString()));
+
+        List<ItemStack> stacks = new ArrayList<>(defs.size());
+        for (VariantDefinition def : defs) {
+            ItemStack stack = VariantStacks.of(item, def.id().toString());
             if (!stack.isEmpty()) {
                 stacks.add(stack);
             }
@@ -136,69 +178,38 @@ public final class XlCreativeTab {
         return stacks;
     }
 
-    private static String fullVariantId(String path) {
-        return Xlvergilbaubles.id(path).toString();
-    }
-
-    /** 一个系列：宿主物品 + 变体 id（严格按进化链顺序排列）。 */
-    private record SeriesFill(RegistryObject<Item> item, String series, List<String> variantIds) {
-    }
-
     /** WBS §1.2 的 26 条系列链；顺序 = 创造页排版顺序。 */
     private static final List<SeriesFill> SERIES_FILLS = List.of(
             // ---------------------------------------------------------- tcc_3rd
-            new SeriesFill(XlItems.XIORA, Xiora.SERIES,
-                    List.of("xiora", "raven", "island_boom_raven")),
-            new SeriesFill(XlItems.SUMMER_BEACH, SummerBeach.SERIES,
-                    List.of("summer_beach", "brahma_beasts", "salvation")),
-            new SeriesFill(XlItems.GRISEO, Griseo.SERIES,
-                    List.of("griseo", "huishi_zhijuan", "fanxing")),
-            new SeriesFill(XlItems.KALPAS, Kalpas.SERIES,
-                    List.of("kalpas", "huajie_zhiyan", "aomie")),
-            new SeriesFill(XlItems.SU, Su.SERIES,
-                    List.of("su", "juezhe", "tianhui")),
-            new SeriesFill(XlItems.VILL_V, VillV.SERIES,
-                    List.of("vill_v", "yuxi_zhixia", "luoxuan")),
-            new SeriesFill(XlItems.APONIA, Aponia.SERIES,
-                    List.of("aponia", "shenzui_zhijian", "jielv")),
-            new SeriesFill(XlItems.EDEN, Eden.SERIES,
-                    List.of("eden", "cuiyao_zhi_ge", "huangjin")),
-            new SeriesFill(XlItems.KOSMA, Kosma.SERIES,
-                    List.of("kosma", "liming_zhi_shao", "xuguang")),
-            new SeriesFill(XlItems.MEBIUS, Mebius.SERIES,
-                    List.of("mebius", "shijie_zhi_she", "wuxian")),
-            new SeriesFill(XlItems.HUA, Hua.SERIES,
-                    List.of("hua", "duchen_zhi_yu", "fusheng")),
-            new SeriesFill(XlItems.PADO_PHILIPIS, PadoPhilipis.SERIES,
-                    List.of("pado_philipis", "lueji_zhi_shou", "kongmeng")),
-            new SeriesFill(XlItems.ZHEN_WO, ZhenWo.SERIES,
-                    List.of("zhen_wo")),
+            new SeriesFill(XlItems.XIORA, Xiora.SERIES),
+            new SeriesFill(XlItems.SUMMER_BEACH, SummerBeach.SERIES),
+            new SeriesFill(XlItems.GRISEO, Griseo.SERIES),
+            new SeriesFill(XlItems.KALPAS, Kalpas.SERIES),
+            new SeriesFill(XlItems.SU, Su.SERIES),
+            new SeriesFill(XlItems.VILL_V, VillV.SERIES),
+            new SeriesFill(XlItems.APONIA, Aponia.SERIES),
+            new SeriesFill(XlItems.EDEN, Eden.SERIES),
+            new SeriesFill(XlItems.KOSMA, Kosma.SERIES),
+            new SeriesFill(XlItems.MEBIUS, Mebius.SERIES),
+            new SeriesFill(XlItems.HUA, Hua.SERIES),
+            new SeriesFill(XlItems.PADO_PHILIPIS, PadoPhilipis.SERIES),
+            new SeriesFill(XlItems.ZHEN_WO, ZhenWo.SERIES),
             // ---------------------------------------------------------- tcc_tdk
-            new SeriesFill(XlItems.SEVEN_THUNDERS, SevenThunders.SERIES,
-                    List.of("seven_thunders", "seven_thunders_thunder_seen", "judgement_key")),
-            new SeriesFill(XlItems.HEAVEN_FIRE_JUDGMENT, HeavenFireJudgment.SERIES,
-                    List.of("heaven_fire_judgment", "heaven_fire_apocalypse",
-                            "heaven_fire_apocalypse_endless")),
-            new SeriesFill(XlItems.QIANJIE_YICHENG, QianjieYicheng.SERIES,
-                    List.of("qianjie_yicheng", "yongjie_zhijian", "shijie_fanyan")),
-            new SeriesFill(XlItems.IMER, Imer.SERIES,
-                    List.of("imer", "dominance_key", "meta_morph")),
-            new SeriesFill(XlItems.WANWU_XIUMIAN, WanwuXiumian.SERIES,
-                    List.of("wanwu_xiumian", "tingzhi_zhijian", "yinguo_zhuanlun")),
-            new SeriesFill(XlItems.XUKONG_WANCANG, XukongWancang.SERIES,
-                    List.of("xukong_wancang", "qishi_zhijian", "xukong_wancang_yzth")),
-            new SeriesFill(XlItems.WANGSHI_DE_KUQIU, WangshiDeKuqiu.SERIES,
-                    List.of("wangshi_de_kuqiu", "wangshi_de_kuqiu_mingzhiqi", "shenen_jiejie")),
-            new SeriesFill(XlItems.EDEN_STAR, EdenStar.SERIES,
-                    List.of("eden_star", "tuntian_zhijian", "qidian_chonggou")),
-            new SeriesFill(XlItems.DIZANG_YUHUN, DizangYuhun.SERIES,
-                    List.of("dizang_yuhun", "qinshi_zhijian", "yuhun_shixian")),
-            new SeriesFill(XlItems.WANGSHI_DE_SHEYING, WangshiDeSheying.SERIES,
-                    List.of("wangshi_de_sheying", "si_zhi_yi", "shesha")),
-            new SeriesFill(XlItems.YUDUCHEN, Yuduchen.SERIES,
-                    List.of("yuduchen", "fanchen_nandu", "bushi_shiwu")),
-            new SeriesFill(XlItems.WANGSHI_DE_HUANMENG, WangshiDeHuanmeng.SERIES,
-                    List.of("wangshi_de_huanmeng", "ye_zhi_tong", "la_zhi_yan")),
-            new SeriesFill(XlItems.HEIYUAN_BAIHUA, HeiyuanBaihua.SERIES,
-                    List.of("heiyuan_baihua")));
+            new SeriesFill(XlItems.SEVEN_THUNDERS, SevenThunders.SERIES),
+            new SeriesFill(XlItems.HEAVEN_FIRE_JUDGMENT, HeavenFireJudgment.SERIES),
+            new SeriesFill(XlItems.QIANJIE_YICHENG, QianjieYicheng.SERIES),
+            new SeriesFill(XlItems.IMER, Imer.SERIES),
+            new SeriesFill(XlItems.WANWU_XIUMIAN, WanwuXiumian.SERIES),
+            new SeriesFill(XlItems.XUKONG_WANCANG, XukongWancang.SERIES),
+            new SeriesFill(XlItems.WANGSHI_DE_KUQIU, WangshiDeKuqiu.SERIES),
+            new SeriesFill(XlItems.EDEN_STAR, EdenStar.SERIES),
+            new SeriesFill(XlItems.DIZANG_YUHUN, DizangYuhun.SERIES),
+            new SeriesFill(XlItems.WANGSHI_DE_SHEYING, WangshiDeSheying.SERIES),
+            new SeriesFill(XlItems.YUDUCHEN, Yuduchen.SERIES),
+            new SeriesFill(XlItems.WANGSHI_DE_HUANMENG, WangshiDeHuanmeng.SERIES),
+            new SeriesFill(XlItems.HEIYUAN_BAIHUA, HeiyuanBaihua.SERIES),
+            // ---------------------------------------------------------- tcc_event（商店货）
+            // 11 个事件饰品全部是同一个物品 xlvergilbaubles:event_charm，靠 tcc_variant
+            // 区分；这里的顺序只影响创造页观感，与 modelPredicateValue 不必一致。
+            new SeriesFill(XlItems.EVENT_CHARM, "event"));
 }

@@ -234,23 +234,6 @@ public class AltarBlock extends BaseEntityBlock {
                 .toList();
 
         if (candidates.isEmpty()) {
-            // 失败原因只可能是 matchesTarget 或 matchesPedestals，这两个都在配方内部，
-            // 玩家看不到。打一行日志把「手上是什么 / 基座上到底扫到几个 / 总共几条配方」摊开。
-            Xlvergilbaubles.LOGGER.warn("[altar] {} 无匹配配方：手持={} 基座非空={} 注册配方数={}",
-                    pos.toShortString(), held,
-                    filled.size(),
-                    level.getRecipeManager().getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get()).size());
-            for (AltarPedestals.Slot s : filled) {
-                // 打出完整 NBT：配方要求变体键时必须能看见基座物品到底带没带
-                Xlvergilbaubles.LOGGER.warn("[altar]   基座#{} {} = {} | nbt={}", s.index(),
-                        s.pos().toShortString(), s.stack(), s.stack().getTag());
-            }
-            for (AltarRecipe r : level.getRecipeManager()
-                    .getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get())) {
-                Xlvergilbaubles.LOGGER.warn("[altar]   配方 {} target={} 材料数={} | target匹配={} 基座匹配={}",
-                        r.getId(), r.getTarget(), r.rawIngredients().size(),
-                        r.matchesTarget(held), r.matchesPedestals(filled));
-            }
             player.displayClientMessage(Component.translatable(
                             "message.xlvergilbaubles.altar.no_match",
                             filled.size(), AltarLayout.SLOT_COUNT)

@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:qianjie_yicheng"
+            ],
+            "nbt": "{tcc_variant:\"yongjie_zhijian\",tcc_series:\"qianjie_tdk\"}"
+          }
+        ]
+      }
     }
   }
 }

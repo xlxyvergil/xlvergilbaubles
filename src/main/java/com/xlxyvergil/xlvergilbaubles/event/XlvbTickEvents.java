@@ -1,8 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
-import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementDataStore;
-import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
 import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
 
 import net.minecraft.server.MinecraftServer;
@@ -55,11 +53,6 @@ public final class XlvbTickEvents {
         // 伊甸光环已有意移除：旧 Eden 没有 curioTick，光环只由按键触发（见类 javadoc）
         AimChargeTracker.tick(player);
         XlAdaptationCapability.tickDecay(player);
-        // S6：统计/群系轮询每 20 tick 一次（旧 StatPollingEventHandler 同频同口径）。
-        // 放到 tick 末尾，条件里读到的佩戴状态是本 tick 结算后的最终值。
-        if (player.tickCount % 20 == 0) {
-            XlAchievementHandler.onPlayerTick(player);
-        }
     }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
@@ -72,10 +65,7 @@ public final class XlvbTickEvents {
         if (server == null) {
             return;
         }
-        // 成就进度脏刷新：记账侧只置脏，这里每 10 tick 统一发一次（无变化时不发包）。
-        if (serverTickCounter % XlAchievementDataStore.PROGRESS_FLUSH_INTERVAL_TICKS == 0L) {
-            XlAchievementDataStore.flushDirtyProgress(server);
-        }
+        // 成就进度脏刷新随成就链删除（S5），这里不再有每 10 tick 的拉链
         if (serverTickCounter % 200L != 0L) {
             return;
         }

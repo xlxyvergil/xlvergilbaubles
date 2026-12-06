@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:wangshi_de_sheying"
+            ],
+            "nbt": "{tcc_variant:\"si_zhi_yi\",tcc_series:\"sheying_tdk\"}"
+          }
+        ]
+      }
     }
   }
 }

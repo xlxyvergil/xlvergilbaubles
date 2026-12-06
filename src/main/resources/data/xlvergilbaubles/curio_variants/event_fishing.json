@@ -1,0 +1,12 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_fishing",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 8,
+  "eventType": "fishing",
+  "shopPrice": 4,
+  "flavor": "tooltip.xlvergilbaubles.flavor.fishing",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_fishing"
+}

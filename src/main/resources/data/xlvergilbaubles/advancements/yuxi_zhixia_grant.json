@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:vill_v"
+            ],
+            "nbt": "{tcc_variant:\"yuxi_zhixia\",tcc_series:\"vill_v_3rd\"}"
+          }
+        ]
+      }
     }
   }
 }

@@ -1,0 +1,12 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_survival_time",
+  "rarity": "minecraft:uncommon",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 11,
+  "eventType": "survival_time",
+  "shopPrice": 4,
+  "flavor": "tooltip.xlvergilbaubles.flavor.survival_time",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_survival_time"
+}

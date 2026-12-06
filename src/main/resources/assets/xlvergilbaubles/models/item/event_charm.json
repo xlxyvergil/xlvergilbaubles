@@ -1,0 +1,116 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlvergilbaubles:item/event_charm"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tcclib:variant": 1
+      },
+      "model": "xlvergilbaubles:item/event_charm_v1"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 2
+      },
+      "model": "xlvergilbaubles:item/event_charm_v2"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 3
+      },
+      "model": "xlvergilbaubles:item/event_charm_v3"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 4
+      },
+      "model": "xlvergilbaubles:item/event_charm_v4"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 5
+      },
+      "model": "xlvergilbaubles:item/event_charm_v5"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 6
+      },
+      "model": "xlvergilbaubles:item/event_charm_v6"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 7
+      },
+      "model": "xlvergilbaubles:item/event_charm_v7"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 8
+      },
+      "model": "xlvergilbaubles:item/event_charm_v8"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 9
+      },
+      "model": "xlvergilbaubles:item/event_charm_v9"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 10
+      },
+      "model": "xlvergilbaubles:item/event_charm_v10"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 11
+      },
+      "model": "xlvergilbaubles:item/event_charm_v11"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 12
+      },
+      "model": "xlvergilbaubles:item/event_charm_v12"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 13
+      },
+      "model": "xlvergilbaubles:item/event_charm_v13"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 14
+      },
+      "model": "xlvergilbaubles:item/event_charm_v14"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 15
+      },
+      "model": "xlvergilbaubles:item/event_charm_v15"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 16
+      },
+      "model": "xlvergilbaubles:item/event_charm_v16"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 17
+      },
+      "model": "xlvergilbaubles:item/event_charm_v17"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 18
+      },
+      "model": "xlvergilbaubles:item/event_charm_v18"
+    }
+  ]
+}

@@ -205,8 +205,6 @@ public class AltarRecipe implements Recipe<Container> {
         net.minecraft.nbt.CompoundTag merged = targetStack.hasTag()
                 ? targetStack.getTag().copy()
                 : new net.minecraft.nbt.CompoundTag();
-        Xlvergilbaubles.LOGGER.warn("[altar] assemble shell.nbt={} target.nbt={}",
-                shell.getTag(), targetStack.getTag());
         if (shell.hasTag()) {
             merged.merge(shell.getTag());   // ① 身份：产物显式写的键最高优先
         }
@@ -220,7 +218,6 @@ public class AltarRecipe implements Recipe<Container> {
         // 必须先构造空栈再 setTag。
         ItemStack out = new ItemStack(shell.getItem(), 1);
         out.setTag(merged);
-        Xlvergilbaubles.LOGGER.warn("[altar] assembled merged={} out.nbt={}", merged, out.getTag());
         return out;
     }
 
@@ -275,8 +272,6 @@ public class AltarRecipe implements Recipe<Container> {
             }
             ItemStack result = net.minecraft.world.item.crafting.ShapedRecipe
                     .itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
-            Xlvergilbaubles.LOGGER.warn("[altar] 解析配方 {} result={} nbt={} json={}",
-                    id, result, result.getTag(), json.get("result"));
             ResourceLocation adv = json.has("advancement")
                     ? new ResourceLocation(GsonHelper.getAsString(json, "advancement"))
                     : null;

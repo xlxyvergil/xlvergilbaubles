@@ -17,8 +17,18 @@
     "hidden": false
   },
   "criteria": {
-    "step_1": {
-      "trigger": "minecraft:impossible"
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:kalpas"
+            ],
+            "nbt": "{tcc_variant:\"aomie\",tcc_series:\"kalpas_3rd\"}"
+          }
+        ]
+      }
     }
   }
 }

@@ -6,6 +6,7 @@ import com.electronwill.nightconfig.toml.TomlWriter;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
+import com.xlxyvergil.xlvergilbaubles.shop.XlShopCatalog;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.OnDatapackSyncEvent;
@@ -85,6 +86,10 @@ public final class XlvbNetSync {
         if (server == null) {
             return;
         }
+        // 泰辛商店目录随数据包重算。放在这里而不是 AddReloadListenerEvent：那个事件发出时
+        // 监听器还没跑（Apply 阶段才跑），读到的仍是上一版 shopPrice；OnDatapackSyncEvent
+        // 在 Apply 之后触发，登录与 /reload 都能覆盖。
+        XlShopCatalog.rebuild();
         ServerPlayer single = event.getPlayer();
         if (single != null) {
             pushLinks(single);
