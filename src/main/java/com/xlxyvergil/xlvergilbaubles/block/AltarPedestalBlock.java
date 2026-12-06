@@ -103,6 +103,10 @@ public class AltarPedestalBlock extends BaseEntityBlock {
     @Override
     public ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
                                            Player player, InteractionHand hand, BlockHitResult hit) {
+        // 设计图要自己处理右键（标记所属祭坛），不能被当成材料塞进基座
+        if (held.getItem() instanceof com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem) {
+            return com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem.toggle(level, player, pos);
+        }
         if (level.isClientSide) {
             return ItemInteractionResult.SUCCESS;
         }

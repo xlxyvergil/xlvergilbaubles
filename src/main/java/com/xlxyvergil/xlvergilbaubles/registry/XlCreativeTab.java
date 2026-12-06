@@ -128,6 +128,10 @@ public final class XlCreativeTab {
         // 单独一格干净栈。
         VariantTabExpander.registerStacks(key(),
                 () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
+        // 祭坛设计图：工具类物品，不是变体宿主，排在所有方块之后（与 1.20.1 的排版一致）。
+        // 干净栈（无 NBT）：开关记在祭坛上，物品本身不带任何状态。
+        VariantTabExpander.registerStacks(key(),
+                () -> List.of(new ItemStack(XlItems.ALTAR_BLUEPRINT.get())));
     }
 
     private static List<ItemStack> buildSeriesStacks(SeriesFill fill) {

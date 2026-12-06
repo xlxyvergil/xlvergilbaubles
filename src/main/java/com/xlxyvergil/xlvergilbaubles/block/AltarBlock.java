@@ -163,6 +163,10 @@ public class AltarBlock extends BaseEntityBlock {
     @Override
     public ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
                                            Player player, InteractionHand hand, BlockHitResult hit) {
+        // 设计图要自己处理右键（开关这座祭坛的虚影），不能被当成目标物塞进祭坛
+        if (held.getItem() instanceof com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem) {
+            return com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem.toggle(level, player, pos);
+        }
         if (level.isClientSide) {
             return ItemInteractionResult.SUCCESS;
         }

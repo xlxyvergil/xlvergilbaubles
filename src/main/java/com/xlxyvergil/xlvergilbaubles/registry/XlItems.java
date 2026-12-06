@@ -4,6 +4,7 @@ import net.minecraft.core.Holder;
 import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
+import com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem;
 import com.xlxyvergil.xlvergilbaubles.items.CollapseCrystal;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
@@ -174,6 +175,24 @@ public final class XlItems {
      */
     public static final DeferredHolder<Item, Item> KONGBAI_ZHIJIAN =
             ITEMS.register("kongbai_zhijian", () -> new KongbaiZhijian(new Item.Properties().stacksTo(1)));
+
+    // ---------------------------------------------------------------- 祭坛设计图（工具，不是变体宿主）
+
+    /**
+     * 祭坛设计图（旧工程 {@code tcc:altar_blueprint}）。
+     *
+     * <p>右键祭坛或它的任意一个基座，切换这座祭坛的 12 格基座虚影：摆齐之前照着线框填，
+     * 摆齐之后虚影自动消失。开关记在祭坛方块实体上（随存档、随数据包同步），所以怎么走、
+     * 换不换手持都不影响虚影的位置。规则与 1.20.1 完全一致，见
+     * {@code items.AltarBlueprintItem} 与 {@code client.block.AltarBlueprintClient}。</p>
+     *
+     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code curio_variants}
+     * 定义），混进去会让创造页填充与客户端变体谓词去查不存在的变体。创造页由
+     * {@link XlCreativeTab} 单独追加。</p>
+     */
+    public static final DeferredHolder<Item, Item> ALTAR_BLUEPRINT =
+            ITEMS.register("altar_blueprint",
+                    () -> new AltarBlueprintItem(new Item.Properties().stacksTo(1)));
 
     private XlItems() {
     }

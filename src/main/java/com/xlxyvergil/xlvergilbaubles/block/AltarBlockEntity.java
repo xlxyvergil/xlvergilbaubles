@@ -117,6 +117,9 @@ public class AltarBlockEntity extends BlockEntity {
     private static final String TAG_TARGET = "Target";
     private static final String TAG_CONSUMED = "Consumed";
 
+    /** 设计图虚影开关的 NBT 键。 */
+    private static final String TAG_SHOW_BLUEPRINT = "ShowBlueprint";
+
     private int charge = 0;
 
     /** -1 表示没在跑仪式；>=0 是已经过的 tick。 */
@@ -139,6 +142,9 @@ public class AltarBlockEntity extends BlockEntity {
 
     /** 已经被吃掉的基座材料副本，中断时原样吐回去。 */
     private final List<ItemStack> consumedItems = new ArrayList<>();
+
+    /** 设计图虚影开关：由服务端写入并同步，客户端只读。 */
+    private boolean showBlueprint = false;
 
     public AltarBlockEntity(BlockPos pos, BlockState state) {
         super(XlBlocks.ALTAR_BE.get(), pos, state);
@@ -403,6 +409,36 @@ public class AltarBlockEntity extends BlockEntity {
         setTarget(result);
     }
 
+    // ---------------------------------------------------------------- 设计图虚影
+
+    public boolean isShowBlueprint() {
+        return showBlueprint;
+    }
+
+    /**
+     * 写入虚影开关。
+     *
+     * <p>值没变就早退：右键设计图时玩家可能连着点两下，不值得为此存档 + 发包两次。</p>
+     */
+    public void setShowBlueprint(boolean value) {
+        if (this.showBlueprint == value) {
+            return;
+        }
+        this.showBlueprint = value;
+        setChanged();
+        syncToClients();
+    }
+
+    /**
+     * 翻转虚影开关。
+     *
+     * @return 翻转后的值（{@code true} = 现在开着）
+     */
+    public boolean toggleShowBlueprint() {
+        setShowBlueprint(!showBlueprint);
+        return showBlueprint;
+    }
+
     // ---------------------------------------------------------------- NBT
 
     @Override
@@ -411,6 +447,7 @@ public class AltarBlockEntity extends BlockEntity {
         tag.putInt(TAG_CHARGE, charge);
         tag.putInt(TAG_TIMER, timer);
         tag.putString(TAG_RECIPE, recipeId);
+        tag.putBoolean(TAG_SHOW_BLUEPRINT, showBlueprint);
 
         tag.put(TAG_TARGET, target.serializeNBT(registries));
 
@@ -427,6 +464,8 @@ public class AltarBlockEntity extends BlockEntity {
         this.charge = tag.getInt(TAG_CHARGE);
         this.timer = tag.contains(TAG_TIMER) ? tag.getInt(TAG_TIMER) : -1;
         this.recipeId = tag.getString(TAG_RECIPE);
+        // 直接赋字段，不能走 setShowBlueprint：客户端反序列化时回写会再发一次包，形成回环
+        this.showBlueprint = tag.getBoolean(TAG_SHOW_BLUEPRINT);
         if (tag.contains(TAG_TARGET)) {
             target.deserializeNBT(registries, tag.getCompound(TAG_TARGET));
         }
@@ -475,10 +514,12 @@ public class AltarBlockEntity extends BlockEntity {
 
         static void track(AltarBlockEntity altar) {
             com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient.track(altar);
+            com.xlxyvergil.xlvergilbaubles.client.block.AltarBlueprintClient.track(altar);
         }
 
         static void untrack(AltarBlockEntity altar) {
             com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient.untrack(altar);
+            com.xlxyvergil.xlvergilbaubles.client.block.AltarBlueprintClient.untrack(altar);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.altar;
 
+import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlock;
 import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -53,8 +54,22 @@ public final class AltarPedestals {
         return filled;
     }
 
-    /** 消耗掉这些基座上的物品。 */
-    public static void consume(ServerLevel level, List<Slot> slots) {
+    /**
+     * 12 个固定格点是否都已经放上基座方块。
+     *
+     * <p>只管「结构摆齐没有」，不看槽里有没有东西 —— 设计图虚影的显隐条件就是这一条：
+     * 摆齐之后玩家已经不需要照着虚影放方块了，再画就成了挡视线的线框。</p>
+     */
+    public static boolean allPlaced(Level level, BlockPos altarPos) {
+        for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
+            if (!(level.getBlockState(AltarLayout.at(altarPos, i)).getBlock() instanceof AltarPedestalBlock)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 消耗掉这些基座上的物品。 */    public static void consume(ServerLevel level, List<Slot> slots) {
         for (Slot slot : slots) {
             slot.pedestal().extractAll();
             level.sendBlockUpdated(slot.pos(), level.getBlockState(slot.pos()),

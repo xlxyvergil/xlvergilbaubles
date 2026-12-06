@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.xlxyvergil.tcclib.client.TcclibClient;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.client.block.AltarBlueprintClient;
 import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
 import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
@@ -62,6 +63,8 @@ public final class XlClientInit {
 
         // 法阵走世界坐标渲染：没有 BE、没有视锥剔除，挂游戏总线（不是 MOD 总线）。
         NeoForge.EVENT_BUS.addListener(AltarSigilClient::onRenderLevel);
+        // 设计图虚影同理，共用同一套世界坐标渲染管线。
+        NeoForge.EVENT_BUS.addListener(AltarBlueprintClient::onRenderLevel);
     }
 
     /** 祭坛吸收碎屑的粒子工厂。 */

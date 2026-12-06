@@ -1,0 +1,21 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        "PPP",
+        "PBP",
+        "PPP"
+    ],
+    "key": {
+        "P": {
+            "item": "minecraft:paper"
+        },
+        "B": {
+            "item": "minecraft:gold_ingot"
+        }
+    },
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:altar_blueprint"
+    }
+}
