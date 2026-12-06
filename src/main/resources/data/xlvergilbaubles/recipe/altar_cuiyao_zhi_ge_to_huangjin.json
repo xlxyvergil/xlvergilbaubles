@@ -1,0 +1,44 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:eden",
+        "nbt": "{tcc_variant:\"cuiyao_zhi_ge\"}"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:ender_dragon\",gunTypes:[\"pistol\"]}}",
+            "nbt_min": {
+                "event_count": 1
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:eden",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "huangjin",
+                "tcc_series": "eden_3rd"
+            }
+        }
+    }
+}

@@ -1,0 +1,44 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:wangshi_de_sheying",
+        "nbt": "{tcc_variant:\"si_zhi_yi\"}"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:ender_dragon\",gunTypes:[\"sniper\"]}}",
+            "nbt_min": {
+                "event_count": 1
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:wangshi_de_sheying",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "shesha",
+                "tcc_series": "sheying_tdk"
+            }
+        }
+    }
+}

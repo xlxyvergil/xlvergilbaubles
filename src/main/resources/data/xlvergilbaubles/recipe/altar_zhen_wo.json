@@ -1,0 +1,66 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:collapse_crystal"
+    },
+    "ingredients": [
+        {
+            "item": "xlvergilbaubles:kalpas",
+            "nbt": "{tcc_variant:\"aomie\"}"
+        },
+        {
+            "item": "xlvergilbaubles:griseo",
+            "nbt": "{tcc_variant:\"fanxing\"}"
+        },
+        {
+            "item": "xlvergilbaubles:hua",
+            "nbt": "{tcc_variant:\"fusheng\"}"
+        },
+        {
+            "item": "xlvergilbaubles:eden",
+            "nbt": "{tcc_variant:\"huangjin\"}"
+        },
+        {
+            "item": "xlvergilbaubles:xiora",
+            "nbt": "{tcc_variant:\"island_boom_raven\"}"
+        },
+        {
+            "item": "xlvergilbaubles:aponia",
+            "nbt": "{tcc_variant:\"jielv\"}"
+        },
+        {
+            "item": "xlvergilbaubles:pado_philipis",
+            "nbt": "{tcc_variant:\"kongmeng\"}"
+        },
+        {
+            "item": "xlvergilbaubles:vill_v",
+            "nbt": "{tcc_variant:\"luoxuan\"}"
+        },
+        {
+            "item": "xlvergilbaubles:summer_beach",
+            "nbt": "{tcc_variant:\"salvation\"}"
+        },
+        {
+            "item": "xlvergilbaubles:su",
+            "nbt": "{tcc_variant:\"tianhui\"}"
+        },
+        {
+            "item": "xlvergilbaubles:mebius",
+            "nbt": "{tcc_variant:\"wuxian\"}"
+        },
+        {
+            "item": "xlvergilbaubles:kosma",
+            "nbt": "{tcc_variant:\"xuguang\"}"
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:zhen_wo",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "zhen_wo",
+                "tcc_series": "finale_3rd"
+            }
+        }
+    }
+}

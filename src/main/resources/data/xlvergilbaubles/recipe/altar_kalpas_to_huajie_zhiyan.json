@@ -1,0 +1,44 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:kalpas",
+        "nbt": "{tcc_variant:\"kalpas\"}"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill_wither\"}",
+            "nbt_min": {
+                "event_count": 2
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:kalpas",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "huajie_zhiyan",
+                "tcc_series": "kalpas_3rd"
+            }
+        }
+    }
+}

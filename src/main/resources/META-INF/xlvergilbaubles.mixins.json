@@ -8,6 +8,7 @@
     "FluidWalkMixin",
     "ImaginaryDeathDropMixin",
     "LivingEntityEffectProtectionMixin",
+    "MerchantResultSlotMixin",
     "MobEffectInstanceDurationAccessor",
     "QiXiZheBiMixin",
     "QiXiZheBiTargetingMixin",

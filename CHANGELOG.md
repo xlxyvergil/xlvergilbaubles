@@ -20,6 +20,7 @@
 
 - 适配 tcclib 0.1.2：变体定义改由服务端权威下发，多人服与客户端资源重载后变体不再丢失。
 - 依赖升级到 tcclib 0.1.2；Curios / TACZ / TAA 依赖不变。
+- 祭坛的信标激活判断改为经访问转换器直读 `BeaconBlockEntity.primaryPower`，不再按名字反射：字段改名或可见性变化时会直接暴露，而不是静默退化成「祭坛永远无法启动」。
 
 ### English
 
@@ -29,6 +30,7 @@ Supported version: NeoForge 1.21.1.
 
 - Updated for tcclib 0.1.2: variant definitions are now pushed by the server, so variants survive multiplayer sessions and client resource reloads.
 - Dependency bumped to tcclib 0.1.2; Curios / TACZ / TAA requirements are unchanged.
+- The altar's beacon-active check now reads `BeaconBlockEntity.primaryPower` through an access transformer instead of name-based reflection, so a field rename or visibility change fails loudly instead of silently disabling the altar.
 
 ## v0.1.0-1.21.1
 

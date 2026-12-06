@@ -1,0 +1,50 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "minecraft:netherite_ingot"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{dimension:\"minecraft:overworld\",gunTypes:[\"shotgun\"]}}",
+            "nbt_min": {
+                "event_count": 50
+            }
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_mine\"}",
+            "nbt_min": {
+                "event_count": 100
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:aponia",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "aponia",
+                "tcc_series": "aponia_3rd"
+            }
+        }
+    }
+}

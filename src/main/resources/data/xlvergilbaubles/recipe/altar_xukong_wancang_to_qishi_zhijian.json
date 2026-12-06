@@ -1,0 +1,44 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:xukong_wancang",
+        "nbt": "{tcc_variant:\"xukong_wancang\"}"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:ender_dragon\",gunTypes:[\"rpg\",\"mg\"]}}",
+            "nbt_min": {
+                "event_count": 1
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:xukong_wancang",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "qishi_zhijian",
+                "tcc_series": "xukong_tdk"
+            }
+        }
+    }
+}

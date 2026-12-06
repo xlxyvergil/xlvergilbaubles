@@ -1,26 +1,49 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.tcclib.client.TcclibClient;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
+import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
+import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
+import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
+import com.xlxyvergil.xlvergilbaubles.registry.XlMenus;
+
 import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
- * 客户端初始化：给 26 个宿主物品挂上 tcclib 的变体模型谓词（{@code tcclib:variant}）。
+ * 客户端初始化。
  *
- * <p>谓词值读变体定义的 {@code modelPredicateValue}，因此同一物品的 T1/T2/T3 能各自指向不同贴图。
- * 注册必须发生在模型烘焙之前，走 {@link FMLClientSetupEvent#enqueueWork} 由 tcclib 代劳。</p>
+ * <p>两件事：</p>
+ * <ol>
+ *   <li><b>MOD 总线</b>：变体模型谓词（{@code FMLClientSetupEvent}）、粒子 provider
+ *       （{@link RegisterParticleProvidersEvent}）、商店界面（{@link RegisterMenuScreensEvent}）。</li>
+ *   <li><b>游戏总线</b>：法阵的世界坐标渲染（{@code RenderLevelStageEvent}），
+ *       在 {@link FMLClientSetupEvent} 里用 {@link NeoForge#EVENT_BUS} 挂上去。</li>
+ * </ol>
  *
- * <p><b>为什么放在 {@code Dist.CLIENT} 的独立类里：</b>{@code ItemProperties} 属于
- * {@code net.minecraft.client} 包，专用服务器加载即崩；用 {@code @EventBusSubscriber(value = Dist.CLIENT)}
- * 让整类只在客户端加载。</p>
+ * <p>实体 / 方块实体渲染器仍由 {@link XlvbEntityRenderers} 自己的
+ * {@code @EventBusSubscriber} 注册（与 1.20.1 一样分开一个类）—— 同一个
+ * {@code EntityRenderersEvent.RegisterRenderers} 在两处注册会以「renderer 已存在」崩掉，
+ * 所以那个事件只在那里处理。</p>
+ *
+ * <p><b>为什么整类标 {@code Dist.CLIENT}</b>：{@code ItemProperties} / {@code Screen} /
+ * {@code ParticleProvider} 全在 {@code net.minecraft.client} 包，专用服务器加载即崩；
+ * {@code @EventBusSubscriber(value = Dist.CLIENT)} 让整个类只在物理客户端加载。</p>
+ *
+ * <p><b>1.21.1 迁移点</b>：{@code MenuScreens.register(...)} 静态注册改成
+ * {@link RegisterMenuScreensEvent#register}；粒子 provider 注册从
+ * {@code RegisterParticleProvidersEvent#register} 直接取，不再是 Forge 的
+ * {@code RegisterParticleProvidersEvent#register(...)} 静态工厂；
+ * 世界渲染监听器从 {@code @SubscribeEvent} 搬到 {@code NeoForge.EVENT_BUS.addListener}。</p>
  */
 @EventBusSubscriber(modid = Xlvergilbaubles.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class XlClientInit {
@@ -36,5 +59,20 @@ public final class XlClientInit {
         TcclibClient.registerVariantModels(event, hosts);
         // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
         XlvbTooltipExtension.register();
+
+        // 法阵走世界坐标渲染：没有 BE、没有视锥剔除，挂游戏总线（不是 MOD 总线）。
+        NeoForge.EVENT_BUS.addListener(AltarSigilClient::onRenderLevel);
+    }
+
+    /** 祭坛吸收碎屑的粒子工厂。 */
+    @SubscribeEvent
+    public static void onRegisterParticles(RegisterParticleProvidersEvent event) {
+        event.registerSpecial(XlParticles.ALTAR_SHARD.get(), new AltarShardParticle.Provider());
+    }
+
+    /** 计数台商店界面。 */
+    @SubscribeEvent
+    public static void onRegisterScreens(RegisterMenuScreensEvent event) {
+        event.register(XlMenus.COUNTING_BENCH.get(), XlCountingShopScreen::new);
     }
 }

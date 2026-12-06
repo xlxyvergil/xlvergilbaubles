@@ -19,7 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
  * 反而看不出这里原本设计过成长。这两个方法的 javadoc 是这条设计决定的唯一记录点。</p>
  *
  * <p><b>旧存档的 {@code Progress_*} 键不迁移、不读取</b>：进化时由
- * {@code XlEvolutionExecutor} 调 {@code XlGrowthCounter#reset} 顺手清掉，避免旧键永远留在物品上
+ * 旧进化执行器调 {@code XlGrowthCounter#reset} 顺手清掉，避免旧键永远留在物品上
  * 让人误以为积攒有效。</p>
  */
 public final class ImaginaryResistanceHelper {

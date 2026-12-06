@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlvergilbaubles:item/event_charm_v4"
+  }
+}

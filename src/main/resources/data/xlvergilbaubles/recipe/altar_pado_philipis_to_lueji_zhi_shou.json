@@ -1,0 +1,44 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:pado_philipis",
+        "nbt": "{tcc_variant:\"pado_philipis\"}"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:the_end\"}}",
+            "nbt_min": {
+                "event_count": 100
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:pado_philipis",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "lueji_zhi_shou",
+                "tcc_series": "pado_3rd"
+            }
+        }
+    }
+}

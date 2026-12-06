@@ -1,0 +1,50 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "minecraft:netherite_ingot"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:overworld\"}}",
+            "nbt_min": {
+                "event_count": 200
+            }
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill_illager\"}",
+            "nbt_min": {
+                "event_count": 5
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:kosma",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "kosma",
+                "tcc_series": "kosma_3rd"
+            }
+        }
+    }
+}

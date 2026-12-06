@@ -1,0 +1,44 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:eden_star",
+        "nbt": "{tcc_variant:\"eden_star\"}"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "minecraft:netherite_ingot"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{dimension:\"minecraft:the_nether\",gunTypes:[\"pistol\"]}}",
+            "nbt_min": {
+                "event_count": 100
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:eden_star",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "tuntian_zhijian",
+                "tcc_series": "eden_tdk"
+            }
+        }
+    }
+}

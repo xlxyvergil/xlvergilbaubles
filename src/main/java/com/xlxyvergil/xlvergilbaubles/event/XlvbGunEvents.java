@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
-import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
 import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
 import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
@@ -148,9 +147,12 @@ public final class XlvbGunEvents {
         }
         lastKilledEntity = killed;
         lastKillGameTime = gameTime;
-        // S6：gun_kill / gun_headshot_kill 的授予（与死亡事件共用去重表，不会重复计数）
-        XlAchievementHandler.onGunKill(attacker, killed, event.getGunId(), event.isHeadShot());
         dispatchGunAftermath(attacker, killed, event.isHeadShot(), event.getHeadshotMultiplier());
+        // 事件饰品：枪械爆头击杀。这里已是「同一 killed + 同一 gameTime」去重之后，
+        // 且 TACZ 只有这条事件带 isHeadShot()，所以 headshot 计数挂在这里而不是死亡事件。
+        if (attacker instanceof ServerPlayer serverPlayer) {
+            XlvbEventCurioEvents.onGunHeadshot(serverPlayer, killed, event.getGunId());
+        }
     }
 
     // ------------------------------------------------------------------ 派发

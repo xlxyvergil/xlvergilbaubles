@@ -1,0 +1,44 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:griseo",
+        "nbt": "{tcc_variant:\"huishi_zhijuan\"}"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_survival_time\"}",
+            "nbt_min": {
+                "event_count": 10800
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:griseo",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "fanxing",
+                "tcc_series": "griseo_3rd"
+            }
+        }
+    }
+}

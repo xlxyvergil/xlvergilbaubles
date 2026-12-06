@@ -1,0 +1,45 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "particle": "minecraft:block/polished_deepslate",
+    "side": "minecraft:block/polished_deepslate"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2],
+      "to": [14, 3, 14],
+      "faces": {
+        "down": { "texture": "#side", "uv": [0, 0, 16, 16], "cullface": "down" },
+        "up": { "texture": "#side", "uv": [0, 0, 16, 16] },
+        "north": { "texture": "#side", "uv": [0, 5, 16, 8] },
+        "south": { "texture": "#side", "uv": [0, 5, 16, 8] },
+        "west": { "texture": "#side", "uv": [0, 5, 16, 8] },
+        "east": { "texture": "#side", "uv": [0, 5, 16, 8] }
+      }
+    },
+    {
+      "from": [4, 3, 4],
+      "to": [12, 13, 12],
+      "faces": {
+        "down": { "texture": "#side", "uv": [0, 0, 16, 16] },
+        "up": { "texture": "#side", "uv": [0, 0, 16, 16] },
+        "north": { "texture": "#side", "uv": [0, 0, 16, 10] },
+        "south": { "texture": "#side", "uv": [0, 0, 16, 10] },
+        "west": { "texture": "#side", "uv": [0, 0, 16, 10] },
+        "east": { "texture": "#side", "uv": [0, 0, 16, 10] }
+      }
+    },
+    {
+      "from": [2, 13, 2],
+      "to": [14, 16, 14],
+      "faces": {
+        "down": { "texture": "#side", "uv": [0, 0, 16, 16] },
+        "up": { "texture": "#side", "uv": [0, 0, 16, 16] },
+        "north": { "texture": "#side", "uv": [0, 5, 16, 8] },
+        "south": { "texture": "#side", "uv": [0, 5, 16, 8] },
+        "west": { "texture": "#side", "uv": [0, 5, 16, 8] },
+        "east": { "texture": "#side", "uv": [0, 5, 16, 8] }
+      }
+    }
+  ]
+}

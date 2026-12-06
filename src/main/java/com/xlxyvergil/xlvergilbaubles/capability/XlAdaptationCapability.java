@@ -57,7 +57,7 @@ public final class XlAdaptationCapability {
     /**
      * 附件句柄（旧 {@code Capability<Handler>}）：取用改走 {@link Player#getData}。
      *
-     * <p>1.21.1 的 NeoForge 删掉了 {@code Capability/ICapabilityProvider/LazyOptional} 整套，
+     * <p>1.21.1 的 NeoForge 删掉了 {@code Capability}/{@code ICapabilityProvider} 与惰性能力包装整套，
      * 玩家级持久数据改用 data attachment：默认值由 {@code serializable} 的工厂给出，
      * 序列化走 {@link Handler#serializeNBT(HolderLookup.Provider)}，随实体 NBT 落盘。</p>
      */

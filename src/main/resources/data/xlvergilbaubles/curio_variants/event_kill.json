@@ -1,0 +1,12 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_kill",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 2,
+  "eventType": "kill",
+  "shopPrice": 6,
+  "flavor": "tooltip.xlvergilbaubles.flavor.kill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill"
+}

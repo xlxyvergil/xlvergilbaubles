@@ -4,6 +4,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.world.effect.MobEffect;
 import net.neoforged.bus.api.IEventBus;
 
+import com.xlxyvergil.xlvergilbaubles.altar.XlItemAchievements;
+
 /**
  * S5 事件分派层的总入口。
  *
@@ -63,8 +65,6 @@ public final class XlvbEvents {
         gameBus.register(XlvbKongbaiSyncEvents.class);
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
         gameBus.register(XlvbMiscEvents.class);
-        // 铁砧域：AnvilUpdateEvent（进化的唯一入口：已绑定源饰品 + 进化材料 → 目标变体）
-        gameBus.register(XlvbAnvilEvents.class);
         // 气息遮蔽域：MobEffectEvent.Added（三档渡鸦的脱战）+ LivingIncomingDamageEvent（出手即压时长）。
         // 由 mixin 承担「隐身可见度 / 索敌拦截」，事件层只做一次性的范围脱战。
         gameBus.register(QiXiZheBiHandler.class);
@@ -72,6 +72,17 @@ public final class XlvbEvents {
         // + LivingTickEvent（持续灭火，NORMAL）。这族在旧工程是 4 个独立处理器，新工程合成一个分派类；
         // 取消伤害与 LivingIncomingDamageEvent 的比例减伤是两件事，不能合并进 XlvbMeleeEvents。
         gameBus.register(XlvbImmunityEvents.class);
+        // 事件饰品域（阶段 4）：渔获 / 吃鱼 / 佩戴计时 / 破坏 / 合成 / 繁殖 / 登录对账。
+        // 击杀类不在这里 —— 它们按「通用击杀」与「枪杀」拆成两个独立处理器，各自持去重表。
+        gameBus.register(XlvbEventCurioEvents.class);
+        // 事件饰品·通用击杀：LivingDeathEvent(LOWEST) → kill / kill_undead / kill_arthropod
+        // / kill_illager / kill_taller / kill_shorter
+        gameBus.register(XlvbLivingDeathHandler.class);
+        // 事件饰品·枪杀：LivingDeathEvent(LOWEST) + EntityKineticBullet 反查 → gunkill
+        gameBus.register(XlvbGunKillHandler.class);
+        // 物品类成就：读取 config/xlvergilbaubles/item_achievements.json，按 ItemReq 匹配后放行 advancement。
+        // 旧工程用 @Mod.EventBusSubscriber 自挂，1.21.1 统一走这里显式注册。
+        gameBus.register(XlItemAchievements.class);
         // 1.21.1：实体级持久数据改用 data attachment（AttachmentType），不再需要
         // AttachCapabilitiesEvent 挂载监听 —— 类型注册在 mod 总线（XlCapabilityEvents.register），
         // 取用直接 player.getData(...)，默认实例由工厂给出。

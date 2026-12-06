@@ -1,0 +1,13 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_kill_undead",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 3,
+  "eventType": "kill",
+  "shopPrice": 6,
+  "eventTarget": "mob_type:undead",
+  "flavor": "tooltip.xlvergilbaubles.flavor.kill_undead",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill_undead"
+}

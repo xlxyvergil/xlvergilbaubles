@@ -1,0 +1,12 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 16,
+  "translationKey": "item.xlvergilbaubles.event_breed",
+  "eventType": "breed",
+  "shopPrice": 9,
+  "flavor": "tooltip.xlvergilbaubles.flavor.event_breed",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_breed",
+  "rarity": "minecraft:rare"
+}

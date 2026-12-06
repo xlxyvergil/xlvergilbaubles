@@ -56,7 +56,7 @@ public final class XlPlayerDataCapability {
     /**
      * 附件句柄（旧 {@code Capability<Handler>}）：取用改走 {@link Player#getData}。
      *
-     * <p>1.21.1 的 NeoForge 删掉了 {@code Capability/ICapabilityProvider/LazyOptional} 整套，
+     * <p>1.21.1 的 NeoForge 删掉了 {@code Capability}/{@code ICapabilityProvider} 与惰性能力包装整套，
      * 玩家级持久数据改用 data attachment；{@code copyOnDeath()} 承担旧工程「死亡重建时复制」的语义。</p>
      */
     public static final Supplier<AttachmentType<Handler>> PLAYER_DATA = ATTACHMENT_TYPES.register("player_data",

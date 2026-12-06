@@ -1,0 +1,50 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "minecraft:netherite_ingot"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:the_nether\"}}",
+            "nbt_min": {
+                "event_count": 30
+            }
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill_shorter\"}",
+            "nbt_min": {
+                "event_count": 10
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:imer",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "imer",
+                "tcc_series": "imer_tdk"
+            }
+        }
+    }
+}

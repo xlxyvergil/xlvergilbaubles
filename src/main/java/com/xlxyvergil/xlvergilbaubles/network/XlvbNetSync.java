@@ -4,6 +4,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
+import com.xlxyvergil.xlvergilbaubles.shop.XlShopCatalog;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -85,6 +86,9 @@ public final class XlvbNetSync {
             return;
         }
         ServerPlayer single = event.getPlayer();
+        // 泰辛商店目录随数据包重算：必须在 Apply 之后（本事件），此时 shopPrice 已是新值。
+        // 放在 AddReloadListenerEvent 里会读到上一版数据。
+        XlShopCatalog.rebuild();
         if (single != null) {
             pushLinks(single);
             return;

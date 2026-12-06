@@ -1,0 +1,44 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:imer",
+        "nbt": "{tcc_variant:\"dominance_key\"}"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill_ender_dragon\"}",
+            "nbt_min": {
+                "event_count": 1
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:imer",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "meta_morph",
+                "tcc_series": "imer_tdk"
+            }
+        }
+    }
+}

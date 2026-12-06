@@ -1,0 +1,129 @@
+package com.xlxyvergil.xlvergilbaubles.items;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
+
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.tcclib.variant.CurioVariantItem;
+import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents;
+import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+
+/**
+ * 事件饰品 {@code xlvergilbaubles:event_charm}。
+ *
+ * <p>一件物品承载全部事件变体（{@code event_kill} … {@code event_kill_ender_dragon}），
+ * 具体是哪一个由栈上的变体 NBT 决定；计数写在自定义 NBT 的 {@code event_count} 上。</p>
+ *
+ * <p><b>为什么直接继承 {@link CurioVariantItem} 而不是 {@link XlBoundCurioItem}</b>：
+ * 事件饰品是商店货，玩家之间必须能自由交易/搬运，任何「装备即写 BoundPlayer」的逻辑
+ * 都不该作用在它身上。继承绑定基类就得覆写 {@code bindIfNeeded} 把它阉掉，
+ * 不如一开始就不继承 —— 少一层需要维护的空实现。</p>
+ *
+ * <p><b>1.21.1 迁移点</b>：{@code appendHoverText(ItemStack, Level, List, TooltipFlag)} 的
+ * 第二参已换成 {@link Item.TooltipContext}（Level 不再传入）；{@code ItemStack#getTag()} 已删除，
+ * 自定义 NBT 一律经 {@link ItemNbtHelper}（底层是 {@code minecraft:custom_data} 组件）。</p>
+ */
+public class EventCharm extends CurioVariantItem {
+
+    /** 自定义 NBT 上的事件计数键（与 {@code XlvbEventCounter#TAG_EVENT_COUNT} 同值）。 */
+    public static final String TAG_EVENT_COUNT = "event_count";
+
+    /** 维度到访类变体专用：最后一次佩戴时所在的维度 id。 */
+    public static final String TAG_DIMENSION = "dimension";
+
+    public EventCharm(Properties properties) {
+        super(properties);
+    }
+
+    /**
+     * 变体说明之后补一行 {@code event_count / eventGoal} 进度。
+     *
+     * <p>目标值现读变体 JSON 的 {@code eventGoal}，不在这里硬编码；读不到目标就不显示进度行，
+     * 免得给玩家一个「0 / 0」的假进度。</p>
+     */
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip,
+                                TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        if (stack.isEmpty()) {
+            return;
+        }
+        VariantDefinition definition = CurioVariantItem.definitionOf(stack);
+        if (definition == null) {
+            return;
+        }
+        // 计数与 eventGoal 无关：很多变体只计数、没有目标，读 goal 来判「要不要显示」会让它们一行都不出。
+        CompoundTag tag = ItemNbtHelper.getTag(stack);
+        int count = tag == null ? 0 : Math.max(0, tag.getInt(TAG_EVENT_COUNT));
+
+        // 只显示当前计数。计数无上限、也没有「满了就停」这回事，写 x / goal 会让玩家
+        // 以为 goal 是封顶值。goal 只在商店条目里作为解锁价的门槛出现。
+        String eventType = XlEventVariantDefinition.eventTypeOf(definition.id());
+        if (XlvbEventCurioEvents.EVENT_SURVIVAL_TIME.equals(eventType)) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.survive",
+                    formatDuration(count)).withStyle(ChatFormatting.GRAY));
+        } else if (XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(eventType)) {
+            // 维度到访不计数：NBT 的 dimension 键记「最后一次佩戴时所在的维度」，每次佩戴覆盖。
+            String visited = tag == null ? "" : tag.getString(TAG_DIMENSION);
+            if (visited.isEmpty()) {
+                tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.dimension.pending")
+                        .withStyle(ChatFormatting.GRAY));
+            } else {
+                ResourceLocation id = ResourceLocation.tryParse(visited);
+                tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.dimension.recorded",
+                        id == null ? Component.literal(visited) : dimensionName(id))
+                        .withStyle(ChatFormatting.GREEN));
+            }
+        } else {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.count",
+                    count).withStyle(ChatFormatting.GRAY));
+        }
+
+        // 计数方式：数据包写了 eventDesc 才显示，放在计数行下面一行。
+        String desc = XlEventVariantDefinition.eventDescOf(definition.id());
+        if (desc != null) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.desc",
+                    Component.translatable(desc)).withStyle(ChatFormatting.GRAY));
+        }
+
+        // 彩蛋文本：纯装饰，数据包写了才显示。用斜体暗灰，跟进度行区分开。
+        String flavor = XlEventVariantDefinition.flavorOf(definition.id());
+        if (flavor != null) {
+            tooltip.add(Component.translatable(flavor)
+                    .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        }
+    }
+
+    /** 秒数 → {@code 12:34} / {@code 1:02:03}。 */
+    private static String formatDuration(int seconds) {
+        int safe = Math.max(0, seconds);
+        int h = safe / 3600;
+        int m = (safe % 3600) / 60;
+        int s = safe % 60;
+        return h > 0
+                ? String.format("%d:%02d:%02d", h, m, s)
+                : String.format("%02d:%02d", m, s);
+    }
+
+    /** 目标维度 → 本地化名。原版三维度走 lang，其余直接显示 id。 */
+    private static Component dimensionName(@Nullable ResourceLocation id) {
+        if (id == null) {
+            return Component.literal("?");
+        }
+        return switch (id.getPath()) {
+            case "overworld", "the_nether", "the_end" ->
+                    Component.translatable("tooltip.xlvergilbaubles.dimension." + id.getPath());
+            default -> Component.literal(id.toString());
+        };
+    }
+}

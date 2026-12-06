@@ -1,7 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.highlight;
 import net.minecraft.core.registries.BuiltInRegistries;
 
-import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementMatcher;
+import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -18,8 +18,7 @@ import java.util.List;
  * 在三档上返回同一个 id，拿它判「戴没戴」等于把三档混成一件 —— 旧工程按物品类判定
  * （三个独立类）之所以成立，是因为那边三档是三个注册物品。这里改用变体 id 判定。</p>
  *
- * <p>取值链：{@link ItemVariantKey#of(ItemStack)}（带命名空间）→
- * {@link XlAchievementMatcher#hasEquipped(Player, String)}（逐个比对已佩戴 stack 的变体 id）。
+ * <p>取值链：{@link ItemVariantKey#of(ItemStack)}（带命名空间）→ 逐个比对已佩戴 stack 的变体 id。
  * 两者都是双端安全的，不带任何 {@code @OnlyIn(Dist.CLIENT)} 类型。</p>
  */
 public final class HighlightSkillCurios {
@@ -38,13 +37,22 @@ public final class HighlightSkillCurios {
         if (variantId == null || variantId.isBlank()) {
             return false;
         }
-        String bare = XlAchievementMatcher.normalize(variantId);
+        String bare = bare(variantId);
         for (String id : VARIANT_IDS) {
-            if (XlAchievementMatcher.normalize(id).equalsIgnoreCase(bare)) {
+            if (bare(id).equalsIgnoreCase(bare)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** 去掉命名空间后的裸路径（与旧成就匹配器同口径）。 */
+    private static String bare(String id) {
+        if (id == null) {
+            return "";
+        }
+        int colon = id.indexOf(':');
+        return colon >= 0 ? id.substring(colon + 1) : id;
     }
 
     /** 该 stack 是否属于 Pado 高亮系列（按变体 id，无变体 NBT 时按物品 id 回落）。 */
@@ -57,8 +65,8 @@ public final class HighlightSkillCurios {
         if (player == null) {
             return false;
         }
-        for (String variantId : VARIANT_IDS) {
-            if (XlAchievementMatcher.hasEquipped(player, variantId)) {
+        for (var stack : CurioSearchHelper.equippedStacks(player)) {
+            if (ItemVariantKey.hasVariant(stack) && matchesVariantId(ItemVariantKey.of(stack))) {
                 return true;
             }
         }

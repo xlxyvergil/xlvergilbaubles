@@ -23,9 +23,8 @@ import net.minecraft.world.item.ItemStack;
  * {@code jiu_chan_zhi_yuan} 这类没有变体定义的物品，变体 NBT 不存在，其身份就是物品注册名；
  * 给它们造特殊分支只会让调用方到处写 {@code if (是变体物品)}。两种情形在这里统一。</p>
  *
- * <p><b>返回值一律带命名空间</b>：变体 NBT 里可能存的是裸路径（{@code raven}），而
- * 成就表、{@code BY_ITEM}、{@code EVOLVE_SOURCES} 的键都是 {@code xlvergilbaubles:raven}；
- * 裸路径统一补本模组命名空间（与 {@code XlvbClientAchievements#normalize} 同口径），
+ * <p><b>返回值一律带命名空间</b>：变体 NBT 里可能存的是裸路径（{@code raven}），而旧成就表/索引
+ * 的键是 {@code xlvergilbaubles:raven}；裸路径统一补本模组命名空间，
  * 全 id 与已解析的 {@link ResourceLocation} 原样返回，不改变既有行为。</p>
  *
  * <p><b>客户端/服务端都可用</b>：本类只依赖注册表与 tcclib 的变体读取，不碰任何

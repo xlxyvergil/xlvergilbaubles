@@ -1,0 +1,50 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "minecraft:netherite_ingot"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_craft\"}",
+            "nbt_min": {
+                "event_count": 1200
+            }
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill_taller\"}",
+            "nbt_min": {
+                "event_count": 10
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:vill_v",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "vill_v",
+                "tcc_series": "vill_v_3rd"
+            }
+        }
+    }
+}

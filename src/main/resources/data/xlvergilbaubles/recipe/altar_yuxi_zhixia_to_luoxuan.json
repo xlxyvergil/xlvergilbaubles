@@ -1,0 +1,44 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "xlvergilbaubles:vill_v",
+        "nbt": "{tcc_variant:\"yuxi_zhixia\"}"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "minecraft:netherite_block"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_survival_time\"}",
+            "nbt_min": {
+                "event_count": 21600
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:vill_v",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "luoxuan",
+                "tcc_series": "vill_v_3rd"
+            }
+        }
+    }
+}

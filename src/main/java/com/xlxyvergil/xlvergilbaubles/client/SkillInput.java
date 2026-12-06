@@ -75,7 +75,5 @@ public final class SkillInput {
         HighlightSkillKeys.clearAll();
         XlvbClientConfig.clear();
         XlvbClientLinks.clear();
-        XlvbClientAchievementView.clear();
-        XlvbClientAchievementProgress.clear();
     }
 }

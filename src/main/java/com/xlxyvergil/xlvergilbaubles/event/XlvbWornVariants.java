@@ -32,7 +32,7 @@ import net.minecraft.world.item.ItemStack;
  * 否则「给到手就没有机制」比「按最低档生效」更容易被当成 bug。旧工程按物品类判定时
  * 这类 stack 也是生效的。</p>
  *
- * <p><b>为什么不用 {@code XlAchievementMatcher.hasEquipped}</b>：那个入口只接受 {@link net.minecraft.world.entity.player.Player}，
+ * <p><b>为什么不用旧成就匹配器的 hasEquipped</b>：那个入口只接受 {@link net.minecraft.world.entity.player.Player}，
  * 而本类的调用方里既有玩家也有女仆等任意 {@link LivingEntity}（击杀者、被摔者、振动源）。</p>
  */
 public final class XlvbWornVariants {

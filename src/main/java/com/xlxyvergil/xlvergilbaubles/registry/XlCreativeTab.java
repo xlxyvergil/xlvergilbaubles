@@ -119,6 +119,15 @@ public final class XlCreativeTab {
         // 创造页给的是还没「装上过」的初始形态（BOUND_TAG 只在真正佩戴时写入）。
         VariantTabExpander.registerStacks(key(),
                 () -> List.of(new ItemStack(XlItems.KONGBAI_ZHIJIAN.get())));
+        // 祭坛与基座（阶段 2 的合成核心）：两个方块物品，不是变体宿主，单独一格干净栈。
+        // 放在工作台前面，与「祭坛 → 商店」的使用顺序一致。
+        VariantTabExpander.registerStacks(key(),
+                () -> List.of(new ItemStack(XlBlocks.ALTAR_ITEM.get()),
+                        new ItemStack(XlBlocks.PEDESTAL_ITEM.get())));
+        // 泰辛工作台（counting_bench）：阶段 3 的商店入口。方块物品不是变体宿主，
+        // 单独一格干净栈。
+        VariantTabExpander.registerStacks(key(),
+                () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
     }
 
     private static List<ItemStack> buildSeriesStacks(SeriesFill fill) {
@@ -197,5 +206,14 @@ public final class XlCreativeTab {
             new SeriesFill(XlItems.WANGSHI_DE_HUANMENG, WangshiDeHuanmeng.SERIES,
                     List.of("wangshi_de_huanmeng", "ye_zhi_tong", "la_zhi_yan")),
             new SeriesFill(XlItems.HEIYUAN_BAIHUA, HeiyuanBaihua.SERIES,
-                    List.of("heiyuan_baihua")));
+                    List.of("heiyuan_baihua")),
+            // ---------------------------------------------------------- event（19 个变体共用一件物品）
+            new SeriesFill(XlItems.EVENT_CHARM, "event",
+                    List.of("event_gunkill", "event_kill", "event_kill_undead",
+                            "event_kill_arthropod", "event_kill_illager", "event_headshot",
+                            "event_raid", "event_fishing", "event_kill_wither",
+                            "event_kill_ender_dragon", "event_survival_time",
+                            "event_fish_eaten", "event_mine", "event_craft", "event_trade",
+                            "event_breed", "event_kill_taller", "event_kill_shorter",
+                            "event_dimension_visit")));
 }

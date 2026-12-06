@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.network;
 
 import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.shop.XlShopEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -10,7 +11,6 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 本模组的全部网络载荷登记与发送出口。
@@ -33,7 +33,7 @@ import java.util.Map;
 public final class XlvbNet {
 
     /** 协议版本：任何载荷的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "6";
+    public static final String PROTOCOL_VERSION = "7";
 
     private XlvbNet() {
     }
@@ -54,16 +54,18 @@ public final class XlvbNet {
                 SyncZhenWoBarrierS2CPacket.STREAM_CODEC, SyncZhenWoBarrierS2CPacket::handle);
         registrar.playToClient(SyncCurioLinksS2CPacket.TYPE,
                 SyncCurioLinksS2CPacket.STREAM_CODEC, SyncCurioLinksS2CPacket::handle);
-        registrar.playToClient(SyncAchievementDefinitionsS2CPacket.TYPE,
-                SyncAchievementDefinitionsS2CPacket.STREAM_CODEC, SyncAchievementDefinitionsS2CPacket::handle);
-        registrar.playToClient(SyncAchievementProgressS2CPacket.TYPE,
-                SyncAchievementProgressS2CPacket.STREAM_CODEC, SyncAchievementProgressS2CPacket::handle);
         registrar.playToClient(ResetRavenChargeS2CPacket.TYPE,
                 ResetRavenChargeS2CPacket.STREAM_CODEC, ResetRavenChargeS2CPacket::handle);
         registrar.playToClient(SyncLootrHighlightsS2CPacket.TYPE,
                 SyncLootrHighlightsS2CPacket.STREAM_CODEC, SyncLootrHighlightsS2CPacket::handle);
         registrar.playToClient(SyncSpawnerHighlightsS2CPacket.TYPE,
                 SyncSpawnerHighlightsS2CPacket.STREAM_CODEC, SyncSpawnerHighlightsS2CPacket::handle);
+        // 阶段 3 追加：整份商店目录（开屏包之前先发，见 XlShopMenuProvider#createMenu）
+        // 与购买回执。本批把 PROTOCOL_VERSION 从 "6" 提到 "7"。
+        registrar.playToClient(SyncShopCatalogS2CPacket.TYPE,
+                SyncShopCatalogS2CPacket.STREAM_CODEC, SyncShopCatalogS2CPacket::handle);
+        registrar.playToClient(ShopResultS2CPacket.TYPE,
+                ShopResultS2CPacket.STREAM_CODEC, ShopResultS2CPacket::handle);
 
         // ---- C2S ----
         registrar.playToServer(ActivateZhenWoBarrierC2SPacket.TYPE,
@@ -72,9 +74,12 @@ public final class XlvbNet {
                 EdenSeriesSkillC2SPacket.STREAM_CODEC, EdenSeriesSkillC2SPacket::handle);
         registrar.playToServer(ActivateHighlightC2SPacket.TYPE,
                 ActivateHighlightC2SPacket.STREAM_CODEC, ActivateHighlightC2SPacket::handle);
+        // 下单只有「意图」：价格与归属由服务端按自己的目录重算（见 XlShopPurchaseHandler）。
+        registrar.playToServer(ShopBuyC2SPacket.TYPE,
+                ShopBuyC2SPacket.STREAM_CODEC, ShopBuyC2SPacket::handle);
 
         Xlvergilbaubles.LOGGER.debug("Registered {} network payloads (protocol {})",
-                11, PROTOCOL_VERSION);
+                12, PROTOCOL_VERSION);
     }
 
     // ================================================================== S2C 发送
@@ -122,52 +127,6 @@ public final class XlvbNet {
         }
         PacketDistributor.sendToPlayer(player,
                 new SyncCurioLinksS2CPacket(payload, SyncCurioLinksS2CPacket.FORMAT_VERSION));
-    }
-
-    /**
-     * 把整份「成就 / 进化定义」JSON 发给单个玩家（服务端权威定义表的唯一出口）。
-     *
-     * <p>未加载（{@code json == null}）时<b>不</b>发空包：客户端自己的快照/种子仍然可用，
-     * 发一份空定义表会把 JEI 的进化路径清空，比不同步更糟。</p>
-     */
-    public static void sendAchievements(@Nullable ServerPlayer player, @Nullable String json) {
-        if (player == null) {
-            return;
-        }
-        if (json == null || json.isBlank()) {
-            Xlvergilbaubles.LOGGER.warn("Skip achievement definition sync to {}: nothing loaded yet",
-                    player.getGameProfile().getName());
-            return;
-        }
-        if (json.length() > SyncAchievementDefinitionsS2CPacket.MAX_JSON_LENGTH) {
-            Xlvergilbaubles.LOGGER.warn(
-                    "Skip achievement definition sync to {}: payload {} chars exceeds limit {}",
-                    player.getGameProfile().getName(), json.length(), SyncAchievementDefinitionsS2CPacket.MAX_JSON_LENGTH);
-            return;
-        }
-        PacketDistributor.sendToPlayer(player,
-                new SyncAchievementDefinitionsS2CPacket(json, SyncAchievementDefinitionsS2CPacket.FORMAT_VERSION));
-    }
-
-    /**
-     * 把「成就进度快照」发给单个玩家（tooltip 显示 {@code 当前/目标} 的唯一数据源）。
-     *
-     * <p>空表也照样发：进度归零（{@code resetAll}、首次登录）必须让客户端把旧快照覆盖成 0，
-     * 否则 tooltip 会显示上一个世界/上一次会话的计数。</p>
-     */
-    public static void sendAchievementProgress(@Nullable ServerPlayer player,
-            @Nullable Map<String, Integer> progress,
-            @Nullable Map<String, Integer> counters,
-            @Nullable Map<String, Integer> stats,
-            @Nullable List<String> biomes,
-            @Nullable List<String> dimensions,
-            @Nullable List<String> completed) {
-        if (player == null) {
-            return;
-        }
-        PacketDistributor.sendToPlayer(player,
-                new SyncAchievementProgressS2CPacket(SyncAchievementProgressS2CPacket.FORMAT_VERSION,
-                        progress, counters, stats, biomes, dimensions, completed));
     }
 
     /**
@@ -248,5 +207,41 @@ public final class XlvbNet {
     /** 客户端按键：请求服务端执行伊甸系列光环（服务端会复核佩戴/枪械/冷却）。 */
     public static void requestEdenSkill() {
         PacketDistributor.sendToServer(new EdenSeriesSkillC2SPacket());
+    }
+
+    // ================================================================== 商店（阶段 3）
+
+    /**
+     * 下发整份泰辛商店目录（客户端存在 {@code XlShopClientCatalog} 里）。
+     *
+     * <p>空表照发：商品全部下架时必须把客户端的旧目录覆盖成空，否则玩家还能点开一个
+     * 已经下架的商品。由 {@code XlShopMenuProvider#createMenu} 在开屏包构造期间先发。</p>
+     */
+    public static void sendShopCatalog(@Nullable ServerPlayer player, @Nullable List<XlShopEntry> entries) {
+        if (player == null) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, new SyncShopCatalogS2CPacket(entries));
+    }
+
+    /** 客户端下单一行（下标 + 件数）；服务端按自己的目录重算价格与归属。 */
+    public static void requestShopBuy(int index, int count) {
+        PacketDistributor.sendToServer(new ShopBuyC2SPacket(List.of(new ShopBuyC2SPacket.Line(index, count))));
+    }
+
+    /** 客户端下单：整张购物车一次发出（下标与数量都只是「意图」，服务端会逐条复核）。 */
+    public static void sendShopBuy(@Nullable List<ShopBuyC2SPacket.Line> lines) {
+        if (lines == null || lines.isEmpty()) {
+            return;
+        }
+        PacketDistributor.sendToServer(new ShopBuyC2SPacket(List.copyOf(lines)));
+    }
+
+    /** 回执一次购买结果，并顺带带上结算后的权威余额。 */
+    public static void sendShopResult(@Nullable ServerPlayer player, boolean success, int code, int newBalance) {
+        if (player == null) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, new ShopResultS2CPacket(success, code, newBalance));
     }
 }

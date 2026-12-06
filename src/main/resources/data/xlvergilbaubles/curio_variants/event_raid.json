@@ -1,0 +1,12 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_raid",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 7,
+  "eventType": "raid",
+  "shopPrice": 16,
+  "flavor": "tooltip.xlvergilbaubles.flavor.raid",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_raid"
+}

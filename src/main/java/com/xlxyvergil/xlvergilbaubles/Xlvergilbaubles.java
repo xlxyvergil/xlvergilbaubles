@@ -1,29 +1,30 @@
 package com.xlxyvergil.xlvergilbaubles;
 
 import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
+import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
-import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementDataStore;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
+import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
 import com.xlxyvergil.xlvergilbaubles.recipe.XlRecipes;
+import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
+import com.xlxyvergil.xlvergilbaubles.registry.XlEntities;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
+import com.xlxyvergil.xlvergilbaubles.registry.XlMenus;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
-import net.neoforged.fml.ModContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import top.theillusivec4.curios.api.SlotTypeMessage;
@@ -32,8 +33,11 @@ import top.theillusivec4.curios.api.SlotTypeMessage;
  * Xlvergil's BH3 Baubles —— 碧蓝档案（Honkai Impact 3rd）系列 Curios 饰品。
  *
  * <p>本类只负责注册接线：属性 DeferredRegister 与注入监听、效果注册、配置装载、物品与创造页、
- * 配方序列化器、事件分派层、玩家能力、成就/进化装载、空白之键规则表、网络层 —— 全部集中在这里，
- * 不散落在各类的静态初始化里。</p>
+ * 菜单 / 粒子 / 配方序列化器、方块与实体类型、Curios 槽位、事件分派层、玩家能力、
+ * 空白之键规则表、网络层 —— 全部集中在这里，不散落在各类的静态初始化里。</p>
+ *
+ * <p><b>注册顺序</b>与 1.20.1 源工程逐条对齐（见构造器内的注释）：改动顺序会改变创造页排版、
+ * 数据包装载时机与事件归属，不是纯风格问题。</p>
  */
 @Mod(Xlvergilbaubles.MODID)
 public class Xlvergilbaubles {
@@ -54,7 +58,7 @@ public class Xlvergilbaubles {
         // "Can't find attribute ..."，旧工程实测崩溃）
         modBus.addListener(XlAttributes::injectIntoEntities);
 
-        // 配置：COMMON，S3 只建虚数三段，S9 在同一 SPEC 上扩展（见 XlvbConfig 类注释）
+        // 配置：COMMON，只在本模组自己的 SPEC 上扩展（见 XlvbConfig 类注释）
         XlvbConfig.register(modContainer);
 
         // 效果注册：本切片只挂虚数两件，其余 18 件在 tcclib
@@ -77,13 +81,30 @@ public class Xlvergilbaubles {
         XlItems.register(modBus);
         XlCreativeTab.register(modBus);
 
-        // 崩坏结晶的自定义配方类型。必须在数据包装载之前进 DeferredRegister —— 配方 JSON 里的
-        // "type": "xlvergilbaubles:collapse_crystal_craft" 在 ReloadableResourceManager 同步
+        // 菜单类型（泰辛商店）。必须挂在 mod 总线上，且要早于任何 openScreen ——
+        // 开屏包里含 menuType 的注册名，晚注册会在客户端抛 "Unknown menu type"。
+        // 阶段 1 只挂空壳注册器，条目由阶段 3 填入。
+        XlMenus.register(modBus);
+        // 自定义粒子类型（祭坛物品碎屑）。阶段 1 只挂空壳注册器，条目由阶段 2 填入。
+        XlParticles.register(modBus);
+
+        // 自定义配方序列化器（纠缠之缘复制饰品）。必须在数据包装载之前进 DeferredRegister —— 配方 JSON 里的
+        // "type": "xlvergilbaubles:jiu_chan_zhi_yuan_craft" 在 ReloadableResourceManager 同步
         // 加载时就要求序列化器已注册，晚一步整个数据包会以「Unknown recipe serializer」失败。
         XlRecipes.register(modBus);
 
-        // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb 保持旧 id，只换注册方）
+        // 祭坛配方类型（12 基座集合匹配）。和上面的崩坏结晶配方是两套并行类型，
+        // 各自独立注册，互不影响。阶段 1 只挂空壳注册器，条目由阶段 2 填入。
+        XlAltarRecipes.register(modBus);
+
+        // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb / tcc_event 保持旧 id，只换注册方）
         modBus.addListener(Xlvergilbaubles::intermodStuff);
+
+        // 实体类型：祭坛光树（纯表现，见阶段 2 的 AltarTreeEntity）。
+        // 方块：祭坛 / 基座 / 泰辛工作台。两条都必须在事件分派层之前接线 ——
+        // 分派器与商店会按注册表查这些 id。阶段 1 两条都是空注册器。
+        XlEntities.register(modBus);
+        XlBlocks.register(modBus);
 
         // S5 事件分派层。顺序理由：① 必须在 curios 槽位 IMC 之后 —— 分派器用
         // CurioSearchHelper 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位；
@@ -92,15 +113,9 @@ public class Xlvergilbaubles {
         XlvbEvents.register(NeoForge.EVENT_BUS);
 
         // S13 玩家能力：RegisterCapabilitiesEvent 属 mod 总线（能力注册必须在 mod 加载期完成，
-        // 晚了 CapabilityManager 就查不到）；AttachCapabilitiesEvent<Entity> 的挂载监听由
+        // 晚了能力注册器就查不到）；AttachCapabilitiesEvent<Entity> 的挂载监听由
         // XlvbEvents.register 内部挂到 game 总线 —— 保持「事件接线只有一个入口」。
         XlCapabilityEvents.register(modBus);
-
-        // S6 成就 / 进化定义：数据源已从数据包搬到 config 目录
-        // （config/xlvergilbaubles/achievement_definitions.json，jar 内种子首启释放）。
-        // 不再走 AddReloadListenerEvent —— 那份文件不属于数据包，重载时机由 XlAchievementDataStore
-        // 自己挂 OnDatapackSyncEvent 控制。ServerAboutToStartEvent 保证专服（无玩家）也出装载日志。
-        NeoForge.EVENT_BUS.addListener(XlAchievementDataStore::onServerAboutToStart);
 
         // 空白之键联动规则：同样是 AddReloadListenerEvent（game bus），挂在上面那条之后 ——
         // 规则表只依赖物品注册表，与进化链解析互不影响，顺序上放在后面便于日志排查。
@@ -124,13 +139,6 @@ public class Xlvergilbaubles {
         // 空白之键联动规则同步：OnDatapackSyncEvent（登录 + /reload 都覆盖）。
         NeoForge.EVENT_BUS.addListener(XlvbNetSync::onDatapackSync);
 
-        // 成就 / 进化定义的下发：OnDatapackSyncEvent 覆盖登录与 /reload（/reload 时 getPlayer()==null
-        // 会先重读 config 文件），PlayerLoggedInEvent 再补一次 —— 两者同 tick 由去重表保证只发一份。
-        NeoForge.EVENT_BUS.addListener(XlAchievementDataStore::onDatapackSync);
-        NeoForge.EVENT_BUS.addListener(XlAchievementDataStore::onPlayerLogin);
-        // 下线清去重表，避免重连后 UUID + tick 恰好撞上被误判成「刚发过」
-        NeoForge.EVENT_BUS.addListener(XlAchievementDataStore::onPlayerLogout);
-
         LOGGER.info("Xlvergil's BH3 Baubles initialising");
     }
 
@@ -144,6 +152,9 @@ public class Xlvergilbaubles {
         // 空白之键：女仆刻意不支持（产品口径）。槽位实体数据（data/xlvergilbaubles/curios/entities/tcc_kb.json）
         // 只列 player，KongbaiZhijian.canEquip 也只接受 Player，故女仆不可佩戴；将来接 MaidCompat 需两处同时放开。
         registerCurioType("tcc_kb", 1, false, id("item/kongbai_zhijian"));
+        // 事件饰品槽位（tcc_event）：1 格、不隐藏、图标复用 event_charm。
+        // 缺了这条 IMC，或缺 data/curios/tags/items/tcc_event.json，右键装备会静默失败。
+        registerCurioType("tcc_event", 1, false, id("item/event_charm"));
     }
 
     private static void registerCurioType(final String identifier, final int slots,

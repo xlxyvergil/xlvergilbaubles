@@ -1,0 +1,13 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_kill_ender_dragon",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 10,
+  "eventType": "kill",
+  "shopPrice": 64,
+  "eventTarget": "entity:minecraft:ender_dragon",
+  "flavor": "tooltip.xlvergilbaubles.flavor.kill_ender_dragon",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill_ender_dragon"
+}

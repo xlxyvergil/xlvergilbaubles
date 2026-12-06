@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.mixin;
 
-import com.xlxyvergil.xlvergilbaubles.evolution.XlAchievementHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -33,21 +32,26 @@ public abstract class RaidMixin {
 
     @Shadow public abstract boolean isVictory();
 
-    @Inject(
-            method = {"tick"},
-            at = @At(
-                    value = "FIELD",
+    /**
+     * {@code Raid#tick} 里每次给 {@code status} 赋值后检查一次：成了就广播给全部英雄。
+     *
+     * <p>注入点是 {@code status} 的 PUTFIELD（opcode 181）之后 —— 用字段而非某个方法调用做锚，
+     * 是因为 VICTORY 只在 {@code tick} 的一处赋值，这样不会漏也不会重复派发。
+     * 只对非旁观者派发：旁观者拿不到战利品，也不该被算作参与。</p>
+     */
+    @Inject(method = "tick",
+            at = @At(value = "FIELD",
                     target = "Lnet/minecraft/world/entity/raid/Raid;status:Lnet/minecraft/world/entity/raid/Raid$RaidStatus;",
                     opcode = 181,
-                    shift = At.Shift.AFTER
-            )
-    )
-    private void xlvb$onRaidVictory(CallbackInfo ci) {
-        if (!this.isVictory()) return;
-        for (UUID uuid : this.heroesOfTheVillage) {
-            Entity entity = this.level.getEntity(uuid);
+                    shift = At.Shift.AFTER))
+    private void xlvb$onRaidTick(CallbackInfo ci) {
+        if (!isVictory()) {
+            return;
+        }
+        for (UUID uuid : heroesOfTheVillage) {
+            Entity entity = level.getEntity(uuid);
             if (entity instanceof ServerPlayer player && !player.isSpectator()) {
-                XlAchievementHandler.handleRaidVictory(player);
+                com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents.onRaidVictory(player);
             }
         }
     }

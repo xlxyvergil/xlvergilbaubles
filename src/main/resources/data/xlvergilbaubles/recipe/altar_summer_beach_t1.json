@@ -1,0 +1,50 @@
+{
+    "type": "xlvergilbaubles:altar",
+    "target": {
+        "item": "minecraft:netherite_ingot"
+    },
+    "ingredients": [
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "minecraft:diamond"
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill_wither\",eventCond:{attacker:{healthMin:10.0}}}",
+            "nbt_min": {
+                "event_count": 1
+            }
+        },
+        {
+            "item": "xlvergilbaubles:event_charm",
+            "nbt": "{tcc_variant:\"event_kill_illager\"}",
+            "nbt_min": {
+                "event_count": 5
+            }
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "xlvergilbaubles:summer_beach",
+        "components": {
+            "minecraft:custom_data": {
+                "tcc_variant": "summer_beach",
+                "tcc_series": "heaven_fire_3rd"
+            }
+        }
+    }
+}

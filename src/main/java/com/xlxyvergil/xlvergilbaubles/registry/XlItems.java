@@ -8,6 +8,7 @@ import com.xlxyvergil.xlvergilbaubles.items.CollapseCrystal;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
+import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.items.Griseo;
 import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
 import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
@@ -119,6 +120,20 @@ public final class XlItems {
     public static final DeferredHolder<Item, Item> HEIYUAN_BAIHUA =
             ITEMS.register("heiyuan_baihua", () -> new HeiyuanBaihua(new Item.Properties().stacksTo(1)));
 
+    // ---------------------------------------------------------------- 事件饰品（event 系列宿主）
+
+    /**
+     * 事件饰品：一件物品承载全部 {@code event_*} 变体。
+     *
+     * <p>它不是「进化链」的一员，而是同一物品挂 19 个变体定义（{@code curio_variants/event_*.json}），
+     * 由 {@code tcc_variant} 区分，占 {@code tcc_event} 槽位。</p>
+     *
+     * <p><b>stack 上限 1：</b>计数与计时都存在物品 NBT 里，堆叠会让两份进度互相覆盖。
+     * 稀有度不写死 —— 与别的宿主一样由变体定义的 {@code rarity} 决定。</p>
+     */
+    public static final DeferredHolder<Item, Item> EVENT_CHARM =
+            ITEMS.register("event_charm", () -> new EventCharm(new Item.Properties().stacksTo(1)));
+
     // ---------------------------------------------------------------- 消耗品（不是变体宿主）
 
     /**
@@ -169,7 +184,8 @@ public final class XlItems {
     }
 
     /**
-     * 按「先 tcc_3rd 后 tcc_tdk、组内按 WBS §1.2 系列顺序」列出全部 26 个宿主物品。
+     * 按「先 tcc_3rd 后 tcc_tdk、组内按 WBS §1.2 系列顺序」列出全部 26 个宿主物品，
+     * 末尾单独一组追加事件饰品。
      *
      * <p>创造页与客户端模型谓词都按这个顺序消费；改变顺序会直接改变创造页排版。</p>
      */
@@ -179,6 +195,8 @@ public final class XlItems {
                 PADO_PHILIPIS, ZHEN_WO,
                 SEVEN_THUNDERS, HEAVEN_FIRE_JUDGMENT, QIANJIE_YICHENG, IMER, WANWU_XIUMIAN,
                 XUKONG_WANCANG, WANGSHI_DE_KUQIU, EDEN_STAR, DIZANG_YUHUN, WANGSHI_DE_SHEYING,
-                YUDUCHEN, WANGSHI_DE_HUANMENG, HEIYUAN_BAIHUA);
+                YUDUCHEN, WANGSHI_DE_HUANMENG, HEIYUAN_BAIHUA,
+                // 事件饰品：19 个 event_* 变体共用这一个宿主，不与任何进化链相邻
+                EVENT_CHARM);
     }
 }

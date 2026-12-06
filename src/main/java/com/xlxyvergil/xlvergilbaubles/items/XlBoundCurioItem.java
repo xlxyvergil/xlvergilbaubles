@@ -15,7 +15,7 @@ import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.tcclib.variant.VariantModifier;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.evolution.XlGrowthCounter;
+import com.xlxyvergil.xlvergilbaubles.growth.XlGrowthCounter;
 import com.xlxyvergil.xlvergilbaubles.registry.KeyTier;
 
 import net.minecraft.ChatFormatting;
@@ -454,7 +454,7 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
      * <p><b>成长规则已按设计决定舍弃</b>（旧 25 条「击杀 / 生存天数 / 维度停留 / 附魔 → 虚数抗性」
      * 规则不移植），因此本档闸门键<b>没有任何写入方</b>，这里补进去的只是 {@code 0.0} 占位。
      * 保留它的理由只有一个：进化时目标档要能明确地「从 0 开始」，而
-     * {@code XlEvolutionExecutor} 进化后会调 {@link XlGrowthCounter#reset} 清旧键 ——
+     * 旧进化流程会调 {@link XlGrowthCounter#reset} 清旧键 ——
      * 「先建再清」比「什么都不做、让旧存档的残留键跟着整份 NBT 复制过去」可控。</p>
      *
      * <p>键的形状由 {@link XlGrowthCounter} 统一定义：进度键跨档共用

@@ -117,6 +117,14 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     version = project.neo_version
+    // 访问转换器：把 BeaconBlockEntity.primaryPower 改成 public（祭坛靠它判断信标是否已激活）。
+    // NeoForge 1.21.1 的发现规则与 1.20.1 Forge 不同：不需要 FMLAT 清单属性，FML loader 在
+    // ModFile 里直接 findResource("META-INF", "accesstransformer.cfg")，放在默认路径即可生效
+    // （文件本来就在 META-INF/accesstransformer.cfg，所以也不用写 neoforge.mods.toml 的
+    // [[accessTransformers]]）。validateAccessTransformers 让条目对不上真实成员时直接构建失败，
+    // 避免出「AT 静默没命中、运行期 IllegalAccessError」那种问题。
+    accessTransformers.from 'src/main/resources/META-INF/accesstransformer.cfg'
+    validateAccessTransformers = true
     runs {
         client {
             client()
