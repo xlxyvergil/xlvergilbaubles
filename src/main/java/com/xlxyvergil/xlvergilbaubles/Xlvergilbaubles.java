@@ -112,12 +112,6 @@ public class Xlvergilbaubles {
         // 规则表只依赖物品注册表，与进化链解析互不影响，顺序上放在后面便于日志排查。
         MinecraftForge.EVENT_BUS.addListener(CurioLinkRegistry::onAddReloadListener);
 
-        // 开发期调试命令（/xlvbdebug）在独立 debug 源码集（src/debug/java，独立 'debug' source set）：
-        // 只进 runClient / runServer 的 dev 类路径，不进发布 jar。注册入口是 debug 源码集里的
-        // XlvbDebugRegistration（@Mod.EventBusSubscriber），本类因此对 debug 包零引用 ——
-        // 否则发布产物里没有那个类，类加载阶段就会 NoClassDefFoundError。
-        // 命令本身仍受 -Dxlvb.debug=true 控制（gradle.properties 的 xlvb_debug，交付态 false）。
-
         // S8 网络层：通道与包注册（幂等，重复调用无副作用）。必须早于下面的同步触发点接线，
         // 否则 PlayChannelHandler 还没注册，登录事件里发第一个包就会抛「missing channel」。
         XlvbNet.register();

@@ -155,10 +155,6 @@ public final class XlvbRefreshEvents {
         if (PENDING_REBUILD.isEmpty() && PENDING_DERIVED.isEmpty()) {
             return;
         }
-        if (Boolean.getBoolean("xlvb.debug")) {
-            Xlvergilbaubles.LOGGER.info("[XLVC][REFRESH] tick {} END rebuild={} derived={}",
-                    event.getServer().getTickCount(), PENDING_REBUILD.size(), PENDING_DERIVED.size());
-        }
         flush(PENDING_REBUILD, true);
         flush(PENDING_DERIVED, false);
     }
@@ -167,17 +163,12 @@ public final class XlvbRefreshEvents {
     private static void flush(Set<LivingEntity> pending, boolean rebuildAll) {
         List<LivingEntity> batch = new ArrayList<>(pending);
         pending.clear();
-        boolean trace = Boolean.getBoolean("xlvb.debug");
         for (LivingEntity entity : batch) {
             if (rebuildAll) {
                 // 整体重建已经包含 reapplyDerived，同一 tick 的派生标记可以直接消掉
                 PENDING_DERIVED.remove(entity);
             }
             if (!isFlushable(entity)) {
-                if (trace) {
-                    Xlvergilbaubles.LOGGER.info("[XLVC][REFRESH] skip {} rebuild={} alive={} removed={}",
-                            entity, rebuildAll, entity.isAlive(), entity.isRemoved());
-                }
                 continue;
             }
             // 快照按 (实体, tick) 记忆，内容刚变过必须先失效，否则本轮仍按旧槽位内容扫描
@@ -186,9 +177,6 @@ public final class XlvbRefreshEvents {
                 CurioEffectRefresher.refreshEventDriven(entity);
             } else {
                 CurioEffectRefresher.refreshDerivedAttributes(entity);
-            }
-            if (trace) {
-                Xlvergilbaubles.LOGGER.info("[XLVC][REFRESH] flushed {} rebuild={}", entity, rebuildAll);
             }
         }
     }
@@ -208,10 +196,6 @@ public final class XlvbRefreshEvents {
     private static void markDerived(LivingEntity entity) {
         if (entity == null || entity.level().isClientSide) {
             return;
-        }
-        if (Boolean.getBoolean("xlvb.debug")) {
-            Xlvergilbaubles.LOGGER.info("[XLVC][REFRESH] mark derived {} (gameTime {})",
-                    entity, entity.level().getGameTime());
         }
         PENDING_DERIVED.add(entity);
     }

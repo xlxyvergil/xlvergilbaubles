@@ -14,80 +14,23 @@ archivesBaseName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-// 独立 debug 源码集：/xlvbdebug 及其自动注册类只放这里（src/debug/java）。
-// 输出目录是 build/classes/java/debug，**不属于 sourceSets.main.output**，所以 jar / reobfJar
-// 天然拿不到它；main 侧对 debug 包零引用，发布 jar 里没有这些类也不会 NoClassDefFoundError。
-// 依赖沿用 main 的类路径（tcclib / Curios / TACZ / Forge 全部照旧），避免重复声明。
-// 注意：`build` 不会编译它（交付产物不该包含 dev-only 代码），dev 运行时由 runClient /
-// runServer 的类路径触发 debugClasses；单独编译用 `gradlew debugClasses`。
-sourceSets {
-    debug {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
-    }
-}
-
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
     copyIdeResources = true
     // 双端实测必须让客户端与服务端各用独立目录：共用 run/ 时两个进程会抢同一份
     // logs/latest.log 与 world/（服务端持有 session.lock，客户端进服即崩或被踢）。
     // gameTestServer/data 仍用 run/，它们不会与 client/server 同时启动。
-    //
-    // xlvb_debug=true（gradle.properties，默认 false）才会给两个 run 注入系统属性
-    // xlvb.debug=true；调试命令 /xlvbdebug 默认不注册，交付态保持 false。
-    // 同一开关顺带打开 mixin 的 verbose 日志与导出：Mixin 0.8.5 里
-    // "Mixing A from B into C" 是 DEBUG 级，只在不加开关时看不见（现象上像「没生效」）。
-    def xlvbDebug = providers.gradleProperty('xlvb_debug').getOrElse('false') == 'true'
     runs {
         client {
             workingDirectory project.file('run-client')
-            // FG6：RunConfig#source(SourceSet) 注册本 run 的 mod 源；运行时类路径最终由
-            // getAllSources().map(SourceSet::getRuntimeClasspath) 拼成，所以这里把 main 和
-            // debug 两个源码集都列上，dev 才能加载 /xlvbdebug。发布 jar 只取 main.output。
             source sourceSets.main
-            source sourceSets.debug
             // 自动进服，免去手工点菜单；端口与 run-server/server.properties 的 server-port 一致
             args '--quickPlayMultiplayer', '127.0.0.1:25565'
-            if (xlvbDebug) {
-                property 'xlvb.debug', 'true'
-                property 'mixin.debug.verbose', 'true'
-                property 'mixin.debug.export', 'true'
-            }
         }
         server {
-            // 自测跑在独立目录：run-selftest（爆头链自测）、run-achtest（成就判定链自测）。
-            // 主开发服 run-server 常被客户端连着，共用目录会抢 world 锁与 latest.log。
-            workingDirectory project.file(
-                    providers.gradleProperty('xlvb_selftest').getOrElse('false') == 'true'
-                            ? 'run-selftest'
-                            : (providers.gradleProperty('xlvb_achtest').getOrElse('false') == 'true'
-                                    ? 'run-achtest'
-                                    : 'run-server'))
+            workingDirectory project.file('run-server')
             source sourceSets.main
-            source sourceSets.debug
             args '--nogui'
-            if (xlvbDebug) {
-                property 'xlvb.debug', 'true'
-                property 'mixin.debug.verbose', 'true'
-                property 'mixin.debug.export', 'true'
-            }
-            // 一次性的无头自测：-Pxlvb_selftest=true 时服务端起好后自动跑
-            // 「爆头击杀双入口」验证（见 src/debug 的 XlvbSelfTest），跑完自动停服务器。
-            // 交付态默认 false，与 xlvb.debug 是两个独立开关。
-            if (providers.gradleProperty('xlvb_selftest').getOrElse('false') == 'true') {
-                property 'xlvb.selftest', 'true'
-            }
-            // 成就判定链无头自测（src/debug/XlvbAchievementSelfTest）：独立开关，与上面的爆头自测互不影响。
-            // 入口：gradlew -Pxlvb_achtest=true runServer（工作目录 run-achtest，端口 25599）。
-            if (providers.gradleProperty('xlvb_achtest').getOrElse('false') == 'true') {
-                property 'xlvb.selftest.achievements', 'true'
-            }
-            // 派生属性重算链无头自测（src/debug/XlvbDerivedSelfTest）：Kalpas 虚数抗性 → MAX_HEALTH
-            // 的因果验证，跑完自动停服务器。入口：gradlew -Pxlvb_derivedtest=true runServer。
-            if (providers.gradleProperty('xlvb_derivedtest').getOrElse('false') == 'true') {
-                property 'xlvb.selftest.derived', 'true'
-            }
         }
         gameTestServer {
             workingDirectory project.file('run')
@@ -239,9 +182,6 @@ processResources {
 }
 
 jar {
-    // 双保险：debug 源码集本来就不在 main.output 里，这里再显式排除一次，
-    // 防止将来有人把调试类挪回 src/main/java 而忘了「不进发布 jar」这条约束。
-    exclude 'com/xlxyvergil/xlvergilbaubles/debug/**'
     manifest {
         attributes([
             "Specification-Title": mod_id,
@@ -251,22 +191,6 @@ jar {
         ])
     }
     finalizedBy 'reobfJar'
-    // 产物断言：任何 debug 类混进来就让构建失败，而不是等发布后才发现。
-    doLast {
-        def forbidden = []
-        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
-            zip.entries().each { entry ->
-                if (entry.name.startsWith('com/xlxyvergil/xlvergilbaubles/debug/')
-                        || entry.name.contains('DebugCommand')
-                        || entry.name.contains('DebugRegistration')) {
-                    forbidden << entry.name
-                }
-            }
-        }
-        if (!forbidden.isEmpty()) {
-            throw new GradleException("发布 jar 不得包含调试类，命中: ${forbidden}")
-        }
-    }
 }
 
 // ── 不再 jarJar 内嵌任何东西（1.20.1 线同样改为「tcclib 是独立必需模组」）────────────

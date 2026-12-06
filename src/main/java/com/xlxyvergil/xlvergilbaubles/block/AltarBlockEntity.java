@@ -294,11 +294,6 @@ public class AltarBlockEntity extends BlockEntity {
                 stack.copy());
     }
 
-    /** 调试用：跳过信标与配方检查，直接把仪式跑起来。 */
-    public void forceStartForDebug() {
-        start(new ResourceLocation("xlvergilbaubles", "debug"));
-    }
-
     public void serverTick() {
         if (!(level instanceof ServerLevel server)) {
             return;
@@ -513,9 +508,6 @@ public class AltarBlockEntity extends BlockEntity {
 
         ItemStack targetStack = getTarget();
         ItemStack result = recipe.assembleWithTarget(targetStack, server.registryAccess());
-
-        Xlvergilbaubles.LOGGER.warn("[altar] 合成完成 recipe={} 产物={} nbt={}",
-                recipeId, result, result.getTag());
 
         // 产物顶替目标物留在槽里：目标物已被"处理"掉，该继承的 NBT 都在 result 上
         setTarget(result);

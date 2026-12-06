@@ -11,10 +11,6 @@ run-server/
 run-data/
 run-gametest/
 
-# 调试源码集：/xlvbdebug 等 dev-only 代码只在本机存在，不进仓库（发布 jar 也不含）
-src/debug/
-
-# IDE
 .idea/
 *.iml
 *.ipr
@@ -28,11 +24,18 @@ src/debug/
 *.log
 logs/
 
-# 无头自测与压力测试用的隔离 run 目录（由 -Pxlvb_selftest / -Pxlvb_achtest 生成）
-run-selftest/
-run-achtest/
 
 # CI 从 CHANGELOG.md 生成的发布说明
 release-notes.md
 docs/GOETY_PEDESTAL_REFERENCE.md
 ALTAR_DESIGN_DRAFT.md
+
+/run-achtest
+/run-selftest
+/docs
+/docs
+/docs
+docs/_check_conflict.py
+docs/_check_t1_dup.py
+docs/_q.py
+docs/_q2.py
