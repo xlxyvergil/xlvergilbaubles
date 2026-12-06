@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " I ",
+    "IPI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "P": {
+      "item": "xlvergilbaubles:pedestal"
+    }
+  },
+  "result": {
+    "item": "xlvergilbaubles:altar",
+    "count": 1
+  }
+}
