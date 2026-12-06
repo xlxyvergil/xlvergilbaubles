@@ -324,41 +324,58 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
      * 变体名、枪械/目标/维度/距离/高度/生命/效果等条件，以及计数下限。
      */
     public Component requirementComponent() {
-        MutableComponent out = Component.empty();
-        appendPart(out, variantComponent(nbt == null ? null : nbt.getString("tcc_variant")));
+        MutableComponent title = titleComponent(nbt == null ? null : nbt.getString("tcc_variant"));
+        MutableComponent details = Component.empty();
         if (nbt != null) {
-            appendPart(out, XlEventWitness.describe(nbt.getCompound(XlEventWitness.TAG_EVENT_COND)));
+            appendPart(details, XlEventWitness.describe(nbt.getCompound(XlEventWitness.TAG_EVENT_COND)));
         }
         if (nbtMin != null) {
             for (Map.Entry<String, Integer> entry : nbtMin.entrySet()) {
                 if ("event_count".equals(entry.getKey())) {
-                    appendPart(out, Component.translatable(
+                    appendPart(details, Component.translatable(
                             "message.xlvergilbaubles.altar.req_count", entry.getValue()));
                 } else {
-                    appendPart(out, Component.literal(entry.getKey() + "≥" + entry.getValue()));
+                    appendPart(details, Component.literal(entry.getKey() + "≥" + entry.getValue()));
                 }
             }
         }
-        return out;
+        return wrap(title, details);
     }
 
     /** 同一个 stack 实际带的东西（变体名、记录下来的条件、当前计数）。 */
     public Component actualComponent(ItemStack stack) {
         CompoundTag actual = ItemNbtHelper.getTag(stack);
-        MutableComponent out = Component.empty();
-        appendPart(out, variantComponent(actual.getString("tcc_variant")));
+        MutableComponent title = titleComponent(actual.getString("tcc_variant"));
+        MutableComponent details = Component.empty();
         CompoundTag cond = actual.getCompound(XlEventWitness.TAG_EVENT_COND);
-        appendPart(out, cond.isEmpty()
+        appendPart(details, cond.isEmpty()
                 ? Component.translatable("message.xlvergilbaubles.altar.no_limit")
                 : XlEventWitness.describe(cond));
         if (nbtMin != null && nbtMin.containsKey("event_count")) {
-            appendPart(out, Component.translatable(
+            appendPart(details, Component.translatable(
                     "message.xlvergilbaubles.altar.have_count", actual.getInt("event_count")));
         }
-        return out;
+        return wrap(title, details);
     }
 
-    private static Component variantComponent(@Nullable String raw) {
+    /** 借 {@code wrap} 把名称和明细拼成「名｛明细｝」，没有明细就只留名称。 */
+    private static Component wrap(MutableComponent title, MutableComponent details) {
+        if (details.getString().isEmpty()) {
+            return title;
+        }
+        title.append("｛").append(details).append("｝");
+        return title;
+    }
+
+    /** 物品身份名：有变体就用变体名（分体道具的身份在 NBT 里），否则用物品名。 */
+    private MutableComponent titleComponent(@Nullable String variant) {
+        if (variant != null && !variant.isBlank()) {
+            return variantComponent(variant);
+        }
+        return Component.translatable(item.getDescriptionId());
+    }
+
+    private static MutableComponent variantComponent(@Nullable String raw) {
         if (raw == null || raw.isBlank()) {
             return Component.empty();
         }

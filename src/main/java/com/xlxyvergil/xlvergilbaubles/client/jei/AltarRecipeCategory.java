@@ -226,7 +226,7 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
         }
         tips.add(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.nbt")
                 .withStyle(ChatFormatting.GRAY));
-        tips.add(Component.literal("  （").append(detail).append("）").withStyle(ChatFormatting.DARK_GRAY));
+        tips.add(Component.literal("  ").append(detail).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     /** 一格 1px 边框，用来标出「这里可以空着」。 */
