@@ -300,7 +300,7 @@ public final class XlEventWitness {
             return;
         }
         if (out.getString().length() > 0) {
-            out.append("、");
+            out.append("；");
         }
         out.append(part);
     }

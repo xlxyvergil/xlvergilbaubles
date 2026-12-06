@@ -212,7 +212,7 @@ public final class AltarDiagnostics {
                 break;
             }
             if (needSeparator) {
-                out.append("、");
+                out.append("；");
             }
             needSeparator = true;
             ItemReq req = first.get(entry.getKey());
@@ -249,7 +249,7 @@ public final class AltarDiagnostics {
                 break;
             }
             if (needSeparator) {
-                out.append("、");
+                out.append("；");
             }
             needSeparator = true;
             MutableComponent item = Component.empty().append(first.get(entry.getKey()).getHoverName());

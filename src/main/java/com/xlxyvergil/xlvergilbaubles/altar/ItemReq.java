@@ -366,7 +366,7 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
             return;
         }
         if (out.getString().length() > 0) {
-            out.append("、");
+            out.append("；");
         }
         out.append(part);
     }
