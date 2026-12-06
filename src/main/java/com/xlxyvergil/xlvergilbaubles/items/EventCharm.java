@@ -8,11 +8,13 @@ import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.CurioVariantItem;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents;
+import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -96,6 +98,32 @@ public class EventCharm extends CurioVariantItem {
                     Component.translatable(desc)).withStyle(ChatFormatting.GRAY));
         }
 
+        // 判定条件：物品 NBT 的 eventCond 优先，否则用变体自带的条件。只列真正存在的约束，
+        // 玩家才知道这枚护符的数要「在什么条件下」刷出来 —— JEI 里也是靠这几行看懂材料要求。
+        XlEventVariantDefinition eventDef = XlEventVariantDefinition.of(definition.id());
+        XlEventCondition cond = eventDef == null ? XlEventCondition.EMPTY : eventDef.effectiveCondition(tag);
+        if (!cond.gunTypes().isEmpty()) {
+            MutableComponent guns = Component.empty();
+            for (int i = 0; i < cond.gunTypes().size(); i++) {
+                if (i > 0) {
+                    guns.append(Component.literal(" / "));
+                }
+                String type = cond.gunTypes().get(i);
+                guns.append(Component.translatableWithFallback("tooltip.xlvergilbaubles.gun_type." + type, type));
+            }
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.guns", guns)
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        String target = cond.target() != null ? cond.target() : XlEventVariantDefinition.eventTargetOf(definition.id());
+        if (target != null) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.target", targetName(target))
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (cond.dimension() != null) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.dimension", dimensionName(cond.dimension()))
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+
         // 彩蛋文本：纯装饰，数据包写了才显示。用斜体暗灰，跟进度行区分开。
         String flavor = XlEventVariantDefinition.flavorOf(definition.id());
         if (flavor != null) {
@@ -125,5 +153,19 @@ public class EventCharm extends CurioVariantItem {
                     Component.translatable("tooltip.xlvergilbaubles.dimension." + id.getPath());
             default -> Component.literal(id.toString());
         };
+    }
+
+    /** 目标限定 → 可读名。{@code entity:ns:path} 走实体名，{@code mob_type:xxx} 走 mob_type 词条。 */
+    private static Component targetName(String raw) {
+        if (raw.startsWith("entity:")) {
+            ResourceLocation id = ResourceLocation.tryParse(raw.substring("entity:".length()));
+            if (id != null) {
+                return Component.translatable("entity." + id.getNamespace() + "." + id.getPath());
+            }
+        } else if (raw.startsWith("mob_type:")) {
+            String type = raw.substring("mob_type:".length());
+            return Component.translatableWithFallback("tooltip.xlvergilbaubles.mob_type." + type, type);
+        }
+        return Component.literal(raw);
     }
 }
