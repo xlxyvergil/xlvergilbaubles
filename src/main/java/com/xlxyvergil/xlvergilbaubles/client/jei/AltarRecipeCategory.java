@@ -21,14 +21,19 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+
 import javax.annotation.Nullable;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 祭坛配方的 JEI 页面 —— 按真实摆位画平面图。
  *
- * <p>不是「一排格子」而是<b>俯视图</b>：中心是祭坛，12 个基座按游戏里的钟位摆在半径 6 的圆周上，
- * 每个基座格子里放它要求的材料。玩家照着这张图摆就能成 —— 这也正是 Goety 的祭坛页做法。</p>
+ * <p>不是「一排格子」而是<b>俯视图</b>：中心是祭坛，12 个基座按游戏里的钟位摆在半径 6 的
+ * 圆周上，每个基座格子放它要求的材料。玩家照着这张图摆就能成。</p>
  *
  * <pre>
  *            ·  ·  ·  ·                    ┌──────┐
@@ -43,7 +48,7 @@ import java.util.List;
  * <p>◎ = 祭坛（目标槽放在它上面），■ = 有材料的基座，· = 空基座（配方没要求这一位）。</p>
  *
  * <p><b>为什么用 {@link AltarLayout#offsetX}/{@link AltarLayout#offsetZ}：</b>格子位置必须和
- * 游戏里 {@code AltarLayout.OFFSETS} 完全一致，否则玩家照着摆会对不上。硬编码一份副本迟早会分叉。</p>
+ * 游戏里 {@code AltarLayout.OFFSETS} 同源，否则玩家照着摆会对不上；硬编码副本迟早会分叉。</p>
  *
  * <p><b>NBT 怎么显示</b>：{@link ItemReq} 带 NBT 时，那一格摆的是带该 NBT 的示例 stack，
  * 玩家能看见变体名与 tooltip。T1/T2/T3 是同一个物品 id，不显示 NBT 的话三个档位看起来一模一样。</p>
@@ -90,7 +95,7 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
 
     /**
      * JEI 23 的 {@code IRecipeCategory} 没有 {@code getBackground}，背景由
-     * {@link #draw} 自己画。这个方法保留只为兼容旧签名，返回空白 drawable。
+     * {@link #draw} 自绘；这里返回空白 drawable。
      */
     @Override
     public IDrawable getBackground() {
@@ -146,10 +151,8 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
         // 中心祭坛：把方块图标垫在目标槽下面（先画图标，槽位随后盖上去只露出边缘）
         graphics.renderItem(new ItemStack(XlBlocks.ALTAR.get()), CX - 8, ALTAR_Y);
 
-        // 材料 → 产物 的箭头
-        // 箭头放在圆环右边界（CX + 6*CELL + 8）和产物左边界之间居中，
-        // 别压到 3 点位置那个空基座槽上。
-        // 箭头图形占 y..y+8，中心在 y+4；要让它的中心对齐产物槽中心（RESULT_CY），就得传 RESULT_CY - 4。
+        // 箭头居中放在圆环右边界（CX + 6*CELL + 8）与产物左边界之间，避免压到 3 点位置的空基座槽。
+        // 箭头图形占 y..y+8，中心在 y+4，故传 RESULT_CY - 4 才能对齐产物槽中心。
         drawArrow(graphics, RESULT_CX - 36, RESULT_CY - 4);
 
         // 成就门：配方要求先达成某个进度才能开始
@@ -162,6 +165,53 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
         }
 
         // 「基座材料 12 / 11」这类提示由空位虚框自己说明，不再画文字
+    }
+
+    /**
+     * 鼠标停在某个槽位上时，额外显示该格要求的 NBT 键。
+     *
+     * <p>26 个宿主物品共用同一个物品 id，T1/T2/T3 的区别全在 NBT 的
+     * {@code tcc_variant} 里，而物品自身的 tooltip 不写变体名 —— 不加这段，
+     * 两个终章配方的 12 个材料在 JEI 里看起来完全一样。</p>
+     *
+     * <p>只列配方<b>要求</b>的键（{@link ItemReq#nbt()} 是子集匹配的必需项），
+     * 不是示例栈的全部 NBT。</p>
+     */
+    @Override
+    public List<Component> getTooltipStrings(AltarRecipe recipe, IRecipeSlotsView slotsView,
+                                             double mouseX, double mouseY) {
+        List<Component> tips = new ArrayList<>();
+
+        if (recipe.getTarget() != null && hitSlot(mouseX, mouseY, CX, TARGET_CY)) {
+            appendNbt(tips, recipe.getTarget());
+        }
+
+        List<ItemReq> ingredients = recipe.rawIngredients();
+        for (int i = 0; i < ingredients.size() && i < AltarLayout.SLOT_COUNT; i++) {
+            if (hitSlot(mouseX, mouseY,
+                    CX + AltarLayout.offsetX(i) * CELL,
+                    CY + AltarLayout.offsetZ(i) * CELL)) {
+                appendNbt(tips, ingredients.get(i));
+            }
+        }
+        return tips;
+    }
+
+    private static boolean hitSlot(double mouseX, double mouseY, int cx, int cy) {
+        return mouseX >= cx - 8 && mouseX < cx + 8 && mouseY >= cy - 8 && mouseY < cy + 8;
+    }
+
+    private static void appendNbt(List<Component> tips, ItemReq req) {
+        CompoundTag nbt = req.nbt();
+        if (nbt == null || nbt.isEmpty()) {
+            return;
+        }
+        tips.add(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.nbt")
+                .withStyle(ChatFormatting.GRAY));
+        for (String key : nbt.getAllKeys()) {
+            tips.add(Component.literal("  " + key + ": " + nbt.get(key).getAsString())
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 
     /** 一格 1px 边框，用来标出「这里可以空着」。 */
@@ -185,7 +235,7 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
      * {@link ItemReq} → JEI 的 {@link Ingredient}。
      *
      * <p>原版 {@code Ingredient} 表达不了 NBT 子集匹配，只能塞一个带完整 NBT 的示例栈；
-     * 玩家从 JEI 拖出来拿到的也是这个带变体的 stack，正好能直接放进祭坛。</p>
+     * 从 JEI 拖出来的也正是这个 stack，可直接放进祭坛。</p>
      */
     private static Ingredient toIngredient(ItemReq req) {
         return Ingredient.of(req.exampleStack());

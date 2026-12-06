@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.altar;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ import java.util.List;
 /**
  * 祭坛配方：12 个基座上的物品集合 → 一件产物。
  *
- * <p>匹配规则（沿用 Goety 的核心不变式）：</p>
+ * <p>匹配规则：</p>
  * <ol>
  *   <li><b>数量严格相等</b>——材料 3 个就必须恰好 3 个基座有物品，多摆一个无关物品不触发；</li>
  *   <li><b>集合匹配</b>——顺序无关，同一个 Ingredient 匹配一个物品，每个物品只用一次；</li>
@@ -55,8 +56,6 @@ public class AltarRecipe implements Recipe<Container> {
     private final ItemReq target;
 
 
-    /** 产物是否继承祭坛槽里目标物的 NBT。默认 false。 */
-    private final boolean inheritTarget;
 
     /**
      * 目标物必须绑定给「触发仪式的那个人」。
@@ -67,17 +66,15 @@ public class AltarRecipe implements Recipe<Container> {
     private final boolean requireOwner;
 
 
-    /** 配方的构造器。{@code resultAdvancement} 已移除 —— 成就不再由配方发。 */
+    /** 配方的构造器。 */
     public AltarRecipe(ResourceLocation id, List<ItemReq> ingredients,
                        ItemStack result, @Nullable ResourceLocation advancement,
-                       @Nullable ItemReq target,
-                       boolean inheritTarget, boolean requireOwner) {
+                       @Nullable ItemReq target, boolean requireOwner) {
         this.id = id;
         this.ingredients = ingredients;
         this.result = result;
         this.advancement = advancement;
         this.target = target;
-        this.inheritTarget = inheritTarget;
         this.requireOwner = requireOwner;
     }
 
@@ -86,10 +83,10 @@ public class AltarRecipe implements Recipe<Container> {
     }
 
     /**
-     * 原版接口要求返回 {@code Ingredient}，但我们的真实要求是 {@link ItemReq}（物品 + NBT 子集）。
+     * 原版接口要求返回 {@code Ingredient}，真实要求是 {@link ItemReq}（物品 + NBT 子集）。
      *
-     * <p>这里只把物品这一层转成 {@code Ingredient.of(item)}，<b>仅供 JEI 之类的原版配方查询
-     * 显示用</b>；祭坛的真正匹配走 {@link #matchesPedestals}，不需要也不应该经过这个列表。</p>
+     * <p>这里只把物品这一层转成 {@code Ingredient.of(item)}，仅供 JEI 之类的原版配方查询显示；
+     * 祭坛匹配走 {@link #matchesPedestals}，不经过这个列表。</p>
      */
     @Override
     public NonNullList<Ingredient> getIngredients() {
@@ -182,44 +179,49 @@ public class AltarRecipe implements Recipe<Container> {
     }
 
     /**
-     * 带目标物的产物组装 —— 祭坛唯一实际使用的入口。
+     * 组装产物 —— 祭坛唯一实际使用的入口。
      *
-     * <p>三步：</p>
-     * <ol>
-     *   <li>{@code inheritTarget = true} 时以目标物为底板（保留绑定键、计数、附魔等）；</li>
-     *   <li>把 {@code result} 的物品换成配方指定的那件（变体系统只认 item + tcc_variant）；</li>
-     *   <li>然后用 {@code result.nbt} 覆盖 —— 产物自己是完整的，不靠外部补丁。</li>
-     * </ol>
+     * <p>产物由 {@code result} 完整定义：{@code item} / {@code count} / {@code nbt}，
+     * 写法同原版 {@code crafting_shaped}，{@code result.nbt} 走 {@code ShapedRecipe.itemStackFromJson}。</p>
      *
-     * <p>不继承时直接用 {@code result.copy()}，行为和之前一致。</p>
-     */
-    /**
-     * 组装产物。
+     * <p>产物<b>无条件继承目标物的 NBT</b>，再用 {@code result.nbt} 里的键覆盖。</p>
      *
-     * <p>产物由 {@code result} 完整定义 —— {@code item} / {@code count} / {@code nbt} 三件套，
-     * 和原版 {@code crafting_shaped} 的写法完全一致。{@code result.nbt} 走
-     * {@code ShapedRecipe.itemStackFromJson}，它本身就支持 {@code nbt} 键。</p>
+     * <p>不设开关：这个行为对两种配方形态都成立。target 是崩坏结晶时继承到的是
+     * 一个空标签（结晶本身无状态），等于没继承；target 是饰品本体时继承到的是
+     * 绑定 UUID、击杀计数、精炼等级这些必须留住的东西。没有哪种情况下"继承"
+     * 会带来错误结果，所以没必要让配方作者去选。</p>
      *
-     * <p>{@code inherit_target = true} 时，先把祭坛槽里那件物品的 NBT 当底，
-     * 再用 {@code result.nbt} 覆盖 —— 这样绑定信息、击杀计数之类的东西能带到新形态上，
-     * 而变体键由配方显式指定。</p>
+     * <p>产物物品由 {@code result.item} 决定，NBT 从 target 来 —— 即使两者不是同一个
+     * 物品也照此处理，语义是"把 A 交给祭坛，得到带 A 痕迹的 B"。</p>
      */
     public ItemStack assembleWithTarget(ItemStack targetStack, RegistryAccess access) {
         ItemStack shell = result.copy();
         shell.setCount(1);
 
-        if (!inheritTarget || targetStack.isEmpty()) {
+        if (targetStack.isEmpty()) {
             return shell;
         }
 
         net.minecraft.nbt.CompoundTag merged = targetStack.hasTag()
                 ? targetStack.getTag().copy()
                 : new net.minecraft.nbt.CompoundTag();
+        Xlvergilbaubles.LOGGER.warn("[altar] assemble shell.nbt={} target.nbt={}",
+                shell.getTag(), targetStack.getTag());
         if (shell.hasTag()) {
-            merged.merge(shell.getTag());   // 产物显式写的键优先
+            merged.merge(shell.getTag());   // ① 身份：产物显式写的键最高优先
         }
-        // 换物品：变体系统靠 item + tcc_variant 两级定位，只改 NBT 是不够的
-        return new ItemStack(shell.getItem(), 1, merged);
+        merged.remove("Damage");            // ② 伤病：进化即修复，耐久清零
+
+        // 换物品：变体系统靠 item + tcc_variant 两级定位，只改 NBT 是不够的。
+        //
+        // 这里**不能**用 new ItemStack(item, 1, merged)：Forge 的三参构造器把第三个参数
+        // 写进了 capNBT（capability 容器），而 ItemStack#getTag() 读的是 tag 字段，
+        // 两者不是同一个字段 —— 结果就是产物明明有 NBT，getTag() 却返回 null。
+        // 必须先构造空栈再 setTag。
+        ItemStack out = new ItemStack(shell.getItem(), 1);
+        out.setTag(merged);
+        Xlvergilbaubles.LOGGER.warn("[altar] assembled merged={} out.nbt={}", merged, out.getTag());
+        return out;
     }
 
     @Nullable
@@ -273,17 +275,21 @@ public class AltarRecipe implements Recipe<Container> {
             }
             ItemStack result = net.minecraft.world.item.crafting.ShapedRecipe
                     .itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            Xlvergilbaubles.LOGGER.warn("[altar] 解析配方 {} result={} nbt={} json={}",
+                    id, result, result.getTag(), json.get("result"));
             ResourceLocation adv = json.has("advancement")
                     ? new ResourceLocation(GsonHelper.getAsString(json, "advancement"))
                     : null;
-            ItemReq target = json.has("target")
-                    ? ItemReq.fromJson(json.get("target"))
-                    : null;
+            // 目标物必填：祭坛的工作方式是"把一样东西处理成另一样"，
+            // 没有目标物的配方等于凭空产出，不允许存在。
+            if (!json.has("target")) {
+                throw new JsonParseException("祭坛配方必须有 target：" + id);
+            }
+            ItemReq target = ItemReq.fromJson(json.get("target"));
 
-            boolean inherit = GsonHelper.getAsBoolean(json, "inherit_target", false);
             boolean requireOwner = GsonHelper.getAsBoolean(json, "require_owner", false);
 
-            return new AltarRecipe(id, ingredients, result, adv, target, inherit, requireOwner);
+            return new AltarRecipe(id, ingredients, result, adv, target, requireOwner);
         }
 
         @Nullable
@@ -298,9 +304,8 @@ public class AltarRecipe implements Recipe<Container> {
             ResourceLocation adv = buf.readBoolean() ? buf.readResourceLocation() : null;
             ItemReq target = buf.readBoolean() ? ItemReq.fromNetwork(buf) : null;
 
-            boolean inherit = buf.readBoolean();
             boolean requireOwner = buf.readBoolean();
-            return new AltarRecipe(id, ingredients, result, adv, target, inherit, requireOwner);
+            return new AltarRecipe(id, ingredients, result, adv, target, requireOwner);
         }
 
         @Override
@@ -323,7 +328,6 @@ public class AltarRecipe implements Recipe<Container> {
                 buf.writeBoolean(false);
             }
 
-            buf.writeBoolean(recipe.inheritTarget);
             buf.writeBoolean(recipe.requireOwner);
         }
     }

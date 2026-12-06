@@ -460,5 +460,7 @@
   "stat.xlvergilbaubles.play_time_qishi_zhijian": "Time played with Qishi Zhijian (ticks)",
   "jei.xlvergilbaubles.category.altar": "Altar Evolution",
   "jei.xlvergilbaubles.altar.gate": "Requires: %s",
-  "jei.xlvergilbaubles.altar.count": "Materials: %s / 12"
+  "jei.xlvergilbaubles.altar.count": "Materials: %s / 12",
+  "jei.xlvergilbaubles.altar.nbt": "Requires NBT:",
+  "message.xlvergilbaubles.altar.busy": "The altar is busy. Wait for this ritual to finish."
 }

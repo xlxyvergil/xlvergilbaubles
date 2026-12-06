@@ -16,15 +16,14 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 一条材料/目标物的要求：<b>指定物品 + 指定 NBT 子集</b>。
  *
- * <p>为什么不用原版 {@code Ingredient}：T1/T2/T3 是**同一个物品 id**，靠
- * {@code tcc_variant} 区分。原版的 {@code forge:nbt} 走
- * {@code NbtUtils.compareNbt(required, actual, true)}，那个 {@code true} 是
- * Fuzzy 模式 —— <b>先比键的数量</b>，数量不等直接 false。饰品一旦绑定，根标签
- * 就多出 {@code IsBound} / {@code BoundPlayer} / {@code BoundPlayerName} 三个键，
- * 配方里写的单键 NBT 立刻失效，而且"没绑定的能匹配、绑定后就不认了"。
+ * <p>为什么不用原版 {@code Ingredient}：T1/T2/T3 是同一个物品 id，靠 {@code tcc_variant}
+ * 区分。原版 {@code forge:nbt} 走 {@code NbtUtils.compareNbt(required, actual, true)}，
+ * 那个 {@code true} 是 Fuzzy 模式，<b>先比键的数量</b>，数量不等直接 false。饰品一旦绑定，
+ * 根标签多出 {@code IsBound} / {@code BoundPlayer} / {@code BoundPlayerName} 三个键，
+ * 配方里的单键 NBT 立刻失效，表现为「没绑定的能匹配、绑定后就不认了」。</p>
  *
- * <p>这里改成<b>子集匹配</b>：配方要求的每个键都必须存在且值相等，多余键不管。
- * 这样绑定与否、有没有附魔、带不带计数，都不影响身份判定。</p>
+ * <p>这里改成<b>子集匹配</b>：配方要求的每个键都必须存在且值相等，多余键不管。绑定与否、
+ * 有没有附魔、带不带计数，都不影响身份判定。</p>
  *
  * <p>JSON 三种写法：</p>
  * <pre>
@@ -36,10 +35,36 @@ import org.jetbrains.annotations.Nullable;
 public record ItemReq(Item item, @Nullable CompoundTag nbt) {
 
     /**
+     * 需要「忽略命名空间」比较的键：变体 id 与系列 id。
+     *
+     * <p><b>为什么必须特殊对待</b>：配方 JSON 里写的是裸路径 {@code aomie}，而
+     * {@code VariantStacks.of(host, definition.id().toString())} 写进 NBT 的是全 id
+     * {@code xlvergilbaubles:aomie}。{@code StringTag.equals} 逐字符比较，两者永远不等 ——
+     * 表现为「物品 id 完全正确、配方却一个都不匹配」。</p>
+     */
+    private static final java.util.Set<String> VARIANT_KEYS =
+            java.util.Set.of("tcc_variant", "tcc_series");
+
+    /**
+     * 两个变体 id 是否指向同一变体：裸路径按本模组命名空间补全后再比。
+     */
+    private static boolean variantIdEquals(Tag want, Tag have) {
+        if (!(want instanceof net.minecraft.nbt.StringTag w)
+                || !(have instanceof net.minecraft.nbt.StringTag h)) {
+            return want.equals(have);
+        }
+        return qualifyVariantId(w.getAsString()).equals(qualifyVariantId(h.getAsString()));
+    }
+
+    private static String qualifyVariantId(String id) {
+        return id.indexOf(':') >= 0 ? id : com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles.MODID + ":" + id;
+    }
+
+    /**
      * 造一个示例 stack：物品 + 配方要求的 NBT。
      *
-     * <p>JEI 显示用。原版 {@code Ingredient} 表达不了「NBT 子集匹配」，只能塞一个带完整 NBT 的
-     * 示例栈进去；玩家从 JEI 拖出来拿到的也是这个带变体的 stack，正好能直接放进祭坛。</p>
+     * <p>JEI 显示用：原版 {@code Ingredient} 表达不了 NBT 子集匹配，只能塞一个带完整 NBT 的
+     * 示例栈；玩家从 JEI 拖出来的就是这个带变体的 stack，能直接放进祭坛。</p>
      */
     public ItemStack exampleStack() {
         ItemStack stack = new ItemStack(item);
@@ -61,8 +86,8 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt) {
     /**
      * {@code required} 是 {@code actual} 的子集吗。
      *
-     * <p>CompoundTag 逐键递归，ListTag 按长度 + 逐元素比较，其余类型直接 {@code equals}。
-     * 不比对类型名 —— MC 的 {@code Tag.equals} 已经包含了类型判断。</p>
+     * <p>CompoundTag 逐键递归，ListTag 按长度 + 逐元素比较，其余类型直接 {@code equals}；
+     * 不比对类型名，{@code Tag.equals} 已包含类型判断。</p>
      */
     public static boolean nbtSubset(@Nullable CompoundTag actual, CompoundTag required) {
         if (required.isEmpty()) {
@@ -84,6 +109,12 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt) {
                 }
             } else if (want instanceof ListTag wantList) {
                 if (!(have instanceof ListTag haveList) || !listEquals(haveList, wantList)) {
+                    return false;
+                }
+            } else if (VARIANT_KEYS.contains(key)) {
+                // 变体 id 允许裸路径与全 id 两种写法：aomie == xlvergilbaubles:aomie。
+                // 数据包里写的是裸路径，而栈上的 NBT 可能是全 id，逐字符比较会漏配。
+                if (!variantIdEquals(want, have)) {
                     return false;
                 }
             } else if (!want.equals(have)) {

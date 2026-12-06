@@ -1,8 +1,9 @@
 {
   "type": "xlvergilbaubles:altar",
+  "target": { "item": "minecraft:diamond" },
   "ingredients": [
-    { "item": "minecraft:diamond" },
-    { "item": "minecraft:diamond" },
+    { "item": "minecraft:emerald" },
+    { "item": "minecraft:emerald" },
     { "item": "minecraft:emerald" }
   ],
   "result": {

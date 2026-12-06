@@ -4,6 +4,7 @@ import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarStructure;
 import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -33,23 +34,21 @@ import java.util.List;
 /**
  * 祭坛方块实体。
  *
- * <p>三块职责：<b>目标物槽</b>（玩家要处理的东西）、<b>充能计数</b>（旧逻辑，调试用）、
+ * <p>三块职责：<b>目标物槽</b>（玩家要处理的东西）、<b>充能计数</b>（调试用）、
  * <b>合成仪式状态机</b>。客户端只读 {@link #getTimer()} 推算动画，不需要额外网络包。</p>
  *
  * <h3>仪式怎么开始</h3>
- * <p>不是玩家右键祭坛，而是<b>玩家手动激活底下那个信标</b>。祭坛每 10 tick 看一次
- * {@code beacon.getBeamSections()} 是否从空变非空，那一刻才开始查配方。
- * 玩家刚在信标 GUI 里点完效果、转身就能看到法阵开始画。</p>
+ * <p>由玩家把目标物放进祭坛触发（见 {@code AltarBlock#tryInsert}），前提是底下信标已激活。
+ * 服务端 tick 只推进已在运行的仪式，不轮询信标。</p>
  *
  * <h3>材料怎么消耗</h3>
- * <p>渐进消耗：每到一个节拍吃掉一个基座上的材料，同时把它的副本记进
- * {@link #consumedItems}。仪式被中断时全部吐回去，所以玩家不会因为
- * "信标灭了" 这种外部原因白丢东西。</p>
+ * <p>渐进消耗：每到一个节拍吃掉一个基座上的材料，副本记进 {@link #consumedItems} 并随存档
+ * 保存。仪式中断时已吃掉的<b>不退</b>，仍留在基座上的部分是玩家自己拿得回的。</p>
  *
  * <h3>时序（tick，20/s）</h3>
  * <pre>
- *   0 ~  10   外圆环淡入
- *  20 ~  30   中心花淡入
+ *   0 ~  20   外圆环淡入
+ *  20 ~  40   中心花淡入
  *  40 ~ 112   12 个符文逐个出现（每个 6 tick），每 6 tick 吃掉一个材料
  * 112         末影龙吼
  * 132 ~ 172   整体反向淡出
@@ -64,7 +63,7 @@ public class AltarBlockEntity extends BlockEntity {
     public static final int RING_START = 0;
     public static final int CORE_START = 20;
     public static final int RUNE_START = 40;
-    public static final int RUNE_STEP = 6;
+    public static final int RUNE_STEP = 40;
     /** 龙吼那一 tick。 */
     public static final int FINISH_TICK = RUNE_START + RUNE_STEP * RUNE_COUNT;
     public static final int FADE_START = FINISH_TICK + 20;
@@ -114,6 +113,19 @@ public class AltarBlockEntity extends BlockEntity {
     public void setTarget(ItemStack stack) {
         target.setStackInSlot(0, stack);
         setChanged();
+        syncToClients();
+    }
+
+    /**
+     * 把方块实体数据推给客户端。
+     *
+     * <p>{@code setChanged()} 只标脏，等下一次存档才写盘，**不会**发网络包 —— 槽位被玩家
+     * 拿走或放入时必须显式推一次，否则客户端一直显示旧物品。</p>
+     */
+    private void syncToClients() {
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     public boolean hasTarget() {
@@ -144,7 +156,7 @@ public class AltarBlockEntity extends BlockEntity {
         targetCap = LazyOptional.empty();
     }
 
-    // ---------------------------------------------------------------- 充能（旧）
+    // ---------------------------------------------------------------- 充能
 
     public int getCharge() {
         return charge;
@@ -193,12 +205,10 @@ public class AltarBlockEntity extends BlockEntity {
     /**
      * 中断仪式。
      *
-     * <p><b>已经吃掉的材料不退</b> —— 这是刻意的：仪式是一笔已经付出去的代价，
-     * 中途被拆信标 / 抽走材料就该白花。仍然留在基座上的那部分不会丢，
-     * 玩家随时能拿回来。</p>
+     * <p>已经吃掉的材料<b>不退</b>：仪式是一笔已付出去的代价，中途拆信标 / 抽走材料就该白花；
+     * 仍留在基座上的那部分不会丢，玩家随时能拿回。</p>
      *
-     * <p>目标物（祭坛槽里那个）会还到玩家手上或掉在祭坛边上，因为它是"要处理的东西"，
-     * 不是代价。</p>
+     * <p>目标物会掉在祭坛边上 —— 它是「要处理的东西」，不是代价。</p>
      */
     public void abort() {
         if (timer < 0 && consumedItems.isEmpty()) {
@@ -288,10 +298,8 @@ public class AltarBlockEntity extends BlockEntity {
     }
 
     /**
-     * 信标被点亮的那一瞬间把仪式踢起来。
-     *
-     * <p>配方和成就门都在这里判：不满足就什么都不做，玩家看到的是
-     * "信标亮了但法阵没起来"，配合右键提示能自己找到原因。</p>
+     * 按当下条件把仪式踢起来：配方与成就门都判在这里，不满足就什么都不做，
+     * 玩家看到的是「信标亮了但法阵没起来」，配合右键提示能自己找到原因。
      */
     private void tryStart(ServerLevel server) {
         if (timer >= 0) {
@@ -344,7 +352,12 @@ public class AltarBlockEntity extends BlockEntity {
         return !bound.isEmpty() && bound.equals(player.getStringUUID());
     }
 
-    /** 走到终点：产成品、清空目标物槽、放龙吼。材料在 {@link #consumeAt} 里已经吃完了。 */
+    /**
+     * 走到终点：产成品放到祭坛上等玩家取、放龙吼。材料在 {@link #consumeAt} 里已经吃完了。
+     *
+     * <p>产物<b>不掉落</b>，而是留在目标物槽里 —— 玩家空手右键祭坛取走。这样合成本身是
+     * 「把东西放上去、等、再拿下来」的完整动作，不会出现产物弹到半空然后再去捡的割裂感。</p>
+     */
     private void finishCrafting(ServerLevel server) {
         level.playSound(null, worldPosition, SoundEvents.ENDER_DRAGON_GROWL,
                 SoundSource.BLOCKS, 6.0F, 0.85F);
@@ -363,12 +376,12 @@ public class AltarBlockEntity extends BlockEntity {
 
         ItemStack targetStack = getTarget();
         ItemStack result = recipe.assembleWithTarget(targetStack, server.registryAccess());
-        Containers.dropItemStack(level,
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.6, worldPosition.getZ() + 0.5,
-                result);
 
-        // 目标物被"处理"掉了：产物已经继承它该继承的 NBT
-        setTarget(ItemStack.EMPTY);
+        Xlvergilbaubles.LOGGER.warn("[altar] 合成完成 recipe={} 产物={} nbt={}",
+                recipeId, result, result.getTag());
+
+        // 产物顶替目标物留在槽里：目标物已被"处理"掉，该继承的 NBT 都在 result 上
+        setTarget(result);
 
         // 这里**不发成就**。成就的判定标准是"玩家身上出现这件物品"，
         // 由 XlItemAchievements 在拾取 / 扫背包时统一处理。
@@ -458,9 +471,8 @@ public class AltarBlockEntity extends BlockEntity {
     /**
      * 保持方块本身的 AABB，<b>不要</b>扩大到法阵范围。
      *
-     * <p>踩过的坑：把 bbox 撑到 17×15×17 之后，它必然跨过 section 边界（16 格一段），
-     * 而 {@code LevelRenderer} 是「每个包含该 BE 的 RenderChunk 各画一次」——
-     * 于是同一个法阵被画了 2~4 遍，错开半个 section，看起来就是「两朵花、符文全重影」。</p>
+     * <p>撑到 17×15×17 必然跨 section 边界（16 格一段），{@code LevelRenderer} 对每个包含该 BE 的
+     * RenderChunk 各画一次，同一法阵被画 2~4 遍、错开半个 section，看起来像两朵花、符文重影。</p>
      */
     @Override
     public AABB getRenderBoundingBox() {

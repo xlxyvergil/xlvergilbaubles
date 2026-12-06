@@ -33,20 +33,15 @@ import java.util.WeakHashMap;
  * <h3>为什么不用 BlockEntityRenderer</h3>
  * <p>BE 渲染走 chunk 收集 + 视锥剔除两条路径，法阵又大又高，怎么调 bbox 都会翻车：
  * bbox 小 → 抬头就出视锥、法阵消失；bbox 大 → 跨 section 被重复收录、画好几遍。
- * 参考实现（FantasyEnding / Iron's Spells）都不走 BE，直接在
- * {@code RenderLevelStageEvent} 里用世界坐标画 —— 没有剔除、没有重复、距离只受渲染距离限制。</p>
+ * 这里在 {@code RenderLevelStageEvent} 里直接用世界坐标画，没有剔除、没有重复，
+ * 距离只受渲染距离限制。</p>
  *
  * <h3>依次点亮</h3>
- * <p>第 k 个符文在 {@code charge > k} 时点亮，亮起后带一个 0.25 秒的放大 + 提亮脉冲，
- * 与网页原型一致（累积点亮，不回落）。</p>
+ * <p>空闲时按固定间隔自由循环点亮；仪式中由服务端 timer 驱动，只进不退。
+ * 符文亮起瞬间带一个放大 + 提亮脉冲。</p>
  */
 @Mod.EventBusSubscriber(modid = Xlvergilbaubles.MODID, value = Dist.CLIENT)
 public final class AltarSigilClient {
-
-    /** 存活中的祭坛。WeakHashMap 保证区块卸载后不会被强引用。 */
-    /** 每个祭坛的点亮动画进度，与 charge 独立。 */
-    /** 每个祭坛的 {起始毫秒, 上次看到的 charge}。 */
-    private static final Map<AltarBlockEntity, long[]> ANIM = new WeakHashMap<>();
 
     private static final Set<AltarBlockEntity> ACTIVE =
             Collections.newSetFromMap(new WeakHashMap<>());
@@ -57,29 +52,32 @@ public final class AltarSigilClient {
     private static final float RUNE_RING_R = 160.2F * PX_TO_BLOCK;
     private static final float RUNE_HALF = (78.0F * 0.5F) * PX_TO_BLOCK;
 
-    /** 基座符文相对基座顶面的高度。 */
+    /** 基座符文牌中心距离、基座方块底面的格数。 */
     private static final float PEDESTAL_RUNE_Y = 6.0F;
 
-    /** 基座符文半宽。基座间距最小 2.83 格，取 1.30 让符文字号比法阵上的略小一圈。 */
+    /**
+     * 基座符文半宽。
+     *
+     * <p>法阵上的符文半宽是 1.25（{@code 78/2 × PX_TO_BLOCK}），这里取 1.30 略大一点 ——
+     * 竖牌在斜视角下会被压扁，同尺寸看着反而偏小。基座最小间距 2.83 格，1.30 不会和邻居重叠。</p>
+     */
     private static final float PEDESTAL_RUNE_HALF = 1.30F;
     private static final float CORE_HALF = (229.8F * 0.5F) * PX_TO_BLOCK;
 
-    /** 粉红系：中心偏洋红、符文偏浅粉。 */
+    /** 中心花与符文同色。 */
     private static final int C_GOLD_CORE = 0xFFD27A;
+    /** 悬浮花专用粉色 —— 花代表祭坛本身在发光，和法阵的金色区分开。 */
+    /** 悬浮花主层：亮粉。 */
+    private static final int C_PINK_CORE = 0xFF8FE4;
+    /** 悬浮花外层：紫，铺开当底晕。 */
+    private static final int C_PINK_OUTER = 0xC05CFF;
+    /** 悬浮花内芯：浅粉，小而亮。 */
+    private static final int C_PINK_INNER = 0xFFD9F7;
     private static final int C_GOLD_RUNE = 0xFFD27A;
-    private static final int C_GOLD_DIM = 0x6B4A20;
-    /** 光晕用比主体更亮的浅金：橙光晕叠在亮天空上会显得脏。 */
-    private static final int C_HALO = 0xFFF2CC;
 
-    /** 多层叠加：同尺寸、同中心，只改 alpha，避免出现"两个法阵"。 */
-    private static final float STEP_SECONDS = 1.0F;
-    /** 12 个全亮后保持多久，然后整轮熄灭重来。 */
-    private static final float HOLD_SECONDS = 3.0F;
+
     /** 主体亮度：不走光照，靠这个值控制整体明暗。 */
     private static final float SIGIL_BRIGHT = 0.92F;
-
-    private static final float[] LAYER_ALPHA = {1.00F};
-    private static final float[] LAYER_SCALE = {1.00F};
 
     private static final ResourceLocation FRAME_TEX = tex("frame");
     private static final ResourceLocation CORE_TEX = tex("core");
@@ -154,13 +152,10 @@ public final class AltarSigilClient {
     }
 
     /**
-     * 画祭坛和 12 个基座上的物品。
+     * 画祭坛和 12 个基座上的物品：浮在方块上方、绕 Y 轴慢速自转，基座按钟位错开相位（{@code k * 30°}），
+     * 免得 12 个一起转像一排机器。
      *
-     * <p>物品会浮在方块上方、绕 Y 轴慢速自转，每个基座按钟位错开相位
-     * （{@code k * 30°}），否则 12 个一起转看起来像一排机器。</p>
-     *
-     * <p>用 {@code FULL_BRIGHT} 而不是读方块光照：法阵本身就是自发光的，
-     * 物品跟着一起亮才不会一半亮一半暗。</p>
+     * <p>用 {@code FULL_BRIGHT} 而非读方块光照：法阵本身自发光，物品跟着一起亮才不会一半亮一半暗。</p>
      */
     private static void renderItems(PoseStack pose, MultiBufferSource buffer, AltarBlockEntity be) {
         Minecraft mc = Minecraft.getInstance();
@@ -169,11 +164,11 @@ public final class AltarSigilClient {
         }
         float t = (Util.getMillis() % 1_000_000L) / 1000.0F;
 
-        // 祭坛本体上的目标物：浮在台面上方 1.1 格
+        // 祭坛本体上的目标物：和悬浮花的中心同高（1.55），视觉上就是「花托着它」
         ItemStack target = be.getTarget();
         if (!target.isEmpty()) {
             pose.pushPose();
-            pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + 1.1, be.getBlockPos().getZ() + 0.5);
+            pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + 1.55, be.getBlockPos().getZ() + 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(t * 45.0F));
             pose.scale(0.75F, 0.75F, 0.75F);
             mc.getItemRenderer().renderStatic(target, ItemDisplayContext.GROUND,
@@ -206,29 +201,20 @@ public final class AltarSigilClient {
 
     private static void renderSigil(PoseStack pose, MultiBufferSource buffer, AltarBlockEntity be) {
         int timer = be.getTimer();
+        if (timer < 0) {
+            // 没在合成，一点都不画
+            return;
+        }
         float t = (Util.getMillis() % 1_000_000L) / 1000.0F;
         float frameSpin = t * 9.0F;
         float coreSpin = -t * 25.7F;
 
-        // 两个状态共用一套绘制，只是每个部件拿到不同的“出现进度”：
-        //   空闲 = 自由循环（放下就开始一个个亮）
-        //   仪式 = 由服务端 timer 驱动，先圈、再花、再符文，最后整体反向淡出
+        // 由服务端 timer 驱动：先圈、再花、再符文，最后整体反向淡出。
         float ringP;
         float coreP;
         float[] runeP = new float[AltarBlockEntity.RUNE_COUNT];
 
-        if (timer < 0) {
-            long now = System.currentTimeMillis();
-            long[] stamp = ANIM.computeIfAbsent(be, b -> new long[]{now});
-            float cycle = AltarBlockEntity.RUNE_COUNT * STEP_SECONDS + HOLD_SECONDS;
-            float elapsed = ((now - stamp[0]) / 1000.0F) % cycle;
-            float anim = Math.min((float) AltarBlockEntity.RUNE_COUNT, elapsed / STEP_SECONDS);
-            ringP = 1.0F;
-            coreP = 1.0F;
-            for (int k = 0; k < runeP.length; k++) {
-                runeP[k] = Math.max(0.0F, Math.min(1.0F, anim - k));
-            }
-        } else if (timer >= AltarBlockEntity.FADE_START) {
+        if (timer >= AltarBlockEntity.FADE_START) {
             float p = 1.0F - (timer - AltarBlockEntity.FADE_START)
                     / (float) (AltarBlockEntity.TOTAL_TICKS - AltarBlockEntity.FADE_START);
             ringP = coreP = p;
@@ -286,19 +272,25 @@ public final class AltarSigilClient {
 
         pose.popPose();
 
-        // 合成进行时，祭坛正上方浮一朵花：上下浮动 + 平面内自转。
-        // 起点 y+2.6 保证永远在模型（最高 5.5/16 格）之上，浮动幅度 0.28 不会沉进方块。
+        // 合成进行时，祭坛正上方浮一层三层叠放的粉花（主层 / 外层紫晕 / 内芯）。
+        // 三层尺寸、高度、转速各不相同，各自带相位偏移做上下浮动与透明度呼吸，
+        // 叠起来才有「花在缓慢开合」的层次感，单层只会像一张贴纸。
         if (timer >= 0) {
             float now = (Util.getMillis() % 1_000_000L) / 1000.0F;
-            float bob = 2.6F + 0.28F * (float) Math.sin(now * 1.6F);
             float fade = Math.min(1.0F, (float) timer / 12.0F);
-            pose.pushPose();
-            pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + bob,
-                    be.getBlockPos().getZ() + 0.5);
-            pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
-            pose.mulPose(Axis.ZP.rotationDegrees(now * 22.0F));
-            drawQuad(buffer, CORE_TEX, pose, 0, 0, 2.6F, C_GOLD_CORE, 0.85F * fade);
-            pose.popPose();
+            float px = be.getBlockPos().getX() + 0.5F;
+            float py = be.getBlockPos().getY();
+            float pz = be.getBlockPos().getZ() + 0.5F;
+
+            // 主层：亮粉，标准大小，最高不透明度，顺时针最慢
+            bloomLayer(pose, buffer, px, py, pz, now, fade, 0.0F,
+                    1.55F, 1.00F, 0.28F, C_PINK_CORE, 1.00F);
+            // 外层：紫，1.46 倍大、压低 0.15 格、半透明、反向慢转
+            bloomLayer(pose, buffer, px, py, pz, now, fade, 1.2F,
+                    1.40F, 1.46F, -0.18F, C_PINK_OUTER, 0.16F);
+            // 内芯：浅粉，0.52 倍小、抬高 0.20 格、反向快转
+            bloomLayer(pose, buffer, px, py, pz, now, fade, 2.4F,
+                    1.75F, 0.52F, -0.42F, C_PINK_INNER, 0.18F);
         }
 
         // 基座各自的符文牌：位置固定在基座上方，亮灭和法阵上的 12 符文同一个 runeP 驱动。
@@ -307,15 +299,43 @@ public final class AltarSigilClient {
     }
 
     /**
+     * 画悬浮花的一层。
+     *
+     * <p>高度与透明度各自带相位偏移做正弦呼吸 —— 三层不同步才有「花开合」的错落感，
+     * 同步升降会变成一整块上下平移的贴图。</p>
+     *
+     * @param phase   相位偏移（弧度），三层各给一个不同值
+     * @param baseY   基准高度（格）
+     * @param scale   相对主层的尺寸倍数
+     * @param spin    自转角速度（弧度/秒，负值为反向）
+     * @param rgb     颜色
+     * @param opacity 基准不透明度
+     */
+    private static void bloomLayer(PoseStack pose, MultiBufferSource buffer,
+                                   float px, float py, float pz, float now, float fade,
+                                   float phase, float baseY, float scale, float spin,
+                                   int rgb, float opacity) {
+        float bob = baseY + 0.16F * (float) Math.sin(now * 1.6F + phase);
+        float breathe = opacity * (0.82F + 0.18F * (float) Math.sin(now * 2.1F + phase));
+        // 主层半宽 2.2 格，其余层按倍数缩放
+        float half = 2.2F * scale;
+
+        pose.pushPose();
+        pose.translate(px, py + bob, pz);
+        pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
+        // rad/s → deg/s
+        pose.mulPose(Axis.ZP.rotationDegrees((float) Math.toDegrees(now * spin)));
+        drawQuad(buffer, CORE_TEX, pose, 0, 0, half, rgb, breathe * fade);
+        pose.popPose();
+    }
+
+    /**
      * 12 个基座各自的符文牌。
      *
-     * <p>竖立在基座上方、正面朝向祭坛中心 —— 玩家站在祭坛上环顾，每一块都是正对着的完整符文。</p>
+     * <p>竖立在基座上方、正面朝向祭坛中心 —— 玩家环顾时每块都是正对的完整符文。</p>
      *
-     * <p>位置直接读 {@link AltarLayout}，和基座摆放、JEI 摆位图三处同源。
-     * 只有<b>真的放了基座</b>的位置才画，不会出现悬在空中的符文字。</p>
-     *
-     * <p>亮灭由 {@code runeP} 驱动，和法阵上的符文完全同步：合成开始时从北（索引 0）
-     * 顺时针依次亮起，一圈亮完后统一淡出。尺寸恒定，只有透明度变化。</p>
+     * <p>位置读 {@link AltarLayout}，与基座摆放、JEI 摆位图三处同源；只画真的放了基座的位置，
+     * 不会出现悬空的符文字。亮灭由 {@code runeP} 驱动，和法阵的 12 符文完全同步。</p>
      */
     private static void renderPedestalRunes(PoseStack pose, MultiBufferSource buffer,
                                             AltarBlockEntity be, float[] runeP) {
@@ -341,7 +361,8 @@ public final class AltarSigilClient {
             int dx = AltarLayout.offsetX(k);
             int dz = AltarLayout.offsetZ(k);
             float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));
-            pose.mulPose(Axis.YP.rotationDegrees(yaw));
+            // Axis.YP 是数学逆时针（+Z→+X），而 yaw 的 90° 指向 -X，符号相反
+            pose.mulPose(Axis.YP.rotationDegrees(-yaw));
             drawQuad(buffer, RUNE_TEX[k], pose, 0.0F, 0.0F,
                     PEDESTAL_RUNE_HALF, C_GOLD_RUNE, eased * SIGIL_BRIGHT);
             pose.popPose();
@@ -357,13 +378,17 @@ public final class AltarSigilClient {
     }
 
     /**
-     * 画一个贴图四边形，按 {@link #LAYER_ALPHA} 叠 {@value #LAYER_ALPHA} 层。
+     * 画一个贴图四边形。
      *
-     * <p>各层<b>尺寸与中心完全相同</b>，只有 alpha 不同 —— 这样叠加只会提升亮度，
-     * 不会出现「缩放放大导致边缘错位、看起来像两个法阵」的问题。</p>
+     * <p>顶点固定全亮（{@code FULL_BRIGHT}），颜色和透明度都由参数决定：
+     * 纹样贴图本身是纯白 + alpha，染色只在这里发生。</p>
      */
     private static void drawQuad(MultiBufferSource buffer, ResourceLocation texture, PoseStack pose,
                                  float cx, float cy, float half, int rgb, float alpha) {
+        int a = Math.round(alpha * 255.0F);
+        if (a <= 0) {
+            return;
+        }
         VertexConsumer vc = buffer.getBuffer(SigilRenderTypes.sigil(texture));
 
         int r = (rgb >> 16) & 0xFF;
@@ -373,20 +398,14 @@ public final class AltarSigilClient {
         float[][] uv = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
         float[][] local = {{-half, +half}, {-half, -half}, {+half, -half}, {+half, +half}};
 
-        for (float layerAlpha : LAYER_ALPHA) {
-            int a = Math.round(alpha * layerAlpha * 255.0F);
-            if (a <= 0) {
-                continue;
-            }
-            for (int i = 0; i < 4; i++) {
-                vc.vertex(pose.last().pose(), cx + local[i][0], cy + local[i][1], 0.0F)
-                        .color(r, g, b, a)
-                        .uv(uv[i][0], uv[i][1])
-                        .overlayCoords(OverlayTexture.NO_OVERLAY)
-                        .uv2(LightTexture.FULL_BRIGHT)
-                        .normal(pose.last().normal(), 0.0F, 0.0F, 1.0F)
-                        .endVertex();
-            }
+        for (int i = 0; i < 4; i++) {
+            vc.vertex(pose.last().pose(), cx + local[i][0], cy + local[i][1], 0.0F)
+                    .color(r, g, b, a)
+                    .uv(uv[i][0], uv[i][1])
+                    .overlayCoords(OverlayTexture.NO_OVERLAY)
+                    .uv2(LightTexture.FULL_BRIGHT)
+                    .normal(pose.last().normal(), 0.0F, 0.0F, 1.0F)
+                    .endVertex();
         }
     }
 }

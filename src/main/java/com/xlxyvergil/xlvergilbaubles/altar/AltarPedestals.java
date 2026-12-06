@@ -12,9 +12,8 @@ import java.util.List;
 /**
  * 祭坛的基座扫描。
  *
- * <p>和 Goety 的做法一样：基座不认识祭坛，由祭坛反向扫描固定坐标。
- * 区别是我们<b>不做 17³ 的范围搜索</b>——12 个位置是写死的，
- * 直接查 12 次 {@code getBlockEntity} 就够，没有性能债。</p>
+ * <p>基座不认识祭坛，由祭坛反向扫描 12 个固定坐标。位置写死，直接查
+ * {@code getBlockEntity}，不做范围搜索。</p>
  */
 public final class AltarPedestals {
 
@@ -26,9 +25,8 @@ public final class AltarPedestals {
     }
 
     /**
-     * 扫描 12 个固定位置，返回<b>所有</b>存在的基座（包括空槽）。
-     *
-     * <p>空槽也要返回，因为「缺基座」和「基座空着」对玩家是两种不同的提示。</p>
+     * 扫描 12 个固定位置，返回所有存在的基座（包括空槽）。
+     * 空槽也要返回：「缺基座」和「基座空着」对玩家是两种不同的提示。
      */
     public static List<Slot> scan(Level level, BlockPos altarPos) {
         List<Slot> found = new ArrayList<>(AltarLayout.SLOT_COUNT);

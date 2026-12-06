@@ -11,8 +11,8 @@ import net.minecraftforge.registries.RegistryObject;
 /**
  * 祭坛配方的 {@link RecipeType} 与序列化器注册。
  *
- * <p>用真的 {@code RecipeType} 而不是自建 JSON 表：这样配方能进
- * {@code RecipeManager}，`/reload` 会重新加载，后续接 JEI 也只是加一个分类的事。</p>
+ * <p>用真的 {@code RecipeType} 而不是自建 JSON 表：配方因此能进 {@code RecipeManager}，
+ * {@code /reload} 会重新加载，接 JEI 也只需加一个分类。</p>
  */
 public final class XlAltarRecipes {
 

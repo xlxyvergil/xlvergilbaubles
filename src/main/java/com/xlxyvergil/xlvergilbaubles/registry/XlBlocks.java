@@ -17,8 +17,7 @@ import net.minecraftforge.registries.RegistryObject;
 /**
  * 方块注册。
  *
- * <p>目前只有 {@code altar}：祭坛台座。上方的法阵由客户端渲染器绘制，
- * 方块本身不包含任何几何——这样法阵可以做成 15 格大的发光面，
+ * <p>法阵完全由客户端渲染器绘制，祭坛方块本身不含大几何 —— 这样法阵可以做到 15 格大，
  * 而不用担心方块模型/碰撞箱被撑爆。</p>
  */
 public final class XlBlocks {

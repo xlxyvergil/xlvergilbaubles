@@ -1,5 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.block;
 
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
@@ -39,34 +40,35 @@ import java.util.List;
 /**
  * 祭坛方块。
  *
- * <p>本身不占满格、不挡视线（{@code noOcclusion}），模型是三层八边形台座，
- * 总高 {@value #MODEL_HEIGHT_PX}/16 格。碰撞箱按模型的三层轮廓逐层拼出来，
- * 不用整格 —— 否则玩家站在旁边会被一层看不见的墙挡住。</p>
+ * <p>模型是三层八边形台座，总高
+ * {@value #MODEL_HEIGHT_PX}/16 格。碰撞箱按三层轮廓逐层拼出，不用整格 ——
+ * 否则玩家站在旁边会被一层看不见的墙挡住。</p>
  *
  * <p>上方法阵由 {@link com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient}
- * 画在方块上方 {@code SIGIL_Y} 格处，<b>不参与碰撞</b>。</p>
+ * 画在方块上方 {@code SIGIL_Y} 格处，不参与碰撞。</p>
  *
- * <p>粒子走 {@code animateTick}（纯客户端、只在玩家附近调用），避免为了一点光尘
- * 就开一个每 tick 跑的服务端任务。</p>
+ * <p>粒子走 {@code animateTick}（纯客户端、只在玩家附近调用），不为一点光尘开每 tick
+ * 跑的服务端任务。</p>
  */
 public class AltarBlock extends BaseEntityBlock {
 
-    /** 模型总高（像素）。三层台座最高的一层顶面在 5.5/16。 */
-    private static final double MODEL_HEIGHT_PX = 5.5;
+    /** 模型总高（像素）。四层台座收顶到整格高度。 */
+    private static final double MODEL_HEIGHT_PX = 16.0;
 
-    /** 与 {@code models/block/altar.json} 的三层 elements 一一对应。 */
+    /** 与 {@code models/block/altar.json} 的三段 elements 一一对应：底盘、拉高的柱身、顶端面板。 */
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(0.5, 0.0, 0.5, 15.5, 2.0, 15.5),
-            Block.box(2.5, 2.0, 2.5, 13.5, 4.0, 13.5),
-            Block.box(4.5, 4.0, 4.5, 11.5, MODEL_HEIGHT_PX, 11.5));
+            Block.box(2.0, 0.0, 2.0, 14.0, 3.0, 14.0),
+            Block.box(4.0, 3.0, 4.0, 12.0, 13.0, 12.0),
+            Block.box(2.0, 13.0, 2.0, 14.0, MODEL_HEIGHT_PX, 14.0));
 
     /** 法阵金 0xFFD27A，转成 0~1 的分量。 */
     private static final Vector3f GOLD_DUST = new Vector3f(1.0F, 0.824F, 0.478F);
 
     public AltarBlock() {
+        // 不设 noOcclusion：祭坛要当不透明方块用，信标光柱才会被它挡住，
+        // 否则光柱会从祭坛中间穿出来、再穿过上方的法阵。
         super(BlockBehaviour.Properties.of()
                 .strength(3.0F, 6.0F)
-                .noOcclusion()
                 .lightLevel(state -> 12));
     }
 
@@ -82,7 +84,35 @@ public class AltarBlock extends BaseEntityBlock {
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        // 碰撞箱保持矮的，玩家照旧能走上祭坛 —— 挡光柱靠的是下面的 getLightBlock，
+        // 和碰撞形状无关。
         return SHAPE;
+    }
+
+    /**
+     * 遮挡光照：返回 15 表示「完全不透明」，光穿不过去。
+     *
+     * <p>这是信标光柱在头顶被截断的真正判据 —— 光柱是渲染层的光束，它查的是
+     * {@code getLightBlock}（{@code m_60739_}）而不是 {@code isSolid}。祭坛的模型只有
+     * 5.5/16 高，默认的遮挡值和矮模型一起让光柱直接从顶部穿出去。</p>
+     *
+     * <p>它同时影响面剔除，所以下面把遮挡形状设成空，避免相邻方块的面被误剔。</p>
+     */
+    @Override
+    public int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return 15;
+    }
+
+    /**
+     * 遮挡形状：空。
+     *
+     * <p>{@link #getLightBlock} 返回 15 会让渲染器把祭坛当成完全不透明，
+     * 进而剔除相邻方块朝向它的面、并在它后面剔除别的几何。这里明确声明「不遮挡任何形状」，
+     * 面剔除回到按模型判断，祭坛周围的方块和实体不再出现缺面。</p>
+     */
+    @Override
+    public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.empty();
     }
 
     @Nullable
@@ -92,10 +122,8 @@ public class AltarBlock extends BaseEntityBlock {
     }
 
     /**
-     * 服务端 tick：驱动仪式状态机。
-     *
-     * <p>客户端不需要 ticker —— 动画完全由 {@link AltarBlockEntity#getTimer()} 推算，
-     * 那个值通过 block entity update 每 tick 同步过来。</p>
+     * 服务端 tick：驱动仪式状态机。客户端不需要 ticker —— 动画由
+     * {@link AltarBlockEntity#getTimer()} 推算，该值每 tick 经 block entity update 同步。
      */
     @Nullable
     @Override
@@ -112,18 +140,17 @@ public class AltarBlock extends BaseEntityBlock {
     }
 
     /**
-     * 右键祭坛：<b>放入 / 取出目标物，并在放进去的那一刻做全部条件检测</b>。
+     * 右键祭坛：放入 / 取出目标物，并在放入那一刻做全部条件检测。
      *
      * <p>流程（全部在服务端）：</p>
      * <ol>
-     *   <li>仪式进行中 → 提示忙，拒绝</li>
-     *   <li>手上有东西、槽是空的 → {@link #tryInsert}：检查信标 → 检查材料 → 检查目标物
-     *       → 检查成就，全过才放进去并启动仪式</li>
-     *   <li>手上空、槽里有东西 → 取回目标物（仪式没跑时才能取）</li>
+     *   <li>仪式进行中 → 提示忙，拒绝；</li>
+     *   <li>手上有东西、槽是空的 → {@link #tryInsert}：信标 → 材料 → 目标物 → 成就，
+     *       全过才放进去并启动仪式；</li>
+     *   <li>手上空、槽里有东西 → 取回目标物（仪式没跑时才能取）。</li>
      * </ol>
      *
-     * <p>为什么检测要在放入时做：玩家立刻能拿到拒绝原因，而不是放进去之后
-     * 看着信标亮了却什么都没发生。</p>
+     * <p>检测放在放入时做，玩家立刻能拿到拒绝原因，而不是放进去后看着信标亮了却什么都没发生。</p>
      */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
@@ -165,8 +192,8 @@ public class AltarBlock extends BaseEntityBlock {
     /**
      * 玩家要把 {@code held} 放进祭坛时做的全套检测。
      *
-     * <p>顺序刻意是「信标 → 目标物 → 材料 → 成就」：前三个是玩家能立刻改的，
-     * 成就最后判，避免玩家以为材料摆错了。</p>
+     * <p>顺序是「信标 → 目标物 → 材料 → 成就」：前三个玩家能立刻改，成就最后判，
+     * 免得玩家以为材料摆错了。</p>
      */
     private static InteractionResult tryInsert(AltarBlockEntity altar, Player player, ItemStack held) {
         Level level = altar.getLevel();
@@ -207,6 +234,23 @@ public class AltarBlock extends BaseEntityBlock {
                 .toList();
 
         if (candidates.isEmpty()) {
+            // 失败原因只可能是 matchesTarget 或 matchesPedestals，这两个都在配方内部，
+            // 玩家看不到。打一行日志把「手上是什么 / 基座上到底扫到几个 / 总共几条配方」摊开。
+            Xlvergilbaubles.LOGGER.warn("[altar] {} 无匹配配方：手持={} 基座非空={} 注册配方数={}",
+                    pos.toShortString(), held,
+                    filled.size(),
+                    level.getRecipeManager().getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get()).size());
+            for (AltarPedestals.Slot s : filled) {
+                // 打出完整 NBT：配方要求变体键时必须能看见基座物品到底带没带
+                Xlvergilbaubles.LOGGER.warn("[altar]   基座#{} {} = {} | nbt={}", s.index(),
+                        s.pos().toShortString(), s.stack(), s.stack().getTag());
+            }
+            for (AltarRecipe r : level.getRecipeManager()
+                    .getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get())) {
+                Xlvergilbaubles.LOGGER.warn("[altar]   配方 {} target={} 材料数={} | target匹配={} 基座匹配={}",
+                        r.getId(), r.getTarget(), r.rawIngredients().size(),
+                        r.matchesTarget(held), r.matchesPedestals(filled));
+            }
             player.displayClientMessage(Component.translatable(
                             "message.xlvergilbaubles.altar.no_match",
                             filled.size(), AltarLayout.SLOT_COUNT)
@@ -242,8 +286,7 @@ public class AltarBlock extends BaseEntityBlock {
     /**
      * 光尘粒子：在台面上方 0.5~8.5 格、半径 4.5 格的柱体里向上飘。
      *
-     * <p>数量刻意压到每 tick 0~2 个——法阵本体已经有 14 层透明面，
-     * 再堆粒子会把 8 格外的观感弄糊。</p>
+     * <p>数量压到每 tick 0~2 个：法阵本体已有 14 层透明面，再堆粒子会把 8 格外的观感弄糊。</p>
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {

@@ -23,8 +23,8 @@ import org.jetbrains.annotations.Nullable;
  * <p>不走 {@code Container} / GUI，直接用 Forge 的 {@code IItemHandler} 能力暴露：
  * 省掉整套菜单同步代码，漏斗与别的模组自动化天然可用。</p>
  *
- * <p>存档、更新包、首次加入包三条路径共用同一个 {@link #read}/{@link #write}，
- * 结构上不会出现「存档有、同步丢」这类问题。</p>
+ * <p>存档、更新包、首次加入包三条路径共用 {@link #read}/{@link #write}，
+ * 不会出现「存档有、同步丢」。</p>
  */
 public class AltarPedestalBlockEntity extends BlockEntity {
 

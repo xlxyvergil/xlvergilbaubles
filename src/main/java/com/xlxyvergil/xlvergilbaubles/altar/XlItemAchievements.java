@@ -30,20 +30,18 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 「拿到某件物品」类成就。
  *
- * <p>触发条件不是"完成了某个操作"，而是<b>玩家身上出现了这件物品</b>。所以不论物品是
- * 祭坛做的、别人交易给的、地上捡的、还是从箱子里翻出来的，只要 NBT 对得上就发。</p>
+ * <p>触发条件是<b>玩家身上出现了这件物品</b>，不看出处：祭坛做的、交易给的、地上捡的、
+ * 箱子里翻出来的，只要 NBT 对得上就发。</p>
  *
  * <h3>为什么用事件而不是 tick 扫描</h3>
- * <p>背包里多出东西，能触发的事件一共五类，全都在这里接住：</p>
- * <table border="1">
- *   <tr><th>事件</th><th>覆盖场景</th></tr>
- *   <tr><td>{@code PlayerEvent.ItemPickupEvent}</td><td>地上捡起</td></tr>
- *   <tr><td>{@code PlayerEvent.ItemCraftedEvent}</td><td>工作台合成</td></tr>
- *   <tr><td>{@code PlayerEvent.ItemSmeltedEvent}</td><td>熔炉取出</td></tr>
- *   <tr><td>{@code PlayerContainerEvent.Close}</td><td>关闭容器 —— 从箱子/漏斗/别的模组界面拖进背包</td></tr>
- * </table>
- * <p>没有 tick 轮询：原版背包不是 {@code IItemHandler}，没有"内容变化"回调，但上面五个事件
- * 已经覆盖了所有玩家能主动把物品弄进背包的路径。</p>
+ * <p>原版背包不是 {@code IItemHandler}，没有内容变化回调；把物品弄进背包的入口共四类，
+ * 全都在这里接住：</p>
+ * <ul>
+ *   <li>{@code PlayerEvent.ItemPickupEvent} —— 地上捡起；</li>
+ *   <li>{@code PlayerEvent.ItemCraftedEvent} —— 工作台合成；</li>
+ *   <li>{@code PlayerEvent.ItemSmeltedEvent} —— 熔炉取出；</li>
+ *   <li>{@code PlayerContainerEvent.Close} —— 关闭容器，覆盖从箱子/漏斗/别的模组界面拖进背包。</li>
+ * </ul>
  *
  * <h3>为什么不用原版 inventory_changed</h3>
  * <p>原版物品谓词的 NBT 判定走 {@code NbtPredicate} → {@code NbtUtils.compareNbt(want, have, true)}，

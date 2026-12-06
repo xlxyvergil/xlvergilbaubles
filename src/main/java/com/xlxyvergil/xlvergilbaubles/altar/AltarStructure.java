@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * <ol>
  *   <li>祭坛正下方是信标方块；</li>
  *   <li>信标有 <b>4 级</b> 金字塔底座（9×9 / 7×7 / 5×5 / 3×3）；</li>
- *   <li>信标<b>还没被激活</b>（没有光柱、没选效果）。</li>
+ *   <li>信标<b>已被激活</b>（有光柱、选过效果）。</li>
  * </ol>
  *
- * <p>所以流程是：玩家把材料摆好 → 用矿物点信标选效果 → 信标刚亮起来的那一瞬间，
- * 祭坛读到「已激活」，开始合成；结束时再把它打回未激活状态。</p>
+ * <p>流程：玩家摆好材料、在信标 GUI 里选好效果，再右键祭坛放入目标物，此时读到「已激活」
+ * 才开始合成；结束时把信标打回未激活状态。</p>
  */
 public final class AltarStructure {
 
@@ -80,10 +80,36 @@ public final class AltarStructure {
         return levels;
     }
 
-    /** 信标已经启动过（有光柱/有效果）。 */
+    /**
+     * 信标已经启动过：玩家在 GUI 里选过效果。
+     *
+     * <p>1.20.1 的 {@code BeaconBlockEntity} 没有公开读取效果等级的入口，{@code getBeamSections()}
+     * 是给渲染器用的光柱分段、服务端侧为空，拿它判断会让仪式在专用服务器上永远起不来。
+     * 唯一可靠来源是私有的 {@code primaryPower} 字段，这里反射读一次并缓存句柄。</p>
+     */
     public static boolean isBeaconActive(Level level, BlockPos altarPos) {
         BeaconBlockEntity beacon = beaconUnder(level, altarPos);
-        return beacon != null && !beacon.getBeamSections().isEmpty();
+        if (beacon == null) {
+            return false;
+        }
+        try {
+            // 字段类型是 MobEffect：非空即表示玩家选过效果
+            return PRIMARY_POWER.get(beacon) != null;
+        } catch (IllegalAccessException e) {
+            return false;
+        }
+    }
+
+    private static final java.lang.reflect.Field PRIMARY_POWER = findPrimaryPower();
+
+    private static java.lang.reflect.Field findPrimaryPower() {
+        try {
+            var f = BeaconBlockEntity.class.getDeclaredField("primaryPower");
+            f.setAccessible(true);
+            return f;
+        } catch (NoSuchFieldException e) {
+            return null;
+        }
     }
 
     /**
@@ -91,8 +117,8 @@ public final class AltarStructure {
      *
      * <p>{@code BeaconBlockEntity} 没有公开的「清除光柱」方法，字段是私有的。
      * 最稳的做法是原地重建方块：等级会在下一次 {@code updateShape} 里重算，
-     * 光柱因为没有任何效果而清空。代价是信标里存的矿物会没，这正好是我们要的——
-     * 那些矿物本来就被当作合成的一次性代价。</p>
+     * 光柱因为没有任何效果而清空。代价是信标里存的矿物会没，这正是预期行为：
+     * 那些矿物是合成的一次性代价。</p>
      */
     public static void resetBeacon(Level level, BlockPos altarPos) {
         BlockPos below = altarPos.below();
