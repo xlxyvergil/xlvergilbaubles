@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{attacker:{effects:[\"tcclib:qi_xi_zhe_bi\",\"minecraft:invisibility\"]},target:\"entity:minecraft:ender_dragon\",gunTypes:[\"sniper\"]}}",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{attacker:{effects:[\"tcclib:qi_xi_zhe_bi\",\"minecraft:invisibility\"]},gunTypes:[\"sniper\"],target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }

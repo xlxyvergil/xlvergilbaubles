@@ -177,6 +177,22 @@ public final class XlvbEventCurioEvents {
     }
 
     /**
+     * 这条实体的 {@code mob_type:} 归类（与配方里 {@code mob_type:} 用的是同一张表）。
+     *
+     * <p>供「首杀记录」把归类一并写进饰品：配方可能写 {@code entity:} 也可能写
+     * {@code mob_type:}，两个都记下来才能两种写法都比得对。</p>
+     */
+    @Nullable
+    public static String mobTypeOf(LivingEntity entity) {
+        for (Map.Entry<String, Predicate<LivingEntity>> entry : MOB_TYPES.entrySet()) {
+            if (entry.getValue().test(entity)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    /**
      * 把 {@code "#minecraft:undead"} 解析成实体标签。
      *
      * <p>裸路径（{@code "#undead"}）由 {@link ResourceLocation#tryParse} 补上 {@code minecraft:}，
@@ -242,7 +258,8 @@ public final class XlvbEventCurioEvents {
         String gunType = XlvbGunKillHandler.gunTypeOf(gunId);
         XlvbEventCounter.addFiltered(attacker, EVENT_HEADSHOT, 1,
                 (def, tag) -> matchesTarget(def.effectiveTarget(tag), victim)
-                        && def.effectiveCondition(tag).matches(attacker, victim, gunType));
+                        && def.effectiveCondition(tag).matches(attacker, victim, gunType),
+                XlEventWitness.ofKill(attacker, victim, gunType));
     }
 
     // ------------------------------------------------------------------

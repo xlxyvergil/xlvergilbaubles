@@ -88,15 +88,18 @@ public final class AltarDiagnostics {
     // ------------------------------------------------------------------ 目标物层
 
     private static Component targetMismatch(ItemStack held, List<AltarRecipe> all) {
-        List<String> expected = new ArrayList<>();
+        List<String> seen = new ArrayList<>();
+        List<Component> expected = new ArrayList<>();
         for (AltarRecipe recipe : all) {
             ItemReq target = recipe.getTarget();
             if (target == null || held.isEmpty() || !held.is(target.item())) {
                 continue;
             }
-            String summary = target.requirementSummary();
-            if (!summary.isEmpty() && !expected.contains(summary)) {
-                expected.add(summary);
+            Component detail = target.requirementComponent();
+            String key = detail.getString();
+            if (!key.isEmpty() && !seen.contains(key)) {
+                seen.add(key);
+                expected.add(detail);
             }
         }
         if (expected.isEmpty()) {
@@ -174,8 +177,8 @@ public final class AltarDiagnostics {
             out.append("\n").append(Component.translatable(KEY + "wrong_data",
                             Component.literal(wrong.slot().pos().toShortString()),
                             itemName(wrong.slot().stack()),
-                            Component.literal(wrong.req().requirementSummary()),
-                            Component.literal(wrong.req().actualSummary(wrong.slot().stack())))
+                            wrong.req().requirementComponent(),
+                            wrong.req().actualComponent(wrong.slot().stack()))
                     .withStyle(ChatFormatting.GOLD));
         }
         if (!diff.surplus().isEmpty()) {
@@ -217,9 +220,11 @@ public final class AltarDiagnostics {
             if (entry.getValue() > 1) {
                 item.append("×" + entry.getValue());
             }
-            String summary = req.requirementSummary();
-            if (!summary.isEmpty()) {
-                item.append("（" + summary + "）");
+            Component detail = req.requirementComponent();
+            if (!detail.getString().isEmpty()) {
+                item.append("（");
+                item.append(detail);
+                item.append("）");
             }
             out.append(item);
             listed++;

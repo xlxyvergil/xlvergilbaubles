@@ -24,7 +24,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:wither_skeleton\",gunTypes:[\"pistol\"]}}",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"pistol\"],target:\"entity:minecraft:wither_skeleton\"}}",
       "nbt_min": {
         "event_count": 100
       }

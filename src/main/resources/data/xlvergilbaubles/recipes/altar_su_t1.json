@@ -24,7 +24,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"mob_type:undead\",gunTypes:[\"rifle\"]}}",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"rifle\"],target:\"mob_type:undead\"}}",
       "nbt_min": {
         "event_count": 100
       }

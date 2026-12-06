@@ -217,30 +217,14 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
     }
 
     private static void appendNbt(List<Component> tips, ItemReq req) {
-        CompoundTag nbt = req.nbt();
-        Map<String, Integer> nbtMin = req.nbtMin();
-        boolean hasNbt = nbt != null && !nbt.isEmpty();
-        boolean hasMin = nbtMin != null && !nbtMin.isEmpty();
-        if (!hasNbt && !hasMin) {
+        // 与祭坛诊断共用同一套「人话」描述：变体名、条件、计数下限，不吐原始 SNBT。
+        Component detail = req.requirementComponent();
+        if (detail.getString().isEmpty()) {
             return;
         }
-        if (hasNbt) {
-            tips.add(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.nbt")
-                    .withStyle(ChatFormatting.GRAY));
-            for (String key : nbt.getAllKeys()) {
-                tips.add(Component.literal("  " + key + ": " + nbt.get(key).getAsString())
-                        .withStyle(ChatFormatting.DARK_GRAY));
-            }
-        }
-        if (hasMin) {
-            // 下限键单独标「至少 N」：它和上面的精确子集语义不同，不能混在同一段里。
-            for (Map.Entry<String, Integer> entry : nbtMin.entrySet()) {
-                tips.add(Component.literal("  " + entry.getKey() + ": ")
-                        .append(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.nbt_min",
-                                entry.getValue()))
-                        .withStyle(ChatFormatting.DARK_GRAY));
-            }
-        }
+        tips.add(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.nbt")
+                .withStyle(ChatFormatting.GRAY));
+        tips.add(Component.literal("  ").append(detail).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     /** 一格 1px 边框，用来标出「这里可以空着」。 */

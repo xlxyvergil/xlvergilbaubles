@@ -1,10 +1,18 @@
 {
   "type": "xlvergilbaubles:altar",
-  "target": { "item": "minecraft:diamond" },
+  "target": {
+    "item": "minecraft:diamond"
+  },
   "ingredients": [
-    { "item": "minecraft:emerald" },
-    { "item": "minecraft:emerald" },
-    { "item": "minecraft:emerald" }
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:emerald"
+    }
   ],
   "result": {
     "item": "minecraft:nether_star",

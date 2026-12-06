@@ -564,5 +564,18 @@
   "message.xlvergilbaubles.blueprint.marked": "已开启这座祭坛的虚影，靠近 64 格内即可看到。",
   "message.xlvergilbaubles.blueprint.unmarked": "已关闭这座祭坛的虚影。",
   "message.xlvergilbaubles.blueprint.complete": "这座祭坛的基座已经摆齐，不需要虚影。",
-  "message.xlvergilbaubles.blueprint.not_altar": "这不是祭坛。请对着祭坛或它的基座使用。"
+  "message.xlvergilbaubles.blueprint.not_altar": "这不是祭坛。请对着祭坛或它的基座使用。",
+  "message.xlvergilbaubles.cond.none": "无额外限定",
+  "message.xlvergilbaubles.cond.guns": "枪械：%s",
+  "message.xlvergilbaubles.cond.target": "目标：%s",
+  "message.xlvergilbaubles.cond.dimension": "维度：%s",
+  "message.xlvergilbaubles.cond.distance": "距离≥%s",
+  "message.xlvergilbaubles.cond.height": "高度≥%s",
+  "message.xlvergilbaubles.cond.victim_health": "目标生命≤%s",
+  "message.xlvergilbaubles.cond.attacker_health": "自身生命≥%s",
+  "message.xlvergilbaubles.cond.effects": "效果：%s",
+  "message.xlvergilbaubles.cond.other": "其他条件",
+  "message.xlvergilbaubles.altar.req_count": "计数≥%s",
+  "message.xlvergilbaubles.altar.have_count": "计数=%s",
+  "message.xlvergilbaubles.altar.no_limit": "未记录限定"
 }

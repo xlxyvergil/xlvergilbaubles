@@ -63,7 +63,8 @@ public final class XlvbLivingDeathHandler {
         // eventTarget 为空的变体（"任意击杀"）在这里恒为 true。
         XlvbEventCounter.addFiltered(killer, XlvbEventCurioEvents.EVENT_KILL, 1,
                 (def, tag) -> XlvbEventCurioEvents.matchesTarget(def.effectiveTarget(tag), victim)
-                        && def.effectiveCondition(tag).matches(killer, victim));
+                        && def.effectiveCondition(tag).matches(killer, victim),
+                XlEventWitness.ofKill(killer, victim, null));
 
         // 旧类型保留为兼容别名：这些变体的 eventType 本身就带着筛选语义，不再看 eventTarget。
         MobType mobType = victim.getMobType();
