@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -174,17 +175,43 @@ public final class XlItemAchievements {
         if (done.contains(advancementId)) {
             return;
         }
-        var advancement = player.server.getAdvancements().getAdvancement(advancementId);
+        Advancement advancement = player.server.getAdvancements().getAdvancement(advancementId);
         if (advancement == null) {
             Xlvergilbaubles.LOGGER.warn("[XLVB] 物品成就引用了不存在的进度: {}", advancementId);
             return;
         }
-        if (!player.getAdvancements().getOrStartProgress(advancement).isDone()) {
-            player.getAdvancements().award(advancement, "step_1");
+        if (grant(player, advancement) > 0) {
             Xlvergilbaubles.LOGGER.debug("[XLVB] 物品成就达成: {} → {}",
                     player.getName().getString(), advancementId);
         }
         done.add(advancementId);
+    }
+
+    /**
+     * 把这个进度的<b>全部</b> criterion 逐个点亮。
+     *
+     * <p>criterion 名由 JSON 决定，不是常量：原版物品类成就惯用 {@code has_item}，
+     * 但根节点用的是 {@code tick}，将来也可能出现别的名字。名字对不上时
+     * {@code AdvancementProgress.grantProgress} 只是返回 {@code false}，不抛异常
+     * —— 写死名字就会变成"成就永远不亮且没有任何日志"的静默故障。
+     * 这里直接读服务端已解析好的 {@link Advancement#getCriteria()}。</p>
+     *
+     * <p>已完成直接跳过，避免重复触发奖励。</p>
+     *
+     * @return 本次真正点亮了几条 criterion，0 表示原本已完成
+     */
+    private static int grant(ServerPlayer player, Advancement advancement) {
+        var advancements = player.getAdvancements();
+        if (advancements.getOrStartProgress(advancement).isDone()) {
+            return 0;
+        }
+        int granted = 0;
+        for (String criterion : advancement.getCriteria().keySet()) {
+            if (advancements.award(advancement, criterion)) {
+                granted++;
+            }
+        }
+        return granted;
     }
 
     // ------------------------------------------------------------------ 事件
