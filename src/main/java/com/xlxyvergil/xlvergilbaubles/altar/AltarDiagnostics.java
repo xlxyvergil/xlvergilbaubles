@@ -195,11 +195,11 @@ public final class AltarDiagnostics {
     }
 
     private static Component joinRequirements(List<ItemReq> reqs) {
-        // 同物品同要求合并成「名称×N（要求）」，按首次出现顺序输出
+        // 同要求合并成「变体名｛条件｝×N」，按首次出现顺序输出
         Map<String, Integer> counts = new LinkedHashMap<>();
         Map<String, ItemReq> first = new LinkedHashMap<>();
         for (ItemReq req : reqs) {
-            String key = req.item() + "|" + req.requirementSummary();
+            String key = req.requirementComponent().getString();
             counts.merge(key, 1, Integer::sum);
             first.putIfAbsent(key, req);
         }
@@ -216,17 +216,11 @@ public final class AltarDiagnostics {
             }
             needSeparator = true;
             ItemReq req = first.get(entry.getKey());
-            MutableComponent item = Component.empty().append(itemName(new ItemStack(req.item())));
+            MutableComponent label = Component.empty().append(req.requirementComponent());
             if (entry.getValue() > 1) {
-                item.append("×" + entry.getValue());
+                label.append("×" + entry.getValue());
             }
-            Component detail = req.requirementComponent();
-            if (!detail.getString().isEmpty()) {
-                item.append("（");
-                item.append(detail);
-                item.append("）");
-            }
-            out.append(item);
+            out.append(label);
             listed++;
         }
         return out;
