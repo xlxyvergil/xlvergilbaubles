@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:eden_star_to_tuntian_zhijian",
+  "parent": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:eden",
@@ -14,7 +14,9 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -10.6,
+    "y": 8
   },
   "criteria": {
     "has_item": {

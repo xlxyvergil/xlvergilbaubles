@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:tcc_root",
+  "parent": "xlvergilbaubles:zhen_wo_series",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:zhen_wo",
@@ -14,7 +14,9 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": 0,
+    "y": 11
   },
   "criteria": {
     "has_item": {

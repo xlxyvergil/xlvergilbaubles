@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:su_to_juezhe",
+  "parent": "xlvergilbaubles:wanwu_xiumian_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:wanwu_xiumian",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": 5,
+    "y": 6
   },
   "criteria": {
     "has_item": {

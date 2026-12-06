@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:wangshi_de_huanmeng_grant",
+  "parent": "xlvergilbaubles:pado_philipis_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:pado_philipis",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -5,
+    "y": 6
   },
   "criteria": {
     "has_item": {

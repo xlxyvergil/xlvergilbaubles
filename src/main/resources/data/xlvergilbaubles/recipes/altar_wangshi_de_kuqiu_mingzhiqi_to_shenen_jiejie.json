@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:wangshi_de_kuqiu_to_wangshi_de_kuqiu_mingzhiqi",
   "target": {
     "item": "xlvergilbaubles:wangshi_de_kuqiu",
     "nbt": "{tcc_variant:\"wangshi_de_kuqiu_mingzhiqi\"}"

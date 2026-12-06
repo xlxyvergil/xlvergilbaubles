@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:yuduchen_grant",
+  "parent": "xlvergilbaubles:hua_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:hua",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": 6.6,
+    "y": 6
   },
   "criteria": {
     "has_item": {

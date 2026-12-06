@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:judgment_to_apocalypse",
   "target": {
     "item": "xlvergilbaubles:heaven_fire_judgment",
     "nbt": "{tcc_variant:\"heaven_fire_apocalypse\"}"

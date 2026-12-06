@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:wangshi_de_kuqiu_to_wangshi_de_kuqiu_mingzhiqi",
+  "parent": "xlvergilbaubles:aponia_to_shenzui_zhijian",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:aponia",
@@ -14,7 +14,9 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -13.4,
+    "y": 8
   },
   "criteria": {
     "has_item": {

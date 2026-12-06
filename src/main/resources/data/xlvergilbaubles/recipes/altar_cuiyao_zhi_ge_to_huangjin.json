@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
   "target": {
     "item": "xlvergilbaubles:eden",
     "nbt": "{tcc_variant:\"cuiyao_zhi_ge\"}"

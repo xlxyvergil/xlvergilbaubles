@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:su_to_juezhe",
   "target": {
     "item": "xlvergilbaubles:su",
     "nbt": "{tcc_variant:\"juezhe\"}"

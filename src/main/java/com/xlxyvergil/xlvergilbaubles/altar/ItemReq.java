@@ -223,6 +223,61 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
         return true;
     }
 
+    // ---------------------------------------------------------------- 诊断展示
+
+    /**
+     * 给玩家看的「这条要求是什么」摘要，例如 {@code tcc_variant=event_mine, event_count≥100}。
+     * 没有额外要求时返回空串。
+     */
+    public String requirementSummary() {
+        StringBuilder sb = new StringBuilder();
+        if (nbt != null) {
+            for (String key : nbt.getAllKeys()) {
+                appendSummary(sb, key + "=" + nbt.get(key).getAsString());
+            }
+        }
+        if (nbtMin != null) {
+            for (Map.Entry<String, Integer> entry : nbtMin.entrySet()) {
+                appendSummary(sb, entry.getKey() + "≥" + entry.getValue());
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 同一个 stack 上相关键的实际值，键集合与 {@link #requirementSummary()} 一致；缺键显示 {@code ?}。
+     */
+    public String actualSummary(ItemStack stack) {
+        CompoundTag actual = stack.getTag();
+        StringBuilder sb = new StringBuilder();
+        if (nbt != null) {
+            for (String key : nbt.getAllKeys()) {
+                appendSummary(sb, key + "=" + actualValue(actual, key));
+            }
+        }
+        if (nbtMin != null) {
+            for (Map.Entry<String, Integer> entry : nbtMin.entrySet()) {
+                appendSummary(sb, entry.getKey() + "=" + actualValue(actual, entry.getKey()));
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String actualValue(@Nullable CompoundTag actual, String key) {
+        if (actual == null) {
+            return "?";
+        }
+        Tag have = actual.get(key);
+        return have == null ? "?" : have.getAsString();
+    }
+
+    private static void appendSummary(StringBuilder sb, String part) {
+        if (sb.length() > 0) {
+            sb.append(", ");
+        }
+        sb.append(part);
+    }
+
     // ---------------------------------------------------------------- 序列化
 
     public static ItemReq fromJson(JsonElement element) {

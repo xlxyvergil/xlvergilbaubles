@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:dizang_yuhun_to_qinshi_zhijian",
+  "parent": "xlvergilbaubles:kosma_to_liming_zhi_shao",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:kosma",
@@ -14,7 +14,9 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -2.2,
+    "y": 8
   },
   "criteria": {
     "has_item": {

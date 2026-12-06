@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:wangshi_de_kuqiu_grant",
   "target": {
     "item": "xlvergilbaubles:wangshi_de_kuqiu",
     "nbt": "{tcc_variant:\"wangshi_de_kuqiu\"}"

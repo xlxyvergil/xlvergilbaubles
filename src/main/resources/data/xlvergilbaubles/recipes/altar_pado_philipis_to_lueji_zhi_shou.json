@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:pado_philipis_grant",
   "target": {
     "item": "xlvergilbaubles:pado_philipis",
     "nbt": "{tcc_variant:\"pado_philipis\"}"

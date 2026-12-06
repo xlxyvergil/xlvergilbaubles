@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:dizang_yuhun_grant",
   "target": {
     "item": "xlvergilbaubles:dizang_yuhun",
     "nbt": "{tcc_variant:\"dizang_yuhun\"}"

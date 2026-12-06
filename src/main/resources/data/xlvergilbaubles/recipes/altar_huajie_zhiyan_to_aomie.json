@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:kalpas_to_huajie_zhiyan",
   "target": {
     "item": "xlvergilbaubles:kalpas",
     "nbt": "{tcc_variant:\"huajie_zhiyan\"}"

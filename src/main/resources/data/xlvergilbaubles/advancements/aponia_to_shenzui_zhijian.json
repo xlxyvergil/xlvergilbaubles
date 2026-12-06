@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:wangshi_de_kuqiu_grant",
+  "parent": "xlvergilbaubles:aponia_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:aponia",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -13.4,
+    "y": 6
   },
   "criteria": {
     "has_item": {

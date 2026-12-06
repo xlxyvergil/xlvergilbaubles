@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:eden_star_grant",
   "target": {
     "item": "xlvergilbaubles:eden_star",
     "nbt": "{tcc_variant:\"eden_star\"}"

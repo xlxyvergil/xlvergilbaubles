@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:judgment_to_apocalypse",
+  "parent": "xlvergilbaubles:summer_beach_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:summer_beach",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -16.2,
+    "y": 6
   },
   "criteria": {
     "has_item": {

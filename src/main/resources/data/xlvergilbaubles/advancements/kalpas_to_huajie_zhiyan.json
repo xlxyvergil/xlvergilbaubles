@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:imer_grant",
+  "parent": "xlvergilbaubles:kalpas_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:kalpas",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": 9.4,
+    "y": 6
   },
   "criteria": {
     "has_item": {

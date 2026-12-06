@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:yuxi_zhixia_grant",
+  "parent": "xlvergilbaubles:xukong_wancang_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:xukong_wancang",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -6.6,
+    "y": 6
   },
   "criteria": {
     "has_item": {

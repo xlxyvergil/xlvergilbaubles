@@ -14,7 +14,9 @@
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -13.4,
+    "y": 4
   },
   "criteria": {
     "has_item": {

@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:summer_beach_grant",
   "target": {
     "item": "xlvergilbaubles:summer_beach",
     "nbt": "{tcc_variant:\"summer_beach\"}"

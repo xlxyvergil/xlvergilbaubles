@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:wangshi_de_huanmeng_to_ye_zhi_tong",
+  "parent": "xlvergilbaubles:pado_philipis_to_lueji_zhi_shou",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:pado_philipis",
@@ -14,7 +14,9 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -5,
+    "y": 8
   },
   "criteria": {
     "has_item": {

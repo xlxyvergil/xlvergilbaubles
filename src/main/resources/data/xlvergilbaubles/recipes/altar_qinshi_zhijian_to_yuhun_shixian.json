@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:dizang_yuhun_to_qinshi_zhijian",
   "target": {
     "item": "xlvergilbaubles:dizang_yuhun",
     "nbt": "{tcc_variant:\"qinshi_zhijian\"}"

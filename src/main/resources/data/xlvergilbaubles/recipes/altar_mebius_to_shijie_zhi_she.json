@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:mebius_grant",
   "target": {
     "item": "xlvergilbaubles:mebius",
     "nbt": "{tcc_variant:\"mebius\"}"

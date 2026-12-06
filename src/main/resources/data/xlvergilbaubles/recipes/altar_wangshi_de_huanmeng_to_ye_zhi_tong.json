@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:wangshi_de_huanmeng_grant",
   "target": {
     "item": "xlvergilbaubles:wangshi_de_huanmeng",
     "nbt": "{tcc_variant:\"wangshi_de_huanmeng\"}"

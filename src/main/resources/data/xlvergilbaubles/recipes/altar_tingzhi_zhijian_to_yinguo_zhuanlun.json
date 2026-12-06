@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:wanwu_xiumian_to_tingzhi_zhijian",
   "target": {
     "item": "xlvergilbaubles:wanwu_xiumian",
     "nbt": "{tcc_variant:\"tingzhi_zhijian\"}"

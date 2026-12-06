@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:wangshi_de_sheying_to_si_zhi_yi",
+  "parent": "xlvergilbaubles:mebius_to_shijie_zhi_she",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:mebius",
@@ -14,7 +14,9 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": 12.2,
+    "y": 8
   },
   "criteria": {
     "has_item": {

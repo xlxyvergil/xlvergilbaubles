@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:wangshi_de_huanmeng_to_ye_zhi_tong",
   "target": {
     "item": "xlvergilbaubles:wangshi_de_huanmeng",
     "nbt": "{tcc_variant:\"ye_zhi_tong\"}"

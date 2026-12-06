@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:qianjie_to_yongjie_zhijian",
   "target": {
     "item": "xlvergilbaubles:qianjie_yicheng",
     "nbt": "{tcc_variant:\"yongjie_zhijian\"}"

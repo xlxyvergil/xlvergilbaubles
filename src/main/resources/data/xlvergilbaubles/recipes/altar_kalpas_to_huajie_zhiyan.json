@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:kalpas_grant",
   "target": {
     "item": "xlvergilbaubles:kalpas",
     "nbt": "{tcc_variant:\"kalpas\"}"

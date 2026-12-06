@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:wanwu_xiumian_to_tingzhi_zhijian",
+  "parent": "xlvergilbaubles:su_to_juezhe",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:su",
@@ -14,7 +14,9 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": 3.8,
+    "y": 8
   },
   "criteria": {
     "has_item": {

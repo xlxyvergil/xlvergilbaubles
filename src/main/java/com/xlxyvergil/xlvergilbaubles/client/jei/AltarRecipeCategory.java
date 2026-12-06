@@ -156,12 +156,14 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
         // 箭头图形占 y..y+8，中心在 y+4，故传 RESULT_CY - 4 才能对齐产物槽中心。
         drawArrow(graphics, RESULT_CX - 36, RESULT_CY - 4);
 
-        // 成就门：配方要求先达成某个进度才能开始
+        // 成就门：配方要求先达成某个进度才能开始。
+        // 显示成就的本地化标题而不是裸 id 路径（lang 里 advancement.xlvergilbaubles.<id>.title）。
         ResourceLocation gate = recipe.getAdvancement();
         if (gate != null) {
+            Component gateTitle = Component.translatable(
+                    "advancement." + Xlvergilbaubles.MODID + "." + gate.getPath() + ".title");
             graphics.drawString(font,
-                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.gate",
-                            gate.getPath()),
+                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.gate", gateTitle),
                     6, HEIGHT - 12, 0x9A9A9A, false);
         }
 

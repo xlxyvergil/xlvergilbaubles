@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:wangshi_de_sheying_grant",
   "target": {
     "item": "xlvergilbaubles:wangshi_de_sheying",
     "nbt": "{tcc_variant:\"wangshi_de_sheying\"}"

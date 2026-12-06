@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
+  "parent": "xlvergilbaubles:eden_star_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:eden_star",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -9.4,
+    "y": 6
   },
   "criteria": {
     "has_item": {

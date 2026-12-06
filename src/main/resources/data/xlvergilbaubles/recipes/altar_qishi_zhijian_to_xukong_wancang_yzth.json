@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:qishi_zhijian_grant",
   "target": {
     "item": "xlvergilbaubles:xukong_wancang",
     "nbt": "{tcc_variant:\"qishi_zhijian\"}"

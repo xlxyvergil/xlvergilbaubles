@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:qianjie_to_yongjie_zhijian",
+  "parent": "xlvergilbaubles:griseo_to_huishi_zhijuan",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:griseo",
@@ -14,7 +14,9 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": 1,
+    "y": 8
   },
   "criteria": {
     "has_item": {

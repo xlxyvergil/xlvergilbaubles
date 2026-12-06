@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:summer_beach_grant",
+  "parent": "xlvergilbaubles:heaven_fire_judgment",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:heaven_fire_judgment",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -15,
+    "y": 6
   },
   "criteria": {
     "has_item": {

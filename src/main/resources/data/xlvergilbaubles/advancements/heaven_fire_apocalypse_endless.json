@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:summer_to_brahma",
+  "parent": "xlvergilbaubles:judgment_to_apocalypse",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:heaven_fire_judgment",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -15,
+    "y": 8
   },
   "criteria": {
     "has_item": {

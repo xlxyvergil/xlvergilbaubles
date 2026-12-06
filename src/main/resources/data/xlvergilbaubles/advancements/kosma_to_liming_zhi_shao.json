@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:dizang_yuhun_grant",
+  "parent": "xlvergilbaubles:kosma_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:kosma",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -2.2,
+    "y": 6
   },
   "criteria": {
     "has_item": {

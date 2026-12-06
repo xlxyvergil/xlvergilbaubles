@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:xiora_to_raven",
   "target": {
     "item": "xlvergilbaubles:xiora",
     "nbt": "{tcc_variant:\"raven\"}"

@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:vill_v_grant",
   "target": {
     "item": "xlvergilbaubles:vill_v",
     "nbt": "{tcc_variant:\"vill_v\"}"

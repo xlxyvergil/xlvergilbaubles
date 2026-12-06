@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:pado_philipis_to_lueji_zhi_shou",
+  "parent": "xlvergilbaubles:wangshi_de_huanmeng_grant",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:wangshi_de_huanmeng",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": -3.8,
+    "y": 6
   },
   "criteria": {
     "has_item": {

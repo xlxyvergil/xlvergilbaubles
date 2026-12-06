@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:kosma_grant",
   "target": {
     "item": "xlvergilbaubles:kosma",
     "nbt": "{tcc_variant:\"kosma\"}"

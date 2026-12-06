@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:aponia_to_shenzui_zhijian",
   "target": {
     "item": "xlvergilbaubles:aponia",
     "nbt": "{tcc_variant:\"shenzui_zhijian\"}"

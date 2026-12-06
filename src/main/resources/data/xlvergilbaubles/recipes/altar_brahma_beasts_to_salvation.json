@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:summer_to_brahma",
   "target": {
     "item": "xlvergilbaubles:summer_beach",
     "nbt": "{tcc_variant:\"brahma_beasts\"}"

@@ -1,5 +1,5 @@
 {
-  "parent": "xlvergilbaubles:hua_to_duchen_zhi_yu",
+  "parent": "xlvergilbaubles:yuduchen_to_fanchen_nandu",
   "display": {
     "icon": {
       "item": "xlvergilbaubles:yuduchen",
@@ -14,7 +14,9 @@
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": false,
+    "x": 7.8,
+    "y": 8
   },
   "criteria": {
     "has_item": {

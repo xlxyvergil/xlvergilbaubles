@@ -1,7 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.block;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
+import com.xlxyvergil.xlvergilbaubles.altar.AltarDiagnostics;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarStructure;
@@ -230,19 +230,23 @@ public class AltarBlock extends BaseEntityBlock {
         }
 
         // ② 按「目标物 + 基座材料」找配方
+        //
+        // 绑定判定放在这里、而不是放进祭坛后的 serverTick 里：这里拿得到真正点右键的
+        // 玩家，而 serverTick 只能取「32 格内最近的人」，玩家刚把祭坛摆好、旁边站着
+        // 别人时会判错对象。绑定判的是 target（主物），材料不判。
         List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, pos);
-        List<AltarRecipe> candidates = level.getRecipeManager()
-                .getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get())
-                .stream()
+        var recipes = level.getRecipeManager().getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get());
+        List<AltarRecipe> candidates = recipes.stream()
                 .filter(r -> r.matchesTarget(held))
                 .filter(r -> r.matchesPedestals(filled))
+                .filter(r -> !r.requireOwner() || AltarDiagnostics.ownerMatches(held, player))
                 .toList();
 
         if (candidates.isEmpty()) {
-            player.displayClientMessage(Component.translatable(
-                            "message.xlvergilbaubles.altar.no_match",
-                            filled.size(), AltarLayout.SLOT_COUNT)
-                    .withStyle(ChatFormatting.RED), true);
+            // 原来的提示只说「不构成任何配方」，玩家无从下手。这里改走聊天栏，给出
+            // 最接近的那条配方、缺什么、哪一格数据不对、哪些是多放的。
+            player.displayClientMessage(
+                    AltarDiagnostics.explain(held, filled, List.copyOf(recipes), player), false);
             return InteractionResult.CONSUME;
         }
 

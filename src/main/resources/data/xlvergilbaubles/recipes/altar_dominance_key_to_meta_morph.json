@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:imer_to_dominance_key",
   "target": {
     "item": "xlvergilbaubles:imer",
     "nbt": "{tcc_variant:\"dominance_key\"}"

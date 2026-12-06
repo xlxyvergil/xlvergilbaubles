@@ -1,5 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:pado_philipis_to_lueji_zhi_shou",
   "target": {
     "item": "xlvergilbaubles:pado_philipis",
     "nbt": "{tcc_variant:\"lueji_zhi_shou\"}"

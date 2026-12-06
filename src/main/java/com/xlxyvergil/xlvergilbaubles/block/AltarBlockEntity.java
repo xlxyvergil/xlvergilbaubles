@@ -460,28 +460,13 @@ public class AltarBlockEntity extends BlockEntity {
             if (nearby != null && !recipe.advancementMet(nearby)) {
                 continue;
             }
-            if (recipe.requireOwner() && !ownerMatches(getTarget(), nearby)) {
-                continue;
-            }
+            // 绑定判定不在这里做：这里只能拿到「32 格内最近的人」，玩家旁边站着别人时会
+            // 判错对象。require_owner 由 AltarBlock#tryInsert 在右键交互时用真正的玩家判。
             start(recipe.getId());
             level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE,
                     SoundSource.BLOCKS, 2.0F, 1.2F);
             return;
         }
-    }
-
-    /**
-     * 目标物是否绑在「这个人」身上。
-     *
-     * <p>配方开了 {@code require_owner} 才走这里。没绑定、绑的是别人、或者根本没人触发，
-     * 一律算不匹配 —— 让仪式静默不启动，玩家自己会去翻右键提示。</p>
-     */
-    private static boolean ownerMatches(ItemStack targetStack, @Nullable net.minecraft.world.entity.player.Player player) {
-        if (player == null || targetStack.isEmpty()) {
-            return false;
-        }
-        String bound = com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem.boundPlayerId(targetStack);
-        return !bound.isEmpty() && bound.equals(player.getStringUUID());
     }
 
     /**
