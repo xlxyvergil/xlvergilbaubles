@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:su_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:su",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "juezhe",
+          "tcc_series": "su_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.su_to_juezhe.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.su_to_juezhe.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 3.8,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:su",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "juezhe",
+                "tcc_series": "su_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

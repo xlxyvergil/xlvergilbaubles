@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:pado_philipis_to_lueji_zhi_shou",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:pado_philipis",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "kongmeng",
+          "tcc_series": "pado_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.lueji_zhi_shou_to_kongmeng.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.lueji_zhi_shou_to_kongmeng.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -5,
+    "y": 8
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:pado_philipis",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "kongmeng",
+                "tcc_series": "pado_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

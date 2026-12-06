@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:hua",
-        "nbt": "{tcc_variant:\"duchen_zhi_yu\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:hua_to_duchen_zhi_yu",
+  "target": {
+    "item": "xlvergilbaubles:hua",
+    "nbt": "{tcc_variant:\"duchen_zhi_yu\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_kill_ender_dragon\"}",
-            "nbt_min": {
-                "event_count": 1
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:hua",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "fusheng",
-                "tcc_series": "hua_3rd"
-            }
-        }
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_ender_dragon\"}",
+      "nbt_min": {
+        "event_count": 1
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:hua",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "fusheng",
+        "tcc_series": "hua_3rd"
+      }
+    }
+  }
 }

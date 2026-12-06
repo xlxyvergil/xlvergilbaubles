@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:zhen_wo_series",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:pado_philipis",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "pado_philipis",
+          "tcc_series": "pado_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.pado_philipis_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.pado_philipis_grant.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -5,
+    "y": 4
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:pado_philipis",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "pado_philipis",
+                "tcc_series": "pado_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:zhen_wo_series",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:xukong_wancang",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "xukong_wancang",
+          "tcc_series": "xukong_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.xukong_wancang_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.xukong_wancang_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -6.6,
+    "y": 4
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:xukong_wancang",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "xukong_wancang",
+                "tcc_series": "xukong_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

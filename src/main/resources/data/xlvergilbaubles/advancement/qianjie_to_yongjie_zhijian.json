@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:qianjie_yicheng_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:qianjie_yicheng",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "yongjie_zhijian",
+          "tcc_series": "qianjie_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.qianjie_to_yongjie_zhijian.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.qianjie_to_yongjie_zhijian.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 2.2,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:qianjie_yicheng",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "yongjie_zhijian",
+                "tcc_series": "qianjie_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

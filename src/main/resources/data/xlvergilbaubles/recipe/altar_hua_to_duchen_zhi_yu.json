@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:hua",
-        "nbt": "{tcc_variant:\"hua\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:hua_grant",
+  "target": {
+    "item": "xlvergilbaubles:hua",
+    "nbt": "{tcc_variant:\"hua\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_kill_wither\"}",
-            "nbt_min": {
-                "event_count": 1
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:hua",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "duchen_zhi_yu",
-                "tcc_series": "hua_3rd"
-            }
-        }
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_wither\"}",
+      "nbt_min": {
+        "event_count": 1
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:hua",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "duchen_zhi_yu",
+        "tcc_series": "hua_3rd"
+      }
+    }
+  }
 }

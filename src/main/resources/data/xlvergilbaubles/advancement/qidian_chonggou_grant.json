@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:eden_star_to_tuntian_zhijian",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:eden_star",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "qidian_chonggou",
+          "tcc_series": "eden_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.qidian_chonggou_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.qidian_chonggou_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -9.4,
+    "y": 8
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:eden_star",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "qidian_chonggou",
+                "tcc_series": "eden_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:eden",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "huangjin",
+          "tcc_series": "eden_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.cuiyao_zhi_ge_to_huangjin.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.cuiyao_zhi_ge_to_huangjin.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -10.6,
+    "y": 8
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:eden",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "huangjin",
+                "tcc_series": "eden_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

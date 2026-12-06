@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:hua_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:hua",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "duchen_zhi_yu",
+          "tcc_series": "hua_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.hua_to_duchen_zhi_yu.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.hua_to_duchen_zhi_yu.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 6.6,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:hua",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "duchen_zhi_yu",
+                "tcc_series": "hua_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:wangshi_de_huanmeng",
-        "nbt": "{tcc_variant:\"ye_zhi_tong\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:wangshi_de_huanmeng_to_ye_zhi_tong",
+  "target": {
+    "item": "xlvergilbaubles:wangshi_de_huanmeng",
+    "nbt": "{tcc_variant:\"ye_zhi_tong\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_kill_ender_dragon\"}",
-            "nbt_min": {
-                "event_count": 1
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:wangshi_de_huanmeng",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "la_zhi_yan",
-                "tcc_series": "huanmeng_tdk"
-            }
-        }
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_ender_dragon\"}",
+      "nbt_min": {
+        "event_count": 1
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:wangshi_de_huanmeng",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "la_zhi_yan",
+        "tcc_series": "huanmeng_tdk"
+      }
+    }
+  }
 }

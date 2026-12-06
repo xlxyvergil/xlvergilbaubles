@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:zhen_wo_series",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:zhen_wo",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "zhen_wo",
+          "tcc_series": "finale_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.zhen_wo.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.zhen_wo.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 0,
+    "y": 11
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:zhen_wo",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "zhen_wo",
+                "tcc_series": "finale_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

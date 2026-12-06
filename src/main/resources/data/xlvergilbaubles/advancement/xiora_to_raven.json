@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:xiora_mission",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:xiora",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "raven",
+          "tcc_series": "raven_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.xiora_to_raven.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.xiora_to_raven.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 15,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:xiora",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "raven",
+                "tcc_series": "raven_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

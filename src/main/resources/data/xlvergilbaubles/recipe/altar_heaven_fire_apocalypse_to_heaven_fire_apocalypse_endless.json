@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:heaven_fire_judgment",
-        "nbt": "{tcc_variant:\"heaven_fire_apocalypse\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:judgment_to_apocalypse",
+  "target": {
+    "item": "xlvergilbaubles:heaven_fire_judgment",
+    "nbt": "{tcc_variant:\"heaven_fire_apocalypse\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{height:{min:200.0},target:\"entity:minecraft:ender_dragon\",gunTypes:[\"pistol\"]}}",
-            "nbt_min": {
-                "event_count": 1
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:heaven_fire_judgment",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "heaven_fire_apocalypse_endless",
-                "tcc_series": "heaven_fire_tdk"
-            }
-        }
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{height:{min:200.0},target:\"entity:minecraft:ender_dragon\",gunTypes:[\"pistol\"]}}",
+      "nbt_min": {
+        "event_count": 1
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:heaven_fire_judgment",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "heaven_fire_apocalypse_endless",
+        "tcc_series": "heaven_fire_tdk"
+      }
+    }
+  }
 }

@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:kalpas_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:kalpas",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "huajie_zhiyan",
+          "tcc_series": "kalpas_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.kalpas_to_huajie_zhiyan.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.kalpas_to_huajie_zhiyan.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 9.4,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:kalpas",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "huajie_zhiyan",
+                "tcc_series": "kalpas_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:eden_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:eden",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "cuiyao_zhi_ge",
+          "tcc_series": "eden_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.eden_to_cuiyao_zhi_ge.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.eden_to_cuiyao_zhi_ge.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -10.6,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:eden",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "cuiyao_zhi_ge",
+                "tcc_series": "eden_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

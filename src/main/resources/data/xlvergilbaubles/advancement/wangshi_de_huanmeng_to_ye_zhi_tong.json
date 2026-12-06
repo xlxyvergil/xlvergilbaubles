@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:wangshi_de_huanmeng_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:wangshi_de_huanmeng",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "ye_zhi_tong",
+          "tcc_series": "huanmeng_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_huanmeng_to_ye_zhi_tong.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_huanmeng_to_ye_zhi_tong.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -3.8,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:wangshi_de_huanmeng",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "ye_zhi_tong",
+                "tcc_series": "huanmeng_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

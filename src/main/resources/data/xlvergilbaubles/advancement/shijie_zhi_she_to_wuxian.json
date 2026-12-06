@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:mebius_to_shijie_zhi_she",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:mebius",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "wuxian",
+          "tcc_series": "mebius_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.shijie_zhi_she_to_wuxian.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.shijie_zhi_she_to_wuxian.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 12.2,
+    "y": 8
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:mebius",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "wuxian",
+                "tcc_series": "mebius_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

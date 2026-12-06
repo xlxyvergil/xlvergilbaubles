@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:su_to_juezhe",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:su",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "tianhui",
+          "tcc_series": "su_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.juezhe_to_tianhui.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.juezhe_to_tianhui.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 3.8,
+    "y": 8
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:su",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "tianhui",
+                "tcc_series": "su_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

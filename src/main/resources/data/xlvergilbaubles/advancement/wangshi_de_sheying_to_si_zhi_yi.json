@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:wangshi_de_sheying_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:wangshi_de_sheying",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "si_zhi_yi",
+          "tcc_series": "sheying_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_sheying_to_si_zhi_yi.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_sheying_to_si_zhi_yi.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 13.4,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:wangshi_de_sheying",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "si_zhi_yi",
+                "tcc_series": "sheying_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

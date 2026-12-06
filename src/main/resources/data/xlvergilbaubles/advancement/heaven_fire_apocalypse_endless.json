@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:judgment_to_apocalypse",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:heaven_fire_judgment",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "heaven_fire_apocalypse_endless",
+          "tcc_series": "heaven_fire_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.heaven_fire_apocalypse_endless.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.heaven_fire_apocalypse_endless.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -15,
+    "y": 8
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:heaven_fire_judgment",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "heaven_fire_apocalypse_endless",
+                "tcc_series": "heaven_fire_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

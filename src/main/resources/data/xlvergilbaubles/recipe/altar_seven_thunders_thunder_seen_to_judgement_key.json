@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:seven_thunders",
-        "nbt": "{tcc_variant:\"seven_thunders_thunder_seen\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:thunder_seen",
+  "target": {
+    "item": "xlvergilbaubles:seven_thunders",
+    "nbt": "{tcc_variant:\"seven_thunders_thunder_seen\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{distance:{min:100.0},target:\"entity:minecraft:ender_dragon\",gunTypes:[\"sniper\"]}}",
-            "nbt_min": {
-                "event_count": 1
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:seven_thunders",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "judgement_key",
-                "tcc_series": "seven_thunders_tdk"
-            }
-        }
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{distance:{min:100.0},target:\"entity:minecraft:ender_dragon\",gunTypes:[\"sniper\"]}}",
+      "nbt_min": {
+        "event_count": 1
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:seven_thunders",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "judgement_key",
+        "tcc_series": "seven_thunders_tdk"
+      }
+    }
+  }
 }

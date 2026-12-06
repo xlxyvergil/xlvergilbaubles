@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:xiora",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "xiora",
+          "tcc_series": "raven_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.tcc_root.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.tcc_root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": 0,
+    "y": 0
+  },
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

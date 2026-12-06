@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:wanwu_xiumian_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:wanwu_xiumian",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "tingzhi_zhijian",
+          "tcc_series": "wanwu_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.wanwu_xiumian_to_tingzhi_zhijian.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.wanwu_xiumian_to_tingzhi_zhijian.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 5,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:wanwu_xiumian",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "tingzhi_zhijian",
+                "tcc_series": "wanwu_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

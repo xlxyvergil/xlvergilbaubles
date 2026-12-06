@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:aponia",
-        "nbt": "{tcc_variant:\"aponia\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:aponia_grant",
+  "target": {
+    "item": "xlvergilbaubles:aponia",
+    "nbt": "{tcc_variant:\"aponia\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:wither\"}}",
-            "nbt_min": {
-                "event_count": 1
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:aponia",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "shenzui_zhijian",
-                "tcc_series": "aponia_3rd"
-            }
-        }
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:wither\"}}",
+      "nbt_min": {
+        "event_count": 1
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:aponia",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "shenzui_zhijian",
+        "tcc_series": "aponia_3rd"
+      }
+    }
+  }
 }

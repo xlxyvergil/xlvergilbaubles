@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:yuduchen_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:yuduchen",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "fanchen_nandu",
+          "tcc_series": "yuduchen_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.yuduchen_to_fanchen_nandu.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.yuduchen_to_fanchen_nandu.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 7.8,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:yuduchen",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "fanchen_nandu",
+                "tcc_series": "yuduchen_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

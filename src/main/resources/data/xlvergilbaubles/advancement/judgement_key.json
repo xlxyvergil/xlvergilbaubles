@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:thunder_seen",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:seven_thunders",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "judgement_key",
+          "tcc_series": "seven_thunders_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.judgement_key.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.judgement_key.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 16.2,
+    "y": 8
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:seven_thunders",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "judgement_key",
+                "tcc_series": "seven_thunders_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

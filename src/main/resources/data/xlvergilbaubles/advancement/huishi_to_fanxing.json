@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:griseo_to_huishi_zhijuan",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:griseo",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "fanxing",
+          "tcc_series": "griseo_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.huishi_to_fanxing.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.huishi_to_fanxing.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 1,
+    "y": 8
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:griseo",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "fanxing",
+                "tcc_series": "griseo_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

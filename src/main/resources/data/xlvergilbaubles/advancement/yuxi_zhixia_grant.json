@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:vill_v_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:vill_v",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "yuxi_zhixia",
+          "tcc_series": "vill_v_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.yuxi_zhixia_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.yuxi_zhixia_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -7.8,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:vill_v",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "yuxi_zhixia",
+                "tcc_series": "vill_v_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

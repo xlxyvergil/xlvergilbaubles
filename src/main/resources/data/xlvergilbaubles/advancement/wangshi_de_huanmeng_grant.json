@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:zhen_wo_series",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:wangshi_de_huanmeng",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "wangshi_de_huanmeng",
+          "tcc_series": "huanmeng_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_huanmeng_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_huanmeng_grant.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -3.8,
+    "y": 4
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:wangshi_de_huanmeng",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "wangshi_de_huanmeng",
+                "tcc_series": "huanmeng_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:summer_to_brahma",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:summer_beach",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "salvation",
+          "tcc_series": "heaven_fire_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.brahma_to_salvation.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.brahma_to_salvation.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -16.2,
+    "y": 8
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:summer_beach",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "salvation",
+                "tcc_series": "heaven_fire_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:mebius",
-        "nbt": "{tcc_variant:\"mebius\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:mebius_grant",
+  "target": {
+    "item": "xlvergilbaubles:mebius",
+    "nbt": "{tcc_variant:\"mebius\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:wither\"}}",
-            "nbt_min": {
-                "event_count": 1
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:mebius",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "shijie_zhi_she",
-                "tcc_series": "mebius_3rd"
-            }
-        }
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:wither\"}}",
+      "nbt_min": {
+        "event_count": 1
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:mebius",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "shijie_zhi_she",
+        "tcc_series": "mebius_3rd"
+      }
+    }
+  }
 }

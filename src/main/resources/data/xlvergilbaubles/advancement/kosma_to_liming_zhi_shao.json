@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:kosma_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:kosma",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "liming_zhi_shao",
+          "tcc_series": "kosma_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.kosma_to_liming_zhi_shao.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.kosma_to_liming_zhi_shao.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -2.2,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:kosma",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "liming_zhi_shao",
+                "tcc_series": "kosma_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

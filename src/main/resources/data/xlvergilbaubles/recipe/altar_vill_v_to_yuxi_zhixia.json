@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:vill_v",
-        "nbt": "{tcc_variant:\"vill_v\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:vill_v_grant",
+  "target": {
+    "item": "xlvergilbaubles:vill_v",
+    "nbt": "{tcc_variant:\"vill_v\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:wither\",gunTypes:[\"rpg\",\"mg\"]}}",
-            "nbt_min": {
-                "event_count": 1
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:vill_v",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "yuxi_zhixia",
-                "tcc_series": "vill_v_3rd"
-            }
-        }
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:wither\",gunTypes:[\"rpg\",\"mg\"]}}",
+      "nbt_min": {
+        "event_count": 1
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:vill_v",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "yuxi_zhixia",
+        "tcc_series": "vill_v_3rd"
+      }
+    }
+  }
 }

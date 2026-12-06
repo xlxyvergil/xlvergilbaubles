@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:eden",
-        "nbt": "{tcc_variant:\"eden\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:eden_grant",
+  "target": {
+    "item": "xlvergilbaubles:eden",
+    "nbt": "{tcc_variant:\"eden\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "minecraft:netherite_ingot"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_raid\"}",
-            "nbt_min": {
-                "event_count": 5
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:eden",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "cuiyao_zhi_ge",
-                "tcc_series": "eden_3rd"
-            }
-        }
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "minecraft:netherite_ingot"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_raid\"}",
+      "nbt_min": {
+        "event_count": 5
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:eden",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "cuiyao_zhi_ge",
+        "tcc_series": "eden_3rd"
+      }
+    }
+  }
 }

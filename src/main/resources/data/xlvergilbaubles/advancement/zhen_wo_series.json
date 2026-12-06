@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:tcc_root",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:heiyuan_baihua",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "heiyuan_baihua",
+          "tcc_series": "finale_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.zhen_wo_series.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.zhen_wo_series.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": 0,
+    "y": 2
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:heiyuan_baihua",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "heiyuan_baihua",
+                "tcc_series": "finale_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

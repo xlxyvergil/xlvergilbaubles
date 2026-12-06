@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:summer_beach_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:summer_beach",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "brahma_beasts",
+          "tcc_series": "heaven_fire_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.summer_to_brahma.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.summer_to_brahma.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -16.2,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:summer_beach",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "brahma_beasts",
+                "tcc_series": "heaven_fire_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

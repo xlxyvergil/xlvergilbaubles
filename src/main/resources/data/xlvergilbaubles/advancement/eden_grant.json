@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:zhen_wo_series",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:eden",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "eden",
+          "tcc_series": "eden_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.eden_grant.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.eden_grant.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -10.6,
+    "y": 4
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:eden",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "eden",
+                "tcc_series": "eden_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

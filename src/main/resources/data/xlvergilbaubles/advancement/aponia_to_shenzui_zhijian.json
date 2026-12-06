@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:aponia_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:aponia",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "shenzui_zhijian",
+          "tcc_series": "aponia_3rd"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.aponia_to_shenzui_zhijian.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.aponia_to_shenzui_zhijian.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -13.4,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:aponia",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "shenzui_zhijian",
+                "tcc_series": "aponia_3rd"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

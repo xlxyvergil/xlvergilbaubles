@@ -1,44 +1,46 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:eden_star",
-        "nbt": "{tcc_variant:\"tuntian_zhijian\"}"
+  "type": "xlvergilbaubles:altar",
+  "require_owner": true,
+  "advancement": "xlvergilbaubles:eden_star_to_tuntian_zhijian",
+  "target": {
+    "item": "xlvergilbaubles:eden_star",
+    "nbt": "{tcc_variant:\"tuntian_zhijian\"}"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_block"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "minecraft:netherite_block"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:ender_dragon\",gunTypes:[\"pistol\"]}}",
-            "nbt_min": {
-                "event_count": 1
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:eden_star",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "qidian_chonggou",
-                "tcc_series": "eden_tdk"
-            }
-        }
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "minecraft:netherite_block"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:ender_dragon\",gunTypes:[\"pistol\"]}}",
+      "nbt_min": {
+        "event_count": 1
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:eden_star",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "qidian_chonggou",
+        "tcc_series": "eden_tdk"
+      }
+    }
+  }
 }

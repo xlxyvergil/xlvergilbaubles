@@ -1,0 +1,44 @@
+{
+  "parent": "xlvergilbaubles:wangshi_de_kuqiu_grant",
+  "display": {
+    "icon": {
+      "id": "xlvergilbaubles:wangshi_de_kuqiu",
+      "components": {
+        "minecraft:custom_data": {
+          "tcc_variant": "wangshi_de_kuqiu_mingzhiqi",
+          "tcc_series": "kuqiu_tdk"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_kuqiu_to_wangshi_de_kuqiu_mingzhiqi.title"
+    },
+    "description": {
+      "translate": "advancement.xlvergilbaubles.wangshi_de_kuqiu_to_wangshi_de_kuqiu_mingzhiqi.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "x": -12.2,
+    "y": 6
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:wangshi_de_kuqiu",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "wangshi_de_kuqiu_mingzhiqi",
+                "tcc_series": "kuqiu_tdk"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
