@@ -567,5 +567,18 @@
   "advancement.xlvergilbaubles.zhen_wo.title": "逐火:真我",
   "advancement.xlvergilbaubles.zhen_wo.description": "喜欢叫我妖精小姐还是爱神使者？无论哪个名字，爱莉希雅都会回应你的呼唤。",
   "advancement.xlvergilbaubles.zhen_wo_series.title": "真我之路",
-  "advancement.xlvergilbaubles.zhen_wo_series.description": "通往真我的十二个系列由此启程"
+  "advancement.xlvergilbaubles.zhen_wo_series.description": "通往真我的十二个系列由此启程",
+  "message.xlvergilbaubles.cond.none": "无额外限定",
+  "message.xlvergilbaubles.cond.guns": "枪械：%s",
+  "message.xlvergilbaubles.cond.target": "目标：%s",
+  "message.xlvergilbaubles.cond.dimension": "维度：%s",
+  "message.xlvergilbaubles.cond.distance": "距离≥%s",
+  "message.xlvergilbaubles.cond.height": "高度≥%s",
+  "message.xlvergilbaubles.cond.victim_health": "目标生命≤%s",
+  "message.xlvergilbaubles.cond.attacker_health": "自身生命≥%s",
+  "message.xlvergilbaubles.cond.effects": "效果：%s",
+  "message.xlvergilbaubles.cond.other": "其他条件",
+  "message.xlvergilbaubles.altar.req_count": "计数≥%s",
+  "message.xlvergilbaubles.altar.have_count": "计数=%s",
+  "message.xlvergilbaubles.altar.no_limit": "未记录限定"
 }

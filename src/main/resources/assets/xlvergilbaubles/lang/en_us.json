@@ -559,5 +559,18 @@
   "advancement.xlvergilbaubles.zhen_wo.title": "True Self",
   "advancement.xlvergilbaubles.zhen_wo.description": "Would you rather call me Miss Fairy or the Messenger of Love? Whatever name you choose, Elysia will always answer your call.",
   "advancement.xlvergilbaubles.zhen_wo_series.title": "Path of True Self",
-  "advancement.xlvergilbaubles.zhen_wo_series.description": "The twelve series on the path to your true self begin here"
+  "advancement.xlvergilbaubles.zhen_wo_series.description": "The twelve series on the path to your true self begin here",
+  "message.xlvergilbaubles.cond.none": "No extra condition",
+  "message.xlvergilbaubles.cond.guns": "Gun type: %s",
+  "message.xlvergilbaubles.cond.target": "Target: %s",
+  "message.xlvergilbaubles.cond.dimension": "Dimension: %s",
+  "message.xlvergilbaubles.cond.distance": "Distance >= %s",
+  "message.xlvergilbaubles.cond.height": "Height >= %s",
+  "message.xlvergilbaubles.cond.victim_health": "Target health <= %s",
+  "message.xlvergilbaubles.cond.attacker_health": "Own health >= %s",
+  "message.xlvergilbaubles.cond.effects": "Effects: %s",
+  "message.xlvergilbaubles.cond.other": "Other conditions",
+  "message.xlvergilbaubles.altar.req_count": "count >= %s",
+  "message.xlvergilbaubles.altar.have_count": "count = %s",
+  "message.xlvergilbaubles.altar.no_limit": "no condition recorded"
 }

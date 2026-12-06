@@ -144,7 +144,7 @@ public class EventCharm extends CurioVariantItem {
     }
 
     /** 目标维度 → 本地化名。原版三维度走 lang，其余直接显示 id。 */
-    private static Component dimensionName(@Nullable ResourceLocation id) {
+    public static Component dimensionName(@Nullable ResourceLocation id) {
         if (id == null) {
             return Component.literal("?");
         }
@@ -156,7 +156,7 @@ public class EventCharm extends CurioVariantItem {
     }
 
     /** 目标限定 → 可读名。{@code entity:ns:path} 走实体名，{@code mob_type:xxx} 走 mob_type 词条。 */
-    private static Component targetName(String raw) {
+    public static Component targetName(String raw) {
         if (raw.startsWith("entity:")) {
             ResourceLocation id = ResourceLocation.tryParse(raw.substring("entity:".length()));
             if (id != null) {
@@ -167,5 +167,10 @@ public class EventCharm extends CurioVariantItem {
             return Component.translatableWithFallback("tooltip.xlvergilbaubles.mob_type." + type, type);
         }
         return Component.literal(raw);
+    }
+
+    /** 枪械类型 → 可读名；没有词条时退回原始类型字符串。 */
+    public static Component gunTypeName(String type) {
+        return Component.translatableWithFallback("tooltip.xlvergilbaubles.gun_type." + type, type);
     }
 }

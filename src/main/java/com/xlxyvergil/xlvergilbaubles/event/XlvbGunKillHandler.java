@@ -77,7 +77,8 @@ public final class XlvbGunKillHandler {
         String gunType = gunTypeOf(gunId);
         XlvbEventCounter.addFiltered(attacker, XlvbEventCurioEvents.EVENT_GUNKILL, 1,
                 (def, tag) -> XlvbEventCurioEvents.matchesTarget(def.effectiveTarget(tag), victim)
-                        && def.effectiveCondition(tag).matches(attacker, victim, gunType));
+                        && def.effectiveCondition(tag).matches(attacker, victim, gunType),
+                XlEventWitness.ofKill(attacker, victim, gunType));
     }
 
     /**

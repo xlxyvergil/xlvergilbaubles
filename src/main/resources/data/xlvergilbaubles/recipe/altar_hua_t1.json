@@ -1,50 +1,50 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "minecraft:netherite_ingot"
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:overworld\"}}",
-            "nbt_min": {
-                "event_count": 200
-            }
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_survival_time\"}",
-            "nbt_min": {
-                "event_count": 1800
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:hua",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "hua",
-                "tcc_series": "hua_3rd"
-            }
-        }
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:overworld\"}}",
+      "nbt_min": {
+        "event_count": 200
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt_min": {
+        "event_count": 1800
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:hua",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "hua",
+        "tcc_series": "hua_3rd"
+      }
+    }
+  }
 }

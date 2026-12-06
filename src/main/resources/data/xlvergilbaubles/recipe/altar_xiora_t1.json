@@ -1,50 +1,50 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "minecraft:netherite_ingot"
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_headshot\",eventCond:{attacker:{effects:[\"tcclib:qi_xi_zhe_bi\",\"minecraft:invisibility\"]},gunTypes:[\"sniper\"]}}",
-            "nbt_min": {
-                "event_count": 10
-            }
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_kill_arthropod\"}",
-            "nbt_min": {
-                "event_count": 20
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:xiora",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "xiora",
-                "tcc_series": "raven_3rd"
-            }
-        }
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_headshot\",eventCond:{attacker:{effects:[\"tcclib:qi_xi_zhe_bi\",\"minecraft:invisibility\"]},gunTypes:[\"sniper\"]}}",
+      "nbt_min": {
+        "event_count": 10
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_arthropod\"}",
+      "nbt_min": {
+        "event_count": 20
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:xiora",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "xiora",
+        "tcc_series": "raven_3rd"
+      }
+    }
+  }
 }

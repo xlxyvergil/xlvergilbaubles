@@ -1,66 +1,66 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "xlvergilbaubles:collapse_crystal"
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:collapse_crystal"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:yuduchen",
+      "nbt": "{tcc_variant:\"bushi_shiwu\"}"
     },
-    "ingredients": [
-        {
-            "item": "xlvergilbaubles:yuduchen",
-            "nbt": "{tcc_variant:\"bushi_shiwu\"}"
-        },
-        {
-            "item": "xlvergilbaubles:heaven_fire_judgment",
-            "nbt": "{tcc_variant:\"heaven_fire_apocalypse_endless\"}"
-        },
-        {
-            "item": "xlvergilbaubles:seven_thunders",
-            "nbt": "{tcc_variant:\"judgement_key\"}"
-        },
-        {
-            "item": "xlvergilbaubles:wangshi_de_huanmeng",
-            "nbt": "{tcc_variant:\"la_zhi_yan\"}"
-        },
-        {
-            "item": "xlvergilbaubles:imer",
-            "nbt": "{tcc_variant:\"meta_morph\"}"
-        },
-        {
-            "item": "xlvergilbaubles:eden_star",
-            "nbt": "{tcc_variant:\"qidian_chonggou\"}"
-        },
-        {
-            "item": "xlvergilbaubles:wangshi_de_kuqiu",
-            "nbt": "{tcc_variant:\"shenen_jiejie\"}"
-        },
-        {
-            "item": "xlvergilbaubles:wangshi_de_sheying",
-            "nbt": "{tcc_variant:\"shesha\"}"
-        },
-        {
-            "item": "xlvergilbaubles:qianjie_yicheng",
-            "nbt": "{tcc_variant:\"shijie_fanyan\"}"
-        },
-        {
-            "item": "xlvergilbaubles:xukong_wancang",
-            "nbt": "{tcc_variant:\"xukong_wancang_yzth\"}"
-        },
-        {
-            "item": "xlvergilbaubles:wanwu_xiumian",
-            "nbt": "{tcc_variant:\"yinguo_zhuanlun\"}"
-        },
-        {
-            "item": "xlvergilbaubles:dizang_yuhun",
-            "nbt": "{tcc_variant:\"yuhun_shixian\"}"
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:heiyuan_baihua",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "heiyuan_baihua",
-                "tcc_series": "finale_tdk"
-            }
-        }
+    {
+      "item": "xlvergilbaubles:heaven_fire_judgment",
+      "nbt": "{tcc_variant:\"heaven_fire_apocalypse_endless\"}"
+    },
+    {
+      "item": "xlvergilbaubles:seven_thunders",
+      "nbt": "{tcc_variant:\"judgement_key\"}"
+    },
+    {
+      "item": "xlvergilbaubles:wangshi_de_huanmeng",
+      "nbt": "{tcc_variant:\"la_zhi_yan\"}"
+    },
+    {
+      "item": "xlvergilbaubles:imer",
+      "nbt": "{tcc_variant:\"meta_morph\"}"
+    },
+    {
+      "item": "xlvergilbaubles:eden_star",
+      "nbt": "{tcc_variant:\"qidian_chonggou\"}"
+    },
+    {
+      "item": "xlvergilbaubles:wangshi_de_kuqiu",
+      "nbt": "{tcc_variant:\"shenen_jiejie\"}"
+    },
+    {
+      "item": "xlvergilbaubles:wangshi_de_sheying",
+      "nbt": "{tcc_variant:\"shesha\"}"
+    },
+    {
+      "item": "xlvergilbaubles:qianjie_yicheng",
+      "nbt": "{tcc_variant:\"shijie_fanyan\"}"
+    },
+    {
+      "item": "xlvergilbaubles:xukong_wancang",
+      "nbt": "{tcc_variant:\"xukong_wancang_yzth\"}"
+    },
+    {
+      "item": "xlvergilbaubles:wanwu_xiumian",
+      "nbt": "{tcc_variant:\"yinguo_zhuanlun\"}"
+    },
+    {
+      "item": "xlvergilbaubles:dizang_yuhun",
+      "nbt": "{tcc_variant:\"yuhun_shixian\"}"
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:heiyuan_baihua",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "heiyuan_baihua",
+        "tcc_series": "finale_tdk"
+      }
+    }
+  }
 }

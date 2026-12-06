@@ -1,50 +1,50 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "minecraft:netherite_ingot"
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_kill\",eventCond:{target:\"entity:minecraft:zombie\"}}",
-            "nbt_min": {
-                "event_count": 200
-            }
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_mine\"}",
-            "nbt_min": {
-                "event_count": 100
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:wangshi_de_kuqiu",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "wangshi_de_kuqiu",
-                "tcc_series": "kuqiu_tdk"
-            }
-        }
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill\",eventCond:{target:\"entity:minecraft:zombie\"}}",
+      "nbt_min": {
+        "event_count": 200
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_mine\"}",
+      "nbt_min": {
+        "event_count": 100
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:wangshi_de_kuqiu",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "wangshi_de_kuqiu",
+        "tcc_series": "kuqiu_tdk"
+      }
+    }
+  }
 }

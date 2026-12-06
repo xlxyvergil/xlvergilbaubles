@@ -1,21 +1,21 @@
 {
-    "type": "minecraft:crafting_shaped",
-    "category": "misc",
-    "pattern": [
-        "III",
-        "D D",
-        "D D"
-    ],
-    "key": {
-        "I": {
-            "item": "minecraft:iron_ingot"
-        },
-        "D": {
-            "item": "minecraft:polished_deepslate"
-        }
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "D D",
+    "D D"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
     },
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:counting_bench"
+    "D": {
+      "item": "minecraft:polished_deepslate"
     }
+  },
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:counting_bench"
+  }
 }

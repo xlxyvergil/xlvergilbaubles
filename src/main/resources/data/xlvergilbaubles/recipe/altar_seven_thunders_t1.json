@@ -1,50 +1,50 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "minecraft:netherite_ingot"
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_headshot\"}",
-            "nbt_min": {
-                "event_count": 30
-            }
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_kill_illager\"}",
-            "nbt_min": {
-                "event_count": 5
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:seven_thunders",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "seven_thunders",
-                "tcc_series": "seven_thunders_tdk"
-            }
-        }
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_headshot\"}",
+      "nbt_min": {
+        "event_count": 30
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_kill_illager\"}",
+      "nbt_min": {
+        "event_count": 5
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:seven_thunders",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "seven_thunders",
+        "tcc_series": "seven_thunders_tdk"
+      }
+    }
+  }
 }

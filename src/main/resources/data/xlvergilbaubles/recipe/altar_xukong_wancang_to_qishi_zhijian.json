@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:ender_dragon\",gunTypes:[\"rpg\",\"mg\"]}}",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"rpg\",\"mg\"],target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }

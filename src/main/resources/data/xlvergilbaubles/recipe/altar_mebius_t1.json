@@ -1,50 +1,50 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "minecraft:netherite_ingot"
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "minecraft:diamond"
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{dimension:\"minecraft:overworld\",gunTypes:[\"sniper\"]}}",
-            "nbt_min": {
-                "event_count": 40
-            }
-        },
-        {
-            "item": "xlvergilbaubles:event_charm",
-            "nbt": "{tcc_variant:\"event_survival_time\"}",
-            "nbt_min": {
-                "event_count": 1800
-            }
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "xlvergilbaubles:mebius",
-        "components": {
-            "minecraft:custom_data": {
-                "tcc_variant": "mebius",
-                "tcc_series": "mebius_3rd"
-            }
-        }
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{dimension:\"minecraft:overworld\",gunTypes:[\"sniper\"]}}",
+      "nbt_min": {
+        "event_count": 40
+      }
+    },
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt_min": {
+        "event_count": 1800
+      }
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "xlvergilbaubles:mebius",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "mebius",
+        "tcc_series": "mebius_3rd"
+      }
+    }
+  }
 }

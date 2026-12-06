@@ -3,6 +3,8 @@ package com.xlxyvergil.xlvergilbaubles.altar;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +17,8 @@ import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
@@ -119,10 +123,37 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
             return false;
         }
         CompoundTag actual = ItemNbtHelper.getTag(stack);
-        if (nbt != null && !nbt.isEmpty() && !nbtSubset(actual, nbt)) {
+        if (nbt != null && !nbt.isEmpty() && !nbtMatches(actual, nbt)) {
             return false;
         }
         return nbtMin == null || nbtMin.isEmpty() || nbtAtLeast(actual, nbtMin);
+    }
+
+    /**
+     * {@code nbt} 的整体匹配：{@code eventCond} 按「记录是否满足门槛」判定，其余键仍是子集。
+     *
+     * <p>{@code eventCond} 是饰品首杀时记录下来的实测条件（距离 137.2、高度 63.0、目标僵尸），
+     * 配方写的是门槛（距离 ≥100、高度 ≥200、目标亡灵类），所以不能按等值比；
+     * 判定交给 {@link XlEventWitness#satisfies}。配方没写 {@code eventCond} 时照旧子集匹配。</p>
+     */
+    public static boolean nbtMatches(@Nullable CompoundTag actual, CompoundTag required) {
+        if (required.isEmpty()) {
+            return true;
+        }
+        if (actual == null) {
+            return false;
+        }
+        if (required.contains(XlEventWitness.TAG_EVENT_COND, Tag.TAG_COMPOUND)) {
+            CompoundTag requiredCond = required.getCompound(XlEventWitness.TAG_EVENT_COND);
+            CompoundTag haveCond = actual.getCompound(XlEventWitness.TAG_EVENT_COND);
+            if (haveCond.isEmpty() || !XlEventWitness.satisfies(requiredCond, haveCond)) {
+                return false;
+            }
+            CompoundTag rest = required.copy();
+            rest.remove(XlEventWitness.TAG_EVENT_COND);
+            return nbtSubset(actual, rest);
+        }
+        return nbtSubset(actual, required);
     }
 
     /**
@@ -149,7 +180,8 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
     }
 
     /** 数字标签 → double；非数字/缺失返回 NaN。 */
-    private static double numericValue(@Nullable Tag tag) {
+    /** 数值标签取值；非数字返回 {@code 0}。 */
+    public static double numericValue(@Nullable Tag tag) {
         if (tag instanceof ByteTag t) {
             return t.getAsByte();
         }
@@ -283,6 +315,69 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
             sb.append(", ");
         }
         sb.append(part);
+    }
+
+    // ---------------------------------------------------------------- 人类可读描述
+
+    /**
+     * 给玩家看的「这条要求是什么」，用游戏内名称而不是原始 SNBT：
+     * 变体名、枪械/目标/维度/距离/高度/生命/效果等条件，以及计数下限。
+     */
+    public Component requirementComponent() {
+        MutableComponent out = Component.empty();
+        appendPart(out, variantComponent(nbt == null ? null : nbt.getString("tcc_variant")));
+        if (nbt != null) {
+            appendPart(out, XlEventWitness.describe(nbt.getCompound(XlEventWitness.TAG_EVENT_COND)));
+        }
+        if (nbtMin != null) {
+            for (Map.Entry<String, Integer> entry : nbtMin.entrySet()) {
+                if ("event_count".equals(entry.getKey())) {
+                    appendPart(out, Component.translatable(
+                            "message.xlvergilbaubles.altar.req_count", entry.getValue()));
+                } else {
+                    appendPart(out, Component.literal(entry.getKey() + "≥" + entry.getValue()));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** 同一个 stack 实际带的东西（变体名、记录下来的条件、当前计数）。 */
+    public Component actualComponent(ItemStack stack) {
+        CompoundTag actual = ItemNbtHelper.getTag(stack);
+        MutableComponent out = Component.empty();
+        appendPart(out, variantComponent(actual.getString("tcc_variant")));
+        CompoundTag cond = actual.getCompound(XlEventWitness.TAG_EVENT_COND);
+        appendPart(out, cond.isEmpty()
+                ? Component.translatable("message.xlvergilbaubles.altar.no_limit")
+                : XlEventWitness.describe(cond));
+        if (nbtMin != null && nbtMin.containsKey("event_count")) {
+            appendPart(out, Component.translatable(
+                    "message.xlvergilbaubles.altar.have_count", actual.getInt("event_count")));
+        }
+        return out;
+    }
+
+    private static Component variantComponent(@Nullable String raw) {
+        if (raw == null || raw.isBlank()) {
+            return Component.empty();
+        }
+        String path = raw;
+        int colon = path.indexOf(':');
+        if (colon >= 0) {
+            path = path.substring(colon + 1);
+        }
+        return Component.translatable("item." + Xlvergilbaubles.MODID + "." + path);
+    }
+
+    private static void appendPart(MutableComponent out, Component part) {
+        if (part.getString().isEmpty()) {
+            return;
+        }
+        if (out.getString().length() > 0) {
+            out.append("、");
+        }
+        out.append(part);
     }
 
     // ---------------------------------------------------------------- 序列化

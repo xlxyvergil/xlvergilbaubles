@@ -9,6 +9,7 @@ import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -51,7 +52,7 @@ public final class XlvbEventCounter {
      * @param delta     增量，非正数直接返回
      */
     public static void add(@Nullable ServerPlayer player, @Nullable String eventType, int delta) {
-        addFiltered(player, eventType, delta, null);
+        addFiltered(player, eventType, delta, null, null);
     }
 
     /**
@@ -65,6 +66,19 @@ public final class XlvbEventCounter {
     public static void addFiltered(@Nullable ServerPlayer player, @Nullable String eventType,
                                    int delta,
                                    @Nullable java.util.function.BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor) {
+        addFiltered(player, eventType, delta, acceptor, null);
+    }
+
+    /**
+     * 带「首杀记录」的版本：饰品第一次真正计数时，把这个事件的条件快照写进它自己的
+     * {@code eventCond}，之后 {@code effectiveCondition} 优先读该键，计数从此只认这套限定。
+     *
+     * @param witness 本次事件的条件快照；{@code null} 表示这类事件不记录
+     */
+    public static void addFiltered(@Nullable ServerPlayer player, @Nullable String eventType,
+                                   int delta,
+                                   @Nullable java.util.function.BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor,
+                                   @Nullable CompoundTag witness) {
         if (player == null || eventType == null || eventType.isEmpty() || delta <= 0) {
             return;
         }
@@ -89,6 +103,9 @@ public final class XlvbEventCounter {
                     && !acceptor.test(XlEventVariantDefinition.of(variantId), ItemNbtHelper.getTag(stack))) {
                 continue;
             }
+            if (witness != null) {
+                recordWitness(stack, witness);
+            }
             if (addToStack(stack, delta)) {
                 changed = true;
             }
@@ -97,6 +114,18 @@ public final class XlvbEventCounter {
         if (changed) {
             CurioSearchHelper.invalidate(player);
         }
+    }
+
+    /**
+     * 首次计数时把事件快照写进饰品；已经有 {@code eventCond} 的不再覆盖（首杀限定）。
+     */
+    private static void recordWitness(ItemStack stack, CompoundTag witness) {
+        CompoundTag tag = ItemNbtHelper.getTag(stack);
+        if (tag.contains(XlEventWitness.TAG_EVENT_COND, Tag.TAG_COMPOUND)) {
+            return;
+        }
+        ItemNbtHelper.updateTag(stack,
+                mutable -> mutable.put(XlEventWitness.TAG_EVENT_COND, witness.copy()));
     }
 
     /**
@@ -152,7 +181,13 @@ public final class XlvbEventCounter {
             if (dimension.equals(ItemNbtHelper.getTag(stack).getString(EventCharm.TAG_DIMENSION))) {
                 continue;
             }
-            ItemNbtHelper.updateTag(stack, tag -> tag.putString(EventCharm.TAG_DIMENSION, dimension));
+            ItemNbtHelper.updateTag(stack, tag -> {
+                tag.putString(EventCharm.TAG_DIMENSION, dimension);
+                // 首次访问即定型：把维度快照写进 eventCond，之后配方按 eventCond 判定
+                if (!tag.contains(XlEventWitness.TAG_EVENT_COND, Tag.TAG_COMPOUND)) {
+                    tag.put(XlEventWitness.TAG_EVENT_COND, XlEventWitness.ofDimension(dimension));
+                }
+            });
             changed = true;
         }
         if (changed) {

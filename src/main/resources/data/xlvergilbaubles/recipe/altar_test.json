@@ -1,21 +1,21 @@
 {
-    "type": "xlvergilbaubles:altar",
-    "target": {
-        "item": "minecraft:diamond"
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "minecraft:diamond"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:emerald"
     },
-    "ingredients": [
-        {
-            "item": "minecraft:emerald"
-        },
-        {
-            "item": "minecraft:emerald"
-        },
-        {
-            "item": "minecraft:emerald"
-        }
-    ],
-    "result": {
-        "count": 1,
-        "id": "minecraft:nether_star"
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "minecraft:emerald"
     }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:nether_star"
+  }
 }
