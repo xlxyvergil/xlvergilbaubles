@@ -17,6 +17,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
     copyIdeResources = true
+    // 访问转换器：把 BeaconBlockEntity.primaryPower 改成 public。
+    // 祭坛要靠它判断「信标被玩家激活过」，1.20.1 没有公开 getter 能读这件事。
+    // 字符串反射在正式环境拿不到 SRG 名、Mixin @Accessor 依赖 refmap，AT 两条都不依赖。
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
     // 双端实测必须让客户端与服务端各用独立目录：共用 run/ 时两个进程会抢同一份
     // logs/latest.log 与 world/（服务端持有 session.lock，客户端进服即崩或被踢）。
     // gameTestServer/data 仍用 run/，它们不会与 client/server 同时启动。
@@ -188,6 +192,11 @@ jar {
             "Implementation-Version": project.version,
             // 与 mixin { config } 里的配置名逐字一致
             "MixinConfigs": "META-INF/xlvergilbaubles.mixins.json",
+            // AT 的接线：Forge 只认 manifest 里的 FMLAT，值写「相对 META-INF/ 的文件名」。
+            // 缺这一条时 minecraft { accessTransformer } 仍会做 dev 期转换、AT 文件也会打进 jar，
+            // 但正式环境完全不会被读取 —— 字段照样是包私有，reobf 后的 getfield 会在运行时抛
+            // IllegalAccessError（比原来的反射 NPE 更隐蔽：dev 一切正常）。
+            "FMLAT": "accesstransformer.cfg",
         ])
     }
     finalizedBy 'reobfJar'

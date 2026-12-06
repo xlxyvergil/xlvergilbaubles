@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.altar;
 
-import com.xlxyvergil.xlvergilbaubles.mixin.BeaconBlockEntityPrimaryPowerAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -86,11 +85,13 @@ public final class AltarStructure {
      *
      * <p>1.20.1 的 {@code BeaconBlockEntity} 没有公开读取效果等级的入口，{@code getBeamSections()}
      * 是给渲染器用的光柱分段、服务端侧为空，拿它判断会让仪式在专用服务器上永远起不来。
-     * 唯一可靠来源是 {@code primaryPower} 字段，经 Mixin {@code @Accessor} 读取。</p>
+     * 唯一可靠来源是 {@code primaryPower} 字段，它的可见性由
+     * {@code META-INF/accesstransformer.cfg} 的 AT 改成 public。</p>
      *
-     * <p><b>不要退回字符串反射</b>：字段在正式环境叫 SRG 名 {@code f_58670_}，
-     * {@code getDeclaredField("primaryPower")} 会静默失败并把句柄置 null，
-     * 随后 {@code Field#get} 抛 NPE（1.20.1 整合包服务器实测）。</p>
+     * <p><b>不要退回字符串反射</b>：字段在正式环境叫 SRG 名 {@code f_58652_}，
+     * {@code getDeclaredField("primaryPower")} 在 dev 能过、在正式环境直接抛
+     * {@code NoSuchFieldException}，句柄被置 null 后下一次 {@code Field#get} 就是 NPE
+     * —— 表现为「整合包服务器里右键祭坛静默失败」。AT 不依赖名称映射，两边都成立。</p>
      */
     public static boolean isBeaconActive(Level level, BlockPos altarPos) {
         BeaconBlockEntity beacon = beaconUnder(level, altarPos);
@@ -98,7 +99,7 @@ public final class AltarStructure {
             return false;
         }
         // 字段类型是 MobEffect：非空即表示玩家选过效果
-        return ((BeaconBlockEntityPrimaryPowerAccessor) beacon).xlvb$getPrimaryPower() != null;
+        return beacon.primaryPower != null;
     }
 
     /**
