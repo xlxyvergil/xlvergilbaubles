@@ -316,7 +316,11 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
         MutableComponent title = titleComponent(nbt == null ? null : nbt.getString("tcc_variant"));
         MutableComponent details = Component.empty();
         if (nbt != null) {
-            appendPart(details, XlEventWitness.describe(nbt.getCompound(XlEventWitness.TAG_EVENT_COND)));
+            CompoundTag cond = nbt.getCompound(XlEventWitness.TAG_EVENT_COND);
+            if (!cond.isEmpty()) {
+                appendPart(details, XlEventWitness.describe(cond));
+            }
+            appendRawKeys(details, nbt);
         }
         if (nbtMin != null) {
             for (Map.Entry<String, Integer> entry : nbtMin.entrySet()) {
@@ -338,14 +342,41 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
         MutableComponent title = titleComponent(tag.getString("tcc_variant"));
         MutableComponent details = Component.empty();
         CompoundTag cond = tag.getCompound(XlEventWitness.TAG_EVENT_COND);
-        appendPart(details, cond.isEmpty()
-                ? Component.translatable("message.xlvergilbaubles.altar.no_limit")
-                : XlEventWitness.describe(cond));
+        if (!tag.getString("tcc_variant").isBlank()) {
+            appendPart(details, cond.isEmpty()
+                    ? Component.translatable("message.xlvergilbaubles.altar.no_limit")
+                    : XlEventWitness.describe(cond));
+        }
+        if (nbt != null) {
+            for (String key : new java.util.TreeSet<>(nbt.getAllKeys())) {
+                if (isIdentityKey(key)) {
+                    continue;
+                }
+                appendPart(details, Component.literal(key + "=" + actualValue(tag, key)));
+            }
+        }
         if (nbtMin != null && nbtMin.containsKey("event_count")) {
             appendPart(details, Component.translatable(
                     "message.xlvergilbaubles.altar.have_count", tag.getInt("event_count")));
         }
         return wrap(title, details);
+    }
+
+    /** tcc_variant/tcc_series 是「这是哪个分体道具」的身份键，eventCond 已单独翻译成文字。 */
+    private static boolean isIdentityKey(String key) {
+        return "tcc_variant".equals(key) || "tcc_series".equals(key)
+                || XlEventWitness.TAG_EVENT_COND.equals(key);
+    }
+
+    /** 普通物品（不是我们的分体道具）带的 NBT：只列配方用到的键，不打印整段 SNBT。 */
+    private static void appendRawKeys(MutableComponent out, CompoundTag tag) {
+        for (String key : new java.util.TreeSet<>(tag.getAllKeys())) {
+            if (isIdentityKey(key)) {
+                continue;
+            }
+            Tag value = tag.get(key);
+            appendPart(out, Component.literal(key + "=" + (value == null ? "?" : value.getAsString())));
+        }
     }
 
     /** 借 {@code wrap} 把名称和明细拼成「名｛明细｝」，没有明细就只留名称。 */
