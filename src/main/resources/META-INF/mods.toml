@@ -4,7 +4,7 @@ license="GPL-3.0"
 
 [[mods]]
 modId="xlvergilbaubles"
-version="0.1.0"
+version="${file.jarVersion}"
 displayName="Xlvergil's BH3 Baubles"
 authors="xlxyvergil"
 description='''崩坏3系列饰品（Honkai Impact 3rd / BH3）：神之键与逐火之蛾守护者系 Curios 饰品，每链 3 档进化、虚数伤害与成就链。'''
