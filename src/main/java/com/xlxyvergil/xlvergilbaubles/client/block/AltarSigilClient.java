@@ -168,7 +168,7 @@ public final class AltarSigilClient {
         ItemStack target = be.getTarget();
         if (!target.isEmpty()) {
             pose.pushPose();
-            pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + 1.55, be.getBlockPos().getZ() + 0.5);
+            pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + AltarBlockEntity.ALTAR_ITEM_HEIGHT, be.getBlockPos().getZ() + 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(t * 45.0F));
             pose.scale(0.75F, 0.75F, 0.75F);
             mc.getItemRenderer().renderStatic(target, ItemDisplayContext.GROUND,
@@ -189,7 +189,7 @@ public final class AltarSigilClient {
                 continue;
             }
             pose.pushPose();
-            pose.translate(p.getX() + 0.5, p.getY() + 1.05, p.getZ() + 0.5);
+            pose.translate(p.getX() + 0.5, p.getY() + AltarBlockEntity.PEDESTAL_ITEM_HEIGHT, p.getZ() + 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(t * 40.0F + k * 30.0F));
             pose.scale(0.55F, 0.55F, 0.55F);
             mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND,

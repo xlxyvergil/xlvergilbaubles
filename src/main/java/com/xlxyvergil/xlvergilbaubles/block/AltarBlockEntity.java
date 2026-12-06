@@ -15,7 +15,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
+import com.xlxyvergil.xlvergilbaubles.particle.AltarShardParticleOption;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -47,12 +49,13 @@ import java.util.List;
  *
  * <h3>时序（tick，20/s）</h3>
  * <pre>
- *   0 ~  20   外圆环淡入
- *  20 ~  40   中心花淡入
- *  40 ~ 112   12 个符文逐个出现（每个 6 tick），每 6 tick 吃掉一个材料
- * 112         末影龙吼
- * 132 ~ 172   整体反向淡出
- * 172         结束：信标打回未激活
+ *    0 ~  20   外圆环淡入
+ *   20 ~  40   中心花淡入
+ *   40 ~ 520   12 个符文逐个出现（每个 20 tick），每 40 tick 吃掉一个材料
+ *  520 ~ 600   吸收期：祭坛上的目标物碎成粒子，和基座材料一起被吸进金色核心
+ *  600 ~ 612   最后一批碎屑还在飞，台上那件东西仍处于「正在被吸」的状态
+ *  612         最后一批碎屑落定，成品落到祭坛上，法阵与核心开始淡出
+ *  672         淡出结束：末影龙吼 + 信标打回未激活
  * </pre>
  */
 public class AltarBlockEntity extends BlockEntity {
@@ -64,10 +67,68 @@ public class AltarBlockEntity extends BlockEntity {
     public static final int CORE_START = 20;
     public static final int RUNE_START = 40;
     public static final int RUNE_STEP = 40;
-    /** 龙吼那一 tick。 */
-    public static final int FINISH_TICK = RUNE_START + RUNE_STEP * RUNE_COUNT;
-    public static final int FADE_START = FINISH_TICK + 20;
-    public static final int TOTAL_TICKS = FADE_START + 40;
+
+    /** 12 个符文全部亮起、进入吸收期的那一拍。 */
+    public static final int ABSORB_START = RUNE_START + RUNE_STEP * RUNE_COUNT;
+
+    /** 吸收期时长（4 秒 = 80 tick）。 */
+    public static final int ABSORB_TICKS = 80;
+
+    /**
+     * 最后一批碎屑发出那一拍。
+     *
+     * <p>祭坛主槽的物品从 {@link #ABSORB_START} 起一边碎一边被吸，到这一拍为止。
+     * 之后不再发新碎屑，等着已经在飞的这批落定。</p>
+     */
+    public static final int SHARD_END = ABSORB_START + ABSORB_TICKS;
+
+    /**
+     * 成品落到祭坛上、开始淡出那一拍。
+     *
+     * <p><b>必须等碎屑飞完：</b>{@link #SHARD_END} 发出的那批碎屑还要
+     * {@link AltarShardParticleOption#TRAVEL_TICKS} tick 才抵达核心。出货如果和最后一批
+     * 碎屑同时发生，观感是「产物已经躺在台上了，可台面上东西的碎屑还在半空飞」——
+     * 那就等于收尾抢在吸收动作前面。所以出货点 = 最后一批碎屑落定点。</p>
+     */
+    public static final int FINISH_TICK = SHARD_END + AltarShardParticleOption.TRAVEL_TICKS;
+
+    /** 淡出开始那一拍，与出货同一拍：东西落定就该收场。 */
+    public static final int FADE_START = FINISH_TICK;
+
+    /** 淡出时长（3 秒 = 60 tick）。 */
+    public static final int FADE_TICKS = 60;
+
+    public static final int TOTAL_TICKS = FADE_START + FADE_TICKS;
+
+    /**
+     * 金色核心的悬浮高度（格，相对方块底面）。
+     *
+     * <p>客户端渲染与粒子终点共用这一个值：改高时粒子会自动跟着飞向新位置，
+     * 不会出现「核心挪了、碎片还飞旧地方」。</p>
+     */
+    public static final double CORE_HEIGHT = 3.5D;
+
+    /**
+     * 基座上方物品的渲染高度（相对基座方块底面）。
+     *
+     * <p>碎片的起点必须和它对齐，否则看起来是「从物品旁边凭空冒出来」。
+     * 客户端 {@code AltarSigilClient} 渲染基座物品时也用这个值。</p>
+     */
+    public static final double PEDESTAL_ITEM_HEIGHT = 1.05D;
+
+    /**
+     * 祭坛主槽上方物品的渲染高度（相对祭坛方块底面）。
+     *
+     * <p>吸收期碎的正是这件东西，碎片起点必须和它重合，否则会看到「物品还在、
+     * 碎片从下面另起一处冒出来」。</p>
+     */
+    public static final double ALTAR_ITEM_HEIGHT = 1.55D;
+
+    /** 每次发射的碎屑枚数。3 枚足够读出「碎裂」，再多只是白烧带宽。 */
+    private static final int SHARDS_PER_EMIT = 3;
+
+    /** 碎屑起点的随机散布半径（格），让同一件物品的碎屑不会叠成一条直线。 */
+    private static final double SHARD_SPREAD = 0.5D;
 
     private static final String TAG_CHARGE = "Charge";
     private static final String TAG_TIMER = "Timer";
@@ -256,17 +317,92 @@ public class AltarBlockEntity extends BlockEntity {
         }
 
         consumeAt(timer);
+        auraTick(timer);
         if (timer == FINISH_TICK) {
             finishCrafting(server);
         }
         timer++;
         if (timer >= TOTAL_TICKS) {
+            // 龙吼放在仪式真正收场这一拍：此时法阵、金色核心、环境音都已经淡完，
+            // 一声吼就是「结束了」的信号。早先它在 FINISH_TICK 响，吼完之后法阵还要转
+            // 三秒才停，玩家会以为合成还没完。
+            level.playSound(null, worldPosition, SoundEvents.ENDER_DRAGON_GROWL,
+                    SoundSource.BLOCKS, 6.0F, 0.85F);
             timer = -1;
             recipeId = "";
             AltarStructure.resetBeacon(level, worldPosition);
         }
         setChanged();
         server.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    /**
+     * 仪式期间每 tick 的观感与保护：锁基座、发碎片、维持环境音。
+     *
+     * <p><b>为什么要锁</b>：材料是按节拍逐个吃掉的，玩家如果在被吃掉之前把基座上的东西
+     * 伸手拿走，配方就永远凑不齐，祭坛会卡在半途。基座锁只拦外部取放，
+     * 祭坛自己的 {@link AltarPedestalBlockEntity#extractForRitual()} 照样能拿。</p>
+     *
+     * <p><b>碎片从哪发</b>：符文亮起到吸收期结束（{@link #FINISH_TICK}），每个还有东西
+     * 的基座每 tick 发一枚「物品自己的贴图碎屑」飞向金色核心 —— 看起来就是材料被一点点
+     * 抽走。吸收期开始后，祭坛上的目标物也加入。</p>
+     *
+     * <p><b>为什么 {@link #SHARD_END} 之后立刻停发</b>：碎屑寿命是
+     * {@link AltarShardParticleOption#TRAVEL_TICKS} tick，出货与淡出都被排在那之后。
+     * 如果继续发，就会出现「产物已经躺在台上、碎屑却还在源源不断从基座喷出来」的错拍。</p>
+     */
+    private void auraTick(int tick) {
+        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, worldPosition);
+
+        for (AltarPedestals.Slot slot : filled) {
+            slot.pedestal().lock();
+        }
+
+        if (tick < RUNE_START || tick > SHARD_END) {
+            return;
+        }
+
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+
+        for (AltarPedestals.Slot slot : filled) {
+            emitShard(server, slot.pos().getX() + 0.5D, slot.pos().getY() + PEDESTAL_ITEM_HEIGHT, slot.pos().getZ() + 0.5D,
+                    slot.stack());
+        }
+
+        if (tick >= ABSORB_START) {
+            ItemStack onAltar = getTarget();
+            if (!onAltar.isEmpty()) {
+                emitShard(server, worldPosition.getX() + 0.5D, worldPosition.getY() + ALTAR_ITEM_HEIGHT,
+                        worldPosition.getZ() + 0.5D, onAltar);
+            }
+        }
+    }
+
+    /**
+     * 从 {@code (x, y, z)} 发一枚该物品的碎屑，直线飞向金色核心。
+     *
+     * <p>用自定义的 {@link AltarShardParticleOption}：客户端拿到终点坐标后自己按
+     * {@code from.lerp(to, progress)} 插值，走满 12 tick 直接 {@code remove()}。
+     * 原版 {@code ParticleTypes.ITEM} 做不到 —— 它的水平速度只按 {@code 0.98} 衰减，
+     * 寿命结束时还剩七成以上，碎片必然穿过核心继续飞，这正是「飞过头」反复调速度
+     * 也调不掉的根本原因。</p>
+     */
+    private void emitShard(ServerLevel server, double x, double y, double z, ItemStack stack) {
+        double targetX = worldPosition.getX() + 0.5D;
+        double targetY = worldPosition.getY() + CORE_HEIGHT;
+        double targetZ = worldPosition.getZ() + 0.5D;
+        Vec3 target = new Vec3(targetX, targetY, targetZ);
+        // 一次发好几枚、起点还散开一点：一枚一枚地发看起来像「整块物品平移过去」，
+        // 散开发的才读得出「物品被打碎、碎屑各自飞向核心」。
+        for (int i = 0; i < SHARDS_PER_EMIT; i++) {
+            double ox = x + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
+            double oy = y + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
+            double oz = z + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
+            server.sendParticles(new AltarShardParticleOption(stack, target),
+                    ox, oy, oz, 0, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
     }
 
     /**
@@ -293,7 +429,8 @@ public class AltarBlockEntity extends BlockEntity {
         }
         AltarPedestals.Slot slot = filled.get(0);
         consumedItems.add(slot.stack().copy());
-        slot.pedestal().extractAll();
+        // 仪式期间基座是锁的，必须走 extractForRitual 才拿得出来
+        slot.pedestal().extractForRitual();
         setChanged();
     }
 
@@ -353,15 +490,15 @@ public class AltarBlockEntity extends BlockEntity {
     }
 
     /**
-     * 走到终点：产成品放到祭坛上等玩家取、放龙吼。材料在 {@link #consumeAt} 里已经吃完了。
+     * 走到终点：产成品放到祭坛上等玩家取。材料在 {@link #consumeAt} 里已经吃完了。
      *
      * <p>产物<b>不掉落</b>，而是留在目标物槽里 —— 玩家空手右键祭坛取走。这样合成本身是
      * 「把东西放上去、等、再拿下来」的完整动作，不会出现产物弹到半空然后再去捡的割裂感。</p>
+     *
+     * <p>音效不在这里：成品落下的瞬间只是吸收期走完，法阵还要淡出三秒才算仪式结束，
+     * 龙吼由 {@code serverTick} 在 {@link #TOTAL_TICKS} 那一拍统一放。</p>
      */
     private void finishCrafting(ServerLevel server) {
-        level.playSound(null, worldPosition, SoundEvents.ENDER_DRAGON_GROWL,
-                SoundSource.BLOCKS, 6.0F, 0.85F);
-
         if (recipeId.isEmpty()) {
             return;
         }
@@ -469,13 +606,18 @@ public class AltarBlockEntity extends BlockEntity {
     }
 
     /**
-     * 保持方块本身的 AABB，<b>不要</b>扩大到法阵范围。
+     * 渲染包围盒。
      *
-     * <p>撑到 17×15×17 必然跨 section 边界（16 格一段），{@code LevelRenderer} 对每个包含该 BE 的
-     * RenderChunk 各画一次，同一法阵被画 2~4 遍、错开半个 section，看起来像两朵花、符文重影。</p>
+     * <p>X / Z 保持方块本身的 1×1 —— 撑到 17×15×17 必然跨 section 边界（16 格一段），
+     * {@code LevelRenderer} 对每个包含该 BE 的 RenderChunk 各画一次，同一法阵被画 2~4 遍、
+     * 错开半个 section，看起来像两朵花、符文重影。</p>
+     *
+     * <p>Y 向上扩到金色核心之外：核心悬在 {@link #CORE_HEIGHT} 格高处，不扩包围盒会被
+     * 视锥剔除掉。法阵本身由 {@code AltarSigilClient} 自己按世界坐标画，不走这条路径，
+     * 所以纵向扩大不会带来重影。</p>
      */
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition);
+        return new AABB(worldPosition).inflate(0.0D, CORE_HEIGHT + 1.0D, 0.0D);
     }
 }

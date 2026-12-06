@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -64,6 +66,26 @@ public class AltarPedestalBlock extends BaseEntityBlock {
         return new AltarPedestalBlockEntity(pos, state);
     }
 
+    /**
+     * 服务端 tick：递减锁定计时。
+     *
+     * <p>锁定值本身不同步给客户端 —— 它只影响能否取放，客户端不需要知道；
+     * 物品槽内容仍走 {@code getUpdatePacket} 那条路。</p>
+     */
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                 BlockEntityType<T> type) {
+        if (level.isClientSide) {
+            return null;
+        }
+        return (lvl, pos, st, be) -> {
+            if (be instanceof AltarPedestalBlockEntity pedestal) {
+                pedestal.tick();
+            }
+        };
+    }
+
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
@@ -78,6 +100,14 @@ public class AltarPedestalBlock extends BaseEntityBlock {
         // 潜行时不做任何事，留给后续「拆基座 / 特殊交互」用
         if (player.isShiftKeyDown()) {
             return InteractionResult.PASS;
+        }
+
+        // 仪式进行中基座是锁的，静默拒绝会让玩家反复右键，直接说清楚
+        if (pedestal.isLocked()) {
+            player.displayClientMessage(
+                    net.minecraft.network.chat.Component.translatable(
+                            "message.xlvergilbaubles.altar.pedestal_locked"), true);
+            return InteractionResult.FAIL;
         }
 
         ItemStack held = player.getItemInHand(hand);
@@ -115,7 +145,8 @@ public class AltarPedestalBlock extends BaseEntityBlock {
         if (!state.is(newState.getBlock())) {
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof AltarPedestalBlockEntity pedestal) {
-                ItemStack stack = pedestal.extractAll();
+                // 走内部通道：拆基座时就算处于锁定状态，台上的东西也必须还回来
+                ItemStack stack = pedestal.extractForRitual();
                 if (!stack.isEmpty()) {
                     Block.popResource(level, pos, stack);
                 }

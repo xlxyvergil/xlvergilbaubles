@@ -447,6 +447,7 @@
   "jei.xlvergilbaubles.altar.nbt": "Requires NBT:",
   "jei.xlvergilbaubles.altar.nbt_min": "At least %s",
   "message.xlvergilbaubles.altar.busy": "The altar is busy. Wait for this ritual to finish.",
+  "message.xlvergilbaubles.altar.pedestal_locked": "The altar is running. Pedestals are locked.",
   "item.xlvergilbaubles.event_charm": "Counter Material",
   "item.xlvergilbaubles.event_gunkill": "Firearm Record",
   "item.xlvergilbaubles.event_kill": "Indiscriminate Hunt",

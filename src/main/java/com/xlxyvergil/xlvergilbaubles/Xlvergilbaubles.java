@@ -14,6 +14,7 @@ import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import com.xlxyvergil.xlvergilbaubles.registry.XlEntities;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
+import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMenus;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import net.minecraft.resources.ResourceLocation;
@@ -79,7 +80,7 @@ public class Xlvergilbaubles {
         // 菜单类型（泰辛商店）。必须挂在 mod 总线上，且要早于任何 openScreen ——
         // 开屏包里含 menuType 的注册名，晚注册会在客户端抛 "Unknown menu type"。
         XlMenus.register(modBus);
-
+        XlParticles.register(modBus);
         // 崩坏结晶的自定义配方类型。必须在数据包装载之前进 DeferredRegister —— 配方 JSON 里的
         // "type": "xlvergilbaubles:collapse_crystal_craft" 在 ReloadableResourceManager 同步
         // 加载时就要求序列化器已注册，晚一步整个数据包会以「Unknown recipe serializer」失败。

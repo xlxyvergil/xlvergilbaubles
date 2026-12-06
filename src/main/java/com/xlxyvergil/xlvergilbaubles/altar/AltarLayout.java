@@ -18,10 +18,12 @@ public final class AltarLayout {
     public static final int SLOT_COUNT = 12;
 
     /**
-     * 基座相对祭坛的高度差（格）。祭坛坐在满级信标顶上（金字塔 4 层 + 信标方块本身），
-     * 基座站在金字塔外围的地面上，故比祭坛低 4 格。
+     * 基座相对祭坛的高度差（格）。
+     *
+     * <p>和祭坛同一水平面：基座环围着祭坛，材料从同一高度横向飞进核心，
+     * 不像以前那样要从下方四格深的地方爬上来。</p>
      */
-    public static final int PEDESTAL_Y_OFFSET = -4;
+    public static final int PEDESTAL_Y_OFFSET = 0;
 
     /**
      * 相对祭坛方块的水平偏移，从正北（{@code -Z}）开始顺时针，与钟面读数一致：
@@ -47,7 +49,7 @@ public final class AltarLayout {
         return OFFSETS[Math.floorMod(index, SLOT_COUNT)][1];
     }
 
-    /** 第 {@code index} 个基座的世界坐标（比祭坛低 {@link #PEDESTAL_Y_OFFSET} 格）。 */
+    /** 第 {@code index} 个基座的世界坐标（与祭坛同高，水平偏移 {@link #OFFSETS}）。 */
     public static BlockPos at(BlockPos altar, int index) {
         int i = Math.floorMod(index, SLOT_COUNT);
         return altar.offset(OFFSETS[i][0], PEDESTAL_Y_OFFSET, OFFSETS[i][1]);

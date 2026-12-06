@@ -456,6 +456,7 @@
   "jei.xlvergilbaubles.altar.nbt": "需要以下 NBT：",
   "jei.xlvergilbaubles.altar.nbt_min": "至少 %s",
   "message.xlvergilbaubles.altar.busy": "祭坛正在运转，等这一轮结束再来。",
+  "message.xlvergilbaubles.altar.pedestal_locked": "祭坛正在运转，基座上的东西取不下来。",
   "item.xlvergilbaubles.event_charm": "计数素材",
   "item.xlvergilbaubles.event_gunkill": "枪火记录",
   "item.xlvergilbaubles.event_kill": "无差别狩猎",

@@ -31,6 +31,21 @@ public class AltarPedestalBlockEntity extends BlockEntity {
     /** 只有一个槽位，且每格只放一件。 */
     public static final int SLOT_LIMIT = 1;
 
+    /** 每次锁定时长（tick）。祭坛每 tick 刷新一次，所以仪式期间一直是锁的。 */
+    private static final int LOCK_REFRESH = 5;
+
+    /** 剩余锁定 tick；&gt;0 时外部取放一律被拒。 */
+    private int locked = 0;
+
+    /**
+     * 祭坛自己消耗材料时置位，绕过 {@link #locked}。
+     *
+     * <p>仪式期间基座必须锁住，否则玩家能在材料被「吃掉」之前伸手拿走，
+     * 让配方中途失效；但祭坛内部的消耗又必须放行 —— 用一个只在单次调用期间
+     * 有效的标志区分，比暴露一个「无视锁定的公开方法」安全。</p>
+     */
+    private boolean internalExtract = false;
+
     private ItemStackHandler items = new ItemStackHandler(1) {
         @Override
         public int getSlotLimit(int slot) {
@@ -41,6 +56,22 @@ public class AltarPedestalBlockEntity extends BlockEntity {
         protected void onContentsChanged(int slot) {
             setChanged();
             sync();
+        }
+
+        @Override
+        public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (isLocked() && !internalExtract) {
+                return ItemStack.EMPTY;
+            }
+            return super.extractItem(slot, amount, simulate);
+        }
+
+        @Override
+        public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+            if (isLocked() && !internalExtract) {
+                return stack;
+            }
+            return super.insertItem(slot, stack, simulate);
         }
     };
 
@@ -63,9 +94,42 @@ public class AltarPedestalBlockEntity extends BlockEntity {
         return items.insertItem(0, stack, false);
     }
 
-    /** 取出全部并清空。 */
+    /** 取出全部并清空。锁定时返回空，外部（玩家、漏斗）拿不走。 */
     public ItemStack extractAll() {
         return items.extractItem(0, SLOT_LIMIT, false);
+    }
+
+    /**
+     * 祭坛仪式内部消耗：绕过锁定。
+     *
+     * <p>只给 {@code AltarBlockEntity#consumeAt} 用。基座在仪式期间一直是锁的，
+     * 走 {@link #extractAll} 会拿不出来。</p>
+     */
+    public ItemStack extractForRitual() {
+        this.internalExtract = true;
+        try {
+            return items.extractItem(0, SLOT_LIMIT, false);
+        } finally {
+            this.internalExtract = false;
+        }
+    }
+
+    // ---------------------------------------------------------------- 锁定
+
+    public boolean isLocked() {
+        return locked > 0;
+    }
+
+    /** 把锁定计时重置成 {@link #LOCK_REFRESH} tick。祭坛仪式期间每 tick 调一次。 */
+    public void lock() {
+        this.locked = LOCK_REFRESH;
+    }
+
+    /** 服务端 tick：递减锁定计时。 */
+    public void tick() {
+        if (locked > 0) {
+            --locked;
+        }
     }
 
     private void read(CompoundTag tag) {

@@ -3,11 +3,14 @@ package com.xlxyvergil.xlvergilbaubles.client;
 import com.xlxyvergil.tcclib.client.TcclibClient;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
+import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
+import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMenus;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -40,5 +43,17 @@ public final class XlClientInit {
         event.enqueueWork(() -> MenuScreens.register(XlMenus.COUNTING_BENCH.get(), XlCountingShopScreen::new));
         // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
         XlvbTooltipExtension.register();
+    }
+
+    /**
+     * 祭坛碎屑的渲染工厂。
+     *
+     * <p>必须走 MOD 事件总线上的 {@link RegisterParticleProvidersEvent}，不能塞进
+     * {@link FMLClientSetupEvent} —— 粒子注册表在客户端启动早期就要建好，晚一步原版
+     * 在收到 {@code level_particles} 包时会因为找不到 provider 而丢掉整包。</p>
+     */
+    @SubscribeEvent
+    public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(XlParticles.ALTAR_SHARD.get(), spriteSet -> new AltarShardParticle.Provider());
     }
 }
