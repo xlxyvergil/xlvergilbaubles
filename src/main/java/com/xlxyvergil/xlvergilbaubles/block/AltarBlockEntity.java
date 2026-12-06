@@ -135,6 +135,7 @@ public class AltarBlockEntity extends BlockEntity {
     private static final String TAG_RECIPE = "Recipe";
     private static final String TAG_TARGET = "Target";
     private static final String TAG_CONSUMED = "Consumed";
+    private static final String TAG_SHOW_BLUEPRINT = "ShowBlueprint";
 
     private int charge = 0;
 
@@ -160,6 +161,14 @@ public class AltarBlockEntity extends BlockEntity {
 
     /** 已经被吃掉的基座材料副本，中断时原样吐回去。 */
     private final List<ItemStack> consumedItems = new ArrayList<>();
+
+    /**
+     * 是否在这座祭坛上开启了「设计图虚影」。
+     *
+     * <p>由玩家手持祭坛设计图右键写入，客户端只读。虚影以祭坛自身坐标为锚点绘制，
+     * 与玩家视角无关；12 个基座全部到位后自动不画（标记保留，拆掉基座会重新出现）。</p>
+     */
+    private boolean showBlueprint;
 
     public AltarBlockEntity(BlockPos pos, BlockState state) {
         super(XlBlocks.ALTAR_BE.get(), pos, state);
@@ -191,6 +200,33 @@ public class AltarBlockEntity extends BlockEntity {
 
     public boolean hasTarget() {
         return !getTarget().isEmpty();
+    }
+
+    // ---------------------------------------------------------------- 设计图虚影
+
+    public boolean isShowBlueprint() {
+        return showBlueprint;
+    }
+
+    /**
+     * 开启 / 关闭这座祭坛的设计图虚影开关。
+     *
+     * <p>只在服务端调用：标记随 BE 存档，同时推一次数据包给附近客户端。
+     * 客户端 {@code load(CompoundTag)} 里直接赋值字段，不走这个 setter（否则会回写触发死循环）。</p>
+     */
+    public void setShowBlueprint(boolean show) {
+        if (this.showBlueprint == show) {
+            return;
+        }
+        this.showBlueprint = show;
+        setChanged();
+        syncToClients();
+    }
+
+    /** 反转开关，返回反转后的状态。 */
+    public boolean toggleShowBlueprint() {
+        setShowBlueprint(!showBlueprint);
+        return showBlueprint;
     }
 
     private void refreshCap() {
@@ -518,6 +554,7 @@ public class AltarBlockEntity extends BlockEntity {
             list.add(stack.save(new CompoundTag()));
         }
         tag.put(TAG_CONSUMED, list);
+        tag.putBoolean(TAG_SHOW_BLUEPRINT, showBlueprint);
     }
 
     @Override
@@ -529,6 +566,9 @@ public class AltarBlockEntity extends BlockEntity {
         if (tag.contains(TAG_TARGET)) {
             target.deserializeNBT(tag.getCompound(TAG_TARGET));
         }
+        // 直接赋值：这里可能是客户端收到 DataPacket 后的反序列化，
+        // 走 setShowBlueprint 会在客户端回写并再次发包
+        this.showBlueprint = tag.getBoolean(TAG_SHOW_BLUEPRINT);
 
         consumedItems.clear();
         ListTag list = tag.getList(TAG_CONSUMED, Tag.TAG_COMPOUND);
@@ -543,6 +583,7 @@ public class AltarBlockEntity extends BlockEntity {
         tag.putInt(TAG_TIMER, timer);
         tag.putInt(TAG_CHARGE, charge);
         tag.put(TAG_TARGET, target.serializeNBT());
+        tag.putBoolean(TAG_SHOW_BLUEPRINT, showBlueprint);
         return tag;
     }
 
@@ -566,6 +607,7 @@ public class AltarBlockEntity extends BlockEntity {
         super.setLevel(level);
         if (level.isClientSide) {
             com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient.track(this);
+            com.xlxyvergil.xlvergilbaubles.client.AltarBlueprintClient.track(this);
         }
     }
 
@@ -574,6 +616,7 @@ public class AltarBlockEntity extends BlockEntity {
         super.setRemoved();
         if (level != null && level.isClientSide) {
             com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient.untrack(this);
+            com.xlxyvergil.xlvergilbaubles.client.AltarBlueprintClient.untrack(this);
         }
         if (level != null && !level.isClientSide) {
             // 方块被拆：目标物还给玩家，已消耗的材料不退

@@ -1,5 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.altar;
 
+import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlock;
 import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -48,6 +49,21 @@ public final class AltarPedestals {
             }
         }
         return filled;
+    }
+
+    /**
+     * 12 个基座格点是否<b>全部</b>摆着基座方块。
+     *
+     * <p>设计图虚影用这个判断收尾：结构摆齐后不再画线框，拆掉任意一个基座会重新出现。</p>
+     */
+    public static boolean allPlaced(Level level, BlockPos altarPos) {
+        for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
+            BlockPos pos = AltarLayout.at(altarPos, i);
+            if (!(level.getBlockState(pos).getBlock() instanceof AltarPedestalBlock)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 消耗掉这些基座上的物品。 */
