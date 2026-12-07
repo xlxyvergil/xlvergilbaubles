@@ -148,6 +148,10 @@ processResources {
 }
 
 jar {
+    // 产物名带上 MC 版本：xlvergilbaubles-1.0.1hotfix-1.21.1.jar。
+    // 只改文件名，不动 project.version —— neoforge.mods.toml 的 ${mod_version}
+    // 与 maven 坐标仍按 1.0.1hotfix 走。
+    archiveFileName = "${mod_id}-${mod_version}-${minecraft_version}.jar"
     manifest {
         attributes([
                 "Specification-Title"     : mod_id,
