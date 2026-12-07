@@ -23,9 +23,11 @@ versionRange="[1.20.1,1.21)"
 ordering="NONE"
 side="BOTH"
 
-# tcclib：属性 / 伤害 / 工具助手来源于它，硬依赖
-# 区间与 jarJar 内嵌区间 [0.1.0,1.0.0) 逐字一致：玩家另行安装 1.0.0+ 时不会被本模组静默采用，
-# 避免「内嵌的旧版 + 玩家装的新版」两份 tcclib 同时上类路径。
+# tcclib：属性 / 伤害 / 工具助手来源于它，硬依赖。
+# 自 1.0.0 起不再 jarJar 内嵌，改由玩家安装独立 tcclib（库自身再内嵌 fusedcrit-core，
+# 而 jarJar 只处理一层，本模组再嵌会导致内层永不加载）。
+# 区间钉在 [0.1.0,1.0.0)：0.1.x 全线可用；玩家装到 1.0.0+ 时加载器会直接报版本不符，
+# 避免 tcclib 大版本换 API 后被静默沿用。
 [[dependencies.xlvergilbaubles]]
 modId="tcclib"
 mandatory=true
