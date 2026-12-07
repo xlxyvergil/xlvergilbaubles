@@ -10,6 +10,44 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.1hotfix-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 修复
+
+- 进度条件里的物品 NBT 写成裸路径（`tcc_variant:"aponia"`），与物品实际的完整 id（`xlvergilbaubles:aponia`）不匹配，导致获得饰品后对应成就永不触发。
+- 进度前置锁的 `requirements` 误写成组内 OR，导致进服后所有进度被链式点亮；改为组间 AND。
+- 系列首档进度错误地以「真我之路」为前置，改挂根节点，真我之路不再阻塞后续成就。
+
+#### 变更
+
+- 「真我之路」达成条件改为累计获得 24 个顶级饰品（22 个 T3 + 2 个 special）。
+- 真我 / 黑渊白花的祭坛配方锁定「真我之路」成就。
+- 产物文件名改为 `xlvergilbaubles-<mod_version>-<minecraft_version>.jar`。
+
+> 旧存档说明：本次调整了进度结构，旧存档请执行 `/advancement revoke @s from xlvergilbaubles:tcc_root` 后重新触发。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+#### Fixed
+
+- Advancement item NBT used bare paths (`tcc_variant:"aponia"`) that never matched the full item ids (`xlvergilbaubles:aponia`), so obtaining a curio never granted its advancement.
+- Prerequisite gating used per-group OR in `requirements`, which let the whole tree light up on login; each criterion is now its own AND group.
+- Series entry advancements incorrectly used "Path of True Self" as their prerequisite; they now hang off the root node.
+
+#### Changed
+
+- "Path of True Self" now requires owning all 24 top-tier curios (22 T3 + 2 special).
+- The True Self / Black Abyss White Flower altar recipes are gated behind "Path of True Self".
+- Shipped jar is now named `xlvergilbaubles-<mod_version>-<minecraft_version>.jar`.
+
+> Old saves: the advancement layout changed. Run `/advancement revoke @s from xlvergilbaubles:tcc_root` to reset.
+
 ## v1.0.1-1.20.1
 
 ### 中文
