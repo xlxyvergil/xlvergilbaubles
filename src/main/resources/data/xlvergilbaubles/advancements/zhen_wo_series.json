@@ -43,8 +43,5 @@
     [
       "prereq"
     ]
-  ],
-  "rewards": {
-    "function": "xlvergilbaubles:unlock/zhen_wo_series"
-  }
+  ]
 }
