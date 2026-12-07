@@ -1,0 +1,1 @@
+advancement grant @s only xlvergilbaubles:heaven_fire_apocalypse_endless prereq

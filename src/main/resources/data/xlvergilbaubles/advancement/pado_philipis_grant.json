@@ -39,6 +39,18 @@
           }
         ]
       }
+    },
+    "prereq": {
+      "trigger": "minecraft:impossible"
     }
+  },
+  "requirements": [
+    [
+      "has_item",
+      "prereq"
+    ]
+  ],
+  "rewards": {
+    "function": "xlvergilbaubles:unlock/pado_philipis_grant"
   }
 }

@@ -1,0 +1,1 @@
+advancement grant @s only xlvergilbaubles:wanwu_xiumian_to_tingzhi_zhijian prereq

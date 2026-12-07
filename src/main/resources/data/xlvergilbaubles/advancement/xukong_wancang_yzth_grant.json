@@ -39,6 +39,15 @@
           }
         ]
       }
+    },
+    "prereq": {
+      "trigger": "minecraft:impossible"
     }
-  }
+  },
+  "requirements": [
+    [
+      "has_item",
+      "prereq"
+    ]
+  ]
 }

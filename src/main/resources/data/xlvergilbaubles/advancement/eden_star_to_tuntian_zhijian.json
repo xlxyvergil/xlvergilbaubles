@@ -39,6 +39,18 @@
           }
         ]
       }
+    },
+    "prereq": {
+      "trigger": "minecraft:impossible"
     }
+  },
+  "requirements": [
+    [
+      "has_item",
+      "prereq"
+    ]
+  ],
+  "rewards": {
+    "function": "xlvergilbaubles:unlock/eden_star_to_tuntian_zhijian"
   }
 }
