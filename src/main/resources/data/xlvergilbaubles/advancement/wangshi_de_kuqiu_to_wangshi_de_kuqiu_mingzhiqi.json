@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:wangshi_de_kuqiu",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "wangshi_de_kuqiu_mingzhiqi",
+          "tcc_variant": "xlvergilbaubles:wangshi_de_kuqiu_mingzhiqi",
           "tcc_series": "kuqiu_tdk"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:wangshi_de_kuqiu",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "wangshi_de_kuqiu_mingzhiqi",
+                "tcc_variant": "xlvergilbaubles:wangshi_de_kuqiu_mingzhiqi",
                 "tcc_series": "kuqiu_tdk"
               }
             }

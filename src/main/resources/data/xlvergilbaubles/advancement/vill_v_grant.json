@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:vill_v",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "vill_v",
+          "tcc_variant": "xlvergilbaubles:vill_v",
           "tcc_series": "vill_v_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:vill_v",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "vill_v",
+                "tcc_variant": "xlvergilbaubles:vill_v",
                 "tcc_series": "vill_v_3rd"
               }
             }

@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:imer",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "dominance_key",
+          "tcc_variant": "xlvergilbaubles:dominance_key",
           "tcc_series": "imer_tdk"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:imer",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "dominance_key",
+                "tcc_variant": "xlvergilbaubles:dominance_key",
                 "tcc_series": "imer_tdk"
               }
             }

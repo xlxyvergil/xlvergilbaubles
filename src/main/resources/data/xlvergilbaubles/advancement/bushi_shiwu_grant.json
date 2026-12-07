@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:yuduchen",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "bushi_shiwu",
+          "tcc_variant": "xlvergilbaubles:bushi_shiwu",
           "tcc_series": "yuduchen_tdk"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:yuduchen",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "bushi_shiwu",
+                "tcc_variant": "xlvergilbaubles:bushi_shiwu",
                 "tcc_series": "yuduchen_tdk"
               }
             }

@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:hua",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "hua",
+          "tcc_variant": "xlvergilbaubles:hua",
           "tcc_series": "hua_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:hua",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "hua",
+                "tcc_variant": "xlvergilbaubles:hua",
                 "tcc_series": "hua_3rd"
               }
             }

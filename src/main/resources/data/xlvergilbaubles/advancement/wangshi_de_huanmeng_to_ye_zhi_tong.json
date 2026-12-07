@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:wangshi_de_huanmeng",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "ye_zhi_tong",
+          "tcc_variant": "xlvergilbaubles:ye_zhi_tong",
           "tcc_series": "huanmeng_tdk"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:wangshi_de_huanmeng",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "ye_zhi_tong",
+                "tcc_variant": "xlvergilbaubles:ye_zhi_tong",
                 "tcc_series": "huanmeng_tdk"
               }
             }

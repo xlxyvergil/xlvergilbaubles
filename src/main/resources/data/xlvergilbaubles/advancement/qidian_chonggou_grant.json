@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:eden_star",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "qidian_chonggou",
+          "tcc_variant": "xlvergilbaubles:qidian_chonggou",
           "tcc_series": "eden_tdk"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:eden_star",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "qidian_chonggou",
+                "tcc_variant": "xlvergilbaubles:qidian_chonggou",
                 "tcc_series": "eden_tdk"
               }
             }

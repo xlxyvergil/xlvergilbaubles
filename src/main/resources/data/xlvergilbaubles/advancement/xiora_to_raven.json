@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:xiora",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "raven",
+          "tcc_variant": "xlvergilbaubles:raven",
           "tcc_series": "raven_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:xiora",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "raven",
+                "tcc_variant": "xlvergilbaubles:raven",
                 "tcc_series": "raven_3rd"
               }
             }

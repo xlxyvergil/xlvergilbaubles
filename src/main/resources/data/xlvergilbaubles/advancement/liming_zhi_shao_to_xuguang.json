@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:kosma",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xuguang",
+          "tcc_variant": "xlvergilbaubles:xuguang",
           "tcc_series": "kosma_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:kosma",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xuguang",
+                "tcc_variant": "xlvergilbaubles:xuguang",
                 "tcc_series": "kosma_3rd"
               }
             }

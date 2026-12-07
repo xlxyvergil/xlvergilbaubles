@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:heiyuan_baihua",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "heiyuan_baihua",
+          "tcc_variant": "xlvergilbaubles:heiyuan_baihua",
           "tcc_series": "finale_tdk"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:heiyuan_baihua",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "heiyuan_baihua",
+                "tcc_variant": "xlvergilbaubles:heiyuan_baihua",
                 "tcc_series": "finale_tdk"
               }
             }

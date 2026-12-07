@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:qianjie_yicheng",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "shijie_fanyan",
+          "tcc_variant": "xlvergilbaubles:shijie_fanyan",
           "tcc_series": "qianjie_tdk"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:qianjie_yicheng",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "shijie_fanyan",
+                "tcc_variant": "xlvergilbaubles:shijie_fanyan",
                 "tcc_series": "qianjie_tdk"
               }
             }

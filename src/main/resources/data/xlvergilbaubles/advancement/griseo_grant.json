@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:griseo",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "griseo",
+          "tcc_variant": "xlvergilbaubles:griseo",
           "tcc_series": "griseo_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:griseo",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "griseo",
+                "tcc_variant": "xlvergilbaubles:griseo",
                 "tcc_series": "griseo_3rd"
               }
             }

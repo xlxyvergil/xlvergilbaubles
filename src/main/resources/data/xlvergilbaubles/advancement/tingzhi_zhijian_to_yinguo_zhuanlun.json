@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:wanwu_xiumian",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "yinguo_zhuanlun",
+          "tcc_variant": "xlvergilbaubles:yinguo_zhuanlun",
           "tcc_series": "wanwu_tdk"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:wanwu_xiumian",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "yinguo_zhuanlun",
+                "tcc_variant": "xlvergilbaubles:yinguo_zhuanlun",
                 "tcc_series": "wanwu_tdk"
               }
             }

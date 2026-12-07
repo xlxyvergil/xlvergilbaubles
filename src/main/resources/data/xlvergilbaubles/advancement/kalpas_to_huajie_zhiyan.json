@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:kalpas",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "huajie_zhiyan",
+          "tcc_variant": "xlvergilbaubles:huajie_zhiyan",
           "tcc_series": "kalpas_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:kalpas",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "huajie_zhiyan",
+                "tcc_variant": "xlvergilbaubles:huajie_zhiyan",
                 "tcc_series": "kalpas_3rd"
               }
             }

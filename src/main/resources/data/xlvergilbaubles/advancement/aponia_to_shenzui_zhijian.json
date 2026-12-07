@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:aponia",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "shenzui_zhijian",
+          "tcc_variant": "xlvergilbaubles:shenzui_zhijian",
           "tcc_series": "aponia_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:aponia",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "shenzui_zhijian",
+                "tcc_variant": "xlvergilbaubles:shenzui_zhijian",
                 "tcc_series": "aponia_3rd"
               }
             }

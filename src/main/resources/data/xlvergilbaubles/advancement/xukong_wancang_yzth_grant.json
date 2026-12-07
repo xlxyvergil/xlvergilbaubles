@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:xukong_wancang",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xukong_wancang_yzth",
+          "tcc_variant": "xlvergilbaubles:xukong_wancang_yzth",
           "tcc_series": "xukong_tdk"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:xukong_wancang",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xukong_wancang_yzth",
+                "tcc_variant": "xlvergilbaubles:xukong_wancang_yzth",
                 "tcc_series": "xukong_tdk"
               }
             }

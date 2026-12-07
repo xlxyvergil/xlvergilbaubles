@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:eden",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "cuiyao_zhi_ge",
+          "tcc_variant": "xlvergilbaubles:cuiyao_zhi_ge",
           "tcc_series": "eden_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:eden",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "cuiyao_zhi_ge",
+                "tcc_variant": "xlvergilbaubles:cuiyao_zhi_ge",
                 "tcc_series": "eden_3rd"
               }
             }

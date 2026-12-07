@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:mebius",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "wuxian",
+          "tcc_variant": "xlvergilbaubles:wuxian",
           "tcc_series": "mebius_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:mebius",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "wuxian",
+                "tcc_variant": "xlvergilbaubles:wuxian",
                 "tcc_series": "mebius_3rd"
               }
             }

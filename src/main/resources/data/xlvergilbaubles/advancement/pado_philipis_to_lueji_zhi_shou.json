@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:pado_philipis",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "lueji_zhi_shou",
+          "tcc_variant": "xlvergilbaubles:lueji_zhi_shou",
           "tcc_series": "pado_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:pado_philipis",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "lueji_zhi_shou",
+                "tcc_variant": "xlvergilbaubles:lueji_zhi_shou",
                 "tcc_series": "pado_3rd"
               }
             }

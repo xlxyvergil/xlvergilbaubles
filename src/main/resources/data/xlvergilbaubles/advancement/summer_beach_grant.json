@@ -5,7 +5,7 @@
       "id": "xlvergilbaubles:summer_beach",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "summer_beach",
+          "tcc_variant": "xlvergilbaubles:summer_beach",
           "tcc_series": "heaven_fire_3rd"
         }
       }
@@ -32,7 +32,7 @@
             "items": "xlvergilbaubles:summer_beach",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "summer_beach",
+                "tcc_variant": "xlvergilbaubles:summer_beach",
                 "tcc_series": "heaven_fire_3rd"
               }
             }
