@@ -67,9 +67,9 @@ dependencies {
     // 运行期由玩家安装的 tcclib 提供，neoforge.mods.toml 里已声明 required。
     // 坐标走 CurseForge（curse.maven）：tcclib 的 gh-pages maven 只发到 0.1.2，0.1.3 只在 CF 上，
     // CI 没有 mavenLocal，从 gh-pages 解析会直接失败。transitive 关掉，依赖由本工程显式管理。
-    implementation("curse.maven:tcc-lib-1853695:${tcclib_cf}") {
-        transitive = false
-    }
+    // 【临时】tcclib 改用电脑本地产物：CurseForge 上的 0.1.4 已被撤回，等彻底完工后重新上传。
+    // 1.21.1 是 mojmap、无 reobf，直接用本地 jar。
+    implementation files("D:/Mods Engineering/TCCLib/TCCLib 1.21.1/tcclib/build/libs/tcclib-0.1.4-1.21.1.jar")
 
     // 硬依赖的第三方模组（与 tcclib 保持同一组坐标，避免两套 API 版本同时上 classpath）
     implementation "curse.maven:curios-309927:${curios_cf}"

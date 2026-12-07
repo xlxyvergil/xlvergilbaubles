@@ -63,20 +63,20 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
             RecipeType.create(Xlvergilbaubles.MODID, "altar", AltarRecipe.class);
 
     /** 每格边长。半径 6 的布局 = 13 格宽。 */
-    private static final int CELL = 8;
+    private static final int CELL = 7;
     /** 布局区中心（祭坛所在格的中心）。 */
-    private static final int CX = 88;
-    private static final int CY = 88;
+    private static final int CX = 70;
+    private static final int CY = 51;
     /** 目标物（祭坛顶上那一格）的竖直中心。 */
     private static final int TARGET_CY = CY;
     /** 祭坛图标：贴着目标物下边缘，玩家一眼看出「目标物放在祭坛上」。 */
-    private static final int ALTAR_Y = CY + 8;
+    private static final int ALTAR_Y = CY + 7;
     /** 产物格中心。 */
-    private static final int RESULT_CX = 180;
-    private static final int RESULT_CY = 88;
+    private static final int RESULT_CX = 150;
+    private static final int RESULT_CY = 51;
 
-    private static final int WIDTH = 236;
-    private static final int HEIGHT = 170;
+    private static final int WIDTH = 180;
+    private static final int HEIGHT = 126;
 
     private final IDrawable icon;
 
@@ -121,11 +121,13 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
                     .setSlotName("target");
         }
 
-        // 12 个基座：位置完全照搬游戏里的钟位偏移
+        // 12 个基座：按角度均匀分布（30° 一格）。AltarLayout 的格点表相邻间距在 2.83~3.16 格
+        // 之间波动，直接按格点画会有几处挤在一起；这里只借用「半径 6、正北起顺时针」的布局语义，
+        // 位置改由角度算，视觉上等距。
         List<ItemReq> ingredients = recipe.rawIngredients();
         for (int i = 0; i < ingredients.size() && i < AltarLayout.SLOT_COUNT; i++) {
-            int sx = CX + AltarLayout.offsetX(i) * CELL - 8;
-            int sy = CY + AltarLayout.offsetZ(i) * CELL - 8;
+            int sx = slotX(i) - 8;
+            int sy = slotY(i) - 8;
             builder.addSlot(RecipeIngredientRole.INPUT, sx, sy)
                     .addIngredients(toIngredient(ingredients.get(i)))
                     .setSlotName("pedestal_" + i);
@@ -144,8 +146,8 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
 
         // 空基座的虚位：画一个淡格子，让玩家看出「这一位不用放」
         for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
-            int sx = CX + AltarLayout.offsetX(i) * CELL;
-            int sy = CY + AltarLayout.offsetZ(i) * CELL;
+            int sx = slotX(i);
+            int sy = slotY(i);
             if (i >= recipe.rawIngredients().size()) {
                 drawSlotOutline(graphics, sx - 8, sy - 8, 0x30FFFFFF);
             }
@@ -156,7 +158,7 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
 
         // 箭头居中放在圆环右边界（CX + 6*CELL + 8）与产物左边界之间，避免压到 3 点位置的空基座槽。
         // 箭头图形占 y..y+8，中心在 y+4，故传 RESULT_CY - 4 才能对齐产物槽中心。
-        drawArrow(graphics, RESULT_CX - 36, RESULT_CY - 4);
+        drawArrow(graphics, RESULT_CX - 30, RESULT_CY - 4);
 
         // 成就门：配方要求先达成某个进度才能开始。
         // 显示成就的本地化标题而不是裸 id 路径（lang 里 advancement.xlvergilbaubles.<id>.title）。
@@ -205,13 +207,21 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
 
         List<ItemReq> ingredients = recipe.rawIngredients();
         for (int i = 0; i < ingredients.size() && i < AltarLayout.SLOT_COUNT; i++) {
-            if (hitSlot(mouseX, mouseY,
-                    CX + AltarLayout.offsetX(i) * CELL,
-                    CY + AltarLayout.offsetZ(i) * CELL)) {
+            if (hitSlot(mouseX, mouseY, slotX(i), slotY(i))) {
                 appendNbt(tips, ingredients.get(i));
             }
         }
         return tips;
+    }
+
+    /** 第 {@code index} 个基座在页面上的中心 X（均匀圆周：0 = 北，顺时针每 30°）。 */
+    private static int slotX(int index) {
+        return CX + (int) Math.round(Math.sin(Math.toRadians(index * 30.0)) * 6 * CELL);
+    }
+
+    /** 第 {@code index} 个基座在页面上的中心 Y。 */
+    private static int slotY(int index) {
+        return CY - (int) Math.round(Math.cos(Math.toRadians(index * 30.0)) * 6 * CELL);
     }
 
     private static boolean hitSlot(double mouseX, double mouseY, int cx, int cy) {
