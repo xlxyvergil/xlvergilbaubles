@@ -10,6 +10,48 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.1-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 新增
+
+- 祭坛合成新增「反向输出」阶段：核心物品被吸净后（612 tick）从台上消失，金色核心随后把成品碎屑喷回祭坛，成品在 662 tick 落定。此前成品与吸收同步直接出现。
+- 新增 `BeaconBlockEntityMixin`：祭坛压在信标上时，信标仍能算出金字塔层数并在 GUI 里激活。光柱依旧被祭坛挡住，不会穿过法阵。
+
+#### 修复
+
+- 祭坛核心物品的碎屑与缩小动画改由同一个起点驱动：服务端记录「真正开始被吸」的那一拍并同步给客户端，客户端按平方衰减收缩（先快后慢），不再出现「碎屑已经在飞、个头迟迟不动」。
+- 祭坛合成结束后不再把信标打回未激活 —— 祭坛在位时无法重新激活，重置会让下一轮只能拆掉祭坛重来。
+- 补齐 `en_us.json` 缺失的 `need_beacon` / `need_beacon_lit` 两个键，并修正未激活提示文案。
+
+#### 变更
+
+- 基座材料在被吃掉前 20 tick 开始收缩，材料较少的配方不再出现长时间没有任何视觉反馈的空窗。
+- 移除未接线的祭坛光树实体及其渲染器（此前它不参与任何仪式表现）。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+#### Added
+
+- The altar ritual gains a "reverse output" stage: after the core item is fully absorbed (tick 612) it leaves the altar, the golden core sprays the product's shards back, and the product settles at tick 662. Previously the product appeared together with the absorption.
+- New `BeaconBlockEntityMixin`: a beacon covered by an altar can now compute its pyramid level and be activated in its GUI. The beam is still blocked by the altar and does not pass through the sigil.
+
+#### Fixed
+
+- The altar core item's shards and shrink animation now share one start point: the server records the tick where absorption actually begins and syncs it to the client, which shrinks with a squared falloff (fast first, slow later). No more "shards flying while the item stays full size".
+- The beacon is no longer reset to inactive when a ritual finishes — it cannot be re-activated while the altar sits on it, so resetting forced players to dismantle the altar every time.
+- Added the missing `need_beacon` / `need_beacon_lit` keys to `en_us.json` and corrected the "beacon not lit" message.
+
+#### Changed
+
+- Pedestal materials start shrinking 20 ticks before they are consumed, so recipes with few materials no longer have long stretches without visual feedback.
+- Removed the unwired altar light-tree entity and its renderers (it never took part in any ritual).
+
 ## v1.0.0-1.20.1
 
 ### 中文
