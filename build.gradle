@@ -101,9 +101,8 @@ dependencies {
     // CI 没有 mavenLocal，从 gh-pages 解析会直接失败。CF 上是生产（SRG 名）jar，必须 fg.deobf。
     // transitive = false 是硬要求：其 POM 带 CurseMaven/Modrinth 坐标，
     // 传递解析在缺仓库时会失败，故第三方依赖由各工程显式管理（与 fusedcrit-core 一致）。
-    // 【临时】tcclib 改用电脑本地产物：build/devlibs 下是 devJar（official 映射），
-    // 供下游编译期引用，不需要 fg.deobf（fg.deobf 对 files(...) 不生效）。
-    implementation files("D:/Mods Engineering/TCCLib/TCCLib 1.20.1/tcclib/build/devlibs/tcclib-0.1.4-1.20.1.jar")
+    // tcclib 坐标走 CurseForge（curse.maven），fileId 见 gradle.properties 的 tcclib_cf。
+    implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_cf}") { transitive = false }
 
     // Curios：BaseCurioItem 的公共签名出现 SlotContext / ICurioItem
     implementation fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
