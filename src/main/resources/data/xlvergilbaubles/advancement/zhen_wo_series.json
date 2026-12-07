@@ -88,6 +88,22 @@
         ]
       }
     },
+    "sp_heaven_fire_apocalypse_endless": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:heaven_fire_judgment",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "xlvergilbaubles:heaven_fire_apocalypse_endless",
+                "tcc_series": "heaven_fire_tdk"
+              }
+            }
+          }
+        ]
+      }
+    },
     "t3_huangjin": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -248,6 +264,22 @@
         ]
       }
     },
+    "sp_shenen_jiejie": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xlvergilbaubles:wangshi_de_kuqiu",
+            "predicates": {
+              "minecraft:custom_data": {
+                "tcc_variant": "xlvergilbaubles:shenen_jiejie",
+                "tcc_series": "kuqiu_tdk"
+              }
+            }
+          }
+        ]
+      }
+    },
     "t3_shesha": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -394,6 +426,9 @@
       "t3_fusheng"
     ],
     [
+      "sp_heaven_fire_apocalypse_endless"
+    ],
+    [
       "t3_huangjin"
     ],
     [
@@ -422,6 +457,9 @@
     ],
     [
       "t3_salvation"
+    ],
+    [
+      "sp_shenen_jiejie"
     ],
     [
       "t3_shesha"
