@@ -332,7 +332,7 @@
   "message.xlvergilbaubles.altar.crafted": "祭坛完成了转化。",
   "message.xlvergilbaubles.altar.locked": "祭坛的力量尚未解封。",
   "message.xlvergilbaubles.altar.need_beacon": "需要 4 层信标金字塔，当前 %s 层",
-  "message.xlvergilbaubles.altar.need_beacon_lit": "信标未激活，先放入一个矿物",
+  "message.xlvergilbaubles.altar.need_beacon_lit": "信标未激活：右键信标放入一个矿物即可",
   "message.xlvergilbaubles.altar.need_more": "材料不足，还差一些。",
   "message.xlvergilbaubles.altar.no_match": "祭坛没有反应，基座上的材料不构成任何配方（扫到 %s 个有材料的基座）。",
   "message.xlvergilbaubles.altar.no_match.header": "祭坛没有反应，最接近的配方是「%s」，但不对：",

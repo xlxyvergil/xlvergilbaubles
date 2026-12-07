@@ -16,8 +16,12 @@ import net.minecraft.world.level.block.state.BlockState;
  *   <li>信标<b>已被激活</b>（有光柱、选过效果）。</li>
  * </ol>
  *
- * <p>流程：玩家摆好材料、在信标 GUI 里选好效果，再右键祭坛放入目标物，此时读到「已激活」
- * 才开始合成；结束时把信标打回未激活状态。</p>
+ * <p>流程：玩家<b>先激活信标</b>，再摆祭坛与材料，然后右键祭坛放入目标物，此时读到「已激活」
+ * 才开始合成。</p>
+ *
+ * <p><b>合成结束不会重置信标</b>：祭坛本身就压在信标上方，MOTION_BLOCKING 高度图会让信标
+ * 看不到天空，被遮挡时无法在 GUI 里重新选择效果。所以激活只能在放置祭坛之前完成 ——
+ * 若每次合成后都把信标打回未激活，玩家实际上无法自行恢复，只能拆掉祭坛重来。</p>
  *
  * <p>纯 vanilla。1.21.1 的 {@link BeaconBlockEntity} 仍无公开的等级/效果读取口，
  * 所以底座等级靠重算、激活状态靠访问转换器直读 {@code primaryPower}。</p>
@@ -103,21 +107,5 @@ public final class AltarStructure {
         }
         // 字段类型是 Holder<MobEffect>：非空即表示玩家选过效果
         return beacon.primaryPower != null;
-    }
-
-    /**
-     * 把信标打回「未启动」。
-     *
-     * <p>{@code BeaconBlockEntity} 没有公开的「清除光柱」方法，字段是私有的。
-     * 最稳的做法是原地重建方块：等级会在下一次 {@code updateShape} 里重算，
-     * 光柱因为没有任何效果而清空。代价是信标里存的矿物会没，这正是预期行为：
-     * 那些矿物是合成的一次性代价。</p>
-     */
-    public static void resetBeacon(Level level, BlockPos altarPos) {
-        BlockPos below = altarPos.below();
-        if (!level.getBlockState(below).is(Blocks.BEACON)) {
-            return;
-        }
-        level.setBlockAndUpdate(below, Blocks.BEACON.defaultBlockState());
     }
 }

@@ -2,9 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.client.block.AltarCoreRenderer;
-import com.xlxyvergil.xlvergilbaubles.client.lighttree.LightTreeRenderer;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
-import com.xlxyvergil.xlvergilbaubles.registry.XlEntities;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,7 +27,6 @@ public final class XlvbEntityRenderers {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(XlEntities.ALTAR_TREE.get(), LightTreeRenderer::new);
         event.registerBlockEntityRenderer(XlBlocks.ALTAR_BE.get(), AltarCoreRenderer::new);
         // 法阵改由 AltarSigilClient 在世界坐标渲染，这里不再注册法阵的 BlockEntityRenderer
     }

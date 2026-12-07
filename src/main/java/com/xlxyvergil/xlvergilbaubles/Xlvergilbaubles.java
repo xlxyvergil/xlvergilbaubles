@@ -15,7 +15,6 @@ import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
 import com.xlxyvergil.xlvergilbaubles.recipe.XlRecipes;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
-import com.xlxyvergil.xlvergilbaubles.registry.XlEntities;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMenus;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
@@ -100,10 +99,8 @@ public class Xlvergilbaubles {
         // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb / tcc_event 保持旧 id，只换注册方）
         modBus.addListener(Xlvergilbaubles::intermodStuff);
 
-        // 实体类型：祭坛光树（纯表现，见阶段 2 的 AltarTreeEntity）。
-        // 方块：祭坛 / 基座 / 泰辛工作台。两条都必须在事件分派层之前接线 ——
-        // 分派器与商店会按注册表查这些 id。阶段 1 两条都是空注册器。
-        XlEntities.register(modBus);
+        // 方块：祭坛 / 基座 / 泰辛工作台。必须在事件分派层之前接线 ——
+        // 分派器与商店会按注册表查这些 id。阶段 1 是空注册器。
         XlBlocks.register(modBus);
 
         // S5 事件分派层。顺序理由：① 必须在 curios 槽位 IMC 之后 —— 分派器用

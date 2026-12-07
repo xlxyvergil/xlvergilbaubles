@@ -340,6 +340,8 @@
   "message.xlvergilbaubles.blueprint.complete": "This altar already has all its pedestals, no ghost needed.",
   "message.xlvergilbaubles.altar.no_match.wrong_data": "Pedestal (%s) has %s with wrong data: needs %s, has %s",
   "message.xlvergilbaubles.altar.pedestal_locked": "The altar is running. Pedestals are locked.",
+  "message.xlvergilbaubles.altar.need_beacon": "Requires a 4-layer beacon pyramid (%s layers now).",
+  "message.xlvergilbaubles.altar.need_beacon_lit": "Beacon not lit. Right-click the beacon and insert a mineral.",
   "tooltip.xlvergilbaubles.dimension.overworld": "Overworld",
   "tooltip.xlvergilbaubles.dimension.the_end": "End",
   "tooltip.xlvergilbaubles.dimension.the_nether": "Nether",

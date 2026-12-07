@@ -5,10 +5,12 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
+import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.block.AltarBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlockEntity;
 
 import net.minecraft.Util;
+import net.minecraft.util.Mth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -21,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -67,6 +70,13 @@ public final class AltarSigilClient {
      */
     private static final float PEDESTAL_RUNE_HALF = 1.30F;
     private static final float CORE_HALF = (229.8F * 0.5F) * PX_TO_BLOCK;
+
+    /** 基座材料在被吃掉前多少拍开始缩小（1 秒）。 */
+    private static final int PEDESTAL_SHRINK_TICKS = 20;
+
+    /** 最后一次材料消耗的 tick（{@code RUNE_START + RUNE_STEP × (RUNE_COUNT - 1)} = 480）。 */
+    private static final int LAST_CONSUME_TICK =
+            AltarBlockEntity.RUNE_START + AltarBlockEntity.RUNE_STEP * (AltarBlockEntity.RUNE_COUNT - 1);
 
     /** 中心花与符文同色。 */
     private static final int C_GOLD_CORE = 0xFFD27A;
@@ -146,7 +156,8 @@ public final class AltarSigilClient {
                 continue;
             }
             renderSigil(pose, buffer, be);
-            renderItems(pose, buffer, be);
+            // 1.21.1 的 getPartialTick() 返回 DeltaTracker，取游戏时间插值分量
+            renderItems(pose, buffer, be, event.getPartialTick().getGameTimeDeltaPartialTick(false));
         }
 
         pose.popPose();
@@ -159,28 +170,46 @@ public final class AltarSigilClient {
      *
      * <p>用 {@code FULL_BRIGHT} 而非读方块光照：法阵本身自发光，物品跟着一起亮才不会一半亮一半暗。</p>
      */
-    private static void renderItems(PoseStack pose, MultiBufferSource buffer, AltarBlockEntity be) {
+    private static void renderItems(PoseStack pose, MultiBufferSource buffer, AltarBlockEntity be, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;
         }
         float t = (Util.getMillis() % 1_000_000L) / 1000.0F;
+        double ix = be.getBlockPos().getX() + 0.5;
+        double iy = be.getBlockPos().getY() + AltarBlockEntity.ALTAR_ITEM_HEIGHT;
+        double iz = be.getBlockPos().getZ() + 0.5;
+        float spin = t * 45.0F;
 
-        // 祭坛本体上的目标物：和悬浮花的中心同高（1.55），视觉上就是「花托着它」
+        // 祭坛本体上的目标物：和悬浮花的中心同高（1.55），视觉上就是「花托着它」。
+        // 吸收期起逐渐收缩，碎屑落定（ABSORB_END）那一拍缩到 0 —— 读作「被吸干净」。
         ItemStack target = be.getTarget();
-        if (!target.isEmpty()) {
-            pose.pushPose();
-            pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + AltarBlockEntity.ALTAR_ITEM_HEIGHT, be.getBlockPos().getZ() + 0.5);
-            pose.mulPose(Axis.YP.rotationDegrees(t * 45.0F));
-            pose.scale(0.75F, 0.75F, 0.75F);
-            mc.getItemRenderer().renderStatic(target, ItemDisplayContext.GROUND,
-                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                    pose, buffer, mc.level, 0);
-            pose.popPose();
+        float targetScale = targetScale(be.getTimer(), be.getAbsorbStartTick(), partialTick);
+        if (!target.isEmpty() && targetScale > 0.01F) {
+            renderOnAltar(pose, buffer, mc, target, ix, iy, iz, spin, 0.75F * targetScale);
         }
 
-        // 12 个基座上的材料
+        // 612 ~ 662：产物从核心落下、由 0 长到满，读作「在粒子里凝聚成形」。
+        // 662 起服务端把真正的成品写进目标物槽，pending 清空，这里自然不再画。
+        ItemStack pending = be.getPendingResult();
+        float pendingScale = pendingScale(be.getTimer(), partialTick);
+        if (!pending.isEmpty() && pendingScale > 0.01F) {
+            renderOnAltar(pose, buffer, mc, pending, ix, iy, iz, spin, 0.75F * pendingScale);
+        }
+
+        // 12 个基座上的材料。
+        // 服务端 consumeAt 吃的是 filled 列表的第 0 个，而 filled 按钟位索引升序扫出来 ——
+        // 顺序确定，所以客户端自己扫一遍就能知道下一个被吃的是哪一个，不必额外同步。
         BlockPos altarPos = be.getBlockPos();
+        int shrinking = -1;
+        if (be.getTimer() >= 0) {
+            List<AltarPedestals.Slot> filled = AltarPedestals.filled(mc.level, altarPos);
+            if (!filled.isEmpty()) {
+                shrinking = filled.get(0).index();
+            }
+        }
+        float shrinkScale = pedestalShrinkScale(be.getTimer(), partialTick);
+
         for (int k = 0; k < AltarLayout.SLOT_COUNT; k++) {
             BlockPos p = AltarLayout.at(altarPos, k);
             if (!(mc.level.getBlockEntity(p) instanceof AltarPedestalBlockEntity pedestal)) {
@@ -190,15 +219,108 @@ public final class AltarSigilClient {
             if (stack.isEmpty()) {
                 continue;
             }
+            // 只有「下一个被吃」的那个收缩，其余保持满尺寸
+            float scale = 0.55F * (k == shrinking ? shrinkScale : 1.0F);
+            if (scale <= 0.01F) {
+                continue;
+            }
             pose.pushPose();
             pose.translate(p.getX() + 0.5, p.getY() + AltarBlockEntity.PEDESTAL_ITEM_HEIGHT, p.getZ() + 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(t * 40.0F + k * 30.0F));
-            pose.scale(0.55F, 0.55F, 0.55F);
+            pose.scale(scale, scale, scale);
             mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND,
                     LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                     pose, buffer, mc.level, 0);
             pose.popPose();
         }
+    }
+
+    /** 在祭坛主槽上方画一件物品，{@code scale} 是最终尺寸（已含缩放动画）。 */
+    private static void renderOnAltar(PoseStack pose, MultiBufferSource buffer, Minecraft mc, ItemStack stack,
+                                      double x, double y, double z, float spin, float scale) {
+        pose.pushPose();
+        pose.translate(x, y, z);
+        pose.mulPose(Axis.YP.rotationDegrees(spin));
+        pose.scale(scale, scale, scale);
+        mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND,
+                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                pose, buffer, mc.level, 0);
+        pose.popPose();
+    }
+
+    /**
+     * 祭坛上那件目标物的缩放：从它「真正开始被吸」的那一拍（{@code absorbStart}）起线性收缩，
+     * 到 {@link AltarBlockEntity#ABSORB_END} 归零。
+     *
+     * <p>{@code absorbStart} 由服务端记录并同步 —— 起点取决于基座材料何时被吃空
+     * （3 个材料的配方在 tick 120，12 个要等到 480）。写死 {@link AltarBlockEntity#ABSORB_START}
+     * 会造成「碎屑已经在飞、个头却还不动」的脱节。</p>
+     *
+     * <p>没在跑仪式、或还没开始吸时恒为 1；吸收收尾后也恒为 1（那时槽里是落盘的成品）。</p>
+     */
+    private static float targetScale(int timer, int absorbStart, float partialTick) {
+        if (timer < 0 || absorbStart < 0) {
+            return 1.0F;
+        }
+        float t = timer + partialTick;
+        if (t >= AltarBlockEntity.ABSORB_END) {
+            // 吸收已收尾：槽里要么空、要么已经是落盘的成品，一律按正常大小画。
+            // 少了这一条，662 之后 timer 早已越过 ABSORB_END，1-p 变负被夹成 0，成品会凭空消失。
+            return 1.0F;
+        }
+        if (t <= absorbStart) {
+            return 1.0F;
+        }
+        float p = Mth.clamp((t - absorbStart) / (float) (AltarBlockEntity.ABSORB_END - absorbStart), 0.0F, 1.0F);
+        // 开始快、后面慢：平方衰减 —— 前半程就缩掉大部分体积，后半程缓慢收尾。
+        // 线性会让长跨度的吸收期「整段都在龟速变小」，看不出正在被吸。
+        float remain = 1.0F - p;
+        return Mth.clamp(remain * remain, 0.0F, 1.0F);
+    }
+
+    /**
+     * 预告产物的缩放：从 {@link AltarBlockEntity#ABSORB_END} 的 0 长到
+     * {@link AltarBlockEntity#OUTPUT_TICK} 的 1。
+     */
+    private static float pendingScale(int timer, float partialTick) {
+        if (timer < 0) {
+            return 0.0F;
+        }
+        float t = timer + partialTick;
+        if (t <= AltarBlockEntity.ABSORB_END) {
+            return 0.0F;
+        }
+        float p = (t - AltarBlockEntity.ABSORB_END)
+                / (float) (AltarBlockEntity.OUTPUT_TICK - AltarBlockEntity.ABSORB_END);
+        return Mth.clamp(p, 0.0F, 1.0F);
+    }
+
+    /**
+     * 基座材料的缩放：下一个要被吃掉的那个在最后 {@link #PEDESTAL_SHRINK_TICKS} 拍内缩到 0，
+     * 其余保持满尺寸。
+     *
+     * <p>「下一个被吃」由调用方扫 {@code filled} 得出（索引最小者），本方法只负责按时间算比例。</p>
+     */
+    private static float pedestalShrinkScale(int timer, float partialTick) {
+        int next = nextConsumeTick(timer);
+        if (next < 0 || next > LAST_CONSUME_TICK) {
+            return 1.0F;   // 12 份材料已经吃完，后面不会再缩
+        }
+        float remain = next - (timer + partialTick);
+        return Mth.clamp(remain / (float) PEDESTAL_SHRINK_TICKS, 0.0F, 1.0F);
+    }
+
+    /** 下一拍消耗发生在哪个 tick；返回 -1 表示仪式没在跑。 */
+    private static int nextConsumeTick(int timer) {
+        if (timer < 0) {
+            return -1;
+        }
+        int rel = timer - AltarBlockEntity.RUNE_START;
+        if (rel <= 0) {
+            return AltarBlockEntity.RUNE_START;
+        }
+        int steps = (rel + AltarBlockEntity.RUNE_STEP - 1) / AltarBlockEntity.RUNE_STEP;
+        return AltarBlockEntity.RUNE_START + AltarBlockEntity.RUNE_STEP * steps;
     }
 
     private static void renderSigil(PoseStack pose, MultiBufferSource buffer, AltarBlockEntity be) {
