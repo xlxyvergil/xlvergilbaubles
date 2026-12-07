@@ -31,6 +31,18 @@
           }
         ]
       }
+    },
+    "prereq": {
+      "trigger": "minecraft:impossible"
     }
+  },
+  "requirements": [
+    [
+      "has_item",
+      "prereq"
+    ]
+  ],
+  "rewards": {
+    "function": "xlvergilbaubles:unlock/kosma_to_liming_zhi_shao"
   }
 }

@@ -1,0 +1,1 @@
+advancement grant @s only xlvergilbaubles:wangshi_de_kuqiu_to_wangshi_de_kuqiu_mingzhiqi prereq

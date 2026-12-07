@@ -22,5 +22,8 @@
     "tick": {
       "trigger": "minecraft:tick"
     }
+  },
+  "rewards": {
+    "function": "xlvergilbaubles:unlock/tcc_root"
   }
 }
