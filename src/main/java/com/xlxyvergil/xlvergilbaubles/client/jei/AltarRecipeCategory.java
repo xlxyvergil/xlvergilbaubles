@@ -62,21 +62,21 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
     public static final RecipeType<AltarRecipe> TYPE =
             RecipeType.create(Xlvergilbaubles.MODID, "altar", AltarRecipe.class);
 
-    /** 每格边长。半径 6 的布局 = 13 格宽，13 × 13px = 169px，加上左右留白刚好。 */
-    private static final int CELL = 10;
+    /** 每格边长。半径 6 的布局 = 13 格宽。 */
+    private static final int CELL = 8;
     /** 布局区中心（祭坛所在格的中心）。 */
-    private static final int CX = 104;
-    private static final int CY = 104;
+    private static final int CX = 88;
+    private static final int CY = 88;
     /** 目标物（祭坛顶上那一格）的竖直中心。 */
     private static final int TARGET_CY = CY;
     /** 祭坛图标：贴着目标物下边缘，玩家一眼看出「目标物放在祭坛上」。 */
-    private static final int ALTAR_Y = CY + 9;
+    private static final int ALTAR_Y = CY + 8;
     /** 产物格中心。 */
-    private static final int RESULT_CX = 212;
-    private static final int RESULT_CY = 104;
+    private static final int RESULT_CX = 180;
+    private static final int RESULT_CY = 88;
 
-    private static final int WIDTH = 276;
-    private static final int HEIGHT = 194;
+    private static final int WIDTH = 236;
+    private static final int HEIGHT = 170;
 
     private final IDrawable icon;
 
