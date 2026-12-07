@@ -16,7 +16,7 @@ chains, themed after Honkai Impact 3rd. Runs on both client and server.
 ## Install
 
 1. Install the loader for 1.21.1.
-2. Drop `xlvergilbaubles-0.1.0.jar`, TCC Lib and the required mods above into your `mods/` folder.
+2. Drop `xlvergilbaubles-1.0.0.jar`, TCC Lib and the required mods above into your `mods/` folder.
 3. Launch the game; the curios appear in the Baubles tab of the creative menu.
 
 The same jar works on a dedicated server; nothing is client-only.
@@ -35,7 +35,7 @@ gradlew.bat build     # Windows
 ./gradlew build       # Linux / macOS
 ```
 
-The first build takes a while (mappings download). Output: `build/libs/xlvergilbaubles-0.1.0.jar`.
+The first build takes a while (mappings download). Output: `build/libs/xlvergilbaubles-1.0.0.jar`.
 In an IDE, `gradlew runClient` / `runServer`.
 
 ## Release
