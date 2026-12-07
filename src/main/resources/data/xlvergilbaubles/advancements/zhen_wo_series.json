@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:heiyuan_baihua",
-      "nbt": "{tcc_variant:\"heiyuan_baihua\",tcc_series:\"finale_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:heiyuan_baihua\",tcc_series:\"finale_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.zhen_wo_series.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:heiyuan_baihua"
             ],
-            "nbt": "{tcc_variant:\"heiyuan_baihua\",tcc_series:\"finale_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:heiyuan_baihua\",tcc_series:\"finale_tdk\"}"
           }
         ]
       }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:eden",
-      "nbt": "{tcc_variant:\"huangjin\",tcc_series:\"eden_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:huangjin\",tcc_series:\"eden_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.cuiyao_zhi_ge_to_huangjin.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:eden"
             ],
-            "nbt": "{tcc_variant:\"huangjin\",tcc_series:\"eden_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:huangjin\",tcc_series:\"eden_3rd\"}"
           }
         ]
       }

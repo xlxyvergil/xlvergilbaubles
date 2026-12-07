@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:su",
-      "nbt": "{tcc_variant:\"su\",tcc_series:\"su_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:su\",tcc_series:\"su_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.su_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:su"
             ],
-            "nbt": "{tcc_variant:\"su\",tcc_series:\"su_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:su\",tcc_series:\"su_3rd\"}"
           }
         ]
       }

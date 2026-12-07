@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:imer",
-      "nbt": "{tcc_variant:\"dominance_key\",tcc_series:\"imer_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:dominance_key\",tcc_series:\"imer_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.imer_to_dominance_key.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:imer"
             ],
-            "nbt": "{tcc_variant:\"dominance_key\",tcc_series:\"imer_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:dominance_key\",tcc_series:\"imer_tdk\"}"
           }
         ]
       }

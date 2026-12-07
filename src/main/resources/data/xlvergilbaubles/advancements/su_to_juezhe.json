@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:su",
-      "nbt": "{tcc_variant:\"juezhe\",tcc_series:\"su_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:juezhe\",tcc_series:\"su_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.su_to_juezhe.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:su"
             ],
-            "nbt": "{tcc_variant:\"juezhe\",tcc_series:\"su_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:juezhe\",tcc_series:\"su_3rd\"}"
           }
         ]
       }

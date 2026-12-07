@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:vill_v",
-      "nbt": "{tcc_variant:\"vill_v\",tcc_series:\"vill_v_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:vill_v\",tcc_series:\"vill_v_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.vill_v_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:vill_v"
             ],
-            "nbt": "{tcc_variant:\"vill_v\",tcc_series:\"vill_v_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:vill_v\",tcc_series:\"vill_v_3rd\"}"
           }
         ]
       }

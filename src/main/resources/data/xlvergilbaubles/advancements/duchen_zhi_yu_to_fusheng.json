@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:hua",
-      "nbt": "{tcc_variant:\"fusheng\",tcc_series:\"hua_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:fusheng\",tcc_series:\"hua_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.duchen_zhi_yu_to_fusheng.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:hua"
             ],
-            "nbt": "{tcc_variant:\"fusheng\",tcc_series:\"hua_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:fusheng\",tcc_series:\"hua_3rd\"}"
           }
         ]
       }

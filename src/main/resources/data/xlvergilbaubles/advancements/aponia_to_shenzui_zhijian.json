@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:aponia",
-      "nbt": "{tcc_variant:\"shenzui_zhijian\",tcc_series:\"aponia_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:shenzui_zhijian\",tcc_series:\"aponia_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.aponia_to_shenzui_zhijian.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:aponia"
             ],
-            "nbt": "{tcc_variant:\"shenzui_zhijian\",tcc_series:\"aponia_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:shenzui_zhijian\",tcc_series:\"aponia_3rd\"}"
           }
         ]
       }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:wangshi_de_kuqiu",
-      "nbt": "{tcc_variant:\"wangshi_de_kuqiu_mingzhiqi\",tcc_series:\"kuqiu_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu_mingzhiqi\",tcc_series:\"kuqiu_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wangshi_de_kuqiu_to_wangshi_de_kuqiu_mingzhiqi.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:wangshi_de_kuqiu"
             ],
-            "nbt": "{tcc_variant:\"wangshi_de_kuqiu_mingzhiqi\",tcc_series:\"kuqiu_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu_mingzhiqi\",tcc_series:\"kuqiu_tdk\"}"
           }
         ]
       }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:eden_star",
-      "nbt": "{tcc_variant:\"qidian_chonggou\",tcc_series:\"eden_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:qidian_chonggou\",tcc_series:\"eden_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.qidian_chonggou_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:eden_star"
             ],
-            "nbt": "{tcc_variant:\"qidian_chonggou\",tcc_series:\"eden_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:qidian_chonggou\",tcc_series:\"eden_tdk\"}"
           }
         ]
       }

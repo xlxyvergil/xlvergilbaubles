@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:dizang_yuhun",
-      "nbt": "{tcc_variant:\"yuhun_shixian\",tcc_series:\"dizang_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:yuhun_shixian\",tcc_series:\"dizang_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.yuhun_shixian_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:dizang_yuhun"
             ],
-            "nbt": "{tcc_variant:\"yuhun_shixian\",tcc_series:\"dizang_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:yuhun_shixian\",tcc_series:\"dizang_tdk\"}"
           }
         ]
       }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:griseo",
-      "nbt": "{tcc_variant:\"griseo\",tcc_series:\"griseo_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:griseo\",tcc_series:\"griseo_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.griseo_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:griseo"
             ],
-            "nbt": "{tcc_variant:\"griseo\",tcc_series:\"griseo_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:griseo\",tcc_series:\"griseo_3rd\"}"
           }
         ]
       }

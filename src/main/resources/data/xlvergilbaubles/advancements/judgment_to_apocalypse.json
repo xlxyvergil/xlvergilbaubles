@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:heaven_fire_judgment",
-      "nbt": "{tcc_variant:\"heaven_fire_apocalypse\",tcc_series:\"heaven_fire_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse\",tcc_series:\"heaven_fire_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.judgment_to_apocalypse.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:heaven_fire_judgment"
             ],
-            "nbt": "{tcc_variant:\"heaven_fire_apocalypse\",tcc_series:\"heaven_fire_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse\",tcc_series:\"heaven_fire_tdk\"}"
           }
         ]
       }

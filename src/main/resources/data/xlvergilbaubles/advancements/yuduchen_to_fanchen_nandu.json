@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:yuduchen",
-      "nbt": "{tcc_variant:\"fanchen_nandu\",tcc_series:\"yuduchen_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:fanchen_nandu\",tcc_series:\"yuduchen_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.yuduchen_to_fanchen_nandu.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:yuduchen"
             ],
-            "nbt": "{tcc_variant:\"fanchen_nandu\",tcc_series:\"yuduchen_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:fanchen_nandu\",tcc_series:\"yuduchen_tdk\"}"
           }
         ]
       }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:yuduchen",
-      "nbt": "{tcc_variant:\"bushi_shiwu\",tcc_series:\"yuduchen_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:bushi_shiwu\",tcc_series:\"yuduchen_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.bushi_shiwu_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:yuduchen"
             ],
-            "nbt": "{tcc_variant:\"bushi_shiwu\",tcc_series:\"yuduchen_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:bushi_shiwu\",tcc_series:\"yuduchen_tdk\"}"
           }
         ]
       }

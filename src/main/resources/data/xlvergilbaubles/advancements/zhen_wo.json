@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:zhen_wo",
-      "nbt": "{tcc_variant:\"zhen_wo\",tcc_series:\"finale_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:zhen_wo\",tcc_series:\"finale_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.zhen_wo.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:zhen_wo"
             ],
-            "nbt": "{tcc_variant:\"zhen_wo\",tcc_series:\"finale_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:zhen_wo\",tcc_series:\"finale_3rd\"}"
           }
         ]
       }

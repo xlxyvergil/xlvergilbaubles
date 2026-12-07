@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:kalpas",
-      "nbt": "{tcc_variant:\"aomie\",tcc_series:\"kalpas_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:aomie\",tcc_series:\"kalpas_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.huajie_to_aomie.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:kalpas"
             ],
-            "nbt": "{tcc_variant:\"aomie\",tcc_series:\"kalpas_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:aomie\",tcc_series:\"kalpas_3rd\"}"
           }
         ]
       }

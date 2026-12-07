@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:xiora",
-      "nbt": "{tcc_variant:\"xiora\",tcc_series:\"raven_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:xiora\",tcc_series:\"raven_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.xiora_mission.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:xiora"
             ],
-            "nbt": "{tcc_variant:\"xiora\",tcc_series:\"raven_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:xiora\",tcc_series:\"raven_3rd\"}"
           }
         ]
       }

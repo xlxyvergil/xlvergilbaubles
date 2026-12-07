@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:xiora",
-      "nbt": "{tcc_variant:\"island_boom_raven\",tcc_series:\"raven_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:island_boom_raven\",tcc_series:\"raven_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.raven_to_island.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:xiora"
             ],
-            "nbt": "{tcc_variant:\"island_boom_raven\",tcc_series:\"raven_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:island_boom_raven\",tcc_series:\"raven_3rd\"}"
           }
         ]
       }

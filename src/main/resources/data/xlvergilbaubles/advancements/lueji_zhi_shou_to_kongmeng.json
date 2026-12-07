@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:pado_philipis",
-      "nbt": "{tcc_variant:\"kongmeng\",tcc_series:\"pado_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:kongmeng\",tcc_series:\"pado_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.lueji_zhi_shou_to_kongmeng.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:pado_philipis"
             ],
-            "nbt": "{tcc_variant:\"kongmeng\",tcc_series:\"pado_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:kongmeng\",tcc_series:\"pado_3rd\"}"
           }
         ]
       }

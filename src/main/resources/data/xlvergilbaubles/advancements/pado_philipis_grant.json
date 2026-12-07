@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:pado_philipis",
-      "nbt": "{tcc_variant:\"pado_philipis\",tcc_series:\"pado_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:pado_philipis\",tcc_series:\"pado_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.pado_philipis_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:pado_philipis"
             ],
-            "nbt": "{tcc_variant:\"pado_philipis\",tcc_series:\"pado_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:pado_philipis\",tcc_series:\"pado_3rd\"}"
           }
         ]
       }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:kosma",
-      "nbt": "{tcc_variant:\"kosma\",tcc_series:\"kosma_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:kosma\",tcc_series:\"kosma_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.kosma_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:kosma"
             ],
-            "nbt": "{tcc_variant:\"kosma\",tcc_series:\"kosma_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:kosma\",tcc_series:\"kosma_3rd\"}"
           }
         ]
       }

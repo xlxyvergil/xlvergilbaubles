@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:kosma",
-      "nbt": "{tcc_variant:\"liming_zhi_shao\",tcc_series:\"kosma_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:liming_zhi_shao\",tcc_series:\"kosma_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.kosma_to_liming_zhi_shao.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:kosma"
             ],
-            "nbt": "{tcc_variant:\"liming_zhi_shao\",tcc_series:\"kosma_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:liming_zhi_shao\",tcc_series:\"kosma_3rd\"}"
           }
         ]
       }

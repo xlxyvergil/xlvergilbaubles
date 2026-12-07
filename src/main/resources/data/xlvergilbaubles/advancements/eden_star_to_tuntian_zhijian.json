@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:eden_star",
-      "nbt": "{tcc_variant:\"tuntian_zhijian\",tcc_series:\"eden_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:tuntian_zhijian\",tcc_series:\"eden_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.eden_star_to_tuntian_zhijian.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:eden_star"
             ],
-            "nbt": "{tcc_variant:\"tuntian_zhijian\",tcc_series:\"eden_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:tuntian_zhijian\",tcc_series:\"eden_tdk\"}"
           }
         ]
       }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:seven_thunders",
-      "nbt": "{tcc_variant:\"judgement_key\",tcc_series:\"seven_thunders_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:judgement_key\",tcc_series:\"seven_thunders_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.judgement_key.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:seven_thunders"
             ],
-            "nbt": "{tcc_variant:\"judgement_key\",tcc_series:\"seven_thunders_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:judgement_key\",tcc_series:\"seven_thunders_tdk\"}"
           }
         ]
       }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:summer_beach",
-      "nbt": "{tcc_variant:\"salvation\",tcc_series:\"heaven_fire_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:salvation\",tcc_series:\"heaven_fire_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.brahma_to_salvation.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:summer_beach"
             ],
-            "nbt": "{tcc_variant:\"salvation\",tcc_series:\"heaven_fire_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:salvation\",tcc_series:\"heaven_fire_3rd\"}"
           }
         ]
       }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:xukong_wancang",
-      "nbt": "{tcc_variant:\"xukong_wancang\",tcc_series:\"xukong_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:xukong_wancang\",tcc_series:\"xukong_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.xukong_wancang_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:xukong_wancang"
             ],
-            "nbt": "{tcc_variant:\"xukong_wancang\",tcc_series:\"xukong_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:xukong_wancang\",tcc_series:\"xukong_tdk\"}"
           }
         ]
       }

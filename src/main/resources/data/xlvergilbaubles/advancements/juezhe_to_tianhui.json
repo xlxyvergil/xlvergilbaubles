@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:su",
-      "nbt": "{tcc_variant:\"tianhui\",tcc_series:\"su_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:tianhui\",tcc_series:\"su_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.juezhe_to_tianhui.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:su"
             ],
-            "nbt": "{tcc_variant:\"tianhui\",tcc_series:\"su_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:tianhui\",tcc_series:\"su_3rd\"}"
           }
         ]
       }

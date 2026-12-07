@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:aponia",
-      "nbt": "{tcc_variant:\"aponia\",tcc_series:\"aponia_3rd\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:aponia\",tcc_series:\"aponia_3rd\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.aponia_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:aponia"
             ],
-            "nbt": "{tcc_variant:\"aponia\",tcc_series:\"aponia_3rd\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:aponia\",tcc_series:\"aponia_3rd\"}"
           }
         ]
       }

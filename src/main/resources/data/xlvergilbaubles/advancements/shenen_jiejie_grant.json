@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:wangshi_de_kuqiu",
-      "nbt": "{tcc_variant:\"shenen_jiejie\",tcc_series:\"kuqiu_tdk\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:shenen_jiejie\",tcc_series:\"kuqiu_tdk\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.shenen_jiejie_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:wangshi_de_kuqiu"
             ],
-            "nbt": "{tcc_variant:\"shenen_jiejie\",tcc_series:\"kuqiu_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:shenen_jiejie\",tcc_series:\"kuqiu_tdk\"}"
           }
         ]
       }
