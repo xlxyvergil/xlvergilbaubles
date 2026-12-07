@@ -57,5 +57,6 @@
     "item": "xlvergilbaubles:zhen_wo",
     "count": 1,
     "nbt": "{tcc_variant:\"zhen_wo\",tcc_series:\"finale_3rd\"}"
-  }
+  },
+  "advancement": "xlvergilbaubles:zhen_wo_series"
 }

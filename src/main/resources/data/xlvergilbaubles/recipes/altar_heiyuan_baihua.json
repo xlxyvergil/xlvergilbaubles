@@ -57,5 +57,6 @@
     "item": "xlvergilbaubles:heiyuan_baihua",
     "count": 1,
     "nbt": "{tcc_variant:\"heiyuan_baihua\",tcc_series:\"finale_tdk\"}"
-  }
+  },
+  "advancement": "xlvergilbaubles:zhen_wo_series"
 }

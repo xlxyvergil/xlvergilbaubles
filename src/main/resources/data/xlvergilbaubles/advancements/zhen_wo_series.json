@@ -19,15 +19,288 @@
     "y": 2
   },
   "criteria": {
-    "has_item": {
+    "t3_aomie": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
-              "xlvergilbaubles:heiyuan_baihua"
+              "xlvergilbaubles:kalpas"
             ],
-            "nbt": "{tcc_variant:\"xlvergilbaubles:heiyuan_baihua\",tcc_series:\"finale_tdk\"}"
+            "nbt": "{tcc_variant:\"xlvergilbaubles:aomie\",tcc_series:\"kalpas_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_bushi_shiwu": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:yuduchen"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:bushi_shiwu\",tcc_series:\"yuduchen_tdk\"}"
+          }
+        ]
+      }
+    },
+    "t3_fanxing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:griseo"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:fanxing\",tcc_series:\"griseo_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_fusheng": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:hua"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:fusheng\",tcc_series:\"hua_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_huangjin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:eden"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:huangjin\",tcc_series:\"eden_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_island_boom_raven": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:xiora"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:island_boom_raven\",tcc_series:\"raven_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_jielv": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:aponia"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:jielv\",tcc_series:\"aponia_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_judgement_key": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:seven_thunders"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:judgement_key\",tcc_series:\"seven_thunders_tdk\"}"
+          }
+        ]
+      }
+    },
+    "t3_kongmeng": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:pado_philipis"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:kongmeng\",tcc_series:\"pado_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_la_zhi_yan": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:wangshi_de_huanmeng"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:la_zhi_yan\",tcc_series:\"huanmeng_tdk\"}"
+          }
+        ]
+      }
+    },
+    "t3_luoxuan": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:vill_v"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:luoxuan\",tcc_series:\"vill_v_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_meta_morph": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:imer"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:meta_morph\",tcc_series:\"imer_tdk\"}"
+          }
+        ]
+      }
+    },
+    "t3_qidian_chonggou": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:eden_star"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:qidian_chonggou\",tcc_series:\"eden_tdk\"}"
+          }
+        ]
+      }
+    },
+    "t3_salvation": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:summer_beach"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:salvation\",tcc_series:\"heaven_fire_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_shesha": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:wangshi_de_sheying"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:shesha\",tcc_series:\"sheying_tdk\"}"
+          }
+        ]
+      }
+    },
+    "t3_shijie_fanyan": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:qianjie_yicheng"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:shijie_fanyan\",tcc_series:\"qianjie_tdk\"}"
+          }
+        ]
+      }
+    },
+    "t3_tianhui": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:su"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:tianhui\",tcc_series:\"su_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_wuxian": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:mebius"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:wuxian\",tcc_series:\"mebius_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_xuguang": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:kosma"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:xuguang\",tcc_series:\"kosma_3rd\"}"
+          }
+        ]
+      }
+    },
+    "t3_xukong_wancang_yzth": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:xukong_wancang"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:xukong_wancang_yzth\",tcc_series:\"xukong_tdk\"}"
+          }
+        ]
+      }
+    },
+    "t3_yinguo_zhuanlun": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:wanwu_xiumian"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:yinguo_zhuanlun\",tcc_series:\"wanwu_tdk\"}"
+          }
+        ]
+      }
+    },
+    "t3_yuhun_shixian": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xlvergilbaubles:dizang_yuhun"
+            ],
+            "nbt": "{tcc_variant:\"xlvergilbaubles:yuhun_shixian\",tcc_series:\"dizang_tdk\"}"
           }
         ]
       }
@@ -38,7 +311,70 @@
   },
   "requirements": [
     [
-      "has_item"
+      "t3_aomie"
+    ],
+    [
+      "t3_bushi_shiwu"
+    ],
+    [
+      "t3_fanxing"
+    ],
+    [
+      "t3_fusheng"
+    ],
+    [
+      "t3_huangjin"
+    ],
+    [
+      "t3_island_boom_raven"
+    ],
+    [
+      "t3_jielv"
+    ],
+    [
+      "t3_judgement_key"
+    ],
+    [
+      "t3_kongmeng"
+    ],
+    [
+      "t3_la_zhi_yan"
+    ],
+    [
+      "t3_luoxuan"
+    ],
+    [
+      "t3_meta_morph"
+    ],
+    [
+      "t3_qidian_chonggou"
+    ],
+    [
+      "t3_salvation"
+    ],
+    [
+      "t3_shesha"
+    ],
+    [
+      "t3_shijie_fanyan"
+    ],
+    [
+      "t3_tianhui"
+    ],
+    [
+      "t3_wuxian"
+    ],
+    [
+      "t3_xuguang"
+    ],
+    [
+      "t3_xukong_wancang_yzth"
+    ],
+    [
+      "t3_yinguo_zhuanlun"
+    ],
+    [
+      "t3_yuhun_shixian"
     ],
     [
       "prereq"
