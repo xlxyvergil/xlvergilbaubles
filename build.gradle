@@ -136,6 +136,12 @@ processResources {
     // 源文件是 UTF-8（清单里有中文描述）。不钉住字符集时 Gradle 用平台默认
     // （中文 Windows = GBK）解码再写出，jar 里的中文会静默变成乱码。
     filteringCharset = 'UTF-8'
+    // 占位符（mod_version 等）来自 gradle.properties。不声明 input 时，改
+    // gradle.properties 后 processResources 仍判 UP-TO-DATE，jar 里的 neoforge.mods.toml
+    // 会保留旧 version —— 版本号看着改了，发布产物却还是上一版。
+    // 用 file 而不是 inputs.properties project.properties：后者含 moddev 注入的
+    // __internal_modDevArtifactsWorkflow，不可序列化会让任务直接失败。
+    inputs.file('gradle.properties')
     filesMatching('META-INF/neoforge.mods.toml') {
         expand project.properties
     }
