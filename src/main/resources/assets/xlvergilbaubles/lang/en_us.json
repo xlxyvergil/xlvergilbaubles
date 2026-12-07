@@ -458,6 +458,8 @@
   "message.xlvergilbaubles.altar.no_match.target_unknown": "The altar does nothing: no recipe uses %s as a core item.",
   "message.xlvergilbaubles.altar.no_match.wrong_data": "Pedestal (%s) has %s with wrong data: needs %s, has %s",
   "message.xlvergilbaubles.altar.pedestal_locked": "The altar is running. Pedestals are locked.",
+  "message.xlvergilbaubles.altar.need_beacon": "Requires a 4-layer beacon pyramid (%s layers now).",
+  "message.xlvergilbaubles.altar.need_beacon_lit": "Beacon not lit. Right-click the beacon and insert a mineral.",
   "item.xlvergilbaubles.event_charm": "Counter Material",
   "item.xlvergilbaubles.event_gunkill": "Firearm Record",
   "item.xlvergilbaubles.event_kill": "Indiscriminate Hunt",

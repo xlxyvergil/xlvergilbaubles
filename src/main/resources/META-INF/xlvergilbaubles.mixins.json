@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "xlvergilbaubles.refmap.json",
   "mixins": [
+    "BeaconBlockEntityMixin",
     "FluidWalkMixin",
     "ImaginaryDeathDropMixin",
     "LivingEntityEffectProtectionMixin",

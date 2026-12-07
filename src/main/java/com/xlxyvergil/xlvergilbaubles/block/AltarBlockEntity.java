@@ -51,11 +51,13 @@ import java.util.List;
  * <pre>
  *    0 ~  20   外圆环淡入
  *   20 ~  40   中心花淡入
- *   40 ~ 520   12 个符文逐个出现（每个 20 tick），每 40 tick 吃掉一个材料
+ *   40 ~ 520   12 个符文每隔 40 tick 亮起一个（各自 80 tick 淡入），每 40 tick 吃掉一个材料
  *  520 ~ 600   吸收期：祭坛上的目标物碎成粒子，和基座材料一起被吸进金色核心
- *  600 ~ 612   最后一批碎屑还在飞，台上那件东西仍处于「正在被吸」的状态
- *  612         最后一批碎屑落定，成品落到祭坛上，法阵与核心开始淡出
- *  672         淡出结束：末影龙吼 + 信标打回未激活
+ *  600 ~ 612   最后一批吸收碎屑还在飞，台上那件东西仍处于「正在被吸」的状态
+ *  612         吸收碎屑全部落定：目标物被吸净、从台上消失，法阵与核心开始淡出
+ *  612 ~ 662   反向输出：金色核心向祭坛喷出成品的碎屑，渐渐汇聚成实物
+ *  662         成品落到祭坛上（最后一批输出碎屑落定那一拍）
+ *  672         淡出结束：末影龙吼
  * </pre>
  */
 public class AltarBlockEntity extends BlockEntity {
@@ -75,7 +77,7 @@ public class AltarBlockEntity extends BlockEntity {
     public static final int ABSORB_TICKS = 80;
 
     /**
-     * 最后一批碎屑发出那一拍。
+     * 最后一批吸收碎屑发出那一拍。
      *
      * <p>祭坛主槽的物品从 {@link #ABSORB_START} 起一边碎一边被吸，到这一拍为止。
      * 之后不再发新碎屑，等着已经在飞的这批落定。</p>
@@ -83,17 +85,37 @@ public class AltarBlockEntity extends BlockEntity {
     public static final int SHARD_END = ABSORB_START + ABSORB_TICKS;
 
     /**
-     * 成品落到祭坛上、开始淡出那一拍。
+     * 吸收收尾那一拍：最后一批吸收碎屑落定，台上那件东西被吸净、从槽里消失。
      *
      * <p><b>必须等碎屑飞完：</b>{@link #SHARD_END} 发出的那批碎屑还要
-     * {@link AltarShardParticleOption#TRAVEL_TICKS} tick 才抵达核心。出货如果和最后一批
-     * 碎屑同时发生，观感是「产物已经躺在台上了，可台面上东西的碎屑还在半空飞」——
-     * 那就等于收尾抢在吸收动作前面。所以出货点 = 最后一批碎屑落定点。</p>
+     * {@link AltarShardParticleOption#TRAVEL_TICKS} tick 才抵达核心。物品如果和最后一批
+     * 碎屑同时消失，观感是「东西还在台上、碎屑却已经断了」—— 消失点必须落在碎屑落定点。</p>
+     *
+     * <p>法阵与核心也从这一拍开始淡出：吸收一结束就该收场。</p>
      */
-    public static final int FINISH_TICK = SHARD_END + AltarShardParticleOption.TRAVEL_TICKS;
+    public static final int ABSORB_END = SHARD_END + AltarShardParticleOption.TRAVEL_TICKS;
 
-    /** 淡出开始那一拍，与出货同一拍：东西落定就该收场。 */
-    public static final int FADE_START = FINISH_TICK;
+    /**
+     * 反向输出时长（612 ~ 662，2.5 秒 = 50 tick）。
+     *
+     * <p>吸收期是「材料碎成碎屑飞进核心」，这一段反过来：核心把成品的碎屑喷回祭坛，
+     * 让玩家看见产物是从哪来的，而不是凭空出现在台上。</p>
+     */
+    public static final int OUTFLOW_SPAN = 50;
+
+    /**
+     * 最后一批输出碎屑发出那一拍。
+     *
+     * <p>和吸收期同一个约束：这一拍发出去的碎屑还要 {@link AltarShardParticleOption#TRAVEL_TICKS}
+     * tick 才落到祭坛上，所以出货点只能排在它落定之后。</p>
+     */
+    public static final int OUTFLOW_END = ABSORB_END + OUTFLOW_SPAN - AltarShardParticleOption.TRAVEL_TICKS;
+
+    /** 成品落到祭坛上那一拍 = 最后一批输出碎屑的落定点。 */
+    public static final int OUTPUT_TICK = ABSORB_END + OUTFLOW_SPAN;
+
+    /** 淡出开始那一拍，与吸收收尾同一拍：吸完了就该收场。 */
+    public static final int FADE_START = ABSORB_END;
 
     /** 淡出时长（3 秒 = 60 tick）。 */
     public static final int FADE_TICKS = 60;
@@ -136,6 +158,9 @@ public class AltarBlockEntity extends BlockEntity {
     private static final String TAG_TARGET = "Target";
     private static final String TAG_CONSUMED = "Consumed";
     private static final String TAG_SHOW_BLUEPRINT = "ShowBlueprint";
+    private static final String TAG_ABSORBED = "Absorbed";
+    private static final String TAG_PENDING = "Pending";
+    private static final String TAG_ABSORB_START = "AbsorbStart";
 
     private int charge = 0;
 
@@ -163,6 +188,32 @@ public class AltarBlockEntity extends BlockEntity {
     private final List<ItemStack> consumedItems = new ArrayList<>();
 
     /**
+     * 在 {@link #ABSORB_END} 被吸净的目标物。
+     *
+     * <p>槽在同一拍就清空了 —— 玩家看到的是「东西被吸没了」。但产物的 NBT 继承要靠它，
+     * 所以副本留到 {@link #OUTPUT_TICK} 算完成品才丢，并且随存档保存：否则在这 50 tick
+     * 里退出游戏，玩家的东西会连 NBT 一起被吞掉。</p>
+     */
+    private ItemStack absorbedTarget = ItemStack.EMPTY;
+
+    /**
+     * 在 {@link #ABSORB_END} 就算好的成品，等 {@link #OUTPUT_TICK} 落盘。
+     *
+     * <p>提前到 612 算，是因为反向输出那 50 tick 的碎屑贴图要取样自产物本身 ——
+     * 先有产物才画得出「成品正在汇聚」。顺带避免 662 那一拍再查一次配方。</p>
+     */
+    private ItemStack pendingResult = ItemStack.EMPTY;
+
+    /**
+     * 祭坛上那件东西「真正开始被吸」的那一拍；-1 表示还没开始。
+     *
+     * <p>起点不是固定的 {@link #ABSORB_START}：基座材料被吃空的时刻取决于配方要几个材料
+     * （3 个材料的配方在 tick 120 就吃光了，12 个才等到 480）。客户端拿这个值算缩小比例，
+     * 碎屑和缩放才会同步 —— 否则会出现「渣一直在掉，个头 20 秒后才开始变小」。</p>
+     */
+    private int absorbStartTick = -1;
+
+    /**
      * 是否在这座祭坛上开启了「设计图虚影」。
      *
      * <p>由玩家手持祭坛设计图右键写入，客户端只读。虚影以祭坛自身坐标为锚点绘制，
@@ -178,6 +229,21 @@ public class AltarBlockEntity extends BlockEntity {
 
     public ItemStack getTarget() {
         return target.getStackInSlot(0);
+    }
+
+    /**
+     * 612~662 之间给客户端看的「预告产物」。
+     *
+     * <p>客户端拿它画正在汇聚成形的成品（缩放由 0 长到 1）；662 落盘后这个值清空，
+     * 目标物槽接管渲染。随 block entity 数据包同步，否则客户端在 662 之前根本不知道要画什么。</p>
+     */
+    public ItemStack getPendingResult() {
+        return pendingResult;
+    }
+
+    /** 祭坛目标物开始被吸的那一拍；-1 表示还没开始（或仪式没在跑）。客户端拿它算缩小比例。 */
+    public int getAbsorbStartTick() {
+        return absorbStartTick;
     }
 
     public void setTarget(ItemStack stack) {
@@ -296,6 +362,9 @@ public class AltarBlockEntity extends BlockEntity {
         this.timer = 0;
         this.recipeId = recipe == null ? "" : recipe.toString();
         this.consumedItems.clear();
+        this.absorbedTarget = ItemStack.EMPTY;
+        this.pendingResult = ItemStack.EMPTY;
+        this.absorbStartTick = -1;
         setChanged();
     }
 
@@ -315,6 +384,7 @@ public class AltarBlockEntity extends BlockEntity {
         this.recipeId = "";
         this.consumedItems.clear();   // 吃掉的不退
         dropTarget();
+        dropAbsorbedTarget();         // 已经吸进核心的那份也得吐出来
         setChanged();
     }
 
@@ -325,6 +395,29 @@ public class AltarBlockEntity extends BlockEntity {
             return;
         }
         setTarget(ItemStack.EMPTY);
+        Containers.dropItemStack(level,
+                worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
+                stack.copy());
+    }
+
+    /**
+     * 已被吸进核心的目标物还回去。
+     *
+     * <p>{@link #ABSORB_END} 之后槽里已经是空的，{@link #dropTarget()} 抓不到东西，
+     * 所以中断 / 拆方块时必须单独处理这一份，否则在 612~662 之间断一次就会把玩家的
+     * 东西吃干抹净。未落盘的成品直接丢弃 —— 那是没做完的仪式，不该白送。</p>
+     */
+    private void dropAbsorbedTarget() {
+        this.pendingResult = ItemStack.EMPTY;
+        this.absorbStartTick = -1;
+        if (absorbedTarget.isEmpty()) {
+            return;
+        }
+        ItemStack stack = absorbedTarget;
+        this.absorbedTarget = ItemStack.EMPTY;
+        if (level == null) {
+            return;
+        }
         Containers.dropItemStack(level,
                 worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
                 stack.copy());
@@ -349,19 +442,23 @@ public class AltarBlockEntity extends BlockEntity {
 
         consumeAt(timer);
         auraTick(timer);
-        if (timer == FINISH_TICK) {
-            finishCrafting(server);
+        if (timer == ABSORB_END) {
+            // 吸收收尾：目标物被吸净、从台上消失；成品同时先算好，反向碎屑要拿它当贴图
+            absorbTarget(server);
+        }
+        if (timer == OUTPUT_TICK) {
+            // 反向输出走完：成品落盘
+            placeResult();
         }
         timer++;
         if (timer >= TOTAL_TICKS) {
             // 龙吼放在仪式真正收场这一拍：此时法阵、金色核心、环境音都已经淡完，
-            // 一声吼就是「结束了」的信号。早先它在 FINISH_TICK 响，吼完之后法阵还要转
+            // 一声吼就是「结束了」的信号。早先它在出货那一拍响，吼完之后法阵还要转
             // 三秒才停，玩家会以为合成还没完。
             level.playSound(null, worldPosition, SoundEvents.ENDER_DRAGON_GROWL,
                     SoundSource.BLOCKS, 6.0F, 0.85F);
             timer = -1;
             recipeId = "";
-            AltarStructure.resetBeacon(level, worldPosition);
         }
         setChanged();
         server.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -374,9 +471,9 @@ public class AltarBlockEntity extends BlockEntity {
      * 伸手拿走，配方就永远凑不齐，祭坛会卡在半途。基座锁只拦外部取放，
      * 祭坛自己的 {@link AltarPedestalBlockEntity#extractForRitual()} 照样能拿。</p>
      *
-     * <p><b>碎片从哪发</b>：符文亮起到吸收期结束（{@link #FINISH_TICK}），每个还有东西
-     * 的基座每 tick 发一枚「物品自己的贴图碎屑」飞向金色核心 —— 看起来就是材料被一点点
-     * 抽走。吸收期开始后，祭坛上的目标物也加入。</p>
+     * <p><b>碎片从哪发</b>：符文亮起到 {@link #SHARD_END}，每个还有东西的基座每 tick 发一枚
+     * 「物品自己的贴图碎屑」飞向金色核心 —— 看起来就是材料被一点点抽走。吸收期开始后，
+     * 祭坛上的目标物也加入。{@link #ABSORB_END} 起方向反过来：核心把成品的碎屑喷回祭坛。</p>
      *
      * <p><b>为什么 {@link #SHARD_END} 之后立刻停发</b>：碎屑寿命是
      * {@link AltarShardParticleOption#TRAVEL_TICKS} tick，出货与淡出都被排在那之后。
@@ -389,25 +486,35 @@ public class AltarBlockEntity extends BlockEntity {
             slot.pedestal().lock();
         }
 
-        if (tick < RUNE_START || tick > SHARD_END) {
-            return;
-        }
-
         if (!(level instanceof ServerLevel server)) {
             return;
         }
 
-        for (AltarPedestals.Slot slot : filled) {
-            emitShard(server, slot.pos().getX() + 0.5D, slot.pos().getY() + PEDESTAL_ITEM_HEIGHT, slot.pos().getZ() + 0.5D,
-                    slot.stack());
+        // 吸收：基座材料持续被抽向核心，吸收期起祭坛上的目标物也加入
+        if (tick >= RUNE_START && tick <= SHARD_END) {
+            for (AltarPedestals.Slot slot : filled) {
+                emitShard(server, slot.pos().getX() + 0.5D, slot.pos().getY() + PEDESTAL_ITEM_HEIGHT, slot.pos().getZ() + 0.5D,
+                        slot.stack());
+            }
+
+            // 基座已经吃空，就先开始吸台上那件 —— 否则材料少的配方要干等一大段没有碎屑。
+            // 材料充足时仍按 ABSORB_START 统一切入，节奏与符文全亮对齐。
+            if (tick >= ABSORB_START || filled.isEmpty()) {
+                ItemStack onAltar = getTarget();
+                if (!onAltar.isEmpty()) {
+                    // 记下第一拍：客户端据此算缩小比例，缩放与碎屑同步
+                    if (absorbStartTick < 0) {
+                        absorbStartTick = tick;
+                    }
+                    emitShard(server, worldPosition.getX() + 0.5D, worldPosition.getY() + ALTAR_ITEM_HEIGHT,
+                            worldPosition.getZ() + 0.5D, onAltar);
+                }
+            }
         }
 
-        if (tick >= ABSORB_START) {
-            ItemStack onAltar = getTarget();
-            if (!onAltar.isEmpty()) {
-                emitShard(server, worldPosition.getX() + 0.5D, worldPosition.getY() + ALTAR_ITEM_HEIGHT,
-                        worldPosition.getZ() + 0.5D, onAltar);
-            }
+        // 反向输出：核心把成品的碎屑喷回祭坛，最后一批正好落在 OUTPUT_TICK
+        if (tick >= ABSORB_END && tick <= OUTFLOW_END && !pendingResult.isEmpty()) {
+            emitOutflow(server, pendingResult);
         }
     }
 
@@ -431,6 +538,27 @@ public class AltarBlockEntity extends BlockEntity {
             double ox = x + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
             double oy = y + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
             double oz = z + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
+            server.sendParticles(new AltarShardParticleOption(stack, target),
+                    ox, oy, oz, 0, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+    /**
+     * 反向输出：从金色核心发一枚成品碎屑，直线落向祭坛主槽上方。
+     *
+     * <p>复用 {@link AltarShardParticleOption} —— 它本来就只描述「起点由发包坐标给出、
+     * 终点在 {@code target}」，方向反过来即可，客户端插值逻辑一行都不用改。</p>
+     */
+    private void emitOutflow(ServerLevel server, ItemStack stack) {
+        double fromX = worldPosition.getX() + 0.5D;
+        double fromY = worldPosition.getY() + CORE_HEIGHT;
+        double fromZ = worldPosition.getZ() + 0.5D;
+        Vec3 target = new Vec3(fromX, worldPosition.getY() + ALTAR_ITEM_HEIGHT, fromZ);
+
+        for (int i = 0; i < SHARDS_PER_EMIT; i++) {
+            double ox = fromX + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
+            double oy = fromY + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
+            double oz = fromZ + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
             server.sendParticles(new AltarShardParticleOption(stack, target),
                     ox, oy, oz, 0, 0.0D, 0.0D, 0.0D, 0.0D);
         }
@@ -506,17 +634,34 @@ public class AltarBlockEntity extends BlockEntity {
     }
 
     /**
-     * 走到终点：产成品放到祭坛上等玩家取。材料在 {@link #consumeAt} 里已经吃完了。
+     * 吸收收尾：把台上那件东西「吸进核心」。
      *
-     * <p>产物<b>不掉落</b>，而是留在目标物槽里 —— 玩家空手右键祭坛取走。这样合成本身是
-     * 「把东西放上去、等、再拿下来」的完整动作，不会出现产物弹到半空然后再去捡的割裂感。</p>
+     * <p>槽在这一拍清空 —— 玩家看到的是碎屑落定、台上空了。副本留在 {@link #absorbedTarget}
+     * 里，因为产物的 NBT 继承要靠它；成品也在这里先算出来（{@link #pendingResult}），
+     * 反向输出那 50 tick 的碎屑要拿它当贴图。</p>
      *
-     * <p>音效不在这里：成品落下的瞬间只是吸收期走完，法阵还要淡出三秒才算仪式结束，
-     * 龙吼由 {@code serverTick} 在 {@link #TOTAL_TICKS} 那一拍统一放。</p>
+     * <p>算不出成品（配方被数据包撤掉等）就原样留在槽里不吸，交给中断逻辑正常还回去 ——
+     * 不能让玩家的东西凭空消失。</p>
      */
-    private void finishCrafting(ServerLevel server) {
-        if (recipeId.isEmpty()) {
+    private void absorbTarget(ServerLevel server) {
+        ItemStack onAltar = getTarget();
+        if (onAltar.isEmpty()) {
             return;
+        }
+        ItemStack source = onAltar.copy();
+        ItemStack result = computeResult(server, source);
+        if (result.isEmpty()) {
+            return;
+        }
+        this.absorbedTarget = source;
+        this.pendingResult = result;
+        setTarget(ItemStack.EMPTY);
+    }
+
+    /** 按当前配方把 {@code source} 加工成产物；配方缺失或类型不符时返回空。 */
+    private ItemStack computeResult(ServerLevel server, ItemStack source) {
+        if (recipeId.isEmpty()) {
+            return ItemStack.EMPTY;
         }
         AltarRecipe recipe = server.getRecipeManager()
                 .byKey(new ResourceLocation(recipeId))
@@ -524,14 +669,27 @@ public class AltarBlockEntity extends BlockEntity {
                 .map(r -> (AltarRecipe) r)
                 .orElse(null);
         if (recipe == null) {
+            return ItemStack.EMPTY;
+        }
+        return recipe.assembleWithTarget(source, server.registryAccess());
+    }
+
+    /**
+     * 反向输出走完：成品落到祭坛上等玩家取。
+     *
+     * <p>产物<b>不掉落</b>，而是留在目标物槽里 —— 玩家空手右键祭坛取走。这样合成本身是
+     * 「把东西放上去、等、再拿下来」的完整动作，不会出现产物弹到半空然后再去捡的割裂感。</p>
+     *
+     * <p>音效不在这里：成品落下时法阵还要淡出十 tick 才算仪式结束，
+     * 龙吼由 {@code serverTick} 在 {@link #TOTAL_TICKS} 那一拍统一放。</p>
+     */
+    private void placeResult() {
+        if (pendingResult.isEmpty()) {
             return;
         }
-
-        ItemStack targetStack = getTarget();
-        ItemStack result = recipe.assembleWithTarget(targetStack, server.registryAccess());
-
-        // 产物顶替目标物留在槽里：目标物已被"处理"掉，该继承的 NBT 都在 result 上
-        setTarget(result);
+        setTarget(pendingResult);
+        this.pendingResult = ItemStack.EMPTY;
+        this.absorbedTarget = ItemStack.EMPTY;
 
         // 这里**不发成就**。成就的判定标准是"玩家身上出现这件物品"，
         // 由 XlItemAchievements 在拾取 / 扫背包时统一处理。
@@ -555,6 +713,9 @@ public class AltarBlockEntity extends BlockEntity {
         }
         tag.put(TAG_CONSUMED, list);
         tag.putBoolean(TAG_SHOW_BLUEPRINT, showBlueprint);
+        tag.put(TAG_ABSORBED, absorbedTarget.save(new CompoundTag()));
+        tag.put(TAG_PENDING, pendingResult.save(new CompoundTag()));
+        tag.putInt(TAG_ABSORB_START, absorbStartTick);
     }
 
     @Override
@@ -575,6 +736,13 @@ public class AltarBlockEntity extends BlockEntity {
         for (int i = 0; i < list.size(); i++) {
             consumedItems.add(ItemStack.of(list.getCompound(i)));
         }
+
+        // 612~662 之间存档 / 换维度：这两份是玩家的东西和已经算好的成品，丢一份都是凭空吞物品
+        this.absorbedTarget = tag.contains(TAG_ABSORBED)
+                ? ItemStack.of(tag.getCompound(TAG_ABSORBED)) : ItemStack.EMPTY;
+        this.pendingResult = tag.contains(TAG_PENDING)
+                ? ItemStack.of(tag.getCompound(TAG_PENDING)) : ItemStack.EMPTY;
+        this.absorbStartTick = tag.contains(TAG_ABSORB_START) ? tag.getInt(TAG_ABSORB_START) : -1;
     }
 
     @Override
@@ -584,6 +752,11 @@ public class AltarBlockEntity extends BlockEntity {
         tag.putInt(TAG_CHARGE, charge);
         tag.put(TAG_TARGET, target.serializeNBT());
         tag.putBoolean(TAG_SHOW_BLUEPRINT, showBlueprint);
+        // 客户端要画「正在汇聚成形」的产物，PENDING 必须同步；
+        // 已被吸走的目标物副本只有服务端算 NBT 继承时用得上。
+        tag.put(TAG_PENDING, pendingResult.save(new CompoundTag()));
+        // 缩小动画的起点也要给客户端，否则碎屑已经在飞、个头还是满的
+        tag.putInt(TAG_ABSORB_START, absorbStartTick);
         return tag;
     }
 
@@ -619,8 +792,9 @@ public class AltarBlockEntity extends BlockEntity {
             com.xlxyvergil.xlvergilbaubles.client.AltarBlueprintClient.untrack(this);
         }
         if (level != null && !level.isClientSide) {
-            // 方块被拆：目标物还给玩家，已消耗的材料不退
+            // 方块被拆：目标物还给玩家，已消耗的材料不退；已经吸进核心的那份同样要还
             dropTarget();
+            dropAbsorbedTarget();
             consumedItems.clear();
         }
     }

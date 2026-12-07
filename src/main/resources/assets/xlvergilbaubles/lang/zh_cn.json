@@ -455,7 +455,7 @@
   "message.xlvergilbaubles.altar.crafted": "祭坛完成了转化。",
   "message.xlvergilbaubles.altar.need_more": "材料不足，还差一些。",
   "message.xlvergilbaubles.altar.need_beacon": "需要 4 层信标金字塔，当前 %s 层",
-  "message.xlvergilbaubles.altar.need_beacon_lit": "信标未激活，先放入一个矿物",
+  "message.xlvergilbaubles.altar.need_beacon_lit": "信标未激活：右键信标放入一个矿物即可",
   "message.xlvergilbaubles.altar.slot_full": "祭坛上已经放了东西",
   "jei.xlvergilbaubles.category.altar": "祭坛进化",
   "jei.xlvergilbaubles.altar.gate": "需要进度：%s",
