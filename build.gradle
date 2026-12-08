@@ -126,8 +126,8 @@ dependencies {
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:8996993")
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组从不 import fusedcrit-core 的类（只有 tcclib 的 AttributeHelper 引用它），
-    // 而 cursemaven 现在对匿名请求全量返回 HTTP 403（本地 curl 亦然），
-    // 挂着会让 CI 的 compileJava 直接失败。玩家侧前置由 tcclib 的 mods.toml 统一声明。
+    // 业务侧只用字符串 "fusedcritical:crit_chance"，不需要它的编译期类型。
+    // 玩家侧前置由 tcclib 的 mods.toml 统一声明。
 
     // Mixin 注解处理器：生成 xlvergilbaubles.refmap.json（official 名 → SRG 名映射表）
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
