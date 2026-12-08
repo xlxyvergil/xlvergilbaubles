@@ -26,12 +26,6 @@ public enum KeyTier {
     /** 已 warn 过的键（{@code tier:<id>} / {@code evolution:<id>}），避免只读 tick 路径刷屏。 */
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
-    /** 变体 id（带不带命名空间均可）→ 档位；查不到定义返回 {@link #NONE}。 */
-    public static KeyTier tierOf(@Nullable String variantId) {
-        String id = normalizeId(variantId);
-        return id == null ? KeyTier.NONE : resolve(VariantDatapackSource.get(id));
-    }
-
     /** 物品栈 → 档位；栈上没有合法变体 NBT（或定义未装载）返回 {@link #NONE}。 */
     public static KeyTier tierOf(@Nullable ItemStack stack) {
         return resolve(definitionOf(stack));
@@ -89,17 +83,5 @@ public enum KeyTier {
     @Nullable
     private static VariantDefinition definitionOf(@Nullable ItemStack stack) {
         return stack == null || stack.isEmpty() ? null : CurioVariantItem.definitionOf(stack);
-    }
-
-    /** 去掉命名空间：{@code xlvergilbaubles:zhen_wo} 与 {@code zhen_wo} 等价；空白返回 {@code null}。 */
-    @Nullable
-    private static String normalizeId(@Nullable String raw) {
-        if (raw == null) {
-            return null;
-        }
-        String id = raw.trim();
-        int colon = id.indexOf(':');
-        id = (colon >= 0 ? id.substring(colon + 1) : id).trim();
-        return id.isEmpty() ? null : id;
     }
 }

@@ -69,14 +69,6 @@ repositories {
         url = 'https://www.cursemaven.com'
         content { includeGroup 'curse.maven' }
     }
-    // Fused Critical Core 官方 maven（GitHub Pages 托管）；只认 fusedcrit-core 这一个模块。
-    // mods.toml 里 fusedcritical 是 mandatory 硬依赖，缺它 dev 服务端启动即崩
-    // （Missing or unsupported mandatory dependencies: 'fusedcritical'）。
-    maven {
-        name = "FusedCritCore"
-        url = uri("https://xlxyvergil.github.io/fusedcrit-core/")
-        content { includeModule("com.xlxyvergil", "fusedcrit-core-${minecraft_version}") }
-    }
     // JEI 官方 maven（BlameJared 托管；Progwml6 的 dvs1 地址已迁到这里）
     maven {
         name = 'BlameJared'
@@ -102,7 +94,13 @@ dependencies {
     // transitive = false 是硬要求：其 POM 带 CurseMaven/Modrinth 坐标，
     // 传递解析在缺仓库时会失败，故第三方依赖由各工程显式管理（与 fusedcrit-core 一致）。
     // tcclib 坐标走 CurseForge（curse.maven），fileId 见 gradle.properties 的 tcclib_cf。
-    implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_cf}") { transitive = false }
+    // 本地联调（改了 tcclib 还没发版）：-PlocalTcclib，改走 mavenLocal 的 dev 构件
+    // （official 映射，因此不需要 fg.deobf）；版本号见 tcclib_local_version。
+    if (project.hasProperty('localTcclib')) {
+        implementation "com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_local_version}"
+    } else {
+        implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_cf}") { transitive = false }
+    }
 
     // Curios：BaseCurioItem 的公共签名出现 SlotContext / ICurioItem
     implementation fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
@@ -110,10 +108,10 @@ dependencies {
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
     // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:8996993")
-    // Fused Critical Core（modId: fusedcritical）：运行期由 tcclib 内嵌提供，
-    // 这里只需要编译期类型与 dev 运行期 classpath，因此不再 jarJar、也不再在 mods.toml 里声明。
+    // Fused Critical Core（modId: fusedcritical）：独立必需依赖，从 CurseForge 取
+    // （与 tcclib 同一来源；fileId 见 gradle.properties 的 fusedcrit_file）。
     // transitive = false：其 POM 的传递依赖由本工程显式管理（与 tcclib/build.gradle 一致）。
-    implementation fg.deobf("com.xlxyvergil:fusedcrit-core-${minecraft_version}:${fusedcrit_version}") {
+    implementation fg.deobf("curse.maven:fused-critical-core-1859610:${fusedcrit_file}") {
         transitive = false
     }
 

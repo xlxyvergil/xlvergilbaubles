@@ -297,7 +297,7 @@ public final class XlvbImmunityEvents {
             return false;
         }
         VariantNbt variantNbt = VariantNbt.read(stack);
-        String variantId = variantNbt == null ? null : variantNbt.variantId();
+        String variantId = variantNbt == null ? null : variantNbt.variantId().toString();
         if (variantId == null || variantId.isBlank()) {
             return true;
         }

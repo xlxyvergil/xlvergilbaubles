@@ -59,8 +59,9 @@ versionRange="[1.4.2,)"
 ordering="NONE"
 side="BOTH"
 
-# Fused Critical Core（modId: fusedcritical）：由 tcclib 以 jarJar 内嵌提供，玩家无需单独安装，
-# 因此这里**不**声明它——声明 mandatory 会强制用户再去下一个文件，内嵌就白做了。
+# Fused Critical Core（modId: fusedcritical）：自 tcclib 0.1.5 起不再 jarJar 内嵌，
+# 而是由 tcclib 在 mods.toml 里声明为 mandatory；加载器顺着 tcclib 的依赖链检查它，
+# 本模组不重复声明。
 
 # JEI：仅客户端可选
 [[dependencies.xlvergilbaubles]]

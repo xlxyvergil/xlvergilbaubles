@@ -4,6 +4,7 @@ import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -40,7 +41,12 @@ public record XlShopEntry(Item host, String variantId, int cost) {
         if (count <= 0 || this.host == null || this.variantId == null || this.variantId.isBlank()) {
             return ItemStack.EMPTY;
         }
-        ItemStack stack = VariantStacks.of(this.host, this.variantId);
+        // variantId 契约上一定是全 id（见类 javadoc），解析不出就是坏数据，按「绝不退化」返回空栈
+        ResourceLocation id = ResourceLocation.tryParse(this.variantId);
+        if (id == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = VariantStacks.of(this.host, id);
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;
         }

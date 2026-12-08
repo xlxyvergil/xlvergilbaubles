@@ -96,7 +96,7 @@ public final class XlCreativeTab {
     }
 
     private static ItemStack tabIcon() {
-        ItemStack stack = VariantStacks.of(XlItems.XIORA.get(), Xlvergilbaubles.id("xiora").toString());
+        ItemStack stack = VariantStacks.of(XlItems.XIORA.get(), Xlvergilbaubles.id("xiora"));
         return stack.isEmpty() ? new ItemStack(XlItems.XIORA.get()) : stack;
     }
 
@@ -173,7 +173,7 @@ public final class XlCreativeTab {
 
         List<ItemStack> stacks = new ArrayList<>(defs.size());
         for (VariantDefinition def : defs) {
-            ItemStack stack = VariantStacks.of(item, def.id().toString());
+            ItemStack stack = VariantStacks.of(item, def.id());
             if (!stack.isEmpty()) {
                 stacks.add(stack);
             }

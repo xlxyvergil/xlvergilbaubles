@@ -34,30 +34,6 @@ public final class XlCurioDelivery {
     }
 
     /**
-     * 按变体 id 构造一个干净的 stack：宿主物品来自变体 JSON 的 {@code icon}，NBT 只有变体两键。
-     *
-     * @param variantId 变体 id（裸路径或全 id 都接受）
-     * @return 构造失败返回 {@link ItemStack#EMPTY}
-     */
-    public static ItemStack variantStack(@Nullable String variantId) {
-        if (variantId == null || variantId.isBlank()) {
-            return ItemStack.EMPTY;
-        }
-        VariantDefinition definition = VariantDatapackSource.get(variantId);
-        if (definition == null) {
-            Xlvergilbaubles.LOGGER.warn("[XLVB][grant] 变体 {} 未在 curio_variants 中定义", variantId);
-            return ItemStack.EMPTY;
-        }
-        Item hostItem = ForgeRegistries.ITEMS.getValue(definition.icon());
-        if (hostItem == null) {
-            Xlvergilbaubles.LOGGER.warn("[XLVB][grant] 变体 {} 的 icon {} 不是已注册物品", variantId, definition.icon());
-            return ItemStack.EMPTY;
-        }
-        // 变体契约：VariantStacks.of 解析或 NBT 回读失败时返回 EMPTY
-        return VariantStacks.of(hostItem, definition.id().toString());
-    }
-
-    /**
      * 发放饰品：<b>先塞空饰品槽，槽满才进背包，背包也满则掉在脚下</b>。
      *
      * <p>遍历 {@code getCurios()} 的每个槽位类型，找第一个「空格且该物品能装」的槽位直接装上
