@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:hua_grant",
   "target": {
     "item": "xlvergilbaubles:hua",
-    "nbt": "{tcc_variant:\"hua\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:hua\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_wither\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_wither\"}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:hua",
     "count": 1,
-    "nbt": "{tcc_variant:\"duchen_zhi_yu\",tcc_series:\"hua_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:duchen_zhi_yu\",tcc_series:\"hua_3rd\"}"
   }
 }

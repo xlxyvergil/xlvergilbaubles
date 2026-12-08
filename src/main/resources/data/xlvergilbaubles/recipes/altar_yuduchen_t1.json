@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_raid\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_raid\"}",
       "nbt_min": {
         "event_count": 2
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_illager\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_illager\"}",
       "nbt_min": {
         "event_count": 5
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:yuduchen",
     "count": 1,
-    "nbt": "{tcc_variant:\"yuduchen\",tcc_series:\"yuduchen_tdk\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:yuduchen\",tcc_series:\"yuduchen_tdk\"}"
   }
 }

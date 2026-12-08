@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:yuxi_zhixia_grant",
   "target": {
     "item": "xlvergilbaubles:vill_v",
-    "nbt": "{tcc_variant:\"yuxi_zhixia\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:yuxi_zhixia\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_survival_time\"}",
       "nbt_min": {
         "event_count": 21600
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:vill_v",
     "count": 1,
-    "nbt": "{tcc_variant:\"luoxuan\",tcc_series:\"vill_v_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:luoxuan\",tcc_series:\"vill_v_3rd\"}"
   }
 }

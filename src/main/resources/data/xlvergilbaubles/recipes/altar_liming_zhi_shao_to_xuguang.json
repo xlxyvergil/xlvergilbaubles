@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:kosma_to_liming_zhi_shao",
   "target": {
     "item": "xlvergilbaubles:kosma",
-    "nbt": "{tcc_variant:\"liming_zhi_shao\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:liming_zhi_shao\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_ender_dragon\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_ender_dragon\"}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:kosma",
     "count": 1,
-    "nbt": "{tcc_variant:\"xuguang\",tcc_series:\"kosma_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:xuguang\",tcc_series:\"kosma_3rd\"}"
   }
 }

@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_breed\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_breed\"}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_arthropod\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_arthropod\"}",
       "nbt_min": {
         "event_count": 20
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:griseo",
     "count": 1,
-    "nbt": "{tcc_variant:\"griseo\",tcc_series:\"griseo_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:griseo\",tcc_series:\"griseo_3rd\"}"
   }
 }

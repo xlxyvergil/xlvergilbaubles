@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:eden_star_grant",
   "target": {
     "item": "xlvergilbaubles:eden_star",
-    "nbt": "{tcc_variant:\"eden_star\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:eden_star\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{dimension:\"minecraft:the_nether\",gunTypes:[\"pistol\"]}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{dimension:\"minecraft:the_nether\",gunTypes:[\"pistol\"]}}",
       "nbt_min": {
         "event_count": 100
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:eden_star",
     "count": 1,
-    "nbt": "{tcc_variant:\"tuntian_zhijian\",tcc_series:\"eden_tdk\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:tuntian_zhijian\",tcc_series:\"eden_tdk\"}"
   }
 }

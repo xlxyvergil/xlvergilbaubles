@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:griseo_grant",
   "target": {
     "item": "xlvergilbaubles:griseo",
-    "nbt": "{tcc_variant:\"griseo\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:griseo\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_fishing\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_fishing\"}",
       "nbt_min": {
         "event_count": 200
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:griseo",
     "count": 1,
-    "nbt": "{tcc_variant:\"huishi_zhijuan\",tcc_series:\"griseo_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:huishi_zhijuan\",tcc_series:\"griseo_3rd\"}"
   }
 }

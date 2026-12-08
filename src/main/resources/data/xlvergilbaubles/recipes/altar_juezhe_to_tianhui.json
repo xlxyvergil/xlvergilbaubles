@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:su_to_juezhe",
   "target": {
     "item": "xlvergilbaubles:su",
-    "nbt": "{tcc_variant:\"juezhe\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:juezhe\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_ender_dragon\",eventCond:{victim:{healthMax:8.0}}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_ender_dragon\",eventCond:{victim:{healthMax:8.0}}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:su",
     "count": 1,
-    "nbt": "{tcc_variant:\"tianhui\",tcc_series:\"su_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:tianhui\",tcc_series:\"su_3rd\"}"
   }
 }

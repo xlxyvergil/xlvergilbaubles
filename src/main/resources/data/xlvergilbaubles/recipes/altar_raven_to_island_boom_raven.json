@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:xiora_to_raven",
   "target": {
     "item": "xlvergilbaubles:xiora",
-    "nbt": "{tcc_variant:\"raven\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:raven\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{distance:{min:100.0},gunTypes:[\"sniper\"],target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{distance:{min:100.0},gunTypes:[\"sniper\"],target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:xiora",
     "count": 1,
-    "nbt": "{tcc_variant:\"island_boom_raven\",tcc_series:\"raven_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:island_boom_raven\",tcc_series:\"raven_3rd\"}"
   }
 }

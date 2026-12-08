@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:my_island",
   "target": {
     "item": "xlvergilbaubles:seven_thunders",
-    "nbt": "{tcc_variant:\"seven_thunders\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:seven_thunders\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_headshot\",eventCond:{gunTypes:[\"sniper\"]}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_headshot\",eventCond:{gunTypes:[\"sniper\"]}}",
       "nbt_min": {
         "event_count": 10
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:seven_thunders",
     "count": 1,
-    "nbt": "{tcc_variant:\"seven_thunders_thunder_seen\",tcc_series:\"seven_thunders_tdk\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:seven_thunders_thunder_seen\",tcc_series:\"seven_thunders_tdk\"}"
   }
 }

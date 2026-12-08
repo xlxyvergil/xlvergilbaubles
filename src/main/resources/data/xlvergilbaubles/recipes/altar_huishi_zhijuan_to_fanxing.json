@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:griseo_to_huishi_zhijuan",
   "target": {
     "item": "xlvergilbaubles:griseo",
-    "nbt": "{tcc_variant:\"huishi_zhijuan\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:huishi_zhijuan\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_survival_time\"}",
       "nbt_min": {
         "event_count": 10800
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:griseo",
     "count": 1,
-    "nbt": "{tcc_variant:\"fanxing\",tcc_series:\"griseo_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:fanxing\",tcc_series:\"griseo_3rd\"}"
   }
 }

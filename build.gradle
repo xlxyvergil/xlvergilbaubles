@@ -81,6 +81,22 @@ repositories {
         url = 'https://modmaven.dev'
         content { includeGroup 'mezz.jei' }
     }
+    // KubeJS：只有 compat/kubejs 的插件类需要它的 API（compileOnly 软依赖）。
+    // 只按 group 过滤，避免拖慢其他依赖的解析。
+    maven {
+        name = 'KubeJSMaven'
+        url = 'https://maven.latvian.dev/releases'
+        content {
+            includeGroup 'dev.latvian.mods'
+            includeGroup 'dev.latvian.apps'
+        }
+    }
+    // Architectury：KubeJS 的 POM 依赖 dev.architectury:architectury-forge，它只在自家仓库。
+    maven {
+        name = 'Architectury'
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
 }
 
 dependencies {
@@ -108,12 +124,10 @@ dependencies {
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
     // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:8996993")
-    // Fused Critical Core（modId: fusedcritical）：独立必需依赖，从 CurseForge 取
-    // （与 tcclib 同一来源；fileId 见 gradle.properties 的 fusedcrit_file）。
-    // transitive = false：其 POM 的传递依赖由本工程显式管理（与 tcclib/build.gradle 一致）。
-    implementation fg.deobf("curse.maven:fused-critical-core-1859610:${fusedcrit_file}") {
-        transitive = false
-    }
+    // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
+    // 本模组从不 import fusedcrit-core 的类（只有 tcclib 的 AttributeHelper 引用它），
+    // 而 cursemaven 现在对匿名请求全量返回 HTTP 403（本地 curl 亦然），
+    // 挂着会让 CI 的 compileJava 直接失败。玩家侧前置由 tcclib 的 mods.toml 统一声明。
 
     // Mixin 注解处理器：生成 xlvergilbaubles.refmap.json（official 名 → SRG 名映射表）
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
@@ -129,6 +143,15 @@ dependencies {
     // （包私有），由 LootrCompat 以 ModList.get().isLoaded("lootr") 短路；缺 Lootr 时
     // 该类永不被主动使用，因此不会 NoClassDefFoundError。发布 jar 不携带、也不硬依赖。
     compileOnly fg.deobf("curse.maven:lootr-361276:7263076")
+
+    // KubeJS（可选，compileOnly）：只服务于 compat/kubejs 的祭坛配方 schema。
+    // 运行期软依赖 —— 插件类由 jar 根的 kubejs.plugins.txt 发现，没装 KubeJS 时永不被加载，
+    // 因此不会 NoClassDefFoundError。发布 jar 不携带、也不硬依赖（mods.toml 不声明）。
+    // 必须 fg.deobf：CF/latvian maven 上的 KubeJS 是生产（SRG 名）jar，
+    // 不 deobf 时 InputItem#ingredient 之类签名是 SRG，运行时调 getItems() 会 NoSuchMethodError。
+    // rhino 显式声明，避免传递解析漏掉（KubeJS 的 POM 里它是 compile 依赖）。
+    compileOnly fg.deobf("dev.latvian.mods:kubejs-forge:2001.6.5-build.16")
+    compileOnly fg.deobf("dev.latvian.mods:rhino-forge:2001.2.3-build.10")
 
     // MixinExtras：当前 mixin 未用，但保持与 tcclib 一致，避免下游扩展时缺类
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))

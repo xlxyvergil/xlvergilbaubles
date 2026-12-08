@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_trade\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_trade\"}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_shorter\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_shorter\"}",
       "nbt_min": {
         "event_count": 10
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:eden_star",
     "count": 1,
-    "nbt": "{tcc_variant:\"eden_star\",tcc_series:\"eden_tdk\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:eden_star\",tcc_series:\"eden_tdk\"}"
   }
 }

@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:thunder_seen",
   "target": {
     "item": "xlvergilbaubles:seven_thunders",
-    "nbt": "{tcc_variant:\"seven_thunders_thunder_seen\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:seven_thunders_thunder_seen\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{distance:{min:100.0},gunTypes:[\"sniper\"],target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{distance:{min:100.0},gunTypes:[\"sniper\"],target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:seven_thunders",
     "count": 1,
-    "nbt": "{tcc_variant:\"judgement_key\",tcc_series:\"seven_thunders_tdk\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:judgement_key\",tcc_series:\"seven_thunders_tdk\"}"
   }
 }

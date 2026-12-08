@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:wangshi_de_huanmeng_grant",
   "target": {
     "item": "xlvergilbaubles:wangshi_de_huanmeng",
-    "nbt": "{tcc_variant:\"wangshi_de_huanmeng\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:wangshi_de_huanmeng\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:the_nether\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{dimension:\"minecraft:the_nether\"}}",
       "nbt_min": {
         "event_count": 300
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:wangshi_de_huanmeng",
     "count": 1,
-    "nbt": "{tcc_variant:\"ye_zhi_tong\",tcc_series:\"huanmeng_tdk\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:ye_zhi_tong\",tcc_series:\"huanmeng_tdk\"}"
   }
 }

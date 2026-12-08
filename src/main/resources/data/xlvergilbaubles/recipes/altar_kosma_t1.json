@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:overworld\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{dimension:\"minecraft:overworld\"}}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_illager\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_illager\"}",
       "nbt_min": {
         "event_count": 5
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:kosma",
     "count": 1,
-    "nbt": "{tcc_variant:\"kosma\",tcc_series:\"kosma_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:kosma\",tcc_series:\"kosma_3rd\"}"
   }
 }

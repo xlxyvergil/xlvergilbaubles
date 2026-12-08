@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"rifle\"],target:\"mob_type:undead\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{gunTypes:[\"rifle\"],target:\"mob_type:undead\"}}",
       "nbt_min": {
         "event_count": 100
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_survival_time\"}",
       "nbt_min": {
         "event_count": 1800
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:su",
     "count": 1,
-    "nbt": "{tcc_variant:\"su\",tcc_series:\"su_3rd\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:su\",tcc_series:\"su_3rd\"}"
   }
 }

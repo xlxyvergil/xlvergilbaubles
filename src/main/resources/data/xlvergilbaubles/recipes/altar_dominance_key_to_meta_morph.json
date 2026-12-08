@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:imer_to_dominance_key",
   "target": {
     "item": "xlvergilbaubles:imer",
-    "nbt": "{tcc_variant:\"dominance_key\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:dominance_key\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_ender_dragon\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_ender_dragon\"}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:imer",
     "count": 1,
-    "nbt": "{tcc_variant:\"meta_morph\",tcc_series:\"imer_tdk\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:meta_morph\",tcc_series:\"imer_tdk\"}"
   }
 }

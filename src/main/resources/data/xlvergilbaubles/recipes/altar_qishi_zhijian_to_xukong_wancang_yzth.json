@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:qishi_zhijian_grant",
   "target": {
     "item": "xlvergilbaubles:xukong_wancang",
-    "nbt": "{tcc_variant:\"qishi_zhijian\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:qishi_zhijian\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_survival_time\"}",
       "nbt_min": {
         "event_count": 21600
       }
@@ -36,6 +36,6 @@
   "result": {
     "item": "xlvergilbaubles:xukong_wancang",
     "count": 1,
-    "nbt": "{tcc_variant:\"xukong_wancang_yzth\",tcc_series:\"xukong_tdk\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:xukong_wancang_yzth\",tcc_series:\"xukong_tdk\"}"
   }
 }
