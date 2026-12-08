@@ -23,7 +23,8 @@ versionRange="${minecraft_version_range}"
 mandatory=true
 
 # tcclib（与 tcc 共用的库）：不再是 jarJar 内嵌，改为独立必需模组。
-# 理由见 build.gradle 的依赖注释；fusedcrit-core 由 tcclib 内嵌提供，本模组不声明它。
+# 理由见 build.gradle 的依赖注释；fusedcrit-core 自 tcclib 0.1.5 起也不再内嵌，
+# 由 tcclib 自己声明为 required，本模组不重复声明。
 [[dependencies.${mod_id}]]
 modId="tcclib"
 type="required"

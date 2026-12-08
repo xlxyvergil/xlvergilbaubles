@@ -34,6 +34,7 @@ import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -146,8 +147,8 @@ public final class XlCreativeTab {
         return stacks;
     }
 
-    private static String fullVariantId(String path) {
-        return Xlvergilbaubles.id(path).toString();
+    private static ResourceLocation fullVariantId(String path) {
+        return Xlvergilbaubles.id(path);
     }
 
     /** 一个系列：宿主物品 + 变体 id（严格按进化链顺序排列）。 */

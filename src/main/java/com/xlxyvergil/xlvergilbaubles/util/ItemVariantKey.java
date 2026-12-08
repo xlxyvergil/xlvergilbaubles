@@ -71,7 +71,7 @@ public final class ItemVariantKey {
         if (variantNbt == null) {
             return null;
         }
-        String id = variantNbt.variantId();
+        String id = variantNbt.variantId().toString();
         if (id == null || id.isBlank()) {
             return null;
         }

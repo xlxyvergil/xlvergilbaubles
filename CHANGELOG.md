@@ -10,6 +10,42 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.2-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。
+
+#### 变更
+
+- **适配 TCC Lib 0.1.5 的变体 id 改造**：变体 id 在库内已收口为 `ResourceLocation`——在 NBT 读取边界一次性 `tryParse`，解析失败即视为「无变体」，`VariantDatapackSource.get(String)` 与裸 path 支持一并移除。
+  - 删除 `KeyTier.tierOf(String)` 与 `KeyTier.normalizeId`：三仓实测零调用，四条业务路径（装备补键 / 卸下权限 / 复制判定 / 伤害结算）走的都是 `tierOf(ItemStack)`。
+  - 删除 `XlCurioDelivery.variantStack(String)`：零调用，发奖逻辑改由调用方直接给 `ResourceLocation`。
+  - `ItemVariantKey`、`XlvbImmunityEvents`、`XlCreativeTab`、`XlShopEntry` 的变体 id 取值改用 `ResourceLocation`。
+- Fused Critical Core 改为独立必需依赖（随 TCC Lib 0.1.5 一起改走 CurseForge 坐标），不再由 TCC Lib 以 jarJar 内嵌。
+
+#### 注意
+
+- **必须同时把 TCC Lib 升到 0.1.5**：0.1.4 及更早的库没有本次使用的类型，混装会在启动时抛 `NoSuchMethodError`。
+- **需要新建存档**：旧存档里以裸 path 保存的 `tcc_variant` 值不再被解析，对应饰体会变成无效变体。
+
+### English
+
+Supported version: NeoForge 1.21.1.
+
+#### Changed
+
+- **Adapted to the TCC Lib 0.1.5 variant-id rework**: variant ids are now narrowed to `ResourceLocation` — parsed once at the NBT read boundary, with a parse failure meaning "no variant". `VariantDatapackSource.get(String)` and bare-path support are gone.
+  - Removed `KeyTier.tierOf(String)` and `KeyTier.normalizeId`: measured zero call sites across all three repos, and all four business paths (cap-counter refill on equip, unequip permission, duplication check, damage settlement) go through `tierOf(ItemStack)`.
+  - Removed `XlCurioDelivery.variantStack(String)`: zero call sites; granting now passes a `ResourceLocation` directly.
+  - Variant id lookups in `ItemVariantKey`, `XlvbImmunityEvents`, `XlCreativeTab` and `XlShopEntry` now use `ResourceLocation`.
+- Fused Critical Core is now a standalone required dependency (moved to CurseForge coordinates together with TCC Lib 0.1.5); it is no longer jarJar-embedded by the library.
+
+#### Note
+
+- **TCC Lib must be upgraded to 0.1.5**: 0.1.4 and earlier lack the types used here; mixing versions throws `NoSuchMethodError` at startup.
+- **A fresh world is required**: `tcc_variant` values saved as bare paths are no longer parsed, so those items become invalid variants.
+
 ## v1.0.1hotfix-1.21.1
 
 ### 中文
