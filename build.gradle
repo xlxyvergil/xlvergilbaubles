@@ -82,7 +82,10 @@ dependencies {
     implementation "curse.maven:curios-309927:${curios_cf}"
     compileOnly "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
     compileOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
-    compileOnly "curse.maven:fused-critical-core-1859610:${fusedcrit_file}"
+    // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
+    // 本模组从不 import fusedcrit-core 的类（只有 tcclib 的 AttributeHelper 引用它），
+    // 业务侧用到的是字符串 "fusedcritical:crit_chance"。
+    // cursemaven 目前对匿名请求一律回 403，CI 上挂着它会直接让 compileJava 失败。
     compileOnly "curse.maven:lootr-361276:${lootr_cf}"
     // 车万女仆兼容层的编译期类型
     compileOnly "curse.maven:touhou-little-maid-355044:${touhou_maid_cf}"
@@ -105,7 +108,6 @@ dependencies {
     // runtimeOnly 不会进产物 jar，也不内嵌，只补运行时 classpath。
     runtimeOnly "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
     runtimeOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
-    runtimeOnly "curse.maven:fused-critical-core-1859610:${fusedcrit_file}"
     runtimeOnly "curse.maven:lootr-361276:${lootr_cf}"
     runtimeOnly "curse.maven:touhou-little-maid-355044:${touhou_maid_cf}"
 }
