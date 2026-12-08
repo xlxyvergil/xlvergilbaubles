@@ -84,8 +84,8 @@ dependencies {
     compileOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组从不 import fusedcrit-core 的类（只有 tcclib 的 AttributeHelper 引用它），
-    // 业务侧用到的是字符串 "fusedcritical:crit_chance"。
-    // cursemaven 目前对匿名请求一律回 403，CI 上挂着它会直接让 compileJava 失败。
+    // 业务侧只用字符串 "fusedcritical:crit_chance"，不需要它的编译期类型。
+    // 玩家侧前置由 tcclib 的 neoforge.mods.toml 统一声明为 required。
     compileOnly "curse.maven:lootr-361276:${lootr_cf}"
     // 车万女仆兼容层的编译期类型
     compileOnly "curse.maven:touhou-little-maid-355044:${touhou_maid_cf}"
