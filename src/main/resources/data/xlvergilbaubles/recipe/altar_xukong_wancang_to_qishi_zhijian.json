@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:xukong_wancang_grant",
   "target": {
     "item": "xlvergilbaubles:xukong_wancang",
-    "nbt": "{tcc_variant:\"xukong_wancang\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:xukong_wancang\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"rpg\",\"mg\"],target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{gunTypes:[\"rpg\",\"mg\"],target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:xukong_wancang",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "qishi_zhijian",
+        "tcc_variant": "xlvergilbaubles:qishi_zhijian",
         "tcc_series": "xukong_tdk"
       }
     }

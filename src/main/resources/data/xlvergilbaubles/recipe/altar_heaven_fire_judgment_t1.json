@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"pistol\"],target:\"entity:minecraft:wither_skeleton\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{gunTypes:[\"pistol\"],target:\"entity:minecraft:wither_skeleton\"}}",
       "nbt_min": {
         "event_count": 100
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_mine\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_mine\"}",
       "nbt_min": {
         "event_count": 100
       }
@@ -42,7 +42,7 @@
     "id": "xlvergilbaubles:heaven_fire_judgment",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "heaven_fire_judgment",
+        "tcc_variant": "xlvergilbaubles:heaven_fire_judgment",
         "tcc_series": "heaven_fire_tdk"
       }
     }

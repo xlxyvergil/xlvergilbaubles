@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:qianjie_to_yongjie_zhijian",
   "target": {
     "item": "xlvergilbaubles:qianjie_yicheng",
-    "nbt": "{tcc_variant:\"yongjie_zhijian\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:yongjie_zhijian\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_survival_time\"}",
       "nbt_min": {
         "event_count": 10800
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:qianjie_yicheng",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "shijie_fanyan",
+        "tcc_variant": "xlvergilbaubles:shijie_fanyan",
         "tcc_series": "qianjie_tdk"
       }
     }

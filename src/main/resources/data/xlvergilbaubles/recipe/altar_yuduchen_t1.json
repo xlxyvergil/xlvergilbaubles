@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_raid\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_raid\"}",
       "nbt_min": {
         "event_count": 2
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_illager\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_illager\"}",
       "nbt_min": {
         "event_count": 5
       }
@@ -42,7 +42,7 @@
     "id": "xlvergilbaubles:yuduchen",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "yuduchen",
+        "tcc_variant": "xlvergilbaubles:yuduchen",
         "tcc_series": "yuduchen_tdk"
       }
     }

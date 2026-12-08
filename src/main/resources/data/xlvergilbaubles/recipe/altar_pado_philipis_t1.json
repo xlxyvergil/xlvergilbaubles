@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_fishing\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_fishing\"}",
       "nbt_min": {
         "event_count": 333
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_taller\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_taller\"}",
       "nbt_min": {
         "event_count": 10
       }
@@ -42,7 +42,7 @@
     "id": "xlvergilbaubles:pado_philipis",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "pado_philipis",
+        "tcc_variant": "xlvergilbaubles:pado_philipis",
         "tcc_series": "pado_3rd"
       }
     }

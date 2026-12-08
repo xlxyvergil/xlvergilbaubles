@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:kalpas_to_huajie_zhiyan",
   "target": {
     "item": "xlvergilbaubles:kalpas",
-    "nbt": "{tcc_variant:\"huajie_zhiyan\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:huajie_zhiyan\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_ender_dragon\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_ender_dragon\"}",
       "nbt_min": {
         "event_count": 1
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:kalpas",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "aomie",
+        "tcc_variant": "xlvergilbaubles:aomie",
         "tcc_series": "kalpas_3rd"
       }
     }

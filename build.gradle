@@ -46,6 +46,16 @@ repositories {
         name = 'ChloePrime'
         url = 'https://maven.theillusivec4.top/'
     }
+    // KubeJS：只有 compat/kubejs 的插件类需要它的 API（compileOnly 软依赖）。
+    // 按 group 过滤，避免把 latvian 家的 runtime 依赖（tiny-java-server 等）也拉进来。
+    maven {
+        name = 'KubeJSMaven'
+        url = 'https://maven.latvian.dev/releases'
+        content {
+            includeGroup 'dev.latvian.mods'
+            includeGroup 'dev.latvian.apps'
+        }
+    }
     mavenCentral()
     // 本机发布的构件（下游联调时用 mavenLocal 里的 com.xlxyvergil:*）
     mavenLocal()
@@ -81,6 +91,14 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+
+    // KubeJS（可选，compileOnly）：只服务于 compat/kubejs 的祭坛配方 schema。
+    // 运行期软依赖 —— 插件类由 jar 根的 kubejs.plugins.txt 发现，没装 KubeJS 时永不被加载，
+    // 因此不会 NoClassDefFoundError。发布 jar 不携带、也不硬依赖（neoforge.mods.toml 不声明）。
+    // 1.21.1 走 NeoForge 官方映射（mojmap），KubeJS 的 mojmap 产物可直接编译，无需 deobf。
+    // rhino 显式声明：KubeJS 的 POM 里它是 compile 依赖且被排除了传递，不写会缺 TypeInfo。
+    compileOnly "dev.latvian.mods:kubejs-neoforge:2101.7.2-build.381"
+    compileOnly "dev.latvian.mods:rhino:2101.2.8-build.91"
 
     // 仅 dev 运行（runServer / runClient）需要真实模组在场：tcclib 的 neoforge.mods.toml
     // 把 tacz / taa / fusedcritical 声明成 required，缺一个 dev 服就起不来。

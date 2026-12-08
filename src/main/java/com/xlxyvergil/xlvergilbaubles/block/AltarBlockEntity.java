@@ -607,13 +607,22 @@ public class AltarBlockEntity extends BlockEntity {
 
         ListTag list = new ListTag();
         for (ItemStack stack : consumedItems) {
-            list.add(stack.save(registries));
+            // 空栈不能进存档列表：1.21 的 ItemStack#save 对 EMPTY 抛 IllegalStateException
+            if (!stack.isEmpty()) {
+                list.add(stack.save(registries));
+            }
         }
         tag.put(TAG_CONSUMED, list);
 
-        // 612~662 之间存档 / 换维度：这两份是玩家的东西和已算好的成品，丢一份都是凭空吞物品
-        tag.put(TAG_ABSORBED, absorbedTarget.save(registries));
-        tag.put(TAG_PENDING, pendingResult.save(registries));
+        // 612~662 之间存档 / 换维度：这两份是玩家的东西和已算好的成品，丢一份都是凭空吞物品。
+        // 但空栈同样不能 save（1.21 的 ItemStack#save 对 EMPTY 抛 IllegalStateException，
+        // 空祭坛第一次落盘就会崩服）；load 侧本来就是「没有这个键 → EMPTY」，直接不写即可。
+        if (!absorbedTarget.isEmpty()) {
+            tag.put(TAG_ABSORBED, absorbedTarget.save(registries));
+        }
+        if (!pendingResult.isEmpty()) {
+            tag.put(TAG_PENDING, pendingResult.save(registries));
+        }
         tag.putInt(TAG_ABSORB_START, absorbStartTick);
     }
 

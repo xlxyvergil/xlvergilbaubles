@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
   "target": {
     "item": "xlvergilbaubles:eden",
-    "nbt": "{tcc_variant:\"cuiyao_zhi_ge\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:cuiyao_zhi_ge\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"pistol\"],target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{gunTypes:[\"pistol\"],target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:eden",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "huangjin",
+        "tcc_variant": "xlvergilbaubles:huangjin",
         "tcc_series": "eden_3rd"
       }
     }

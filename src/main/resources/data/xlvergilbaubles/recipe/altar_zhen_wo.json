@@ -6,51 +6,51 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:kalpas",
-      "nbt": "{tcc_variant:\"aomie\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:aomie\"}"
     },
     {
       "item": "xlvergilbaubles:griseo",
-      "nbt": "{tcc_variant:\"fanxing\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:fanxing\"}"
     },
     {
       "item": "xlvergilbaubles:hua",
-      "nbt": "{tcc_variant:\"fusheng\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:fusheng\"}"
     },
     {
       "item": "xlvergilbaubles:eden",
-      "nbt": "{tcc_variant:\"huangjin\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:huangjin\"}"
     },
     {
       "item": "xlvergilbaubles:xiora",
-      "nbt": "{tcc_variant:\"island_boom_raven\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:island_boom_raven\"}"
     },
     {
       "item": "xlvergilbaubles:aponia",
-      "nbt": "{tcc_variant:\"jielv\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:jielv\"}"
     },
     {
       "item": "xlvergilbaubles:pado_philipis",
-      "nbt": "{tcc_variant:\"kongmeng\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:kongmeng\"}"
     },
     {
       "item": "xlvergilbaubles:vill_v",
-      "nbt": "{tcc_variant:\"luoxuan\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:luoxuan\"}"
     },
     {
       "item": "xlvergilbaubles:summer_beach",
-      "nbt": "{tcc_variant:\"salvation\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:salvation\"}"
     },
     {
       "item": "xlvergilbaubles:su",
-      "nbt": "{tcc_variant:\"tianhui\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:tianhui\"}"
     },
     {
       "item": "xlvergilbaubles:mebius",
-      "nbt": "{tcc_variant:\"wuxian\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:wuxian\"}"
     },
     {
       "item": "xlvergilbaubles:kosma",
-      "nbt": "{tcc_variant:\"xuguang\"}"
+      "nbt": "{tcc_variant:\"xlvergilbaubles:xuguang\"}"
     }
   ],
   "result": {
@@ -58,7 +58,7 @@
     "id": "xlvergilbaubles:zhen_wo",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "zhen_wo",
+        "tcc_variant": "xlvergilbaubles:zhen_wo",
         "tcc_series": "finale_3rd"
       }
     }

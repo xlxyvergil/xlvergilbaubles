@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:mebius_to_shijie_zhi_she",
   "target": {
     "item": "xlvergilbaubles:mebius",
-    "nbt": "{tcc_variant:\"shijie_zhi_she\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:shijie_zhi_she\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"sniper\"],target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{gunTypes:[\"sniper\"],target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:mebius",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "wuxian",
+        "tcc_variant": "xlvergilbaubles:wuxian",
         "tcc_series": "mebius_3rd"
       }
     }

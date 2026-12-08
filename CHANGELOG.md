@@ -23,11 +23,23 @@
   - 删除 `XlCurioDelivery.variantStack(String)`：零调用，发奖逻辑改由调用方直接给 `ResourceLocation`。
   - `ItemVariantKey`、`XlvbImmunityEvents`、`XlCreativeTab`、`XlShopEntry` 的变体 id 取值改用 `ResourceLocation`。
 - Fused Critical Core 改为独立必需依赖（随 TCC Lib 0.1.5 一起改走 CurseForge 坐标），不再由 TCC Lib 以 jarJar 内嵌。
+- **祭坛配方支持 KubeJS 脚本**：祭坛配方不再只能写数据包，「12 个基座 + 祭坛槽」的完整语义搬到了脚本侧。
+  - 新增配方组件 `xlvergilbaubles:item_req`，保留 `nbt_min` 数值下限（如「event_count ≥ 50」）——原版 `ItemStack` 组件表达不了这一层。
+  - 脚本用法：`event.recipes.xlvergilbaubles.altar(材料, 产物[, 目标物[, 进度[, 是否要求绑定]]])`。材料既可以是 `'minecraft:diamond'`，也可以是 `{ item: 'xlvergilbaubles:event_charm', nbt_min: { event_count: 50 } }`。
+  - KubeJS 是**可选软依赖**：插件类由 jar 根的 `kubejs.plugins.txt` 发现，没装 KubeJS 的服根本不会加载它，也不会 `NoClassDefFoundError`；发布 jar 不含 KubeJS 代码，`neoforge.mods.toml` 不声明。
+
+#### 修复
+
+- **JEI 祭坛类别配方全空**：插件原来用 `ServerLifecycleHooks.getCurrentServer()` 取配方表，纯客户端下它恒为 `null`，整页一个配方都没有；改走 `Minecraft.getInstance().level.getRecipeManager()`。
+- **空手拿不下祭坛产物**：`AltarBlock.useItemOn` 无条件拦截 `hasTarget()`，空手也走进这条分支；改为空手返回 `PASS_TO_DEFAULT_BLOCK_INTERACTION`，客户端同步处理。
+- **祭坛存盘崩服**：`AltarBlockEntity.saveAdditional` 遇到空物品栈时抛 `Cannot encode empty ItemStack`（1.20.5 起的组件化序列化行为），三处补判空。
+- **祭坛配方在 JEI 里的产物显示紫黑**：74 个配方 JSON 的 `tcc_variant` 全部改写为全限定 id（`xlvergilbaubles:aomie`）。变体 id 收口为 `ResourceLocation` 后裸 path 不再解析，产物栈上的变体因此丢失。
 
 #### 注意
 
 - **必须同时把 TCC Lib 升到 0.1.5**：0.1.4 及更早的库没有本次使用的类型，混装会在启动时抛 `NoSuchMethodError`。
 - **需要新建存档**：旧存档里以裸 path 保存的 `tcc_variant` 值不再被解析，对应饰体会变成无效变体。
+- 装了 KubeJS 时，脚本里写祭坛材料请用全限定变体 id（`xlvergilbaubles:aomie`），裸 path 不会匹配。
 
 ### English
 
@@ -40,11 +52,23 @@ Supported version: NeoForge 1.21.1.
   - Removed `XlCurioDelivery.variantStack(String)`: zero call sites; granting now passes a `ResourceLocation` directly.
   - Variant id lookups in `ItemVariantKey`, `XlvbImmunityEvents`, `XlCreativeTab` and `XlShopEntry` now use `ResourceLocation`.
 - Fused Critical Core is now a standalone required dependency (moved to CurseForge coordinates together with TCC Lib 0.1.5); it is no longer jarJar-embedded by the library.
+- **Altar recipes are now scriptable through KubeJS**: recipes no longer have to be datapack JSON — the full "12 pedestals + altar slot" semantics moved to the script side.
+  - New recipe component `xlvergilbaubles:item_req`, keeping the `nbt_min` numeric floor (e.g. "event_count ≥ 50") that the built-in `ItemStack` component cannot express.
+  - Script usage: `event.recipes.xlvergilbaubles.altar(ingredients, result[, target[, advancement[, require_owner]]])`. An ingredient is either `'minecraft:diamond'` or `{ item: 'xlvergilbaubles:event_charm', nbt_min: { event_count: 50 } }`.
+  - KubeJS is an **optional soft dependency**: the plugin class is discovered through `kubejs.plugins.txt` at the jar root, so servers without KubeJS never load it and never see `NoClassDefFoundError`. The published jar contains no KubeJS code and `neoforge.mods.toml` does not declare it.
+
+#### Fixed
+
+- **JEI showed an empty altar category**: the plugin obtained the recipe table via `ServerLifecycleHooks.getCurrentServer()`, which is always `null` on a pure client, so no recipe rendered at all. It now reads `Minecraft.getInstance().level.getRecipeManager()`.
+- **Altar output could not be picked up with an empty hand**: `AltarBlock.useItemOn` intercepted every interaction through `hasTarget()` even with an empty hand. It now returns `PASS_TO_DEFAULT_BLOCK_INTERACTION` when the hand is empty, mirrored on the client.
+- **Server crash when saving the altar**: `AltarBlockEntity.saveAdditional` threw `Cannot encode empty ItemStack` (component-based serialization behaviour since 1.20.5) on empty slots; three guard checks added.
+- **Fixed altar recipes rendering a purple/black result in JEI**: all 74 recipe JSONs now write `tcc_variant` as a fully qualified id (`xlvergilbaubles:aomie`). Bare paths stopped resolving once variant ids were narrowed to `ResourceLocation`, which dropped the variant from the result stack.
 
 #### Note
 
 - **TCC Lib must be upgraded to 0.1.5**: 0.1.4 and earlier lack the types used here; mixing versions throws `NoSuchMethodError` at startup.
 - **A fresh world is required**: `tcc_variant` values saved as bare paths are no longer parsed, so those items become invalid variants.
+- When KubeJS is installed, write altar ingredients with fully qualified variant ids (`xlvergilbaubles:aomie`); bare paths will not match.
 
 ## v1.0.1hotfix-1.21.1
 

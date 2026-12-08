@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill\",eventCond:{dimension:\"minecraft:the_nether\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{dimension:\"minecraft:the_nether\"}}",
       "nbt_min": {
         "event_count": 300
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_survival_time\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_survival_time\"}",
       "nbt_min": {
         "event_count": 1800
       }
@@ -42,7 +42,7 @@
     "id": "xlvergilbaubles:dizang_yuhun",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "dizang_yuhun",
+        "tcc_variant": "xlvergilbaubles:dizang_yuhun",
         "tcc_series": "dizang_tdk"
       }
     }

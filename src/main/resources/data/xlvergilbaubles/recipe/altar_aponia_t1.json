@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{dimension:\"minecraft:overworld\",gunTypes:[\"shotgun\"]}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{dimension:\"minecraft:overworld\",gunTypes:[\"shotgun\"]}}",
       "nbt_min": {
         "event_count": 50
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_mine\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_mine\"}",
       "nbt_min": {
         "event_count": 100
       }
@@ -42,7 +42,7 @@
     "id": "xlvergilbaubles:aponia",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "aponia",
+        "tcc_variant": "xlvergilbaubles:aponia",
         "tcc_series": "aponia_3rd"
       }
     }

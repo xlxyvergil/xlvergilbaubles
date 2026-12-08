@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:kalpas_grant",
   "target": {
     "item": "xlvergilbaubles:kalpas",
-    "nbt": "{tcc_variant:\"kalpas\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:kalpas\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_wither\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_wither\"}",
       "nbt_min": {
         "event_count": 2
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:kalpas",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "huajie_zhiyan",
+        "tcc_variant": "xlvergilbaubles:huajie_zhiyan",
         "tcc_series": "kalpas_3rd"
       }
     }

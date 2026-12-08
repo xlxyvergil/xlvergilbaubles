@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:aponia_grant",
   "target": {
     "item": "xlvergilbaubles:aponia",
-    "nbt": "{tcc_variant:\"aponia\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:aponia\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{target:\"entity:minecraft:wither\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{target:\"entity:minecraft:wither\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:aponia",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "shenzui_zhijian",
+        "tcc_variant": "xlvergilbaubles:shenzui_zhijian",
         "tcc_series": "aponia_3rd"
       }
     }

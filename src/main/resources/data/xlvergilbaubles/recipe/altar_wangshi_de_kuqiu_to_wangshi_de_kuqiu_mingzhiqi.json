@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:wangshi_de_kuqiu_grant",
   "target": {
     "item": "xlvergilbaubles:wangshi_de_kuqiu",
-    "nbt": "{tcc_variant:\"wangshi_de_kuqiu\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_raid\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_raid\"}",
       "nbt_min": {
         "event_count": 5
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:wangshi_de_kuqiu",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "wangshi_de_kuqiu_mingzhiqi",
+        "tcc_variant": "xlvergilbaubles:wangshi_de_kuqiu_mingzhiqi",
         "tcc_series": "kuqiu_tdk"
       }
     }

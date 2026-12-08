@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_fish_eaten\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_fish_eaten\"}",
       "nbt_min": {
         "event_count": 333
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_taller\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_taller\"}",
       "nbt_min": {
         "event_count": 10
       }
@@ -42,7 +42,7 @@
     "id": "xlvergilbaubles:wangshi_de_huanmeng",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "wangshi_de_huanmeng",
+        "tcc_variant": "xlvergilbaubles:wangshi_de_huanmeng",
         "tcc_series": "huanmeng_tdk"
       }
     }

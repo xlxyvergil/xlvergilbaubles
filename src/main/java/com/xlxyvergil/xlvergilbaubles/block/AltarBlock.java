@@ -168,7 +168,12 @@ public class AltarBlock extends BaseEntityBlock {
             return com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem.toggle(level, player, pos);
         }
         if (level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+            // 空手时把交互让给 useWithoutItem（取回产物走那条路）。若这里回 SUCCESS，
+            // 客户端会认为右键已被消费，根本不会发 ServerboundUseItemPacket，
+            // 服务端的 useWithoutItem 永远得不到调用 —— 表现就是「祭坛上的东西拿不下来」。
+            return held.isEmpty()
+                    ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+                    : ItemInteractionResult.SUCCESS;
         }
         if (!(level.getBlockEntity(pos) instanceof AltarBlockEntity altar)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -180,6 +185,11 @@ public class AltarBlock extends BaseEntityBlock {
             return ItemInteractionResult.CONSUME;
         }
         if (altar.hasTarget()) {
+            // 空手：1.21 的约定是 useItemOn 先于 useWithoutItem 被调用。这里必须放行，
+            // 让 useWithoutItem 负责取回产物；只有手里真的拿着东西时才提示「满了」。
+            if (held.isEmpty()) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
             player.displayClientMessage(Component.translatable(
                             "message.xlvergilbaubles.altar.slot_full")
                     .withStyle(ChatFormatting.RED), true);

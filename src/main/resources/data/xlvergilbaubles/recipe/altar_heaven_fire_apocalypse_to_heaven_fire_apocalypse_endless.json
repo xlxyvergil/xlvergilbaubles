@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:judgment_to_apocalypse",
   "target": {
     "item": "xlvergilbaubles:heaven_fire_judgment",
-    "nbt": "{tcc_variant:\"heaven_fire_apocalypse\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"pistol\"],height:{min:200.0},target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{gunTypes:[\"pistol\"],height:{min:200.0},target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:heaven_fire_judgment",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "heaven_fire_apocalypse_endless",
+        "tcc_variant": "xlvergilbaubles:heaven_fire_apocalypse_endless",
         "tcc_series": "heaven_fire_tdk"
       }
     }

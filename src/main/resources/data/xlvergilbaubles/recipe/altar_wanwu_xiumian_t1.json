@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill\",eventCond:{target:\"entity:minecraft:zombie_villager\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{target:\"entity:minecraft:zombie_villager\"}}",
       "nbt_min": {
         "event_count": 100
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_shorter\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_shorter\"}",
       "nbt_min": {
         "event_count": 10
       }
@@ -42,7 +42,7 @@
     "id": "xlvergilbaubles:wanwu_xiumian",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "wanwu_xiumian",
+        "tcc_variant": "xlvergilbaubles:wanwu_xiumian",
         "tcc_series": "wanwu_tdk"
       }
     }

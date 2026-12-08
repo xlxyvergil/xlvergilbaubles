@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_headshot\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_headshot\"}",
       "nbt_min": {
         "event_count": 30
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_illager\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_illager\"}",
       "nbt_min": {
         "event_count": 5
       }
@@ -42,7 +42,7 @@
     "id": "xlvergilbaubles:seven_thunders",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "seven_thunders",
+        "tcc_variant": "xlvergilbaubles:seven_thunders",
         "tcc_series": "seven_thunders_tdk"
       }
     }

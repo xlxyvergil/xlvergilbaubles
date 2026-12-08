@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:eden_grant",
   "target": {
     "item": "xlvergilbaubles:eden",
-    "nbt": "{tcc_variant:\"eden\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:eden\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_raid\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_raid\"}",
       "nbt_min": {
         "event_count": 5
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:eden",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "cuiyao_zhi_ge",
+        "tcc_variant": "xlvergilbaubles:cuiyao_zhi_ge",
         "tcc_series": "eden_3rd"
       }
     }

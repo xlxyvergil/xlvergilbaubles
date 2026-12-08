@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_trade\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_trade\"}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_kill_arthropod\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_arthropod\"}",
       "nbt_min": {
         "event_count": 20
       }
@@ -42,7 +42,7 @@
     "id": "xlvergilbaubles:xukong_wancang",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xukong_wancang",
+        "tcc_variant": "xlvergilbaubles:xukong_wancang",
         "tcc_series": "xukong_tdk"
       }
     }

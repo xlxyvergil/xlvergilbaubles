@@ -4,7 +4,7 @@
   "advancement": "xlvergilbaubles:summer_beach_grant",
   "target": {
     "item": "xlvergilbaubles:summer_beach",
-    "nbt": "{tcc_variant:\"summer_beach\"}"
+    "nbt": "{tcc_variant:\"xlvergilbaubles:summer_beach\"}"
   },
   "ingredients": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"event_gunkill\",eventCond:{gunTypes:[\"pistol\"],target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{gunTypes:[\"pistol\"],target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -38,7 +38,7 @@
     "id": "xlvergilbaubles:summer_beach",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "brahma_beasts",
+        "tcc_variant": "xlvergilbaubles:brahma_beasts",
         "tcc_series": "heaven_fire_3rd"
       }
     }

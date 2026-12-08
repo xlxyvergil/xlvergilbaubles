@@ -17,14 +17,14 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
  * 本模组自己的 JEI 插件（每个模组一份，不跨模组共用）。
@@ -77,15 +77,22 @@ public final class XlvbJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(XlBlocks.ALTAR.get()), AltarRecipeCategory.TYPE);
     }
 
-    /** 把服务端注册表里的祭坛配方交给 JEI。 */
+    /**
+     * 把客户端同步过来的祭坛配方交给 JEI。
+     *
+     * <p><b>不能用 {@code ServerLifecycleHooks.getCurrentServer()}：</b>纯客户端连别人的专用服时
+     * 没有集成服务端，那个钩子恒返回 {@code null}，于是整页配方被静默跳过——这正是
+     * 「1.21.1 JEI 祭坛配方全部失效」的根因（dev 单机测不出来，只有纯客户端连专用服才暴露）。
+     * 客户端 {@code Level} 上有服务端同步过来的 RecipeManager，用它即可。</p>
+     */
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null) {
             return;
         }
         List<RecipeHolder<AltarRecipe>> holders =
-                server.getRecipeManager().getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get());
+                level.getRecipeManager().getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get());
         List<AltarRecipe> recipes = new ArrayList<>(holders.size());
         for (RecipeHolder<AltarRecipe> holder : holders) {
             recipes.add(holder.value());
