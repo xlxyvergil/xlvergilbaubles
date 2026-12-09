@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.client.sound;
 
-import com.xlxyvergil.xlvergilbaubles.block.AltarBlockEntity;
+import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -21,7 +21,7 @@ import java.util.Map;
  * <p>音量曲线：仪式开头 {@link #FADE_TICKS} 拍内从 0 推到满，结尾 {@link #FADE_TICKS} 拍内推回 0；
  * 中途目标值恒为 1。仪式中断时把目标值直接置 0，声音自己淡出去，不会硬切。</p>
  *
- * <p>由 {@code AltarCoreRenderer#render} 每帧调用 {@link #update(AltarBlockEntity)} 驱动 ——
+ * <p>由 {@code AltarCoreRenderer#render} 每帧调用 {@link #update(AltarStructureBlockEntity)} 驱动 ——
  * 渲染器本来就在逐帧跑，不需要额外的客户端 tick 钩子。</p>
  */
 public class AltarAmbientSound extends AbstractTickableSoundInstance {
@@ -41,10 +41,10 @@ public class AltarAmbientSound extends AbstractTickableSoundInstance {
     /**
      * 淡入淡出占用的 tick 数。
      *
-     * <p>直接跟 {@link AltarBlockEntity#FADE_TICKS} 走：法阵、金色核心、环境音三者必须
+     * <p>直接跟 {@link AltarStructureBlockEntity#FADE_TICKS} 走：法阵、金色核心、环境音三者必须
      * 同一时间开始淡、同一拍淡完，各写一个数字的话迟早对不齐。</p>
      */
-    private static final int FADE_TICKS = AltarBlockEntity.FADE_TICKS;
+    private static final int FADE_TICKS = AltarStructureBlockEntity.FADE_TICKS;
 
     /** 低于这个音量就认为已经听不见，可以停掉。 */
     private static final float SILENT = 1.0E-3F;
@@ -71,7 +71,7 @@ public class AltarAmbientSound extends AbstractTickableSoundInstance {
      * 每帧同步一次状态：仪式在跑就确保有实例在播、并把目标音量抬到曲线值；
      * 仪式停了就把目标音量压到 0，让 {@link #tick()} 自己淡出。
      */
-    public static void update(AltarBlockEntity altar) {
+    public static void update(AltarStructureBlockEntity altar) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return;
@@ -103,7 +103,7 @@ public class AltarAmbientSound extends AbstractTickableSoundInstance {
     private static float curve(int timer) {
         float fadeIn = Mth.clamp(timer / (float) FADE_TICKS, 0.0F, 1.0F);
         float fadeOut = Mth.clamp(
-                (AltarBlockEntity.TOTAL_TICKS - timer) / (float) FADE_TICKS, 0.0F, 1.0F);
+                (AltarStructureBlockEntity.TOTAL_TICKS - timer) / (float) FADE_TICKS, 0.0F, 1.0F);
         return Math.min(fadeIn, fadeOut);
     }
 

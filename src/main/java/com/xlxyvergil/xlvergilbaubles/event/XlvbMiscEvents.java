@@ -8,6 +8,8 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
+import com.xlxyvergil.tcclib.util.HurtCooldownTracker;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
@@ -17,11 +19,18 @@ import com.xlxyvergil.xlvergilbaubles.items.Kalpas;
 import com.xlxyvergil.xlvergilbaubles.items.Mebius;
 import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
 import com.xlxyvergil.xlvergilbaubles.items.Xiora;
+import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
+import com.xlxyvergil.xlvergilbaubles.registry.XlSounds;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -33,7 +42,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.VanillaGameEvent;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
@@ -43,6 +54,7 @@ import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.ItemFishedEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -154,10 +166,9 @@ public final class XlvbMiscEvents {
         if (entity == null || entity.level().isClientSide) {
             return;
         }
-        if (!(entity instanceof Player player)) {
-            return;
-        }
-        if (!ZhenWo.isBarrierActiveWearer(player)) {
+        // 旧版是「佩戴即免疫负面」（玩家或女仆都算），不要求结界处于激活状态；
+        // 结界激活只是额外保护。这里用 isEquipped 判定，与旧 ZhenWo.onEffectApplicable 对齐。
+        if (!MaidCompat.isPlayerOrMaid(entity) || !ZhenWo.isEquipped(entity)) {
             return;
         }
         MobEffectInstance instance = event.getEffectInstance();
@@ -321,6 +332,10 @@ public final class XlvbMiscEvents {
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onVanillaGameEvent(VanillaGameEvent event) {
+        // 帕朵门形彩蛋：门/活板门/栅栏门开关时先处理，处理过就不再走静默移动。
+        if (handlePadoDoorEasterEgg(event)) {
+            return;
+        }
         GameEvent gameEvent = event.getVanillaEvent();
         if (gameEvent != GameEvent.STEP
                 && gameEvent != GameEvent.HIT_GROUND
@@ -334,6 +349,54 @@ public final class XlvbMiscEvents {
         if (XlvbWornVariants.wears(living, Xiora.class, XlvbWornVariants.RAVEN_SERIES)) {
             event.setCanceled(true);
         }
+    }
+
+    /**
+     * 帕朵系列门形彩蛋：门 / 活板门 / 栅栏门开关时，附近佩戴帕朵系的玩家有概率直接死亡并喊台词。
+     *
+     * <p>旧实现 {@code tcc/event/PadoDoorDeathHandler}：入口是 {@code VanillaGameEvent}
+     * （{@code BLOCK_OPEN}/{@code BLOCK_CLOSE}），红石与玩家操作都会触发；活塞推门、/setblock 不走这里。
+     * 音效从 TCC 1.5.7 迁入（{@link XlSounds#PADO_DOOR_EASTER_EGG_CRY}）。</p>
+     *
+     * @return 是否属于门类事件（是则后续静默移动分支不再处理）
+     */
+    private static boolean handlePadoDoorEasterEgg(VanillaGameEvent event) {
+        GameEvent gameEvent = event.getVanillaEvent();
+        if (gameEvent != GameEvent.BLOCK_OPEN && gameEvent != GameEvent.BLOCK_CLOSE) {
+            return false;
+        }
+        if (!XlvbConfig.PADO_DOOR_EASTER_EGG_ENABLED.get()) {
+            return true;
+        }
+        if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
+            return true;
+        }
+        BlockState affected = event.getContext().affectedState();
+        if (affected == null) {
+            affected = serverLevel.getBlockState(BlockPos.containing(event.getEventPosition()));
+        }
+        if (!(affected.is(BlockTags.DOORS)
+                || affected.is(BlockTags.TRAPDOORS)
+                || affected.is(BlockTags.FENCE_GATES))) {
+            return true;
+        }
+        double radius = XlvbConfig.PADO_DOOR_EASTER_EGG_RADIUS.get();
+        double chance = XlvbConfig.PADO_DOOR_EASTER_EGG_CHANCE.get();
+        AABB area = new AABB(event.getEventPosition(), event.getEventPosition()).inflate(radius);
+        for (ServerPlayer player : serverLevel.getEntitiesOfClass(ServerPlayer.class, area,
+                candidate -> XlvbWornVariants.wears(candidate, PadoPhilipis.class, XlvbWornVariants.PADO_SERIES))) {
+            if (player.isSpectator() || player.getRandom().nextDouble() >= chance) {
+                continue;
+            }
+            if (player.isDeadOrDying()) {
+                continue;
+            }
+            player.playNotifySound(XlSounds.PADO_DOOR_EASTER_EGG_CRY.get(), SoundSource.VOICE, 1.0F, 1.0F);
+            player.server.getPlayerList().broadcastSystemMessage(
+                    Component.translatable("message.xlvergilbaubles.pado_door_easter_egg.cry", player.getName()), false);
+            player.die(player.damageSources().genericKill());
+        }
+        return true;
     }
 
     /**
@@ -491,6 +554,15 @@ public final class XlvbMiscEvents {
      * <p>{@link EdenStar#blocksTeleport} 内部已做「服务端 + 玩家或女仆」过滤，
      * 这里只补一层空值保护；返回 true 时取消事件（Forge 的传送事件被取消即不传送）。</p>
      */
+    /**
+     * 服务器停止时清空受击冷却表：冷却按世界 gameTime 记录，换存档后 tick 原点不同，
+     * 不清空会把旧时间戳误判成「仍在冷却中」（旧 {@code DamageResistanceHandler.onServerStopped} 的等价实现）。
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onServerStopped(ServerStoppedEvent event) {
+        HurtCooldownTracker.clearAll();
+    }
+
     private static void blockTeleport(EntityTeleportEvent event, @Nullable Entity entity) {
         if (entity == null || entity.level().isClientSide) {
             return;

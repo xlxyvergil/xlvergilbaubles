@@ -6,6 +6,7 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
+import com.xlxyvergil.tcclib.client.LibClientTooltip;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
@@ -249,15 +250,29 @@ public class Griseo extends XlBoundCurioItem {
         Profile profile = profileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            // 旧实现用 TaczCuriosClientTooltip.resolveWearer 解析佩戴者后实时算；这里用 tcclib 等价入口。
+            LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+            double resistance = wearer != null
+                    ? wearer.getAttributeValue(XlAttributes.imaginaryDamageResistance())
+                    : 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.blank();
             builder.modifier(resistance, "%.0f",
                     XlAttributes.imaginaryDamageResistance().getDescriptionId(), style);
-            builder.line(Component.translatable(profile.cooldownLangKey(),
-                    profile.baseCooldown().getAsInt()).withStyle(style));
+            int cooldown = wearer != null
+                    ? computeCooldownTicks(wearer, profile)
+                    : profile.baseCooldown().getAsInt();
+            builder.line(Component.translatable(profile.cooldownLangKey(), cooldown).withStyle(style));
+            if (profile.hasLuck()) {
+                int luck = 0;
+                if (wearer != null) {
+                    luck = (int) Math.floor(Math.max(0.0D, wearer.getAttributeValue(Attributes.LUCK))
+                            * profile.luckPerResistance().getAsDouble());
+                }
+                builder.modifier(luck, "%.0f", Attributes.LUCK.getDescriptionId(), style);
+            }
             if (profile.extraLangKey() != null) {
                 builder.line(Component.translatable(profile.extraLangKey())
                         .withStyle(ChatFormatting.LIGHT_PURPLE));

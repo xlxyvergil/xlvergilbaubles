@@ -40,7 +40,8 @@ public class EventCharm extends CurioVariantItem {
     public static final String TAG_DIMENSION = "dimension";
 
     public EventCharm(Properties properties) {
-        super(properties);
+        // 事件饰品同属 xlvb 饰品线，统一不被火/岩浆烧毁。
+        super(properties.fireResistant());
     }
 
     /**

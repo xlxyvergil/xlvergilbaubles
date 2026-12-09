@@ -9,13 +9,13 @@ import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
-import com.xlxyvergil.xlvergilbaubles.recipe.XlRecipes;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMenus;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
+import com.xlxyvergil.xlvergilbaubles.registry.XlSounds;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.OnDatapackSyncEvent;
@@ -58,6 +58,7 @@ public class Xlvergilbaubles {
 
         // 效果注册：本切片只挂虚数两件，其余 18 件在 tcclib
         XlMobEffects.register(modBus);
+        XlSounds.register(modBus);
 
         // 效果保护：把本模组的命名空间登记进 tcclib 的守卫集合（「哪些效果受保护」的唯一判据）。
         // 不登记就只有 tcclib 自己的效果受保护 —— xlvb 的 imaginary_collapse / imaginary_infection
@@ -76,14 +77,19 @@ public class Xlvergilbaubles {
         XlItems.register(modBus);
         XlCreativeTab.register(modBus);
 
+        // Patchouli 手册（可选前置）：多方块结构图解 + 世界内半透明可视化 + 祭坛配方页。
+        // 两层保护：外层 isLoaded 是软检测，没装手册的玩家连监听器都不注册、也绝不会触碰
+        // Patchouli 的类；放进 common setup 是因为 PatchouliAPI.get() 要等 Patchouli 自己
+        // 完成静态初始化，在构造器里调会拿到未就绪的 API。
+        if (net.minecraftforge.fml.ModList.get().isLoaded("patchouli")) {
+            modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+                    event.enqueueWork(com.xlxyvergil.xlvergilbaubles.compat.patchouli.PatchouliCompat::init));
+        }
+
         // 菜单类型（泰辛商店）。必须挂在 mod 总线上，且要早于任何 openScreen ——
         // 开屏包里含 menuType 的注册名，晚注册会在客户端抛 "Unknown menu type"。
         XlMenus.register(modBus);
         XlParticles.register(modBus);
-        // 崩坏结晶的自定义配方类型。必须在数据包装载之前进 DeferredRegister —— 配方 JSON 里的
-        // "type": "xlvergilbaubles:collapse_crystal_craft" 在 ReloadableResourceManager 同步
-        // 加载时就要求序列化器已注册，晚一步整个数据包会以「Unknown recipe serializer」失败。
-        XlRecipes.register(modBus);
 
         // 祭坛配方类型（12 基座集合匹配）。和上面的崩坏结晶配方是两套并行类型，
         // 各自独立注册，互不影响。

@@ -30,6 +30,19 @@ public class ImaginaryInfectionEffect extends MobEffect {
 
     public ImaginaryInfectionEffect() {
         super(MobEffectCategory.NEUTRAL, 0x8B0000);
+    }
+
+    /**
+     * 挂上「每级 -5 虚数抗性」的属性修饰符。
+     *
+     * <p><b>不能写在构造器里</b>：效果和属性走两条独立的 {@code RegisterEvent}，顺序不保证。
+     * 效果先注册时 attribute 还没进表，{@code XlAttributes.IMAGINARY_DAMAGE_RESISTANCE.get()}
+     * 会抛 "Registry Object not present"，Forge 随即把整个注册回滚成原版状态、服务端直接起不来。</p>
+     *
+     * <p>因此改由 {@code XlMobEffects} 在 {@code FMLCommonSetupEvent} 里调用一次 —— 那时
+     * 所有注册表都已就绪。</p>
+     */
+    public void initModifiers() {
         this.addAttributeModifier(XlAttributes.IMAGINARY_DAMAGE_RESISTANCE.get(),
                 RESISTANCE_REDUCTION_UUID.toString(),
                 -VALUE_PER_LEVEL,

@@ -132,7 +132,18 @@ public final class XlCreativeTab {
                 () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
         // 祭坛设计图：工具类物品，排在所有方块之后。
         VariantTabExpander.registerStacks(key(),
-                () -> List.of(new ItemStack(XlItems.ALTAR_BLUEPRINT.get())));
+                (() -> {
+            java.util.List<net.minecraft.world.item.ItemStack> list = new java.util.ArrayList<>();
+            list.add(new net.minecraft.world.item.ItemStack(XlItems.ALTAR_BLUEPRINT.get()));
+            // 手册用 Patchouli 的通用物品，书 id 走 NBT（ItemModBook.forBook）。
+            // 软检测：没装 Patchouli 时整条都不执行，也就不会触发那个类的加载。
+            if (net.minecraftforge.fml.ModList.get().isLoaded("patchouli")) {
+                list.add(vazkii.patchouli.common.item.ItemModBook.forBook(
+                        new net.minecraft.resources.ResourceLocation(
+                                com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles.MODID, "altar_guide")));
+            }
+            return list;
+        }));
     }
 
     /**

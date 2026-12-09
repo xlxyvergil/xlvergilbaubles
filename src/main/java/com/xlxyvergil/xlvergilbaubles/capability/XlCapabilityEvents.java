@@ -3,6 +3,7 @@ package com.xlxyvergil.xlvergilbaubles.capability;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
@@ -37,9 +38,9 @@ public final class XlCapabilityEvents {
                 XlPlayerDataCapability.ID, XlAdaptationCapability.ID);
     }
 
-    /** 游戏总线：给每个玩家挂两份能力（一份账本、一份适应状态）。 */
+    /** 游戏总线：给每个 LivingEntity 挂两份能力（旧工程同样挂在所有 LivingEntity 上，女仆也吃适应）。 */
     public static void onAttachCapabilities(AttachCapabilitiesEvent<Entity> event) {
-        if (!(event.getObject() instanceof Player)) {
+        if (!(event.getObject() instanceof LivingEntity)) {
             return;
         }
         event.addCapability(XlPlayerDataCapability.ID, new XlPlayerDataCapability.Provider());

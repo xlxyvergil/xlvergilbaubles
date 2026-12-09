@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>基座本身<b>不认识祭坛</b>：它只是一个「能放一件物品的方块」，由祭坛反向扫描发现。
  * 单向依赖让两边可以独立修改，祭坛也不必给基座登记关系。</p>
  */
-public class AltarPedestalBlock extends BaseEntityBlock {
+public class AltarPedestalBlock extends Block {
 
     /** 台面高度（像素），0.5 格。 */
     private static final double TOP_PX = 8.0;
@@ -60,11 +60,6 @@ public class AltarPedestalBlock extends BaseEntityBlock {
         return SHAPE;
     }
 
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new AltarPedestalBlockEntity(pos, state);
-    }
 
     /**
      * 服务端 tick：递减锁定计时。
@@ -72,91 +67,15 @@ public class AltarPedestalBlock extends BaseEntityBlock {
      * <p>锁定值本身不同步给客户端 —— 它只影响能否取放，客户端不需要知道；
      * 物品槽内容仍走 {@code getUpdatePacket} 那条路。</p>
      */
-    @Nullable
-    @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
-                                                                 BlockEntityType<T> type) {
-        if (level.isClientSide) {
-            return null;
-        }
-        return (lvl, pos, st, be) -> {
-            if (be instanceof AltarPedestalBlockEntity pedestal) {
-                pedestal.tick();
-            }
-        };
-    }
 
-    @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
-        // 设计图要自己处理右键（标记所属祭坛），不能被当成材料塞进基座
-        if (player.getItemInHand(hand).getItem()
-                instanceof com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem) {
-            return InteractionResult.PASS;
-        }
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof AltarPedestalBlockEntity pedestal)) {
-            return InteractionResult.PASS;
-        }
+    /**
+     * 基座现在是<b>普通方块</b>：不再承担「放材料 / 取材料」的职责。
+     *
+     * <p>这些能力已整体搬到成型后的多方块结构上 —— 12 个基座格由
+     * {@code AltarStructureBlockEntity} 承载，带 {@code canPlaceItem} 标志，
+     * 放料、取料、合成匹配都走那条路（见 {@code AltarStructureBlock#use}）。</p>
+     *
+     * <p>这里一律 PASS：对着未成型的基座右键不会塞进任何东西，和普通建筑方块一致。</p>
+     */
 
-        // 潜行时不做任何事，留给后续「拆基座 / 特殊交互」用
-        if (player.isShiftKeyDown()) {
-            return InteractionResult.PASS;
-        }
-
-        // 仪式进行中基座是锁的，静默拒绝会让玩家反复右键，直接说清楚
-        if (pedestal.isLocked()) {
-            player.displayClientMessage(
-                    net.minecraft.network.chat.Component.translatable(
-                            "message.xlvergilbaubles.altar.pedestal_locked"), true);
-            return InteractionResult.FAIL;
-        }
-
-        ItemStack held = player.getItemInHand(hand);
-        boolean changed = false;
-
-        if (pedestal.isEmpty()) {
-            if (!held.isEmpty()) {
-                ItemStack rest = pedestal.insert(held.copyWithCount(1));
-                if (rest.isEmpty()) {
-                    held.shrink(1);
-                    changed = true;
-                }
-            }
-        } else {
-            ItemStack out = pedestal.extractAll();
-            if (!out.isEmpty()) {
-                if (!player.getInventory().add(out)) {
-                    player.drop(out, false);
-                }
-                changed = true;
-            }
-        }
-
-        if (changed) {
-            level.playSound(null, pos, pedestal.isEmpty() ? SoundEvents.ITEM_PICKUP : SoundEvents.ITEM_FRAME_ADD_ITEM,
-                    SoundSource.BLOCKS, 0.6F, 1.0F);
-            level.sendBlockUpdated(pos, state, state, 3);
-        }
-        return changed ? InteractionResult.SUCCESS : InteractionResult.PASS;
-    }
-
-    /** 破坏时把台上的物品吐出来。 */
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock())) {
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof AltarPedestalBlockEntity pedestal) {
-                // 走内部通道：拆基座时就算处于锁定状态，台上的东西也必须还回来
-                ItemStack stack = pedestal.extractForRitual();
-                if (!stack.isEmpty()) {
-                    Block.popResource(level, pos, stack);
-                }
-            }
-        }
-        super.onRemove(state, level, pos, newState, moved);
-    }
 }

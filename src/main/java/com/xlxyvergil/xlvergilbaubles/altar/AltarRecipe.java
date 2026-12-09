@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;

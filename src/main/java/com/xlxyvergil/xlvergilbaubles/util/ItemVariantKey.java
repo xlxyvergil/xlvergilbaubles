@@ -20,7 +20,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  * 「夜袭强敌 0/10」）。因此凡是「按 id 认出这件饰品是谁」的地方都必须走本类。</p>
  *
  * <p><b>回落是有意的</b>：{@code kongbai_zhijian} / {@code collapse_crystal} /
- * {@code jiu_chan_zhi_yuan} 这类没有变体定义的物品，变体 NBT 不存在，其身份就是物品注册名；
+ * {@code altar_blueprint} 这类没有变体定义的物品，变体 NBT 不存在，其身份就是物品注册名；
  * 给它们造特殊分支只会让调用方到处写 {@code if (是变体物品)}。两种情形在这里统一。</p>
  *
  * <p><b>返回值一律带命名空间</b>：变体 NBT 里可能存的是裸路径（{@code raven}），而

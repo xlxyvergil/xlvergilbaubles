@@ -1,0 +1,19 @@
+{
+  "name": "祭坛结构",
+  "category": "xlvergilbaubles:altar",
+  "icon": "xlvergilbaubles:altar",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "祭坛由 $(l)圆形底盘$()、$(l)三层方塔$()、$(l)12 根柱子$()、$(l)12 座基座$() 和中心的 $(l)祭坛$() 组成。$(p)材质是 $(4)固定$() 的，不能混搭：$(br)$(li)底盘与方塔 —— $(l)雕纹石英块$()$(br)$(li)柱子 —— $(l)黑曜石$()$(br)$(li)基座 —— $(l)基座方块$()$(br)$(li)中心 —— $(l)祭坛方块$()$(p)结构里不该有方块的位置必须是空气。"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "multiblock_id": "xlvergilbaubles:altar",
+      "name": "祭坛",
+      "text": "点击下方按钮可以在世界中显示半透明预览。右键方块把预览钉住，就能照着搭。$(p)12 座基座与中间的祭坛方块同高，柱子贯穿三层方塔。",
+      "enable_visualize": true
+    }
+  ]
+}

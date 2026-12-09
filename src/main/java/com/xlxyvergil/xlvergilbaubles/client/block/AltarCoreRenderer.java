@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.block.AltarBlockEntity;
+import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.client.sound.AltarAmbientSound;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -25,7 +25,7 @@ import org.joml.Matrix4f;
  * 前者写深度，核心能正常挡住背后的东西。亮度不是问题 —— 顶点里已经写死了满亮度
  * 的 {@code uv2}，在哪儿都亮。</p>
  */
-public class AltarCoreRenderer implements BlockEntityRenderer<AltarBlockEntity> {
+public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBlockEntity> {
 
     /** 核心贴图。 */
     public static final ResourceLocation TEXTURE =
@@ -57,10 +57,10 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarBlockEntity> 
     /**
      * 淡入 / 淡出各占多少 tick。
      *
-     * <p>淡出直接用 {@link AltarBlockEntity#FADE_TICKS}，跟法阵与环境音对齐 —— 三处各写
+     * <p>淡出直接用 {@link AltarStructureBlockEntity#FADE_TICKS}，跟法阵与环境音对齐 —— 三处各写
      * 一个数字的话，改动仪式时间轴时必然漏掉一处，出现「法阵还在、核心先没了」。</p>
      */
-    private static final int FADE_TICKS = AltarBlockEntity.FADE_TICKS;
+    private static final int FADE_TICKS = AltarStructureBlockEntity.FADE_TICKS;
 
     /** 立方体 8 个顶点坐标。 */
     private static final float[][] CORNERS = {
@@ -85,10 +85,16 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarBlockEntity> 
     }
 
     @Override
-    public void render(AltarBlockEntity altar, float partialTick, PoseStack pose, MultiBufferSource buffers,
+    public void render(AltarStructureBlockEntity altar, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
         // 环境音跟着渲染帧同步：音量曲线在 AltarAmbientSound 内部推，这里只报状态
         AltarAmbientSound.update(altar);
+
+        // 成型后整座结构由这里一次画完：方块自己全是 ENTITYBLOCK_ANIMATED，不渲染。
+        if (altar.isRenderModel()) {
+            renderStructure(altar, pose, buffers, light, overlay);
+            return;
+        }
 
         float alpha = currentAlpha(altar, partialTick);
         if (alpha <= 0.0F) {
@@ -99,7 +105,7 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarBlockEntity> 
         float angle = (gameTime + partialTick) * DEGREES_PER_TICK * ACTIVE_SPIN_MULTIPLIER;
 
         pose.pushPose();
-        pose.translate(0.5D, AltarBlockEntity.CORE_HEIGHT, 0.5D);
+        pose.translate(0.5D, AltarStructureBlockEntity.CORE_HEIGHT, 0.5D);
         // 自转写在最外层，先转再摆姿态：立方体一条体对角线始终竖直
         pose.mulPose(Axis.YP.rotationDegrees(angle));
         pose.mulPose(Axis.XP.rotationDegrees(DIAGONAL_TILT));
@@ -112,11 +118,73 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarBlockEntity> 
     }
 
     /**
+     * 画整座多方块结构。
+     *
+     * <p>模型坐标在出资产时被除过 16（Minecraft 方块模型的 {@code from/to} 必须落在 -16..32，
+     * 而整座结构有 13 格宽），所以这里 scale(16) 放大回来。</p>
+     *
+     * <p>平移量：模型几何中心是 (6.5, 4, 6.5)，方块实体渲染原点在方块左下角、核心方块中心是
+     * (0.5, 0, 0.5)，所以偏移 (0.5-6.5, -4, 0.5-6.5)。</p>
+     */
+    private static void renderStructure(AltarStructureBlockEntity altar, PoseStack pose, MultiBufferSource buffers,
+                                        int light, int overlay) {
+        net.minecraft.world.level.block.state.BlockState state =
+                com.xlxyvergil.xlvergilbaubles.registry.XlBlocks.ALTAR_STRUCTURE.get().defaultBlockState();
+        // renderSingleBlock / renderBatched 都会跳过 ENTITYBLOCK_ANIMATED 的方块（1.20.1 的
+        // BlockRenderDispatcher 里写着 if (renderShape != INVISIBLE && renderShape !=
+        // ENTITYBLOCK_ANIMATED)）。altar_structure 正是 ENTITYBLOCK_ANIMATED，直接调它等于
+        // 什么都不画 —— 女仆不用它，而是直接用 Bedrock 模型 renderToBuffer 绕过这个判断。
+        // 这里改成从 BakedModel 取 BakedQuad 逐个 putBulkData。
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        net.minecraft.client.resources.model.BakedModel model = minecraft.getBlockRenderer()
+                .getBlockModelShaper().getBlockModel(state);
+        net.minecraft.client.renderer.RenderType renderType =
+                net.minecraft.client.renderer.RenderType.cutout();
+        com.mojang.blaze3d.vertex.VertexConsumer buffer = buffers.getBuffer(renderType);
+        pose.pushPose();
+        pose.translate(0.5D - 6.5D, -4.0D, 0.5D - 6.5D);
+        pose.scale(16.0F, 16.0F, 16.0F);
+        com.mojang.blaze3d.vertex.PoseStack.Pose entry = pose.last();
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create();
+        for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+            for (net.minecraft.client.renderer.block.model.BakedQuad quad
+                    : model.getQuads(state, direction, random)) {
+                buffer.putBulkData(entry, quad, 1.0F, 1.0F, 1.0F, light, overlay);
+            }
+        }
+        for (net.minecraft.client.renderer.block.model.BakedQuad quad : model.getQuads(state, null, random)) {
+            buffer.putBulkData(entry, quad, 1.0F, 1.0F, 1.0F, light, overlay);
+        }
+        pose.popPose();
+    }
+
+    /**
+     * 成型后必须关掉视锥剔除。
+     *
+     * <p>模型跨 13 格、5 层高，而方块实体只挂在核心那一格上 —— 1.20.1 的 BER 判定用的是
+     * 单方块包围盒，离远一点整座祭坛就会被剔掉。{@code getRenderBoundingBox} 是 1.21 才有的
+     * 接口，这里的等价开关就是让 {@code shouldRenderOffScreen} 返回 true（女仆的祭坛渲染器
+     * 也这么写）。</p>
+     */
+    @Override
+    public boolean shouldRenderOffScreen(AltarStructureBlockEntity altar) {
+        // 恒 true —— 照女仆 TileEntityAltarRenderer#shouldRenderOffScreen。
+        // 之前写的是 altar.isFormed()，而 isFormed() 是服务端同步过来的字段：刚进区块、
+        // 同步包丢失、或者客户端重新加载时它可能还是 false，那一瞬间整座模型就被视锥剔除，
+        // 表现为「某些情况下模型突然不显示」。恒 true 与渲染内容无关，由 render() 内部的
+        // isRenderModel() 判断决定画不画。
+        return true;
+    }
+
+
+
+
+    /**
      * 当前透明度：仪式头 {@link #FADE_TICKS} 淡入、末 {@link #FADE_TICKS} 淡出，中间满值。
      *
      * <p>没在跑仪式时直接返回 0，整个核心不画 —— 静息状态下祭坛上方应该是空的。</p>
      */
-    private static float currentAlpha(AltarBlockEntity altar, float partialTick) {
+    private static float currentAlpha(AltarStructureBlockEntity altar, float partialTick) {
         if (!altar.isRunning()) {
             return 0.0F;
         }
@@ -127,7 +195,7 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarBlockEntity> 
         float t = timer + partialTick;
 
         float fadeIn = Mth.clamp(t / FADE_TICKS, 0.0F, 1.0F);
-        float fadeOut = Mth.clamp((AltarBlockEntity.TOTAL_TICKS - t) / FADE_TICKS, 0.0F, 1.0F);
+        float fadeOut = Mth.clamp((AltarStructureBlockEntity.TOTAL_TICKS - t) / FADE_TICKS, 0.0F, 1.0F);
         return Math.min(fadeIn, fadeOut);
     }
 

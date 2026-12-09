@@ -88,7 +88,8 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     private static final String COLLAPSE_CRYSTAL_PATH = "collapse_crystal";
 
     public XlBoundCurioItem(Properties properties) {
-        super(properties);
+        // 所有神之键 / 逐火之蛾饰品都不被火/岩浆烧毁（旧版 T3 抗火，这里统一到基类）。
+        super(properties.fireResistant());
     }
 
     // ================================================================== 1. 绑定标记

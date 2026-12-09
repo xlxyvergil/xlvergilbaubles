@@ -143,7 +143,23 @@ public final class XlvbMeleeEvents {
             return;
         }
         DamageSource source = event.getSource();
+        // 虚数伤害也要吃「王的幻梦」的增伤：旧 LaZhiYan 在 LivingHurtEvent 里经
+        // isActiveAttackSource 认可虚数源，转虚数后的枪伤同样按倍率放大。
+        // 抗性与实体减免仍由 XlvbImaginaryHandler(LOW) 单独结算，这里只乘伤、不重复结算。
         if (source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) {
+            LivingEntity imaginaryAttacker = resolveSourceEntity(source);
+            if (imaginaryAttacker != null && imaginaryAttacker != target) {
+                event.setAmount(WangshiDeHuanmeng.amplifyDamage(imaginaryAttacker, event.getAmount()));
+            }
+            // 旧实现里虚数伤害同样吃适应/比例减伤/受击冷却（DamageResistanceHandler 无来源过滤），
+            // 这里补回这三段；抗性已在 XlvbImaginaryHandler(LOW) 结算，不重复。
+            float imaginaryAmount = event.getAmount();
+            imaginaryAmount = applyAdaptation(target, source, imaginaryAmount);
+            imaginaryAmount = applyRetention(target, source, imaginaryAmount);
+            imaginaryAmount = applyHurtCooldown(target, event, imaginaryAmount);
+            if (!event.isCanceled()) {
+                event.setAmount(imaginaryAmount);
+            }
             return;
         }
 

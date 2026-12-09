@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
@@ -57,7 +58,7 @@ public final class SplashMagic {
         AABB area = hurtEntity.getBoundingBox().inflate(radius);
         List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, area,
                 entity -> entity != attacker && entity != hurtEntity
-                        && entity.isAlive() && !entity.isSpectator());
+                        && entity instanceof Mob && entity.isAlive() && !entity.isSpectator());
         if (candidates.isEmpty()) {
             return 0;
         }
@@ -68,6 +69,8 @@ public final class SplashMagic {
             if (candidate.distanceToSqr(hurtEntity) > radiusSqr) {
                 continue;
             }
+            // 旧 TccAttributeEvents.applyMagicDamage 在 hurt 前把无敌帧清零，保证第二笔结算必定落地。
+            candidate.invulnerableTime = 0;
             candidate.hurt(source, (float) amount);
             hitCount++;
         }

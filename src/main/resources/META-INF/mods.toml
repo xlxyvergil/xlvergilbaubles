@@ -79,3 +79,11 @@ mandatory=false
 versionRange="[0.7.0,)"
 ordering="AFTER"
 side="BOTH"
+
+# ── 前置：Patchouli 手册（硬依赖，玩家必须安装）──────────────
+[[dependencies.xlvergilbaubles]]
+    modId="patchouli"
+    mandatory=true
+    versionRange="[1.20.1-84,)"
+    ordering="AFTER"
+    side="BOTH"

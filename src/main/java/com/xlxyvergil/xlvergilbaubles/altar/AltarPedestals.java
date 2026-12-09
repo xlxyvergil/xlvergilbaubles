@@ -1,7 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.altar;
 
 import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlock;
-import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlockEntity;
+import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -11,15 +11,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 祭坛的基座扫描。
+ * 祭坛 12 个基座位的扫描。
  *
- * <p>基座不认识祭坛，由祭坛反向扫描 12 个固定坐标。位置写死，直接查
- * {@code getBlockEntity}，不做范围搜索。</p>
+ * <p>位置由 {@link AltarLayout} 算出来，直接查 {@code getBlockEntity}，不做范围搜索。</p>
+ *
+ * <p><b>成型前后都能用</b>：未成型时每格是 {@code AltarPedestalBlockEntity}，成型后整座被替换成
+ * {@code AltarStructureBlockEntity}。两者都实现 {@link AltarItemHolder}，所以这里的扫描、
+ * 配方匹配和消耗逻辑对两种形态完全通用 —— 不需要两套代码。</p>
  */
 public final class AltarPedestals {
 
-    /** 一个已放好的基座位。 */
-    public record Slot(int index, BlockPos pos, AltarPedestalBlockEntity pedestal, ItemStack stack) {
+    /** 一个基座位：序号、坐标、承载者（可能为空槽）、里面的物品。 */
+    public record Slot(int index, BlockPos pos, AltarItemHolder holder, ItemStack stack) {
     }
 
     private AltarPedestals() {
@@ -33,8 +36,9 @@ public final class AltarPedestals {
         List<Slot> found = new ArrayList<>(AltarLayout.SLOT_COUNT);
         for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
             BlockPos pos = AltarLayout.at(altarPos, i);
-            if (level.getBlockEntity(pos) instanceof AltarPedestalBlockEntity pedestal) {
-                found.add(new Slot(i, pos, pedestal, pedestal.getStored()));
+            // 成型后是结构方块，成型前是基座方块；两者都实现 AltarItemHolder
+            if (level.getBlockEntity(pos) instanceof AltarItemHolder holder) {
+                found.add(new Slot(i, pos, holder, holder.getStored()));
             }
         }
         return found;
@@ -51,25 +55,11 @@ public final class AltarPedestals {
         return filled;
     }
 
-    /**
-     * 12 个基座格点是否<b>全部</b>摆着基座方块。
-     *
-     * <p>设计图虚影用这个判断收尾：结构摆齐后不再画线框，拆掉任意一个基座会重新出现。</p>
-     */
-    public static boolean allPlaced(Level level, BlockPos altarPos) {
-        for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
-            BlockPos pos = AltarLayout.at(altarPos, i);
-            if (!(level.getBlockState(pos).getBlock() instanceof AltarPedestalBlock)) {
-                return false;
-            }
-        }
-        return true;
-    }
 
     /** 消耗掉这些基座上的物品。 */
     public static void consume(ServerLevel level, List<Slot> slots) {
         for (Slot slot : slots) {
-            slot.pedestal().extractAll();
+            slot.holder().extractAll();
             level.sendBlockUpdated(slot.pos(), level.getBlockState(slot.pos()),
                     level.getBlockState(slot.pos()), 3);
         }

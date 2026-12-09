@@ -70,4 +70,19 @@ public final class AltarLayout {
         }
         return -1;
     }
+
+    /**
+     * 按水平偏移查询基座序号；不是基座位返回 -1。
+     *
+     * <p>给结构校验用：那边手上只有相对核心的 {@code dx/dz}，没有绝对坐标，
+     * 走 {@link #indexOf} 还得先拼一个 BlockPos。</p>
+     */
+    public static int indexOfOffset(int dx, int dz) {
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            if (OFFSETS[i][0] == dx && OFFSETS[i][1] == dz) {
+                return i;
+            }
+        }
+        return -1;
+    }
 }

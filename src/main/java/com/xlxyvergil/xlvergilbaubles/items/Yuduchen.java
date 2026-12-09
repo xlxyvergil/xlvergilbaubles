@@ -1,12 +1,14 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -21,6 +23,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -45,6 +49,9 @@ public class Yuduchen extends XlBoundCurioItem {
 
     /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
     public static final String SERIES = "yuduchen_tdk";
+
+    /** 旧 {@code SpeedZeroHelper} 的固定 UUID：羽渡尘/凡尘难渡/不识时务共用，重复命中不叠加。 */
+    private static final UUID SPEED_ZERO_UUID = UUID.fromString("8f4c1d2a-6b73-4e59-9a10-3c5e7d2b9f41");
 
     private static final String VARIANT_YUDUCHEN = "yuduchen";
     private static final String VARIANT_FANCHEN_NANDU = "fanchen_nandu";
@@ -250,6 +257,11 @@ public class Yuduchen extends XlBoundCurioItem {
         if (profile == null) {
             return;
         }
+        // 旧三档（Yuduchen/FanchenNandu/BushiShiwu）的命中链都先过「手持近战武器」门，
+        // 漏了这条会让空手/持枪近战也触发定身与追加伤害。
+        if (!GunTypeChecker.isHoldingMeleeWeapon(attacker)) {
+            return;
+        }
 
         double chance = stopChance(attacker);
         if (chance > 0.0D && attacker.getRandom().nextDouble() < chance) {
@@ -271,20 +283,24 @@ public class Yuduchen extends XlBoundCurioItem {
     /**
      * 施加定身效果。
      *
-     * <p><b>有意偏离</b>：旧 {@code SpeedZeroHelper.apply} 用硬编码 UUID 给目标挂永久
-     * {@code MOVEMENT_SPEED × -1.0}，且没有任何移除路径 —— 目标会永久不能移动（含玩家）。
-     * 新实现改为限时缓速（默认 VI 级 / 5 秒），等级与时长可配置，战斗结束后自然衰减。</p>
+     * <p>按旧实现恢复：{@code SpeedZeroHelper.apply} 用硬编码 UUID 给目标挂<b>永久</b>
+     * {@code MOVEMENT_SPEED × -1.0}（MULTIPLY_TOTAL，写入实体属性 NBT），没有移除路径 ——
+     * 目标永久不能移动（含玩家）。羽渡尘/凡尘难渡/不识时务共用同一 UUID，重复命中不叠加。</p>
      *
-     * <p><b>旧版没有表现层</b>：{@code OLD/util/SpeedZeroHelper.java} 全文只有一条属性修饰符
-     * （{@code MOVEMENT_SPEED × -1.0, MULTIPLY_TOTAL}），既不播粒子也不播音效；
-     * 旧 {@code items/curios/bound/Yuduchen.java} 亦无任何 {@code Particle}/{@code Sound} 调用
-     * （逐行 grep 0 命中）。因此这里不补表现层，不是遗漏。</p>
+     * <p>旧的限时缓速（{@code slownessAmplifier}/{@code slownessDurationTicks}）不再读取，
+     * 配置键保留但已无作用。</p>
      */
     private static void applyStop(LivingEntity target, Profile profile) {
-        int amplifier = Math.max(0, (int) Math.round(profile.slownessAmplifier().getAsDouble()));
-        int duration = Math.max(1, (int) Math.round(profile.slownessDurationTicks().getAsDouble()));
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, amplifier,
-                false, false, true));
+        if (target == null || target.level().isClientSide()) {
+            return;
+        }
+        AttributeInstance speed = target.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null || speed.getModifier(SPEED_ZERO_UUID) != null) {
+            return;
+        }
+        speed.addPermanentModifier(new AttributeModifier(SPEED_ZERO_UUID,
+                "xlvergilbaubles.yuduchen.speed_zero", -1.0D,
+                AttributeModifier.Operation.MULTIPLY_TOTAL));
     }
 
     // ================================================================== tooltip

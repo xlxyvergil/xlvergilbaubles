@@ -1,10 +1,13 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import com.xlxyvergil.xlvergilbaubles.altar.AltarLocator;
-import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
-import com.xlxyvergil.xlvergilbaubles.block.AltarBlockEntity;
+import com.xlxyvergil.xlvergilbaubles.altar.AltarPattern;
+import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
+import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -16,29 +19,30 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * 祭坛设计图：右键祭坛（或它的任意一个基座）开启 / 关闭这座祭坛的虚影。
+ * 祭坛设计图：把搭好的祭坛激活成多方块。
  *
- * <p>祭坛的规则不是「摆什么都行」，而是 12 个基座严格卡在固定的 12 个格点。光看文档很难
- * 一次摆对，一格之差就搜不到基座，玩家会以为配方坏了。所以做成道具：开启后，<b>祭坛自己</b>
- * 以自身坐标为锚点把 12 个基座格点画成线框虚影，玩家照着填就行。</p>
+ * <h3>触发方式（照女仆 {@code ItemHakureiGohei} 的做法）</h3>
+ * <p>女仆的成型完全在物品的 {@code useOn} 里，通过 {@code IMultiBlock#isCoreBlock(BlockState)}
+ * 判断「点到的方块是不是核心方块」，再比对模板逐格建造 —— <b>全程不碰方块实体</b>：</p>
  *
- * <h3>为什么标记写在祭坛上，而不是写在客户端</h3>
- * <p>早期版本把「当前标记的祭坛」存在客户端静态字段里，再配合「玩家手持设计图、身边扫描
- * 祭坛」来兜底 —— 结果是虚影跟着玩家走、换视角就丢、多人/重进存档对不上。现在标记是
- * {@link AltarBlockEntity#isShowBlueprint()} 的一格布尔量，由服务端在场时写下并随方块实体
- * 存档、随数据包同步；客户端只读它来画，不持有任何目标坐标。</p>
+ * <pre>{@code
+ * // ItemHakureiGohei.useOn
+ * for (IMultiBlock multiBlock : MultiBlockManager.getMultiBlockList()) {
+ *     if (multiBlock.isCoreBlock(blockState)
+ *         && multiBlock.directionIsSuitable(direction)
+ *         && checkAndBuild(context, multiBlock, serverLevel, pos, direction)) { ... }
+ * }
+ * }</pre>
  *
- * <h3>什么时候显示</h3>
+ * <p>我们照搬这个结构：点到的方块是 {@code altar} 就校验 + 成型。祭坛方块本身是纯方块、
+ * 没有方块实体，所以判定只能用 {@code getBlockState(pos).is(...)} —— 一旦掺进
+ * {@code getBlockEntity(...) instanceof ...}，未成型时必然拿到 null，整条链路就断了。</p>
+ *
+ * <h3>两种状态的核心格</h3>
  * <ul>
- *   <li>这座祭坛的开关是开的；</li>
- *   <li>12 个基座还没全部摆齐（摆齐了就不再挡视线）；</li>
- *   <li>玩家离祭坛 64 格以内。</li>
+ *   <li>未成型：方块是 {@code altar}（纯方块，无 BE）→ 校验通过就 {@code formAt}</li>
+ *   <li>已成型：整座换成 {@code altar_structure}，核心格 {@code renderModel = true} → 右键解散</li>
  * </ul>
- * <p>三条条件都在渲染侧判断（见 {@code AltarBlueprintClient}），本物品只管开关。</p>
- *
- * <p><b>dist 安全：</b>本类在通用侧，只碰 {@link AltarBlockEntity} 与 {@link AltarLocator}
- * （都不引用客户端类型），字节码里不会出现 {@code ClientLevel} 之类的类名，专用服务器
- * 加载时不会踩 Forge 的 {@code RuntimeDistCleaner}。</p>
  */
 public class AltarBlueprintItem extends Item {
 
@@ -48,41 +52,65 @@ public class AltarBlueprintItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        Player player = context.getPlayer();
-
-        // 客户端一律不做逻辑：开关由服务端写进祭坛方块实体，再同步回来。
-        // 这样不会出现「客户端标记了、服务端不知道」或者双端各记一份的问题。
-        if (level.isClientSide) {
+        // 只认主手：useOn 会被主手和副手各调一次
+        if (context.getHand() != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
+        Level level = context.getLevel();
+        BlockPos clicked = context.getClickedPos();
+        Player player = context.getPlayer();
 
-        // 点到祭坛本体直接命中；点到基座则反查它所属的祭坛
-        BlockPos altarPos = AltarLocator.isAltar(level, pos)
-                ? pos
-                : AltarLocator.findAltarNear(level, pos);
-        if (altarPos == null || !(level.getBlockEntity(altarPos) instanceof AltarBlockEntity altar)) {
-            if (player != null) {
-                player.displayClientMessage(Component.translatable(
-                        "message.xlvergilbaubles.blueprint.not_altar"), true);
+        // ① 未成型：遍历注册表，找能认领这个核心方块的多方块结构（照女仆 ItemHakureiGohei）
+        for (com.xlxyvergil.xlvergilbaubles.altar.multiblock.IMultiBlock multiBlock
+                : com.xlxyvergil.xlvergilbaubles.altar.multiblock.MultiBlockManager.getMultiBlockList()) {
+            if (!multiBlock.isCoreBlock(level.getBlockState(clicked))) {
+                continue;
             }
-            return InteractionResult.FAIL;
+            if (level.isClientSide) {
+                return InteractionResult.SUCCESS;
+            }
+            if (!multiBlock.isMatch(level, clicked)) {
+                message(player, true, ChatFormatting.RED,
+                        Component.translatable("message.xlvergilbaubles.altar.form.failed"));
+                return InteractionResult.FAIL;
+            }
+            if (!(level instanceof ServerLevel server)) {
+                return InteractionResult.FAIL;
+            }
+            multiBlock.build(server, clicked);
+            message(player, true, ChatFormatting.GOLD,
+                    Component.translatable("message.xlvergilbaubles.altar.form.formed"));
+            return InteractionResult.SUCCESS;
         }
 
-        boolean enabled = altar.toggleShowBlueprint();
+        // ② 已成型：核心格是 altar_structure 且是模型宿主 —— 右键解散
+        if (level.getBlockEntity(clicked) instanceof AltarStructureBlockEntity altar
+                && altar.isRenderModel() && altar.isFormed()) {
+            if (level.isClientSide) {
+                return InteractionResult.SUCCESS;
+            }
+            altar.disband();
+            message(player, true, ChatFormatting.YELLOW,
+                    Component.translatable("message.xlvergilbaubles.altar.form.disbanded"));
+            return InteractionResult.SUCCESS;
+        }
+
+        // ③ 其它方块：什么都不做
+        return InteractionResult.PASS;
+    }
+
+
+    /**
+     * 统一的提示出口。
+     *
+     * <p>{@code actionBar} 区分「一句话就能读完的」和「需要看坐标的」：缺结构时要看坐标，
+     * 走聊天栏；成型/解散走动作栏，不刷屏。</p>
+     */
+    private static void message(Player player, boolean actionBar, ChatFormatting color,
+                                Component text) {
         if (player != null) {
-            Component message;
-            if (!enabled) {
-                message = Component.translatable("message.xlvergilbaubles.blueprint.unmarked");
-            } else if (AltarPedestals.allPlaced(level, altarPos)) {
-                message = Component.translatable("message.xlvergilbaubles.blueprint.complete");
-            } else {
-                message = Component.translatable("message.xlvergilbaubles.blueprint.marked");
-            }
-            player.displayClientMessage(message, true);
+            player.displayClientMessage(text.copy().withStyle(color), actionBar);
         }
-        return InteractionResult.SUCCESS;
     }
 
     @Override

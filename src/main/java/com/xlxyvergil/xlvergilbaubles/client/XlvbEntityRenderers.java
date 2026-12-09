@@ -22,7 +22,7 @@ public final class XlvbEntityRenderers {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(XlBlocks.ALTAR_BE.get(), AltarCoreRenderer::new);
+        event.registerBlockEntityRenderer(XlBlocks.ALTAR_STRUCTURE_BE.get(), AltarCoreRenderer::new);
         // 法阵改由 AltarSigilClient 在世界坐标渲染，这里不再注册法阵的 BlockEntityRenderer
     }
 }

@@ -47,6 +47,12 @@ minecraft {
 }
 
 repositories {
+    // Patchouli（手册）：与女仆同源，BlameJared 是 Patchouli 的发布仓库
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'vazkii.patchouli' }
+    }
     // 本地 maven 第一行：本机 publishToMavenLocal 的构件（fusedcrit-core 等同仓库库）从这里取。
     mavenLocal()
     mavenCentral()
@@ -128,6 +134,19 @@ dependencies {
     // 本模组从不 import fusedcrit-core 的类（只有 tcclib 的 AttributeHelper 引用它），
     // 业务侧只用字符串 "fusedcritical:crit_chance"，不需要它的编译期类型。
     // 玩家侧前置由 tcclib 的 mods.toml 统一声明。
+    //
+    // 但 dev 环境必须显式提供：tcclib 自 0.1.5 起不再 jarJar 内嵌 fusedcritical，
+    // 而 Gradle 的 transitive=false 也不会把它传进来，不挂就会出现
+    // "Missing mandatory dependency fusedcritical" 导致 mod 加载失败。
+    // fg.deobf 负责把发布档的 SRG 名重映射成 dev 的 official 名；
+    // 直接把发布 jar 丢进 run/mods 会炸 Attribute.m_22084_ 的 NoSuchMethodError。
+    runtimeOnly fg.deobf("com.xlxyvergil:fusedcrit-core-1.20.1:1.0.3")
+
+    // Patchouli：可选前置（mods.toml 里 mandatory=false）。
+    // 手册、多方块世界可视化、祭坛配方页都由它提供；没装的玩家只是没有手册，
+    // 祭坛本体照常可用 —— 代码侧用 ModList 软检测，未加载时不会触碰 Patchouli 的类。
+    compileOnly fg.deobf("vazkii.patchouli:Patchouli:1.20.1-84-FORGE")
+    runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:1.20.1-84-FORGE")
 
     // Mixin 注解处理器：生成 xlvergilbaubles.refmap.json（official 名 → SRG 名映射表）
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'

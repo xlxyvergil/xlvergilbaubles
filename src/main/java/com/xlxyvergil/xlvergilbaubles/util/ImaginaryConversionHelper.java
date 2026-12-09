@@ -58,10 +58,9 @@ public final class ImaginaryConversionHelper {
      * 仅子弹伤害转换：该事件由 EntityKineticBullet 命中实体时发布，bullet 恒为子弹实体本身。
      * bullet 为 null 属于异常（如客户端同步包未能按 id 取回实体），此时不做转换。
      *
-     * <p><b>与旧版的一处差异（S1 已定案）</b>：旧 {@code TccDamageSources.imaginaryDamage(level, bullet, attacker)}
-     * 的三参重载把 {@code directEntity} 设成子弹；本工程的 {@link XlDamageSources} 只剩两参重载，
-     * {@code directEntity == causingEntity == attacker}。语义影响：命中后在 {@code LivingHurtEvent}
-     * 里 {@code getDirectEntity()} 是射手而不是子弹，因此不能再靠 {@code directEntity} 区分「枪伤 / 近战伤」。</p>
+     * <p><b>已按旧实现恢复三参</b>：{@code XlDamageSources.imaginaryDamage(level, bullet, attacker)}
+     * 把 {@code directEntity} 保留为子弹，与旧 {@code TccDamageSources} 一致 ——
+     * 枪杀计数（{@code XlvbGunKillHandler} 的 {@code instanceof EntityKineticBullet}）依赖它。</p>
      */
     public static void convertToImaginary(EntityHurtByGunEvent.Pre event) {
         LivingEntity attacker = event.getAttacker();
@@ -72,9 +71,9 @@ public final class ImaginaryConversionHelper {
             return;
         }
         event.setDamageSource(GunDamageSourcePart.NON_ARMOR_PIERCING,
-                XlDamageSources.imaginaryDamage(attacker.level(), attacker));
+                XlDamageSources.imaginaryDamage(attacker.level(), event.getBullet(), attacker));
         event.setDamageSource(GunDamageSourcePart.ARMOR_PIERCING,
-                XlDamageSources.imaginaryDamage(attacker.level(), attacker));
+                XlDamageSources.imaginaryDamage(attacker.level(), event.getBullet(), attacker));
         event.getBullet().getPersistentData().putBoolean(INFECTION_KEY, true);
     }
 

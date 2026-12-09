@@ -199,7 +199,7 @@ public class WangshiDeSheying extends XlBoundCurioItem {
         if (profile == null || !profile.convertsGunDamage()) {
             return false;
         }
-        return GunTypeChecker.isHoldingSniper(attacker);
+        return true;
     }
 
     /**

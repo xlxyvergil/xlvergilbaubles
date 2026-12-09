@@ -7,6 +7,7 @@ import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
+import com.xlxyvergil.xlvergilbaubles.items.XukongWancang;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryInfectionHelper;
@@ -257,7 +258,10 @@ public final class XlvbImaginaryHandler {
         if (maxLevel <= 0) return;
         if (!markInfectionTick(living)) return;
 
-        int duration = XlvbConfig.INFECTION_DURATION.get();
+        // 虚空万藏 T3 有独立的侵染时长配置，旧版在 applyInfection(Post) 里按变体取；这里补回。
+        int duration = XukongWancang.isYzthWorn(attacker)
+                ? XlvbConfig.XUKONG_WANCANG_YZTH_INFECTION_DURATION.get()
+                : XlvbConfig.INFECTION_DURATION.get();
 
         MobEffect imaginaryInfection = XlMobEffects.IMAGINARY_INFECTION.get();
         MobEffectInstance existingEffect = living.getEffect(imaginaryInfection);

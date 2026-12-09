@@ -1,4 +1,4 @@
-# 更新日志
+﻿# 更新日志
 
 发布到 Modrinth / CurseForge 时优先使用本文件里的版本小节，匹配顺序：
 
@@ -10,6 +10,39 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## 未发布
+
+### 中文
+
+#### 变更
+
+- **祭坛改成显式成型的多方块结构**：信标 + 4 层金字塔 + 12 座基座 + 核心祭坛合为一体。结构齐了用**祭坛设计图右键成型**，成型后才允许放核心物开始仪式；拆掉任意一格会在 1 秒内自动解散，正在跑的仪式按中断处理（已吃掉的料不退，方块和物品都不动）。
+  - 新增 `altar/AltarPattern`：结构由锚点（核心方块自身）代码推导，共 178 格，不写进存档。金字塔按原版规则校验：方块须在 `#minecraft:beacon_base_blocks` 里、每层填满、同一层同材质。
+  - `AltarBlockEntity` 新增 `formed` 状态（随存档并随数据包同步，客户端拿它画粒子）、`form()` / `disband()`，以及每 20 tick 一次的成型巡检。巡检遇到区块未加载时不判，避免玩家走远祭坛就散。
+  - `AltarBlueprintItem` 语义变更：**普通右键 = 成型 / 解散**，**潜行右键 = 开关 12 格基座虚影**（原来右键开关虚影的行为挪到潜行键）。
+  - **不再要求信标被激活**：信标现在只是结构的一格地基，玩家选没选过效果与结构完整性无关。`AltarStructure` 整体删除（含 `primaryPower` 读取）；`BeaconBlockEntityMixin` 保留——想拿信标效果的人往信标里塞矿物照样能用。
+  - 放核心物时先现算结构：缺哪一格、在哪个坐标，直接在聊天栏说清楚。
+
+#### 注意
+
+- 旧存档里已经摆好的祭坛不会自动成型，需要拿祭坛设计图右键一次。
+- JEI 祭坛页的硬性条件文案从「需要信标满层」改成「需要成型的祭坛结构」。
+
+### English
+
+#### Changed
+
+- **The altar is now an explicitly formed multiblock**: beacon + 4-layer pyramid + 12 pedestals + altar core are treated as one structure. Form it by right-clicking with the Altar Blueprint; only a formed altar accepts a core item to start a ritual. Removing any single block disbands it within one second, interrupting a running ritual (already consumed materials are not refunded; no blocks and no items are destroyed).
+  - New `altar/AltarPattern`: the structure is derived from the anchor (the core block itself), 178 cells, never stored in NBT. The pyramid follows vanilla rules: blocks in `#minecraft:beacon_base_blocks`, each layer full, one material per layer.
+  - `AltarBlockEntity` gains a `formed` flag (saved and synced to clients for particles), `form()` / `disband()`, and a once-per-20-ticks formation sweep that skips unloaded chunks so walking away does not disband the altar.
+  - `AltarBlueprintItem` behaviour changed: **right-click = form / disband**, **sneak + right-click = toggle the 12-pedestal outline** (the old outline toggle moved to sneak).
+  - **The beacon no longer has to be activated**: it is just one foundation block now. `AltarStructure` is gone (including the `primaryPower` read); `BeaconBlockEntityMixin` stays, so players who still put a mineral in the beacon keep getting its effects.
+  - Inserting a core item re-checks the structure and reports the missing cell and its coordinates in chat.
+
+#### Notes
+
+- Altars built in existing worlds are not formed automatically; right-click once with the Altar Blueprint.
+- The JEI altar page now states "requires a formed altar structure" instead of "requires a full beacon pyramid".
 ## v1.0.2-1.20.1
 
 ### 中文

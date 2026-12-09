@@ -1,0 +1,19 @@
+{
+  "name": "Altar Structure",
+  "category": "xlvergilbaubles:altar",
+  "icon": "xlvergilbaubles:altar",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The altar is built from a $(l)circular base$(), $(l)three stepped tiers$(), $(l)12 pillars$(), $(l)12 pedestals$() and the $(l)altar core$() in the middle.$(p)Materials are $(4)fixed$() per position - no mixing:$(br)$(li)base and tiers - $(l)Chiseled Quartz Block$()$(br)$(li)pillars - $(l)Obsidian$()$(br)$(li)pedestals - $(l)Pedestal$()$(br)$(li)center - $(l)Altar$()$(p)Everything that is not part of the structure must be air."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "multiblock_id": "xlvergilbaubles:altar",
+      "name": "Altar",
+      "text": "Press the button below to preview the structure in the world. Right-click a block to anchor it in place.$(p)All 12 pedestals sit at the same height as the core; the pillars run through all three tiers.",
+      "enable_visualize": true
+    }
+  ]
+}

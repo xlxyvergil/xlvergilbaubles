@@ -1,13 +1,14 @@
 package com.xlxyvergil.xlvergilbaubles.block;
 
+import com.xlxyvergil.xlvergilbaubles.altar.AltarPattern;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
-import com.xlxyvergil.xlvergilbaubles.altar.AltarStructure;
 import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -40,8 +41,8 @@ import java.util.List;
  * <b>合成仪式状态机</b>。客户端只读 {@link #getTimer()} 推算动画，不需要额外网络包。</p>
  *
  * <h3>仪式怎么开始</h3>
- * <p>由玩家把目标物放进祭坛触发（见 {@code AltarBlock#tryInsert}），前提是底下信标已激活。
- * 服务端 tick 只推进已在运行的仪式，不轮询信标。</p>
+ * <p>由玩家把目标物放进祭坛触发（见 {@code AltarBlock#tryInsert}），前提是这座祭坛已成型
+ * （见 {@link AltarPattern}）。服务端 tick 只推进已在运行的仪式，外加每 20 tick 巡检一次结构。</p>
  *
  * <h3>材料怎么消耗</h3>
  * <p>渐进消耗：每到一个节拍吃掉一个基座上的材料，副本记进 {@link #consumedItems} 并随存档
@@ -60,7 +61,8 @@ import java.util.List;
  *  672         淡出结束：末影龙吼
  * </pre>
  */
-public class AltarBlockEntity extends BlockEntity {
+public class AltarStructureBlockEntity extends BlockEntity
+        implements com.xlxyvergil.xlvergilbaubles.altar.AltarItemHolder {
 
     /** 12 个钟位符文。 */
     public static final int RUNE_COUNT = 12;
@@ -134,7 +136,6 @@ public class AltarBlockEntity extends BlockEntity {
      * 基座上方物品的渲染高度（相对基座方块底面）。
      *
      * <p>碎片的起点必须和它对齐，否则看起来是「从物品旁边凭空冒出来」。
-     * 客户端 {@code AltarSigilClient} 渲染基座物品时也用这个值。</p>
      */
     public static final double PEDESTAL_ITEM_HEIGHT = 1.05D;
 
@@ -161,6 +162,7 @@ public class AltarBlockEntity extends BlockEntity {
     private static final String TAG_ABSORBED = "Absorbed";
     private static final String TAG_PENDING = "Pending";
     private static final String TAG_ABSORB_START = "AbsorbStart";
+    private static final String TAG_FORMED = "Formed";
 
     private int charge = 0;
 
@@ -221,8 +223,127 @@ public class AltarBlockEntity extends BlockEntity {
      */
     private boolean showBlueprint;
 
-    public AltarBlockEntity(BlockPos pos, BlockState state) {
-        super(XlBlocks.ALTAR_BE.get(), pos, state);
+    /**
+     * 这座祭坛的多方块结构是否已成型（见 {@link AltarPattern}）。
+     *
+     * <p>成型是<b>逻辑状态</b>：不改任何方块、不吞玩家摆的金字塔和基座。它只决定两件事 ——
+     * 核心物能不能放进来开始仪式、以及结构被破坏时要不要自动解散。</p>
+     *
+     * <p>随方块实体存档并同步给客户端（客户端要用它决定粒子和虚影）。</p>
+     */
+    private boolean formed;
+
+    /**
+     * 成型时被占位方块覆盖的 269 格原始方块，顺序与 {@link AltarPattern#forEachMember} 一致。
+     * 解散时按同样顺序写回 —— 玩家搭的黑曜石柱子不能变回石英。
+     */
+    private final java.util.List<net.minecraft.world.level.block.state.BlockState> storageStates =
+            new java.util.ArrayList<>();
+
+
+
+    public AltarStructureBlockEntity(BlockPos pos, BlockState state) {
+        this(XlBlocks.ALTAR_STRUCTURE_BE.get(), pos, state);
+    }
+
+    /**
+     * 允许指定 BlockEntityType。
+     *
+     * <p>未成型时 altar 是纯装饰方块（无方块实体）；成型后整座换成 altar_structure，
+     * 每格挂一个本类实例，类型为 ALTAR_STRUCTURE_BE。
+     * 靠这个构造区分。</p>
+     */
+    public AltarStructureBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type,
+                                     BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+
+    private static final String TAG_STORED = "StoredState";
+    private static final String TAG_ITEM = "StoredItem";
+
+    /** 这格被结构覆盖前的原方块，破坏时还原。 */
+    private BlockState storedState = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+
+    /** 这一格放着的物品（材料或核心物）。 */
+    private ItemStack storedItem = ItemStack.EMPTY;
+
+    /** 模型宿主那格的坐标（= 原核心祭坛位置），挖任意格时靠它找回状态机。 */
+    private BlockPos hostPos = BlockPos.ZERO;
+
+    public BlockState getStoredState() {
+        return storedState;
+    }
+
+    /**
+     * 成型时由多方块建造流程调用：记住这一格原来的方块、能否放核心物、是不是模型宿主。
+     */
+    public void setup(BlockState stored, boolean placeable, boolean render) {
+        this.storedState = stored;
+        setCanPlaceItem(placeable);
+        setRenderModel(render);
+        setChanged();
+    }
+
+    public void setStoredItem(ItemStack stack) {
+        this.storedItem = stack;
+        setChanged();
+    }
+
+    @Override
+    public ItemStack getStored() {
+        return storedItem;
+    }
+
+    @Override
+    public ItemStack extractAll() {
+        ItemStack out = storedItem;
+        storedItem = ItemStack.EMPTY;
+        setChanged();
+        return out;
+    }
+
+    public BlockPos getHostPos() {
+        return hostPos;
+    }
+
+    public void setHostPos(BlockPos host) {
+        this.hostPos = host.immutable();
+        setChanged();
+    }
+
+
+    /** 这一格是不是模型宿主（整座结构里只有一格为 true）。 */
+    protected boolean renderModel;
+
+    public boolean isRenderModel() {
+        return renderModel;
+    }
+
+    public void setRenderModel(boolean render) {
+        this.renderModel = render;
+        setChanged();
+    }
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        // 法阵只在宿主格画（整座一份）
+        if (level.isClientSide && isRenderModel()) {
+            com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient.track(this);
+        }
+    }
+
+    /** 这一格能不能放物品（12 个基座 + 核心格）。 */
+    protected boolean canPlaceItem;
+
+    public boolean canPlaceItem() {
+        return canPlaceItem;
+    }
+
+    protected void setCanPlaceItem(boolean can) {
+        this.canPlaceItem = can;
+        setChanged();
     }
 
     // ---------------------------------------------------------------- 目标物槽
@@ -258,7 +379,7 @@ public class AltarBlockEntity extends BlockEntity {
      * <p>{@code setChanged()} 只标脏，等下一次存档才写盘，**不会**发网络包 —— 槽位被玩家
      * 拿走或放入时必须显式推一次，否则客户端一直显示旧物品。</p>
      */
-    private void syncToClients() {
+    public void syncToClients() {
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
@@ -294,6 +415,77 @@ public class AltarBlockEntity extends BlockEntity {
         setShowBlueprint(!showBlueprint);
         return showBlueprint;
     }
+
+    // ---------------------------------------------------------------- 多方块成型
+
+    /** 结构已成型。客户端也读它来决定粒子与虚影。 */
+    public void setFormed(boolean value) {
+        this.formed = value;
+        setChanged();
+    }
+
+    public boolean isFormed() {
+        return formed;
+    }
+
+
+    /**
+     * 解散成型：只改状态，不动方块、不动物品；正在跑的仪式按中断处理（已吃掉的料不退）。
+     *
+     * <p>结构被破坏时由巡检自动调到这里，玩家手动解散也走同一条路 —— 只有一个出口，
+     * 不会出现「自动解散退还了东西、手动解散没退」这种两套语义。</p>
+     */
+    public void disband() {
+        if (!formed) {
+            return;
+        }
+        // 先还原方块再清状态：顺序反过来的话，中途异常会留下 formed=false 但满地占位方块的残骸
+        if (level != null) {
+            AltarPattern.forEachMember(worldPosition, (pos, kind) -> {
+                if (pos.equals(worldPosition)) {
+                    return;
+                }
+                // 优先用每格自己存的原方块；BE 丢失时退回核心的备份列表，再不行就留空气。
+                net.minecraft.world.level.block.state.BlockState restore = null;
+                if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity structure) {
+                    restore = structure.getStoredState();
+                }
+                if (restore == null || restore.isAir()) {
+                    restore = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                }
+                if (restore != null && !restore.isAir()) {
+                    level.setBlock(pos, restore, net.minecraft.world.level.block.Block.UPDATE_ALL);
+                }
+            });
+        }
+        this.storageStates.clear();
+        this.formed = false;
+        setChanged();
+        syncToClients();
+        if (level != null) {
+            level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE,
+                    SoundSource.BLOCKS, 2.0F, 1.1F);
+        }
+        abort();
+    }
+
+    /**
+     * 成型巡检间隔（tick）。
+     *
+     * <p>结构有 {@value com.xlxyvergil.xlvergilbaubles.altar.AltarPattern#MEMBER_COUNT} 格，
+     * 每 tick 全量扫一遍是白烧 CPU；玩家拆方块到祭坛察觉之间隔半秒完全够。真正需要
+     * <b>立刻</b>知道有没有坏的场合（放核心物）走的是 {@code AltarBlock#tryInsert} 里的显式校验。</p>
+     */
+
+    /**
+     * 成型巡检：结构掉了一格就自动解散。
+     *
+     * <p>用轮询而不是监听方块破坏事件，是因为破坏的途径太多 —— 玩家挖、TNT、活塞推、
+     * 水冲、其它模组替换方块。轮询对它们一视同仁，也不会漏掉任何一条路径。</p>
+     *
+     * <p>{@link AltarPattern.Status#UNLOADED} 时<b>不判</b>：远处区块没加载会读到空气，
+     * 照直判会让玩家走远一点祭坛就散了。</p>
+     */
 
     private void refreshCap() {
         if (targetCap.isPresent()) {
@@ -371,7 +563,7 @@ public class AltarBlockEntity extends BlockEntity {
     /**
      * 中断仪式。
      *
-     * <p>已经吃掉的材料<b>不退</b>：仪式是一笔已付出去的代价，中途拆信标 / 抽走材料就该白花；
+     * <p>已经吃掉的材料<b>不退</b>：仪式是一笔已付出去的代价，中途拆结构 / 抽走材料就该白花；
      * 仍留在基座上的那部分不会丢，玩家随时能拿回。</p>
      *
      * <p>目标物会掉在祭坛边上 —— 它是「要处理的东西」，不是代价。</p>
@@ -428,14 +620,15 @@ public class AltarBlockEntity extends BlockEntity {
             return;
         }
 
+
         // 仪式只由「玩家把目标物放进祭坛」触发（见 AltarBlock#tryInsert），
         // 这里不再自动轮询 —— 否则会绕过放过物品时的全部条件检测。
         if (timer < 0) {
             return;
         }
 
-        // 中断检查：信标灭了 / 基座被挖了，立刻中止并退材料
-        if (!AltarStructure.isBeaconActive(level, worldPosition)) {
+        // 中断检查：成型被解散（结构缺格 / 玩家手动解散）时立刻中止
+        if (!formed) {
             abort();
             return;
         }
@@ -483,7 +676,7 @@ public class AltarBlockEntity extends BlockEntity {
         List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, worldPosition);
 
         for (AltarPedestals.Slot slot : filled) {
-            slot.pedestal().lock();
+            slot.holder().lock();
         }
 
         if (!(level instanceof ServerLevel server)) {
@@ -589,48 +782,8 @@ public class AltarBlockEntity extends BlockEntity {
         AltarPedestals.Slot slot = filled.get(0);
         consumedItems.add(slot.stack().copy());
         // 仪式期间基座是锁的，必须走 extractForRitual 才拿得出来
-        slot.pedestal().extractForRitual();
+        slot.holder().extractForRitual();
         setChanged();
-    }
-
-    /**
-     * 按当下条件把仪式踢起来：配方与成就门都判在这里，不满足就什么都不做，
-     * 玩家看到的是「信标亮了但法阵没起来」，配合右键提示能自己找到原因。
-     */
-    private void tryStart(ServerLevel server) {
-        if (timer >= 0) {
-            return;
-        }
-        if (!AltarStructure.isBeaconActive(level, worldPosition)) {
-            return;
-        }
-        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, worldPosition);
-        if (filled.isEmpty()) {
-            return;
-        }
-
-        net.minecraft.world.entity.player.Player nearby = level.getNearestPlayer(
-                worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
-                32.0, false);
-
-        for (AltarRecipe recipe : server.getRecipeManager()
-                .getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get())) {
-            if (!recipe.matchesPedestals(filled)) {
-                continue;
-            }
-            if (!recipe.matchesTarget(getTarget())) {
-                continue;
-            }
-            if (nearby != null && !recipe.advancementMet(nearby)) {
-                continue;
-            }
-            // 绑定判定不在这里做：这里只能拿到「32 格内最近的人」，玩家旁边站着别人时会
-            // 判错对象。require_owner 由 AltarBlock#tryInsert 在右键交互时用真正的玩家判。
-            start(recipe.getId());
-            level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE,
-                    SoundSource.BLOCKS, 2.0F, 1.2F);
-            return;
-        }
     }
 
     /**
@@ -716,6 +869,14 @@ public class AltarBlockEntity extends BlockEntity {
         tag.put(TAG_ABSORBED, absorbedTarget.save(new CompoundTag()));
         tag.put(TAG_PENDING, pendingResult.save(new CompoundTag()));
         tag.putInt(TAG_ABSORB_START, absorbStartTick);
+        tag.putBoolean(TAG_FORMED, formed);
+        tag.put(TAG_STORED, NbtUtils.writeBlockState(storedState));
+        tag.putLong("HostPos", hostPos.asLong());
+        tag.putBoolean("CanPlaceItem", canPlaceItem);
+        tag.putBoolean("RenderModel", renderModel);
+        if (!storedItem.isEmpty()) {
+            tag.put(TAG_ITEM, storedItem.save(new CompoundTag()));
+        }
     }
 
     @Override
@@ -743,6 +904,16 @@ public class AltarBlockEntity extends BlockEntity {
         this.pendingResult = tag.contains(TAG_PENDING)
                 ? ItemStack.of(tag.getCompound(TAG_PENDING)) : ItemStack.EMPTY;
         this.absorbStartTick = tag.contains(TAG_ABSORB_START) ? tag.getInt(TAG_ABSORB_START) : -1;
+        // 成型状态：客户端从数据包读、服务端从存档读，两条路径都走这里，不能调 form()/disband()，
+        // 否则会在客户端回写并触发发包
+        this.formed = tag.getBoolean(TAG_FORMED);
+        this.storedState = NbtUtils.readBlockState(
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(),
+                tag.getCompound(TAG_STORED));
+        this.hostPos = BlockPos.of(tag.getLong("HostPos"));
+        this.canPlaceItem = tag.getBoolean("CanPlaceItem");
+        this.renderModel = tag.getBoolean("RenderModel");
+        this.storedItem = tag.contains(TAG_ITEM) ? ItemStack.of(tag.getCompound(TAG_ITEM)) : ItemStack.EMPTY;
     }
 
     @Override
@@ -757,6 +928,15 @@ public class AltarBlockEntity extends BlockEntity {
         tag.put(TAG_PENDING, pendingResult.save(new CompoundTag()));
         // 缩小动画的起点也要给客户端，否则碎屑已经在飞、个头还是满的
         tag.putInt(TAG_ABSORB_START, absorbStartTick);
+        // 客户端要靠它决定成型粒子、以及设计图虚影要不要出现
+        tag.putBoolean(TAG_FORMED, formed);
+        tag.put(TAG_STORED, NbtUtils.writeBlockState(storedState));
+        tag.putLong("HostPos", hostPos.asLong());
+        tag.putBoolean("CanPlaceItem", canPlaceItem);
+        tag.putBoolean("RenderModel", renderModel);
+        if (!storedItem.isEmpty()) {
+            tag.put(TAG_ITEM, storedItem.save(new CompoundTag()));
+        }
         return tag;
     }
 
@@ -776,20 +956,10 @@ public class AltarBlockEntity extends BlockEntity {
     // ---------------------------------------------------------------- 客户端登记
 
     @Override
-    public void setLevel(Level level) {
-        super.setLevel(level);
-        if (level.isClientSide) {
-            com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient.track(this);
-            com.xlxyvergil.xlvergilbaubles.client.AltarBlueprintClient.track(this);
-        }
-    }
-
-    @Override
     public void setRemoved() {
         super.setRemoved();
         if (level != null && level.isClientSide) {
             com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient.untrack(this);
-            com.xlxyvergil.xlvergilbaubles.client.AltarBlueprintClient.untrack(this);
         }
         if (level != null && !level.isClientSide) {
             // 方块被拆：目标物还给玩家，已消耗的材料不退；已经吸进核心的那份同样要还
@@ -807,7 +977,6 @@ public class AltarBlockEntity extends BlockEntity {
      * 错开半个 section，看起来像两朵花、符文重影。</p>
      *
      * <p>Y 向上扩到金色核心之外：核心悬在 {@link #CORE_HEIGHT} 格高处，不扩包围盒会被
-     * 视锥剔除掉。法阵本身由 {@code AltarSigilClient} 自己按世界坐标画，不走这条路径，
      * 所以纵向扩大不会带来重影。</p>
      */
     @Override

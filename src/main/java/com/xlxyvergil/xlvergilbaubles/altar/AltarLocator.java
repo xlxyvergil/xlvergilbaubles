@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.altar;
 
-import com.xlxyvergil.xlvergilbaubles.block.AltarBlockEntity;
+import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -48,9 +48,23 @@ public final class AltarLocator {
     }
 
     /** 是否就是祭坛方块本身。 */
+    /**
+     * 这一格是不是这座祭坛的核心格 —— 成型前后都要能认出来。
+     *
+     * <p>两种状态的核心格完全不同，不能用同一个判定：</p>
+     * <ul>
+     *   <li>未成型：方块是 {@code altar}，<b>没有方块实体</b></li>
+     *   <li>成型后：整座换成 {@code altar_structure}，核心格是 {@code renderModel = true} 的那一格</li>
+     * </ul>
+     *
+     * <p>以前这里写成「有 BE 且是 ALTAR 方块」，两个条件互相排斥，结果永远 false。</p>
+     */
     public static boolean isAltar(Level level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof AltarBlockEntity
-                && level.getBlockState(pos).is(XlBlocks.ALTAR.get());
+        if (level.getBlockState(pos).is(XlBlocks.ALTAR.get())) {
+            return true;   // 未成型
+        }
+        return level.getBlockEntity(pos) instanceof AltarStructureBlockEntity be
+                && be.isRenderModel();   // 成型后：模型宿主就是原核心格
     }
 
     /**

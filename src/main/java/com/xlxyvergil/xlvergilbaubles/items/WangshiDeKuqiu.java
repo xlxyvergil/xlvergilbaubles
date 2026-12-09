@@ -256,7 +256,7 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
         if (profile == null || !profile.convertsGunDamage()) {
             return false;
         }
-        return GunTypeChecker.isHoldingShotgun(attacker);
+        return true;
     }
 
     // ================================================================== tooltip
