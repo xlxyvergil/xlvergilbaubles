@@ -141,12 +141,15 @@ public class AltarStructureBlockEntity extends BlockEntity
     public static final double PEDESTAL_ITEM_HEIGHT = 1.05D;
 
     /**
-     * 祭坛主槽上方物品的渲染高度（相对祭坛方块底面）。
+     * 祭坛主槽上方物品的渲染高度（相对<b>渲染宿主</b>方块底面，即祭坛方块底面 + 1 格）。
      *
      * <p>吸收期碎的正是这件东西，碎片起点必须和它重合，否则会看到「物品还在、
-     * 碎片从下面另起一处冒出来」。</p>
+     * 碎片从下面另起一处冒出来」。{@code emitShard} 和渲染器都读这一个数。</p>
+     *
+     * <p>为什么是 2.55 而不是 1.55：多方块改成「祭坛方块上方一格 = 渲染宿主」之后，
+     * 渲染宿主比祭坛方块低了一层，常量跟着 +1 才对得上。</p>
      */
-    public static final double ALTAR_ITEM_HEIGHT = 1.55D;
+    public static final double ALTAR_ITEM_HEIGHT = 2.55D;
 
     /** 每次发射的碎屑枚数。3 枚足够读出「碎裂」，再多只是白烧带宽。 */
     private static final int SHARDS_PER_EMIT = 3;
@@ -307,6 +310,8 @@ public class AltarStructureBlockEntity extends BlockEntity
     public void setStoredItem(ItemStack stack) {
         this.storedItem = stack;
         setChanged();
+        // 必须显式推包：客户端靠这份数据画基座上方悬浮的物品
+        syncToClients();
     }
 
     @Override
@@ -319,6 +324,7 @@ public class AltarStructureBlockEntity extends BlockEntity
         ItemStack out = storedItem;
         storedItem = ItemStack.EMPTY;
         setChanged();
+        syncToClients();
         return out;
     }
 
@@ -982,6 +988,17 @@ public class AltarStructureBlockEntity extends BlockEntity
     this.posList = java.util.List.copyOf(loaded);
         this.canPlaceItem = tag.getBoolean("CanPlaceItem");
         this.renderModel = tag.getBoolean("RenderModel");
+        // 法阵走的是 RenderLevelStageEvent 那条路（见 AltarSigilClient 里为什么不用 BER），
+        // 靠一份静态 ACTIVE 集合驱动。客户端这条链路是「先 setLevel 再 load」，
+        // setLevel 的时候 renderModel 还是 false，所以**只能**在读完 NBT 之后登记，
+        // 写在 setLevel 里等于永远登记不上。
+        if (level != null && level.isClientSide) {
+            if (this.renderModel) {
+                com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient.track(this);
+            } else {
+                com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient.untrack(this);
+            }
+        }
         this.storedItem = tag.contains(TAG_ITEM) ? ItemStack.of(tag.getCompound(TAG_ITEM)) : ItemStack.EMPTY;
     }
 

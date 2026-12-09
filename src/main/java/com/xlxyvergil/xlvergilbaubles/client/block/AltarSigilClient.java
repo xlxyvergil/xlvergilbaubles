@@ -49,14 +49,14 @@ public final class AltarSigilClient {
     private static final Set<AltarStructureBlockEntity> ACTIVE =
             Collections.newSetFromMap(new WeakHashMap<>());
 
-    private static final float SIGIL_Y = 9.0F;
+    private static final float SIGIL_Y = 2.05F;
     private static final float SIGIL_HALF = 7.5F;
     private static final float PX_TO_BLOCK = SIGIL_HALF / 234.0F;
     private static final float RUNE_RING_R = 160.2F * PX_TO_BLOCK;
     private static final float RUNE_HALF = (78.0F * 0.5F) * PX_TO_BLOCK;
 
     /** 基座符文牌中心距离、基座方块底面的格数。 */
-    private static final float PEDESTAL_RUNE_Y = 6.0F;
+    private static final float PEDESTAL_RUNE_Y = 2.0F;
 
     /**
      * 基座符文半宽。

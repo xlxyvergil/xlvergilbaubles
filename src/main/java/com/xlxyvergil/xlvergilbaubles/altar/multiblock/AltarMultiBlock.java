@@ -81,17 +81,19 @@ public class AltarMultiBlock implements IMultiBlock {
             BlockPos pos = worldPos(core, info.pos());
             // 先读原方块：setup 要靠它记住拆除时还原成什么
             BlockState stored = level.getBlockState(pos);
-            boolean isCore = pos.equals(renderHost);
-            boolean canPlace = isCore || stored.is(XlBlocks.PEDESTAL.get());
+            // 两种「核心」必须分开 —— 之前合成一个 isCore 用，导致玩家只能对着一块
+            // 埋在祭坛方块下面的隐形方块操作：
+            //   coreSlot      ：玩家点得到的那格祭坛方块，放核心物 / 开仪式 / 取成品
+            //   isRenderHost  ：整座 Bedrock 模型的渲染宿主 + 仪式状态（timer/charge）的持有者
+            boolean coreSlot = pos.equals(core);
+            boolean isRenderHost = pos.equals(renderHost);
+            boolean canPlace = coreSlot || stored.is(XlBlocks.PEDESTAL.get());
             level.setBlock(pos, XlBlocks.ALTAR_STRUCTURE.get().defaultBlockState(), Block.UPDATE_ALL);
             if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity be) {
-                be.setup(stored, canPlace, isCore);
-                // HostPos 记的是「承载 formed / renderModel 的那一格」，也就是渲染宿主，
-                // 不是玩家点的祭坛方块 —— 两者差一层，之前记成祭坛方块导致挖方块时的
-                // isFormed() 判定永远 false。
+                be.setup(stored, canPlace, isRenderHost);
                 be.setHostPos(renderHost);
                 be.setPosList(posList);
-                if (isCore) {
+                if (isRenderHost) {
                     be.setFormed(true);
                     be.setChanged();
                     be.syncToClients();

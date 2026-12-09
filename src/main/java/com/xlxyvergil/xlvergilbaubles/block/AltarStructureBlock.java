@@ -1,5 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.block;
 
+import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
@@ -76,14 +77,19 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
         if (!(level.getBlockEntity(pos) instanceof AltarStructureBlockEntity be) || !be.canPlaceItem()) {
             return InteractionResult.PASS;
         }
-        if (be.isRenderModel()) {
-            return useCore(level, pos, player, hand, be);
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        // 仪式状态（timer / charge / pendingResult）全在渲染宿主那一格上，而玩家点得到、
+        // 看得见的只有宿主<b>上方一格</b>那块祭坛方块。所以点核心格时要转去宿主操作，
+        // 并把「祭坛原点」（12 个基座的位置表从这里推算）定成核心格本身 ——
+        // 用宿主当原点会让基座环整体下移一层，配方永远匹配不上。
+        if (level.getBlockEntity(be.getHostPos()) instanceof AltarStructureBlockEntity host
+                && host.isRenderModel() && pos.equals(host.getBlockPos().above())) {
+            return useCore(level, host, player, hand);
         }
         return usePedestal(level, pos, player, hand, be);
     }
@@ -111,28 +117,35 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    private static InteractionResult useCore(Level level, BlockPos pos, Player player,
-                                             InteractionHand hand, AltarStructureBlockEntity be) {
+    /**
+     * 核心格的操作：放核心物 / 开仪式 / 取成品。
+     *
+     * <p>参数是<b>渲染宿主</b>的 BE（仪式状态都在它身上），祭坛原点取它上方一格 ——
+     * 那一格才是玩家点得到、也是 12 个基座位置表 {@link AltarLayout} 的原点。</p>
+     */
+    private static InteractionResult useCore(Level level, AltarStructureBlockEntity host, Player player,
+                                             InteractionHand hand) {
+        BlockPos altarPos = host.getBlockPos().above();
         ItemStack held = player.getItemInHand(hand);
 
         if (held.isEmpty()) {
-            if (be.getStored().isEmpty()) {
+            if (host.getStored().isEmpty()) {
                 return InteractionResult.PASS;
             }
-            ItemStack out = be.extractAll();
+            ItemStack out = host.extractAll();
             if (!player.addItem(out)) {
                 player.drop(out, false);
             }
             return InteractionResult.SUCCESS;
         }
 
-        if (!be.getStored().isEmpty()) {
+        if (!host.getStored().isEmpty()) {
             player.displayClientMessage(Component.translatable(
                     "message.xlvergilbaubles.altar.slot_full").withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
 
-        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, pos);
+        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, altarPos);
         var recipes = level.getRecipeManager().getAllRecipesFor(XlAltarRecipes.ALTAR_TYPE.get());
 
         for (AltarRecipe recipe : recipes) {
@@ -147,12 +160,12 @@ public class AltarStructureBlock extends Block implements EntityBlock {
                         .withStyle(ChatFormatting.YELLOW), true);
                 return InteractionResult.CONSUME;
             }
-            be.setStoredItem(held.copyWithCount(1));
+            host.setStoredItem(held.copyWithCount(1));
             if (!player.isCreative()) {
                 held.shrink(1);
             }
-            be.start(recipe.getId());
-            level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE,
+            host.start(recipe.getId());
+            level.playSound(null, altarPos, SoundEvents.BEACON_ACTIVATE,
                     SoundSource.BLOCKS, 2.0F, 1.2F);
             return InteractionResult.SUCCESS;
         }
