@@ -287,6 +287,7 @@
   "tooltip.xlvergilbaubles.collapse_crystal.progress_true_self": "§d逐火之蛾「真我」记录：%1$s/%2$s",
   "tooltip.xlvergilbaubles.collapse_crystal.progress_heiyuan": "§d黑渊白花记录：%1$s/%2$s",
   "tooltip.xlvergilbaubles.collapse_crystal.select_group": "§7与神之键或逐火之蛾首次合成后，将锁定为该组收集。",
+  "tooltip.xlvergilbaubles.altar_guide.usage": "§7右键打开祭坛指南。",
   "tooltip.xlvergilbaubles.blueprint.usage": "§7结构摆齐后右键祭坛使其成型；已成型时右键解散。",
   "tooltip.xlvergilbaubles.blueprint.usage_shift": "§7潜行右键：显示 / 隐藏基座摆放虚影。",
   "message.xlvergilbaubles.blueprint.formed": "这座祭坛已经成型，不需要再画虚影。",

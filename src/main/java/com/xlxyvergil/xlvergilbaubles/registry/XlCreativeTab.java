@@ -129,10 +129,17 @@ public final class XlCreativeTab {
         // 单独一格干净栈。
         VariantTabExpander.registerStacks(key(),
                 () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
-        // 祭坛设计图：工具类物品，不是变体宿主，排在所有方块之后（与 1.20.1 的排版一致）。
-        // 干净栈（无 NBT）：开关记在祭坛上，物品本身不带任何状态。
-        VariantTabExpander.registerStacks(key(),
-                () -> List.of(new ItemStack(XlItems.ALTAR_BLUEPRINT.get())));
+        // 祭坛设计图与手册：工具类物品，排在所有方块之后（与 1.20.1 的排版一致）。
+        // 手册用 Patchouli 的通用物品，书 id 走数据组件；软检测：没装 Patchouli 时整条都不执行，
+        // 也就不会触发那个类的加载。干净栈（无状态）：开关记在祭坛上，设计图本身不带状态。
+        VariantTabExpander.registerStacks(key(), () -> {
+            List<ItemStack> items = new ArrayList<>();
+            items.add(new ItemStack(XlItems.ALTAR_BLUEPRINT.get()));
+            if (net.neoforged.fml.ModList.get().isLoaded("patchouli")) {
+                items.add(vazkii.patchouli.common.item.ItemModBook.forBook(Xlvergilbaubles.id("altar_guide")));
+            }
+            return items;
+        });
     }
 
     private static List<ItemStack> buildSeriesStacks(SeriesFill fill) {

@@ -1,0 +1,23 @@
+{
+  "name": "Altar Structure",
+  "category": "xlvergilbaubles:altar",
+  "icon": "xlvergilbaubles:altar",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The altar is a $(l)five-layer$() tower that steps inward as it rises. Build it downward from the $(l)Altar$() block:$(br)$(li)core level - 12 $(l)Pedestals$() in a ring$(br)$(li)1 below the core - 3x3 $(l)Smooth Quartz$()$(br)$(li)2 below the core - 5x5 $(l)Smooth Quartz$()$(br)$(li)3 below the core - 7x7 $(l)Smooth Quartz$()$(br)$(li)4 below the core - 13x13 $(l)round Smooth Quartz base$(), corners left empty$(p)Materials are $(4)fixed$() - no mixing: base and body are $(l)Smooth Quartz Block$(), pillars are $(l)Obsidian$(), pillar tops hold $(l)Pedestals$(), and the $(l)Altar$() block sits in the middle."
+    },
+    {
+      "type": "patchouli:multiblock",
+      "multiblock_id": "xlvergilbaubles:altar",
+      "name": "Altar",
+      "text": "Press the button below to preview the structure in the world. Right-click a block to anchor the preview in place.$(p)The 12 $(l)Obsidian$() pillars stand outside the tower body, three blocks tall, with one pedestal on each pillar top - so all 12 pedestals sit level with the core.",
+      "enable_visualize": true
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l)Placement$(): place the $(l)Altar$() block first, then build the four layers below it and the ring of obsidian pillars outside the tower, topping each pillar with a pedestal.$(p)$(l)Forming$(): hold the $(l)Blueprint$() in your main hand and right-click the $(l)Altar$() block itself. If every block matches, the whole tower turns into placeholder blocks and the ritual becomes available.$(p)$(l)Disbanding$(): right-click the formed altar once more and the placeholders turn back into the blocks you placed.$(p)A single wrong block only makes forming $(4)fail$() - nothing is consumed, so fix it and right-click again."
+    }
+  ]
+}

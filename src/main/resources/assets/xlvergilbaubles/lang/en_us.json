@@ -286,6 +286,7 @@
   "tooltip.xlvergilbaubles.collapse_crystal.progress_true_self": "§dTrue Self record: %1$s/%2$s",
   "tooltip.xlvergilbaubles.collapse_crystal.progress_heiyuan": "§dHeiyuan Baihua record: %1$s/%2$s",
   "tooltip.xlvergilbaubles.collapse_crystal.select_group": "§7Once first crafted with a Divine Key or Fire Moth, it locks to that group.",
+  "tooltip.xlvergilbaubles.altar_guide.usage": "§7Right-click to open the altar guide.",
   "tooltip.xlvergilbaubles.blueprint.usage": "§7Right-click an altar to form it once the structure is complete. Right-click a formed altar to disband it.",
   "tooltip.xlvergilbaubles.blueprint.usage_shift": "§7Sneak + right-click to show or hide the pedestal outline.",
   "message.xlvergilbaubles.blueprint.formed": "This altar is already formed, so there is no outline to show.",

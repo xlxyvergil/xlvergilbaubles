@@ -87,6 +87,12 @@ dependencies {
     // 业务侧只用字符串 "fusedcritical:crit_chance"，不需要它的编译期类型。
     // 玩家侧前置由 tcclib 的 neoforge.mods.toml 统一声明为 required。
     compileOnly "curse.maven:lootr-361276:${lootr_cf}"
+    // Patchouli：可选前置（只进编译期与 dev 运行期，不写进 neoforge.mods.toml、不内嵌）。
+    // 手册、多方块结构图解由它提供；没装的玩家只是没有手册，祭坛本体照常可用 ——
+    // 代码侧用 ModList 软检测，未加载时不会触碰 Patchouli 的类。
+    // 1.21.1 走 NeoForge 官方映射（mojmap），CF 上的 Patchouli 就是 mojmap 产物，不需要 deobf。
+    compileOnly "curse.maven:patchouli-306770:${patchouli_cf}"
+    runtimeOnly "curse.maven:patchouli-306770:${patchouli_cf}"
     // 车万女仆兼容层的编译期类型
     compileOnly "curse.maven:touhou-little-maid-355044:${touhou_maid_cf}"
 

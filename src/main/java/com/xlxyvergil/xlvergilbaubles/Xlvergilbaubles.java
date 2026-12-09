@@ -98,6 +98,14 @@ public class Xlvergilbaubles {
         // （列表为空 → 循环不进入 → 落到「已成型」分支，日志一句都没有）。必须早于任何交互。
         MultiBlockManager.init();
 
+        // Patchouli 手册（可选前置）：多方块结构图解。外层 isLoaded 是软检测，没装手册的玩家
+        // 连监听器都不注册，也绝不会触碰 Patchouli 的类；注册放 common setup 是因为
+        // PatchouliAPI.get() 要等 Patchouli 自己完成静态初始化。祭坛本体不依赖手册。
+        if (net.neoforged.fml.ModList.get().isLoaded("patchouli")) {
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+                    event.enqueueWork(com.xlxyvergil.xlvergilbaubles.compat.patchouli.PatchouliCompat::init));
+        }
+
         // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb / tcc_event 保持旧 id，只换注册方）
         modBus.addListener(Xlvergilbaubles::intermodStuff);
 

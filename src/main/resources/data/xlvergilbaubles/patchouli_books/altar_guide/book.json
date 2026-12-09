@@ -1,0 +1,8 @@
+{
+  "name": "祭坛指南",
+  "landing_text": "这座祭坛用来合成高阶物品。手册里的结构图按游戏内的祭坛模板绘制，点「显示」按钮就能在世界中看到整座结构。",
+  "book_texture": "patchouli:textures/gui/book_brown.png",
+  "version": 1,
+  "use_resource_pack": true,
+  "show_progress": false
+}
