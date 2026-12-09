@@ -3,13 +3,11 @@ package com.xlxyvergil.xlvergilbaubles.items;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPattern;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -45,7 +43,6 @@ public class AltarBlueprintItem extends Item {
         }
         Level level = context.getLevel();
         BlockPos clicked = context.getClickedPos();
-        Player player = context.getPlayer();
 
         // ① 未成型：遍历注册表，找能认领这个核心方块的多方块结构
         for (com.xlxyvergil.xlvergilbaubles.altar.multiblock.IMultiBlock multiBlock
@@ -57,16 +54,12 @@ public class AltarBlueprintItem extends Item {
                 return InteractionResult.SUCCESS;
             }
             if (!multiBlock.isMatch(level, clicked)) {
-                message(player, true, ChatFormatting.RED,
-                        Component.translatable("message.xlvergilbaubles.altar.form.failed"));
                 return InteractionResult.FAIL;
             }
             if (!(level instanceof ServerLevel server)) {
                 return InteractionResult.FAIL;
             }
             multiBlock.build(server, clicked);
-            message(player, true, ChatFormatting.GOLD,
-                    Component.translatable("message.xlvergilbaubles.altar.form.formed"));
             return InteractionResult.SUCCESS;
         }
 
@@ -77,27 +70,11 @@ public class AltarBlueprintItem extends Item {
                 return InteractionResult.SUCCESS;
             }
             altar.disband();
-            message(player, true, ChatFormatting.YELLOW,
-                    Component.translatable("message.xlvergilbaubles.altar.form.disbanded"));
             return InteractionResult.SUCCESS;
         }
 
         // ③ 其它方块：什么都不做
         return InteractionResult.PASS;
-    }
-
-
-    /**
-     * 统一的提示出口。
-     *
-     * <p>{@code actionBar} 区分「一句话就能读完的」和「需要看坐标的」：缺结构时要看坐标，
-     * 走聊天栏；成型/解散走动作栏，不刷屏。</p>
-     */
-    private static void message(Player player, boolean actionBar, ChatFormatting color,
-                                Component text) {
-        if (player != null) {
-            player.displayClientMessage(text.copy().withStyle(color), actionBar);
-        }
     }
 
     @Override
