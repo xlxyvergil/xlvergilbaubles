@@ -2,7 +2,6 @@ package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.xlxyvergil.tcclib.client.TcclibClient;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.client.block.AltarBlueprintClient;
 import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
 import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
@@ -32,7 +31,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * </ol>
  *
  * <p>实体 / 方块实体渲染器仍由 {@link XlvbEntityRenderers} 自己的
- * {@code @EventBusSubscriber} 注册（与 1.20.1 一样分开一个类）—— 同一个
+ * {@code @EventBusSubscriber} 注册（单独一个类）—— 同一个
  * {@code EntityRenderersEvent.RegisterRenderers} 在两处注册会以「renderer 已存在」崩掉，
  * 所以那个事件只在那里处理。</p>
  *
@@ -63,8 +62,6 @@ public final class XlClientInit {
 
         // 法阵走世界坐标渲染：没有 BE、没有视锥剔除，挂游戏总线（不是 MOD 总线）。
         NeoForge.EVENT_BUS.addListener(AltarSigilClient::onRenderLevel);
-        // 设计图虚影同理，共用同一套世界坐标渲染管线。
-        NeoForge.EVENT_BUS.addListener(AltarBlueprintClient::onRenderLevel);
     }
 
     /** 祭坛吸收碎屑的粒子工厂。 */

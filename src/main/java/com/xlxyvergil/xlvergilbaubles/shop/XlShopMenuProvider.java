@@ -13,9 +13,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 /**
  * 商店开屏提供者：只带一个方块坐标，别的什么都不存。
  *
- * <p>结构照抄参考工程 {@code com.xlxyvergil.tcc.shop.TccShopMenuProvider}：{@code createMenu}
- * 里先把「界面要用到的共享状态」发给玩家，再返回菜单。参考工程发的是货币物品
- * （{@code sendShopCurrency}），我们发的是整份在售目录（{@code SyncShopCatalogS2CPacket}）。</p>
+ * <p>{@code createMenu} 先把「界面要用到的共享状态」发给玩家，再返回菜单：发的是整份在售
+ * 目录（{@code SyncShopCatalogS2CPacket}），不是货币物品。</p>
  *
  * <p><b>1.21.1 迁移点</b>：开屏不再用 1.20 的网络钩子，改为
  * {@code ServerPlayer#openMenu(provider, pos)}（NeoForge 的 {@code IPlayerExtension} 便捷重载，

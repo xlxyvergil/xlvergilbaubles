@@ -12,6 +12,7 @@ import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
+import com.xlxyvergil.xlvergilbaubles.compat.lootr.LootrCompat;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
@@ -250,6 +251,13 @@ public class PadoPhilipis extends XlBoundCurioItem {
                     XlAttributes.imaginaryDamageResistance().value().getDescriptionId(), style);
             builder.line(Component.translatable(prefix + ".fish").withStyle(style));
             builder.line(Component.translatable(prefix + ".loot").withStyle(style));
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.pado.fall_immunity").withStyle(style));
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.pado.fishing_speed").withStyle(style));
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.pado.spawner_highlight").withStyle(style));
+            // Lootr 高亮只在装 Lootr 时才有意义（旧 tcc 同样 if (LootrCompat.isLoaded())）。
+            if (LootrCompat.isLoaded()) {
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.pado.lootr_highlight").withStyle(style));
+            }
             builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }

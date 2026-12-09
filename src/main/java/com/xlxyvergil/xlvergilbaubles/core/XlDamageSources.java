@@ -10,8 +10,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
 
 import java.util.List;
 
@@ -60,6 +63,18 @@ public final class XlDamageSources {
     /** 虚数伤害，归属 attacker。 */
     public static DamageSource imaginaryDamage(Level level, LivingEntity attacker) {
         return attributed(level, IMAGINARY_DAMAGE, attacker);
+    }
+
+    /**
+     * 虚数伤害，归属 attacker，并把 {@code directEntity} 保留为子弹
+     * （旧 {@code TccDamageSources.imaginaryDamage(level, bullet, attacker)} 的三参形态）。
+     * 枪杀计数靠 {@code getDirectEntity() instanceof EntityKineticBullet}，必须保留子弹。
+     */
+    public static DamageSource imaginaryDamage(Level level, @Nullable Entity directEntity, LivingEntity attacker) {
+        Holder<DamageType> holder = level.registryAccess()
+                .registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(IMAGINARY_DAMAGE);
+        return new DamageSource(holder, directEntity, attacker);
     }
 
     /** 虚数近战伤害，归属 attacker。 */

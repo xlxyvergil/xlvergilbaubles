@@ -211,10 +211,9 @@ public class Xiora extends XlBoundCurioItem {
     /**
      * 周期副作用：三档都在「手持狙击枪」时按配置间隔刷新气息遮蔽；T3 另外每 200 tick 一次再生。
      *
-     * <p>顺序照抄旧 {@code IslandBoomRaven.curioTick}（旧类:78 武器门槛 → :81 气息遮蔽 → :87 再生）：
-     * 门槛在最前，不持狙击枪直接早退，气息遮蔽与再生都不刷新（旧类:77-78 原注释：
-     * 「前置：主手或副手任一持有狙击枪，气息遮蔽与生命恢复才续期；切走后不再刷新、自然到期」）。
-     * 分钟换算刻意写成 {@code 2 * 60 * 20}（旧代码原样，2 分钟 = 2400 tick）。</p>
+     * <p>顺序：武器门槛在最前，不持狙击枪直接早退，气息遮蔽与再生都不刷新。门槛语义是
+     * 「主手或副手任一持有狙击枪，气息遮蔽与生命恢复才续期；切走后不再刷新、自然到期」。
+     * 分钟换算刻意写成 {@code 2 * 60 * 20}（2 分钟 = 2400 tick）。</p>
      */
     @Override
     public void curioTick(SlotContext slotContext, ItemStack stack) {

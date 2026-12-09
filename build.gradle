@@ -106,6 +106,7 @@ dependencies {
     // 仅 dev 运行（runServer / runClient）需要真实模组在场：tcclib 的 neoforge.mods.toml
     // 把 tacz / taa / fusedcritical 声明成 required，缺一个 dev 服就起不来。
     // runtimeOnly 不会进产物 jar，也不内嵌，只补运行时 classpath。
+    runtimeOnly "curse.maven:fusedcrit-tuning-1678871:${fusedcrit_file}"
     runtimeOnly "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
     runtimeOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
     runtimeOnly "curse.maven:lootr-361276:${lootr_cf}"

@@ -28,13 +28,10 @@ import java.util.Optional;
 
 /**
  * 泰辛商店界面：340×240，全部用 fill / renderItem / drawString 画出来，不依赖任何贴图。
- * 列表 + 搜索 + 购物车 + 购买按钮，逐行照抄参考工程
- * {@code com.xlxyvergil.tcc.client.menu.TeshinShopScreen}。
+ * 列表 + 搜索 + 购物车 + 购买按钮与全部布局常量都在本类内。
  *
- * <p>与参考工程的差异只有四处：菜单类名、目录来源（{@link XlShopClientCatalog} 由网络包填充，
- * 不再读硬编码静态表）、货币硬编码为下界合金碎片（我们没有 {@code ShopCurrency} 配置项）、
- * 下单走 {@link XlvbNet}。布局常量、340×240 基准、列宽、颜色、滚动条、搜索框、购物车、
- * −/＋ 控件全部保持原样。</p>
+ * <p>目录由 {@link XlShopClientCatalog} 提供（网络包填充，不读硬编码静态表）；货币固定为
+ * 下界合金碎片（没有可配的货币项）；下单走 {@link XlvbNet}。</p>
  *
  * <p>本类只允许在物理客户端加载：由 {@code client.XlClientInit} 在
  * {@code RegisterMenuScreensEvent} 里通过 {@code event.register(...)} 引用，

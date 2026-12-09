@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
  * <p><b>为什么是代码推导而不是读规则数据</b>：旧工程的键来自
  * {@code tcc_defaults/evolution_rules.json} 的 {@code nbtKey} / {@code capCounterKey}
  * 字段。那份 25 条成长规则（击杀 / 生存天数 / 维度停留 / 附魔 → 虚数抗性）<b>已按设计决定舍弃</b>，
- * 不会移植，所以本工程不存在也不会有该数据文件；键的形状只能由代码自身定义，本类即单一事实来源。</p>
+ * 本工程不存在也不会有该数据文件；键的形状只能由代码自身定义，本类即单一事实来源。</p>
  *
  * <p><b>舍弃后本类仍然有用</b>：进化时要把旧存档可能残留的 {@code Progress_*} / {@code CapCounter_*}
  * 清掉（旧进化执行器会调 {@link #reset}），否则旧键会跟着整份 NBT 复制到新变体上。</p>

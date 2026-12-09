@@ -6,6 +6,7 @@ import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
+import com.xlxyvergil.tcclib.client.LibClientTooltip;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
@@ -346,7 +347,12 @@ public class Imer extends XlBoundCurioItem {
         Profile profile = profileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            // 旧实现用 TaczCuriosClientTooltip.resolveWearer 解析佩戴者后读实体真实抗性；
+            // 这里用 tcclib 的等价入口，动态数值才与战斗结算一致。
+            LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+            double resistance = wearer != null
+                    ? resistanceOf(wearer)
+                    : 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
@@ -368,9 +374,20 @@ public class Imer extends XlBoundCurioItem {
                         AttributeHelper.LIFE_STEAL.value().getDescriptionId(), style);
             }
             if (profile.scalesWithResistance()) {
+                double shown;
+                if (profile.lifeStealPerResistance() != null) {
+                    // T3：旧 MetaMorph 显示「(抗性/100) × 当前攻伤 × 倍率(1.0)」
+                    double attackDamage = wearer != null
+                            ? wearer.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                            : 0.0D;
+                    shown = (resistance / 100.0D) * attackDamage;
+                } else {
+                    // T2：旧 DominanceKey 显示「抗性」本身（追加虚数伤害）
+                    shown = resistance;
+                }
                 builder.line(Component.translatable(
                         "item.xlvergilbaubles." + profile.variantId() + ".special_damage",
-                        String.format("%.2f", resistance)).withStyle(style));
+                        String.format("%.2f", shown)).withStyle(style));
             }
             if (profile.infectsOnHit()) {
                 builder.line(Component.translatable(

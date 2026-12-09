@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
  *
  * <p><b>成长规则（{@code evolution_rules.json}）已主动舍弃</b>：旧版有 25 条规则让玩家凭
  * 击杀、生存天数、维度停留、附魔等行为给饰品积攒虚数抗性（数据 {@code tcc_defaults/evolution_rules.json}，
- * 读侧为 {@code getMaxExtraResistanceFromProgressRules(String itemId)}）。按设计决定不移植，
+ * 读侧为 {@code getMaxExtraResistanceFromProgressRules(String itemId)}）。按设计决定已舍弃，
  * 因此本类里与"成长"相关的两个方法恒返回基础值，不再从物品 NBT 读取任何进度。</p>
  *
  * <p>保留 {@link #getExtraResistanceFromProgress(CompoundTag)} 与

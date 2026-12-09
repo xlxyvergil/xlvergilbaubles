@@ -88,7 +88,8 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     private static final String COLLAPSE_CRYSTAL_PATH = "collapse_crystal";
 
     public XlBoundCurioItem(Properties properties) {
-        super(properties);
+        // 所有神之键 / 逐火之蛾饰品都不被火/岩浆烧毁（旧版 T3 抗火，这里统一到基类）。
+        super(properties.fireResistant());
     }
 
     // ================================================================== 1. 绑定标记
@@ -436,7 +437,7 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 变体 + 属性 → 稳定 UUID（RFC 4122 v3，同一组合在任何运行/机器上恒定）。
      *
-     * <p>本工程不兼容旧存档，因此不再照抄旧工程的魔数 UUID；唯一要求是「同一
+     * <p>不兼容旧存档，因此不用魔数、按派生值算；唯一要求是「同一
      * (变体, 属性) 永远得到同一个 UUID」—— 否则卸下时摘不掉、重装时叠出第二份修饰符。
      * 派生走 tcclib 的 {@link VariantModifier#derive}（{@code nameUUIDFromBytes("变体id|属性id")}），
      * 只用它的派生能力，<b>不用</b> {@code apply/remove}（那是数据驱动属性表走的另一条路）。</p>
@@ -451,15 +452,15 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 装备时确保「本档成长闸门计数」NBT 存在。
      *
-     * <p><b>成长规则已按设计决定舍弃</b>（旧 25 条「击杀 / 生存天数 / 维度停留 / 附魔 → 虚数抗性」
-     * 规则不移植），因此本档闸门键<b>没有任何写入方</b>，这里补进去的只是 {@code 0.0} 占位。
+     * <p><b>成长规则已按设计决定舍弃</b>（25 条「击杀 / 生存天数 / 维度停留 / 附魔 → 虚数抗性」
+     * 规则已废弃），因此本档闸门键<b>没有任何写入方</b>，这里补进去的只是 {@code 0.0} 占位。
      * 保留它的理由只有一个：进化时目标档要能明确地「从 0 开始」，而
      * 旧进化流程会调 {@link XlGrowthCounter#reset} 清旧键 ——
      * 「先建再清」比「什么都不做、让旧存档的残留键跟着整份 NBT 复制过去」可控。</p>
      *
      * <p>键的形状由 {@link XlGrowthCounter} 统一定义：进度键跨档共用
      * {@code Progress_<item_id>}、闸门键每档一份 {@code CapCounter_<item_id>_<tier>_imaginary}。
-     * 已有值不动（旧 {@code BoundCurioItem:192-196} 同款）。</p>
+     * 已有值不动。</p>
      */
     protected void ensureCapCounters(ItemStack stack) {
         XlGrowthCounter.ensure(stack);

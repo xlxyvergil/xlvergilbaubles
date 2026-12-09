@@ -53,8 +53,7 @@ public class Kalpas extends XlBoundCurioItem {
     /**
      * 适应状态在玩家能力里的族 id。
      *
-     * <p>三档共用一个 id（旧实现 {@code ADAPT_ID = "kalpas"} 同款）：进化换档不该丢掉
-     * 已经积累的适应层数，否则每次进化都等于把苦痛打回白板。</p>
+     * <p>三档共用一个 id：进化换档不该丢掉已经积累的适应层数，否则每次进化都等于把苦痛打回白板。</p>
      */
     public static final String ADAPTATION_ID = "kalpas";
 

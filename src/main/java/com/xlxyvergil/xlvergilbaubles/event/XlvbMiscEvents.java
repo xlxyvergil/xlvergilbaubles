@@ -10,22 +10,29 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
+import com.xlxyvergil.tcclib.util.HurtCooldownTracker;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.capability.XlPlayerDataCapability;
+import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.items.EdenStar;
 import com.xlxyvergil.xlvergilbaubles.items.Kalpas;
 import com.xlxyvergil.xlvergilbaubles.items.Mebius;
 import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
 import com.xlxyvergil.xlvergilbaubles.items.Xiora;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
+import com.xlxyvergil.xlvergilbaubles.registry.XlSounds;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -40,7 +47,10 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.VanillaGameEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
@@ -50,6 +60,7 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -160,10 +171,9 @@ public final class XlvbMiscEvents {
         if (entity == null || entity.level().isClientSide) {
             return;
         }
-        if (!(entity instanceof Player player)) {
-            return;
-        }
-        if (!ZhenWo.isBarrierActiveWearer(player)) {
+        // 旧版是「佩戴即免疫负面」（玩家或女仆都算），不要求结界处于激活状态；
+        // 结界激活只是额外保护。这里用 isEquipped 判定，与旧 ZhenWo.onEffectApplicable 对齐。
+        if (!MaidCompat.isPlayerOrMaid(entity) || !ZhenWo.isEquipped(entity)) {
             return;
         }
         MobEffectInstance instance = event.getEffectInstance();
@@ -293,14 +303,11 @@ public final class XlvbMiscEvents {
     /**
      * 烤熟掉落：击杀者佩戴千劫系任意一档时，把掉落物里<b>可食用</b>的东西按熔炉配方烤一遍。
      *
-     * <p><b>旧实现 → 本处</b>：{@code OLD/event/CookedDropsHandler.java:29-62}。映射表不是我决定的 ——
-     * 旧代码就没有硬编码映射，而是对每个可食用掉落物查一次 {@code RecipeType.SMELTING}
-     * （{@code :50-56}），命中就把整堆替换成 {@code result.copyWithCount(原数量)}（{@code :60}）。
-     * 所以生牛肉→牛排、生猪排→熟猪排、生鳕鱼→熟鳕鱼以及其它模组的熔炉配方，全由数据包决定，
-     * 一条也不写进代码。此处逐行照搬。</p>
+     * <p>映射表不硬编码：对每个可食用掉落物查一次 {@code RecipeType.SMELTING}，命中就把整堆替换成
+     * {@code result.copyWithCount(原数量)}。生牛肉→牛排、生猪排→熟猪排以及其它模组的熔炉配方，
+     * 全由数据包决定，一条也不写进代码。</p>
      *
-     * <p><b>配置开关</b>：旧版<b>没有</b>开关（{@code hasCookedDrops} 只判佩戴），新工程
-     * {@code XlvbConfig} 也没有对应键，所以只要击杀者佩戴千劫系，烤熟行为恒开。</p>
+     * <p><b>配置开关</b>：没有开关 —— 只要击杀者佩戴千劫系，烤熟行为恒开。</p>
      *
      * <p><b>与 {@link #onLivingDrops}（帕多掉落翻倍）的关系</b>：两者都挂 NORMAL，互不读写对方的状态；
      * 翻倍走 {@code stack.grow(count)}、烤熟走 {@code setItem(…, 原 count)}，无论谁先跑，
@@ -354,6 +361,10 @@ public final class XlvbMiscEvents {
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onVanillaGameEvent(VanillaGameEvent event) {
+        // 帕朵门形彩蛋：门/活板门/栅栏门开关时先处理，处理过就不再走静默移动。
+        if (handlePadoDoorEasterEgg(event)) {
+            return;
+        }
         Holder<GameEvent> gameEvent = event.getVanillaEvent();
         if (gameEvent.value() != GameEvent.STEP.value()
                 && gameEvent.value() != GameEvent.HIT_GROUND.value()
@@ -367,6 +378,55 @@ public final class XlvbMiscEvents {
         if (XlvbWornVariants.wears(living, Xiora.class, XlvbWornVariants.RAVEN_SERIES)) {
             event.setCanceled(true);
         }
+    }
+
+    /**
+     * 帕朵系列门形彩蛋：门 / 活板门 / 栅栏门开关时，附近佩戴帕朵系的玩家有概率直接死亡并喊台词。
+     *
+     * <p>旧实现 {@code tcc/event/PadoDoorDeathHandler}：入口是 {@code VanillaGameEvent}
+     * （{@code BLOCK_OPEN}/{@code BLOCK_CLOSE}），红石与玩家操作都会触发；活塞推门、/setblock 不走这里。
+     * 音效从 TCC 1.5.7 迁入（{@link XlSounds#PADO_DOOR_EASTER_EGG_CRY}）。</p>
+     *
+     * @return 是否属于门类事件（是则后续静默移动分支不再处理）
+     */
+    private static boolean handlePadoDoorEasterEgg(VanillaGameEvent event) {
+        Holder<GameEvent> gameEvent = event.getVanillaEvent();
+        if (gameEvent.value() != GameEvent.BLOCK_OPEN.value()
+                && gameEvent.value() != GameEvent.BLOCK_CLOSE.value()) {
+            return false;
+        }
+        if (!XlvbConfig.PADO_DOOR_EASTER_EGG_ENABLED.get()) {
+            return true;
+        }
+        if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
+            return true;
+        }
+        BlockState affected = event.getContext().affectedState();
+        if (affected == null) {
+            affected = serverLevel.getBlockState(BlockPos.containing(event.getEventPosition()));
+        }
+        if (!(affected.is(BlockTags.DOORS)
+                || affected.is(BlockTags.TRAPDOORS)
+                || affected.is(BlockTags.FENCE_GATES))) {
+            return true;
+        }
+        double radius = XlvbConfig.PADO_DOOR_EASTER_EGG_RADIUS.get();
+        double chance = XlvbConfig.PADO_DOOR_EASTER_EGG_CHANCE.get();
+        AABB area = new AABB(event.getEventPosition(), event.getEventPosition()).inflate(radius);
+        for (ServerPlayer player : serverLevel.getEntitiesOfClass(ServerPlayer.class, area,
+                candidate -> XlvbWornVariants.wears(candidate, PadoPhilipis.class, XlvbWornVariants.PADO_SERIES))) {
+            if (player.isSpectator() || player.getRandom().nextDouble() >= chance) {
+                continue;
+            }
+            if (player.isDeadOrDying()) {
+                continue;
+            }
+            player.playNotifySound(XlSounds.PADO_DOOR_EASTER_EGG_CRY.get(), SoundSource.VOICE, 1.0F, 1.0F);
+            player.server.getPlayerList().broadcastSystemMessage(
+                    Component.translatable("message.xlvergilbaubles.pado_door_easter_egg.cry", player.getName()), false);
+            player.die(player.damageSources().genericKill());
+        }
+        return true;
     }
 
     /**
@@ -521,6 +581,15 @@ public final class XlvbMiscEvents {
      * <p>{@link EdenStar#blocksTeleport} 内部已做「服务端 + 玩家或女仆」过滤，
      * 这里只补一层空值保护；返回 true 时取消事件（Forge 的传送事件被取消即不传送）。</p>
      */
+    /**
+     * 服务器停止时清空受击冷却表：冷却按世界 gameTime 记录，换存档后 tick 原点不同，
+     * 不清空会把旧时间戳误判成「仍在冷却中」（旧 {@code DamageResistanceHandler.onServerStopped} 的等价实现）。
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onServerStopped(ServerStoppedEvent event) {
+        HurtCooldownTracker.clearAll();
+    }
+
     private static void blockTeleport(EntityTeleportEvent event, @Nullable Entity entity) {
         if (entity == null || entity.level().isClientSide) {
             return;

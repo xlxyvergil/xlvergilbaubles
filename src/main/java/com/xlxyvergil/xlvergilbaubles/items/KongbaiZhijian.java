@@ -77,7 +77,8 @@ public class KongbaiZhijian extends BaseCurioItem {
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
     public KongbaiZhijian(Properties properties) {
-        super(properties);
+        // 空白之键也属 xlvb 饰品线，不被火/岩浆烧毁。
+        super(properties.fireResistant());
     }
 
     // ================================================================== 佩戴门槛

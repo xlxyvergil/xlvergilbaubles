@@ -15,8 +15,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 泰辛商店菜单。
  *
- * <p>结构照抄参考工程 {@code com.xlxyvergil.tcc.shop.TccShopMenu}：只带一个方块坐标，
- * 不带目录。目录走 {@code SyncShopCatalogS2CPacket} 单独下发、存在客户端
+ * <p>只带一个方块坐标，不带目录。目录走 {@code SyncShopCatalogS2CPacket} 单独下发、存在客户端
  * {@link XlShopClientCatalog} 里；服务端结算时直接读 {@link XlShopCatalog#snapshot()}
  * 这份权威快照。菜单不再是「目录的第二份拷贝」，两端也就不可能出现目录不一致。</p>
  *
@@ -32,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class XlShopMenu extends AbstractContainerMenu {
 
-    /** stillValid 的距离平方：4 格的平方（与参考工程一致）。 */
+    /** stillValid 的距离平方：4 格。 */
     private static final double MAX_DISTANCE_SQR = 16.0D;
 
     private final BlockPos pos;

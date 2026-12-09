@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "xlvergilbaubles:imaginary_damage",
-    "xlvergilbaubles:imaginary_damage_melee"
+    "xlvergilbaubles:imaginary_damage_melee",
+    "tcclib:heaven_fire_bleeding"
   ]
 }

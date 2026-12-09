@@ -19,8 +19,10 @@ import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
 import com.xlxyvergil.xlvergilbaubles.util.SplashMagic;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -92,6 +94,9 @@ public final class XlvbGunEvents {
         }
         HeavenFireJudgment.applyBurningBonus(event);
         HeavenFireJudgment.applyVariantHitBonuses(event);
+        // 七雷：开镜蓄力增幅作用于本发子弹的基础伤害（旧 RavenKeyAimHandler#onGunHurtPre）。
+        // Pre 先于 Post/Kill 的 dispatchGunAftermath，AimChargeTracker 尚未清零，读到的就是本次命中前的蓄力值。
+        SevenThunders.applyAimDamage(event);
     }
 
     // ------------------------------------------------------------------ LivingHurt（仅爆炸）
@@ -121,7 +126,7 @@ public final class XlvbGunEvents {
         if (attacker == null || attacker.level().isClientSide) {
             return;
         }
-        LivingEntity target = event.getHurtEntity() instanceof LivingEntity living ? living : null;
+        LivingEntity target = resolveLivingEntity(event.getHurtEntity());
         dispatchGunAftermath(attacker, target, event.isHeadShot(), event.getHeadshotMultiplier());
     }
 
@@ -171,6 +176,18 @@ public final class XlvbGunEvents {
      * @param headshot           本次命中是否爆头（TACZ 事件原值）
      * @param headshotMultiplier 本次命中的爆头倍率（TACZ 事件原值）
      */
+    /** 受击者可能是多部位实体（如末影龙部位），解析到本体后再计算后效。 */
+    @Nullable
+    private static LivingEntity resolveLivingEntity(@Nullable Entity entity) {
+        if (entity instanceof LivingEntity living) {
+            return living;
+        }
+        if (entity instanceof PartEntity<?> part && part.getParent() instanceof LivingEntity living) {
+            return living;
+        }
+        return null;
+    }
+
     private static void dispatchGunAftermath(LivingEntity attacker, @Nullable LivingEntity target,
                                              boolean headshot, float headshotMultiplier) {
         // 开镜蓄力：先把「清零前」的连续开镜 tick 数取走，再立刻归零。
@@ -212,13 +229,15 @@ public final class XlvbGunEvents {
         //    蓄力增幅的真实来源：AimChargeTracker（服务端每 tick 读 TACZ 的
         //    IGunOperator#getSynIsAiming() 累加连续开镜 tick，松镜/命中清零），
         //    aimTicks 是本次命中结算前一刻的值 —— 与旧工程 RavenKeyAimHandler 的分发时机一致。
+        //    溅射与崩解是两次独立掷骰（旧 JudgementKey：崩解在溅射之后无条件再掷一次），
+        //    不能把崩解嵌在 shouldProc 里，否则概率被叠成 0.1×0.1。
         if (SevenThunders.shouldProc(attacker, target, headshot)) {
             double aimAmp = SevenThunders.computeAimAmp(attacker, aimTicks);
             float splash = SevenThunders.computeSplashAmount(attacker, target, headshotMultiplier, aimAmp);
             SplashMagic.apply(attacker, target, SevenThunders.splashRadius(attacker), splash);
-            if (SevenThunders.shouldCollapse(attacker, target, headshot)) {
-                XlvbImaginaryHandler.applyCollapse(target, attacker);
-            }
+        }
+        if (SevenThunders.shouldCollapse(attacker, target, headshot)) {
+            XlvbImaginaryHandler.applyCollapse(target, attacker);
         }
 
         // 5. 王士的蛇影：狙击溅射（崩解与移除增益已在 onGunHurtPost 内部完成）

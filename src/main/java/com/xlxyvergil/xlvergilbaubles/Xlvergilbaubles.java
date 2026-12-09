@@ -4,6 +4,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
+import com.xlxyvergil.xlvergilbaubles.altar.multiblock.MultiBlockManager;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -12,12 +13,12 @@ import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
 import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
-import com.xlxyvergil.xlvergilbaubles.recipe.XlRecipes;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMenus;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
+import com.xlxyvergil.xlvergilbaubles.registry.XlSounds;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
@@ -62,6 +63,7 @@ public class Xlvergilbaubles {
 
         // 效果注册：本切片只挂虚数两件，其余 18 件在 tcclib
         XlMobEffects.register(modBus);
+        XlSounds.register(modBus);
 
         // 效果保护：把本模组的命名空间登记进 tcclib 的守卫集合（「哪些效果受保护」的唯一判据）。
         // 不登记就只有 tcclib 自己的效果受保护 —— xlvb 的 imaginary_collapse / imaginary_infection
@@ -87,14 +89,14 @@ public class Xlvergilbaubles {
         // 自定义粒子类型（祭坛物品碎屑）。阶段 1 只挂空壳注册器，条目由阶段 2 填入。
         XlParticles.register(modBus);
 
-        // 自定义配方序列化器（纠缠之缘复制饰品）。必须在数据包装载之前进 DeferredRegister —— 配方 JSON 里的
-        // "type": "xlvergilbaubles:jiu_chan_zhi_yuan_craft" 在 ReloadableResourceManager 同步
+        // 自定义配方序列化器。必须在数据包装载之前进 DeferredRegister —— 配方 JSON 里的
+        // "type": "xlvergilbaubles:<serializer>" 在 ReloadableResourceManager 同步
         // 加载时就要求序列化器已注册，晚一步整个数据包会以「Unknown recipe serializer」失败。
-        XlRecipes.register(modBus);
-
-        // 祭坛配方类型（12 基座集合匹配）。和上面的崩坏结晶配方是两套并行类型，
-        // 各自独立注册，互不影响。阶段 1 只挂空壳注册器，条目由阶段 2 填入。
         XlAltarRecipes.register(modBus);
+
+        // 多方块结构注册表：只填静态列表，不碰注册表。漏了这一步设计图右键会静默无反应
+        // （列表为空 → 循环不进入 → 落到「已成型」分支，日志一句都没有）。必须早于任何交互。
+        MultiBlockManager.init();
 
         // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb / tcc_event 保持旧 id，只换注册方）
         modBus.addListener(Xlvergilbaubles::intermodStuff);

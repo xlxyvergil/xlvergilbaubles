@@ -1713,7 +1713,6 @@ public final class XlvbConfig {
                 .defineInRange("imaginaryDamageScale", 1.0D, 0.0D, 1000.0D);
         builder.pop();
 
-        // 鱼类判定：默认值逐条照搬旧工程 TaczCuriosConfig 的 fish_food_tags / fish_food_items
         builder.comment("统计为「食用鱼类」的判定：吃到命中「鱼类标签」或「鱼类物品列表」的食物后 fish_food_eaten +1",
                         "标签优先；未安装对应模组时该标签解析为空集，不报错，也不影响物品列表判定",
                         "默认只把标签覆盖不到的物品（各类鱼料理、贝类与头足类食材）留在物品列表里")

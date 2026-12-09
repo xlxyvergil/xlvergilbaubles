@@ -15,7 +15,6 @@ import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
 import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
 import com.xlxyvergil.xlvergilbaubles.items.Hua;
 import com.xlxyvergil.xlvergilbaubles.items.Imer;
-import com.xlxyvergil.xlvergilbaubles.items.JiuChanZhiYuan;
 import com.xlxyvergil.xlvergilbaubles.items.Kalpas;
 import com.xlxyvergil.xlvergilbaubles.items.KongbaiZhijian;
 import com.xlxyvergil.xlvergilbaubles.items.Kosma;
@@ -64,8 +63,8 @@ public final class XlItems {
     public static final DeferredHolder<Item, Item> XIORA =
             ITEMS.register("xiora", () -> new Xiora(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<Item, Item> SUMMER_BEACH =
-            // .fireResistant()：旧 SummerBeach / BrahmaBeasts / Salvation 三个类都带，三档共用本 id，不能丢
-            ITEMS.register("summer_beach", () -> new SummerBeach(new Item.Properties().stacksTo(1).fireResistant()));
+            // ：旧 SummerBeach / BrahmaBeasts / Salvation 三个类都带，三档共用本 id，不能丢
+            ITEMS.register("summer_beach", () -> new SummerBeach(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<Item, Item> GRISEO =
             ITEMS.register("griseo", () -> new Griseo(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<Item, Item> KALPAS =
@@ -150,19 +149,6 @@ public final class XlItems {
     public static final DeferredHolder<Item, Item> COLLAPSE_CRYSTAL =
             ITEMS.register("collapse_crystal", () -> new CollapseCrystal(new Item.Properties().stacksTo(1)));
 
-    /**
-     * 纠缠之缘（复制饰品的消耗品，旧 {@code tcc:jiu_chan_zhi_yuan}）。
-     *
-     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code curio_variants} 定义），
-     * 混进去会让创造页填充与客户端变体谓词去查不存在的变体。旧工程也没有把它放进创造页，
-     * 本工程同样不追加。</p>
-     *
-     * <p>stack 上限与稀有度照旧工程：上限 64、RARE（稀有度在物品类构造器里写死，
-     * 因为它没有变体定义，不存在「被 T2/T3 稀有度覆盖」的问题）。</p>
-     */
-    public static final DeferredHolder<Item, Item> JIU_CHAN_ZHI_YUAN =
-            ITEMS.register("jiu_chan_zhi_yuan", () -> new JiuChanZhiYuan(new Item.Properties().stacksTo(64)));
-
     // ---------------------------------------------------------------- 空白之键（tcc_kb 唯一占用者）
 
     /**
@@ -181,10 +167,8 @@ public final class XlItems {
     /**
      * 祭坛设计图（旧工程 {@code tcc:altar_blueprint}）。
      *
-     * <p>右键祭坛或它的任意一个基座，切换这座祭坛的 12 格基座虚影：摆齐之前照着线框填，
-     * 摆齐之后虚影自动消失。开关记在祭坛方块实体上（随存档、随数据包同步），所以怎么走、
-     * 换不换手持都不影响虚影的位置。规则与 1.20.1 完全一致，见
-     * {@code items.AltarBlueprintItem} 与 {@code client.block.AltarBlueprintClient}。</p>
+     * <p>右键结构核心格：模板比对通过就把整座祭坛换成多方块结构，成型后再点一次解散。
+     * 规则见 {@link AltarBlueprintItem}。</p>
      *
      * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code curio_variants}
      * 定义），混进去会让创造页填充与客户端变体谓词去查不存在的变体。创造页由

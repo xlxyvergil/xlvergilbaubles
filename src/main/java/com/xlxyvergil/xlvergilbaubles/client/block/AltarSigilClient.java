@@ -6,8 +6,7 @@ import com.mojang.math.Axis;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
-import com.xlxyvergil.xlvergilbaubles.block.AltarBlockEntity;
-import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlockEntity;
+import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
@@ -24,7 +23,6 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -34,33 +32,26 @@ import java.util.WeakHashMap;
  * <h3>为什么不用 BlockEntityRenderer</h3>
  * <p>BE 渲染走 chunk 收集 + 视锥剔除两条路径，法阵又大又高，怎么调 bbox 都会翻车：
  * bbox 小 → 抬头就出视锥、法阵消失；bbox 大 → 跨 section 被重复收录、画好几遍。
- * 这里在 {@link RenderLevelStageEvent} 里直接用世界坐标画，没有剔除、没有重复，
- * 距离只受渲染距离限制。</p>
+ * 这里在 {@link RenderLevelStageEvent} 里直接用世界坐标画，没有剔除、没有重复。</p>
  *
  * <h3>依次点亮</h3>
- * <p>空闲时按固定间隔自由循环点亮；仪式中由服务端 timer 驱动，只进不退。
- * 符文亮起瞬间带一个放大 + 提亮脉冲。</p>
- *
- * <p><b>1.21.1 迁移点</b>：{@code RenderLevelStageEvent} 从
- * {@code net.minecraftforge.client.event} 搬到 {@code net.neoforged.neoforge.client.event}；
- * 本工程不用 {@code @Mod.EventBusSubscriber}，监听器改由
- * {@code XlClientInit#onClientSetup} 用 {@code NeoForge.EVENT_BUS.addListener} 挂到游戏总线。
- * 1.21.1 的关卡渲染仍然是 {@link PoseStack}（{@code RenderState}/节点化渲染是 1.21.4 之后的事），
- * 所以方法体与 1.20.1 一致。</p>
+ * <p>仪式中由服务端 timer 驱动，只进不退；符文亮起瞬间带一个放大 + 提亮脉冲。</p>
  */
 public final class AltarSigilClient {
 
-    private static final Set<AltarBlockEntity> ACTIVE =
+    /** 已登记的渲染宿主。按坐标基准分两套：方块坐标 = 祭坛方块下方一格。 */
+    private static final Set<AltarStructureBlockEntity> ACTIVE =
             Collections.newSetFromMap(new WeakHashMap<>());
 
-    private static final float SIGIL_Y = 9.0F;
+    /** 法阵平面高度（格，相对渲染宿主底面）。 */
+    private static final float SIGIL_Y = 12.05F;
     private static final float SIGIL_HALF = 7.5F;
     private static final float PX_TO_BLOCK = SIGIL_HALF / 234.0F;
     private static final float RUNE_RING_R = 160.2F * PX_TO_BLOCK;
     private static final float RUNE_HALF = (78.0F * 0.5F) * PX_TO_BLOCK;
 
     /** 基座符文牌中心距离、基座方块底面的格数。 */
-    private static final float PEDESTAL_RUNE_Y = 6.0F;
+    private static final float PEDESTAL_RUNE_Y = 5.0F;
 
     /**
      * 基座符文半宽。
@@ -76,7 +67,8 @@ public final class AltarSigilClient {
 
     /** 最后一次材料消耗的 tick（{@code RUNE_START + RUNE_STEP × (RUNE_COUNT - 1)} = 480）。 */
     private static final int LAST_CONSUME_TICK =
-            AltarBlockEntity.RUNE_START + AltarBlockEntity.RUNE_STEP * (AltarBlockEntity.RUNE_COUNT - 1);
+            AltarStructureBlockEntity.RUNE_START
+                    + AltarStructureBlockEntity.RUNE_STEP * (AltarStructureBlockEntity.RUNE_COUNT - 1);
 
     /** 中心花与符文同色。 */
     private static final int C_GOLD_CORE = 0xFFD27A;
@@ -93,22 +85,12 @@ public final class AltarSigilClient {
 
     private static final ResourceLocation FRAME_TEX = tex("frame");
     private static final ResourceLocation CORE_TEX = tex("core");
-    private static final ResourceLocation[] RUNE_TEX = new ResourceLocation[AltarBlockEntity.RUNE_COUNT];
+    private static final ResourceLocation[] RUNE_TEX = new ResourceLocation[AltarStructureBlockEntity.RUNE_COUNT];
 
     static {
         for (int i = 0; i < RUNE_TEX.length; i++) {
             RUNE_TEX[i] = tex("rune" + i);
         }
-    }
-
-    /** 两个 RGB 整数按 t 线性插值。 */
-    private static int blend(int a, int b, float t) {
-        int ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
-        int br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
-        int r = Math.round(ar + (br - ar) * t);
-        int g = Math.round(ag + (bg - ag) * t);
-        int bl = Math.round(ab + (bb - ab) * t);
-        return (r << 16) | (g << 8) | bl;
     }
 
     private static ResourceLocation tex(String name) {
@@ -118,15 +100,15 @@ public final class AltarSigilClient {
     private AltarSigilClient() {
     }
 
-    public static void track(AltarBlockEntity be) {
+    public static void track(AltarStructureBlockEntity be) {
         ACTIVE.add(be);
     }
 
-    public static void untrack(AltarBlockEntity be) {
+    public static void untrack(AltarStructureBlockEntity be) {
         ACTIVE.remove(be);
     }
 
-    /** 由 {@code XlClientInit} 挂到 {@code NeoForge.EVENT_BUS}。 */
+    /** 由 {@code XlClientInit} 挂到游戏总线（{@code NeoForge.EVENT_BUS}）。 */
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             return;
@@ -146,7 +128,7 @@ public final class AltarSigilClient {
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
 
-        for (AltarBlockEntity be : ACTIVE) {
+        for (AltarStructureBlockEntity be : ACTIVE) {
             if (be.isRemoved() || be.getLevel() != mc.level) {
                 continue;
             }
@@ -156,7 +138,7 @@ public final class AltarSigilClient {
                 continue;
             }
             renderSigil(pose, buffer, be);
-            // 1.21.1 的 getPartialTick() 返回 DeltaTracker，取游戏时间插值分量
+            // getPartialTick() 返回 DeltaTracker，取游戏时间插值分量
             renderItems(pose, buffer, be, event.getPartialTick().getGameTimeDeltaPartialTick(false));
         }
 
@@ -170,23 +152,27 @@ public final class AltarSigilClient {
      *
      * <p>用 {@code FULL_BRIGHT} 而非读方块光照：法阵本身自发光，物品跟着一起亮才不会一半亮一半暗。</p>
      */
-    private static void renderItems(PoseStack pose, MultiBufferSource buffer, AltarBlockEntity be, float partialTick) {
+    private static void renderItems(PoseStack pose, MultiBufferSource buffer, AltarStructureBlockEntity be,
+                                    float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;
         }
         float t = (Util.getMillis() % 1_000_000L) / 1000.0F;
         double ix = be.getBlockPos().getX() + 0.5;
-        double iy = be.getBlockPos().getY() + AltarBlockEntity.ALTAR_ITEM_HEIGHT;
+        double iy = be.getBlockPos().getY() + AltarStructureBlockEntity.ALTAR_ITEM_HEIGHT;
         double iz = be.getBlockPos().getZ() + 0.5;
         float spin = t * 45.0F;
 
-        // 祭坛本体上的目标物：和悬浮花的中心同高（1.55），视觉上就是「花托着它」。
-        // 吸收期起逐渐收缩，碎屑落定（ABSORB_END）那一拍缩到 0 —— 读作「被吸干净」。
+        // 祭坛本体上的目标物：基座材料吸完之后（absorbStart 起）自己飞进核心中心，边飞边缩，
+        // 到 ABSORB_END 缩到 0 —— 读作「被吞进核心」。这一段不发碎屑。
         ItemStack target = be.getTarget();
         float targetScale = targetScale(be.getTimer(), be.getAbsorbStartTick(), partialTick);
         if (!target.isEmpty() && targetScale > 0.01F) {
-            renderOnAltar(pose, buffer, mc, target, ix, iy, iz, spin, 0.75F * targetScale);
+            float tp = targetProgress(be.getTimer(), be.getAbsorbStartTick(), partialTick);
+            double targetY = iy + (AltarStructureBlockEntity.CORE_HEIGHT
+                    - AltarStructureBlockEntity.ALTAR_ITEM_HEIGHT) * tp;
+            renderOnAltar(pose, buffer, mc, target, ix, targetY, iz, spin, 0.75F * targetScale);
         }
 
         // 612 ~ 662：产物从核心落下、由 0 长到满，读作「在粒子里凝聚成形」。
@@ -197,10 +183,9 @@ public final class AltarSigilClient {
             renderOnAltar(pose, buffer, mc, pending, ix, iy, iz, spin, 0.75F * pendingScale);
         }
 
-        // 12 个基座上的材料。
-        // 服务端 consumeAt 吃的是 filled 列表的第 0 个，而 filled 按钟位索引升序扫出来 ——
-        // 顺序确定，所以客户端自己扫一遍就能知道下一个被吃的是哪一个，不必额外同步。
-        BlockPos altarPos = be.getBlockPos();
+        // 12 个基座上的材料。服务端 consumeAt 吃的是 filled 列表的第 0 个，而 filled 按钟位索引
+        // 升序扫出来 —— 顺序确定，客户端自己扫一遍就知道下一个被吃的是哪一个，不必额外同步。
+        BlockPos altarPos = be.getBlockPos().above();
         int shrinking = -1;
         if (be.getTimer() >= 0) {
             List<AltarPedestals.Slot> filled = AltarPedestals.filled(mc.level, altarPos);
@@ -212,7 +197,7 @@ public final class AltarSigilClient {
 
         for (int k = 0; k < AltarLayout.SLOT_COUNT; k++) {
             BlockPos p = AltarLayout.at(altarPos, k);
-            if (!(mc.level.getBlockEntity(p) instanceof AltarPedestalBlockEntity pedestal)) {
+            if (!(mc.level.getBlockEntity(p) instanceof AltarStructureBlockEntity pedestal)) {
                 continue;
             }
             ItemStack stack = pedestal.getStored();
@@ -225,7 +210,8 @@ public final class AltarSigilClient {
                 continue;
             }
             pose.pushPose();
-            pose.translate(p.getX() + 0.5, p.getY() + AltarBlockEntity.PEDESTAL_ITEM_HEIGHT, p.getZ() + 0.5);
+            pose.translate(p.getX() + 0.5, p.getY() + AltarStructureBlockEntity.PEDESTAL_ITEM_HEIGHT,
+                    p.getZ() + 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(t * 40.0F + k * 30.0F));
             pose.scale(scale, scale, scale);
             mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND,
@@ -249,57 +235,69 @@ public final class AltarSigilClient {
     }
 
     /**
-     * 祭坛上那件目标物的缩放：从它「真正开始被吸」的那一拍（{@code absorbStart}）起线性收缩，
-     * 到 {@link AltarBlockEntity#ABSORB_END} 归零。
+     * 主槽目标物「飞进核心」的进度：从 {@code absorbStart} 的 0 线性走到 {@code ABSORB_END} 的 1。
      *
-     * <p>{@code absorbStart} 由服务端记录并同步 —— 起点取决于基座材料何时被吃空
-     * （3 个材料的配方在 tick 120，12 个要等到 480）。写死 {@link AltarBlockEntity#ABSORB_START}
-     * 会造成「碎屑已经在飞、个头却还不动」的脱节。</p>
+     * <p>和 {@link #targetScale} 拆成两个函数：缩放走平方衰减（前快后慢），位移走线性，
+     * 两条曲线分开调才不会互相牵制。</p>
+     */
+    private static float targetProgress(int timer, int absorbStart, float partialTick) {
+        if (timer < 0 || absorbStart < 0) {
+            return 0.0F;
+        }
+        float t = timer + partialTick;
+        if (t <= absorbStart) {
+            return 0.0F;
+        }
+        if (t >= AltarStructureBlockEntity.ABSORB_END) {
+            return 1.0F;
+        }
+        return Mth.clamp((t - absorbStart)
+                / (float) (AltarStructureBlockEntity.ABSORB_END - absorbStart), 0.0F, 1.0F);
+    }
+
+    /**
+     * 祭坛上那件目标物的缩放：从它「真正开始被吸」的那一拍起平方衰减，到
+     * {@link AltarStructureBlockEntity#ABSORB_END} 归零。
      *
-     * <p>没在跑仪式、或还没开始吸时恒为 1；吸收收尾后也恒为 1（那时槽里是落盘的成品）。</p>
+     * <p>{@code absorbStart} 由服务端记录并同步 —— 起点取决于基座材料何时被吃空。没在跑仪式、
+     * 或还没开始吸、或吸收已收尾时恒为 1。</p>
      */
     private static float targetScale(int timer, int absorbStart, float partialTick) {
         if (timer < 0 || absorbStart < 0) {
             return 1.0F;
         }
         float t = timer + partialTick;
-        if (t >= AltarBlockEntity.ABSORB_END) {
-            // 吸收已收尾：槽里要么空、要么已经是落盘的成品，一律按正常大小画。
-            // 少了这一条，662 之后 timer 早已越过 ABSORB_END，1-p 变负被夹成 0，成品会凭空消失。
+        if (t >= AltarStructureBlockEntity.ABSORB_END) {
+            // 吸收已收尾：槽里要么空、要么已经是落盘的成品，一律按正常大小画
             return 1.0F;
         }
         if (t <= absorbStart) {
             return 1.0F;
         }
-        float p = Mth.clamp((t - absorbStart) / (float) (AltarBlockEntity.ABSORB_END - absorbStart), 0.0F, 1.0F);
-        // 开始快、后面慢：平方衰减 —— 前半程就缩掉大部分体积，后半程缓慢收尾。
-        // 线性会让长跨度的吸收期「整段都在龟速变小」，看不出正在被吸。
+        float p = Mth.clamp((t - absorbStart)
+                / (float) (AltarStructureBlockEntity.ABSORB_END - absorbStart), 0.0F, 1.0F);
+        // 开始快、后面慢：前半程就缩掉大部分体积，线性会让长跨度吸收期「整段都在龟速变小」
         float remain = 1.0F - p;
         return Mth.clamp(remain * remain, 0.0F, 1.0F);
     }
 
-    /**
-     * 预告产物的缩放：从 {@link AltarBlockEntity#ABSORB_END} 的 0 长到
-     * {@link AltarBlockEntity#OUTPUT_TICK} 的 1。
-     */
+    /** 预告产物的缩放：从 {@code ABSORB_END} 的 0 长到 {@code OUTPUT_TICK} 的 1。 */
     private static float pendingScale(int timer, float partialTick) {
         if (timer < 0) {
             return 0.0F;
         }
         float t = timer + partialTick;
-        if (t <= AltarBlockEntity.ABSORB_END) {
+        if (t <= AltarStructureBlockEntity.ABSORB_END) {
             return 0.0F;
         }
-        float p = (t - AltarBlockEntity.ABSORB_END)
-                / (float) (AltarBlockEntity.OUTPUT_TICK - AltarBlockEntity.ABSORB_END);
+        float p = (t - AltarStructureBlockEntity.ABSORB_END)
+                / (float) (AltarStructureBlockEntity.OUTPUT_TICK - AltarStructureBlockEntity.ABSORB_END);
         return Mth.clamp(p, 0.0F, 1.0F);
     }
 
     /**
      * 基座材料的缩放：下一个要被吃掉的那个在最后 {@link #PEDESTAL_SHRINK_TICKS} 拍内缩到 0，
-     * 其余保持满尺寸。
-     *
-     * <p>「下一个被吃」由调用方扫 {@code filled} 得出（索引最小者），本方法只负责按时间算比例。</p>
+     * 其余保持满尺寸。「下一个被吃」由调用方扫 {@code filled} 得出（索引最小者）。
      */
     private static float pedestalShrinkScale(int timer, float partialTick) {
         int next = nextConsumeTick(timer);
@@ -315,15 +313,15 @@ public final class AltarSigilClient {
         if (timer < 0) {
             return -1;
         }
-        int rel = timer - AltarBlockEntity.RUNE_START;
+        int rel = timer - AltarStructureBlockEntity.RUNE_START;
         if (rel <= 0) {
-            return AltarBlockEntity.RUNE_START;
+            return AltarStructureBlockEntity.RUNE_START;
         }
-        int steps = (rel + AltarBlockEntity.RUNE_STEP - 1) / AltarBlockEntity.RUNE_STEP;
-        return AltarBlockEntity.RUNE_START + AltarBlockEntity.RUNE_STEP * steps;
+        int steps = (rel + AltarStructureBlockEntity.RUNE_STEP - 1) / AltarStructureBlockEntity.RUNE_STEP;
+        return AltarStructureBlockEntity.RUNE_START + AltarStructureBlockEntity.RUNE_STEP * steps;
     }
 
-    private static void renderSigil(PoseStack pose, MultiBufferSource buffer, AltarBlockEntity be) {
+    private static void renderSigil(PoseStack pose, MultiBufferSource buffer, AltarStructureBlockEntity be) {
         int timer = be.getTimer();
         if (timer < 0) {
             // 没在合成，一点都不画
@@ -336,26 +334,27 @@ public final class AltarSigilClient {
         // 由服务端 timer 驱动：先圈、再花、再符文，最后整体反向淡出。
         float ringP;
         float coreP;
-        float[] runeP = new float[AltarBlockEntity.RUNE_COUNT];
+        float[] runeP = new float[AltarStructureBlockEntity.RUNE_COUNT];
 
-        if (timer >= AltarBlockEntity.FADE_START) {
-            float p = 1.0F - (timer - AltarBlockEntity.FADE_START)
-                    / (float) (AltarBlockEntity.TOTAL_TICKS - AltarBlockEntity.FADE_START);
+        if (timer >= AltarStructureBlockEntity.FADE_START) {
+            float p = 1.0F - (timer - AltarStructureBlockEntity.FADE_START)
+                    / (float) (AltarStructureBlockEntity.TOTAL_TICKS - AltarStructureBlockEntity.FADE_START);
             ringP = coreP = p;
             for (int k = 0; k < runeP.length; k++) {
                 runeP[k] = p;
             }
         } else {
-            ringP = ramp(timer - AltarBlockEntity.RING_START, 20);
-            coreP = ramp(timer - AltarBlockEntity.CORE_START, 20);
+            ringP = ramp(timer - AltarStructureBlockEntity.RING_START, 20);
+            coreP = ramp(timer - AltarStructureBlockEntity.CORE_START, 20);
             for (int k = 0; k < runeP.length; k++) {
-                runeP[k] = ramp(timer - AltarBlockEntity.RUNE_START - k * AltarBlockEntity.RUNE_STEP,
-                        AltarBlockEntity.RUNE_STEP * 2);
+                runeP[k] = ramp(timer - AltarStructureBlockEntity.RUNE_START
+                        - k * AltarStructureBlockEntity.RUNE_STEP, AltarStructureBlockEntity.RUNE_STEP * 2);
             }
         }
 
         pose.pushPose();
-        pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + SIGIL_Y, be.getBlockPos().getZ() + 0.5);
+        pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + SIGIL_Y,
+                be.getBlockPos().getZ() + 0.5);
         pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
 
         // 外框 + 12 符文：整体同速自转
@@ -366,7 +365,7 @@ public final class AltarSigilClient {
             drawQuad(buffer, FRAME_TEX, pose, 0, 0, SIGIL_HALF, C_GOLD_RUNE, ringP * SIGIL_BRIGHT);
         }
 
-        for (int k = 0; k < AltarBlockEntity.RUNE_COUNT; k++) {
+        for (int k = 0; k < AltarStructureBlockEntity.RUNE_COUNT; k++) {
             float v = runeP[k];
             if (v <= 0.01F) {
                 continue;   // 没出现就完全不画
@@ -408,17 +407,17 @@ public final class AltarSigilClient {
 
             // 主层：亮粉，标准大小，最高不透明度，顺时针最慢
             bloomLayer(pose, buffer, px, py, pz, now, fade, 0.0F,
-                    1.55F, 1.00F, 0.28F, C_PINK_CORE, 1.00F);
+                    2.55F, 1.00F, 0.28F, C_PINK_CORE, 1.00F);
             // 外层：紫，1.46 倍大、压低 0.15 格、半透明、反向慢转
             bloomLayer(pose, buffer, px, py, pz, now, fade, 1.2F,
-                    1.40F, 1.46F, -0.18F, C_PINK_OUTER, 0.16F);
+                    2.40F, 1.46F, -0.18F, C_PINK_OUTER, 0.16F);
             // 内芯：浅粉，0.52 倍小、抬高 0.20 格、反向快转
             bloomLayer(pose, buffer, px, py, pz, now, fade, 2.4F,
-                    1.75F, 0.52F, -0.42F, C_PINK_INNER, 0.18F);
+                    2.75F, 0.52F, -0.42F, C_PINK_INNER, 0.18F);
         }
 
         // 基座各自的符文牌：位置固定在基座上方，亮灭和法阵上的 12 符文同一个 runeP 驱动。
-        // 和"哪个基座的材料被吃掉了"无关 —— 合成时长固定，这纯粹是一条进度指示。
+        // 和「哪个基座的材料被吃掉了」无关 —— 合成时长固定，这纯粹是一条进度指示。
         renderPedestalRunes(pose, buffer, be, runeP);
     }
 
@@ -454,26 +453,24 @@ public final class AltarSigilClient {
     }
 
     /**
-     * 12 个基座各自的符文牌。
+     * 12 个基座各自的符文牌：竖立在基座上方、正面朝向祭坛中心 —— 玩家环顾时每块都是正对的完整符文。
      *
-     * <p>竖立在基座上方、正面朝向祭坛中心 —— 玩家环顾时每块都是正对的完整符文。</p>
-     *
-     * <p>位置读 {@link AltarLayout}，与基座摆放、JEI 摆位图三处同源；只画真的放了基座的位置，
-     * 不会出现悬空的符文字。亮灭由 {@code runeP} 驱动，和法阵的 12 符文完全同步。</p>
+     * <p>位置读 {@link AltarLayout}，与基座摆放、JEI 摆位图同源；只画真的放了基座的位置。
+     * 亮灭由 {@code runeP} 驱动，和法阵的 12 符文完全同步。</p>
      */
     private static void renderPedestalRunes(PoseStack pose, MultiBufferSource buffer,
-                                            AltarBlockEntity be, float[] runeP) {
+                                            AltarStructureBlockEntity be, float[] runeP) {
         var level = be.getLevel();
         if (level == null) {
             return;
         }
-        for (int k = 0; k < AltarBlockEntity.RUNE_COUNT; k++) {
+        for (int k = 0; k < AltarStructureBlockEntity.RUNE_COUNT; k++) {
             float v = runeP[k];
             if (v <= 0.01F) {
                 continue;
             }
-            BlockPos pos = AltarLayout.at(be.getBlockPos(), k);
-            if (!(level.getBlockEntity(pos) instanceof AltarPedestalBlockEntity)) {
+            BlockPos pos = AltarLayout.at(be.getBlockPos().above(), k);
+            if (!(level.getBlockEntity(pos) instanceof AltarStructureBlockEntity)) {
                 continue;
             }
             float eased = 1.0F - (1.0F - v) * (1.0F - v);
@@ -502,15 +499,8 @@ public final class AltarSigilClient {
     }
 
     /**
-     * 画一个贴图四边形。
-     *
-     * <p>顶点固定全亮（{@code FULL_BRIGHT}），颜色和透明度都由参数决定：
-     * 纹样贴图本身是纯白 + alpha，染色只在这里发生。</p>
-     *
-     * <p><b>1.21.1 迁移点</b>：{@code VertexConsumer} 的写入 API 改名了 ——
-     * {@code vertex(...).color(...).uv(...).overlayCoords(...).uv2(...).normal(...).endVertex()}
-     * 变成 {@code addVertex(...).setColor(...).setUv(...).setOverlay(...).setUv2(...).setNormal(...)}，
-     * 且 {@code endVertex()} 已删除（每个 {@code addVertex} 就是一枚顶点）。</p>
+     * 画一个贴图四边形：顶点固定全亮（{@code FULL_BRIGHT}），颜色和透明度都由参数决定。
+     * 纹样贴图本身是纯白 + alpha，染色只在这里发生。
      */
     private static void drawQuad(MultiBufferSource buffer, ResourceLocation texture, PoseStack pose,
                                  float cx, float cy, float half, int rgb, float alpha) {

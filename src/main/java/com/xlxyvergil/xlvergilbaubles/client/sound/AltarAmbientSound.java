@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.client.sound;
 
-import com.xlxyvergil.xlvergilbaubles.block.AltarBlockEntity;
+import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -17,16 +17,11 @@ import java.util.Map;
  * 祭坛仪式的循环环境音。
  *
  * <p>原版 {@code Level#playSound} 每次都是从零开始播放、没有连续性，做不出「渐强进入、渐弱退出」，
- * 所以这里自己持有一个循环的 {@link AbstractTickableSoundInstance}，由客户端每 tick 把音量朝目标值推。</p>
+ * 所以这里自己持有一个循环的 {@link AbstractTickableSoundInstance}，由客户端每 tick 把音量朝目标值推。
+ * 音量曲线：仪式头尾各 {@link #FADE_TICKS} 拍线性淡入淡出，中途恒为满值；中断时目标值直接置 0，声音自己淡出去。</p>
  *
- * <p>音量曲线：仪式开头 {@link #FADE_TICKS} 拍内从 0 推到满，结尾 {@link #FADE_TICKS} 拍内推回 0；
- * 中途目标值恒为 1。仪式中断时把目标值直接置 0，声音自己淡出去，不会硬切。</p>
- *
- * <p>由 {@code AltarCoreRenderer#render} 每帧调用 {@link #update(AltarBlockEntity)} 驱动 ——
+ * <p>由 {@code AltarCoreRenderer#render} 每帧调用 {@link #update(AltarStructureBlockEntity)} 驱动 ——
  * 渲染器本来就在逐帧跑，不需要额外的客户端 tick 钩子。</p>
- *
- * <p><b>1.21.1</b>：{@code AbstractTickableSoundInstance(SoundEvent, SoundSource, RandomSource)}、
- * {@code looping}/{@code attenuation} 字段与 {@code SoundManager#play} 均未变。</p>
  */
 public class AltarAmbientSound extends AbstractTickableSoundInstance {
 
@@ -42,13 +37,8 @@ public class AltarAmbientSound extends AbstractTickableSoundInstance {
     /** 每 tick 的音量变化步长：0 → 满约 1.7 秒。 */
     private static final float VOLUME_STEP = 0.03F;
 
-    /**
-     * 淡入淡出占用的 tick 数。
-     *
-     * <p>直接跟 {@link AltarBlockEntity#FADE_TICKS} 走：法阵、金色核心、环境音三者必须
-     * 同一时间开始淡、同一拍淡完，各写一个数字的话迟早对不齐。</p>
-     */
-    private static final int FADE_TICKS = AltarBlockEntity.FADE_TICKS;
+    /** 淡入淡出占用的 tick 数：跟仪式常量走，法阵、金色核心、环境音必须同一拍淡完。 */
+    private static final int FADE_TICKS = AltarStructureBlockEntity.FADE_TICKS;
 
     /** 低于这个音量就认为已经听不见，可以停掉。 */
     private static final float SILENT = 1.0E-3F;
@@ -71,11 +61,8 @@ public class AltarAmbientSound extends AbstractTickableSoundInstance {
         this.z = pos.getZ() + 0.5D;
     }
 
-    /**
-     * 每帧同步一次状态：仪式在跑就确保有实例在播、并把目标音量抬到曲线值；
-     * 仪式停了就把目标音量压到 0，让 {@link #tick()} 自己淡出。
-     */
-    public static void update(AltarBlockEntity altar) {
+    /** 每帧同步一次状态：仪式在跑就确保有实例在播并抬到曲线音量；停了就压到 0，让 {@link #tick()} 淡出。 */
+    public static void update(AltarStructureBlockEntity altar) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return;
@@ -107,7 +94,7 @@ public class AltarAmbientSound extends AbstractTickableSoundInstance {
     private static float curve(int timer) {
         float fadeIn = Mth.clamp(timer / (float) FADE_TICKS, 0.0F, 1.0F);
         float fadeOut = Mth.clamp(
-                (AltarBlockEntity.TOTAL_TICKS - timer) / (float) FADE_TICKS, 0.0F, 1.0F);
+                (AltarStructureBlockEntity.TOTAL_TICKS - timer) / (float) FADE_TICKS, 0.0F, 1.0F);
         return Math.min(fadeIn, fadeOut);
     }
 

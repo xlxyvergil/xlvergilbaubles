@@ -1,0 +1,12 @@
+{
+  "pado_door_easter_egg.cry": {
+    "subtitle": "subtitles.xlvergilbaubles.pado_door_easter_egg.cry",
+    "sounds": [
+      {
+        "name": "xlvergilbaubles:pado_door_easter_egg/cry",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  }
+}

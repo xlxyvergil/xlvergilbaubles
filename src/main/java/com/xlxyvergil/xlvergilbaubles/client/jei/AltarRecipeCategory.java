@@ -172,10 +172,10 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
         }
 
         // 页面画不出来、但摆对了也合不出来的硬条件，单独一行写清楚：
-        // ① 信标必须满层（tryInsert 对每条配方都查 pyramidLevels）；
+        // ① 祭坛必须已经成型（未成型时核心格是普通方块，没有可放核心物的槽）；
         // ② require_owner 配方要求目标物已绑定当前玩家，否则走 owner 不匹配分支。
         var hard = Component.empty()
-                .append(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.need_beacon"));
+                .append(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.need_structure"));
         if (recipe.requireOwner()) {
             hard.append(Component.literal("　"))
                     .append(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.require_owner"));

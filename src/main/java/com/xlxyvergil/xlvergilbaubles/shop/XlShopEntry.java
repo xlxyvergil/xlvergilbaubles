@@ -41,8 +41,7 @@ public record XlShopEntry(Item host, String variantId, int cost) {
      * <p>{@code event_count} 必须写成 {@code 0}：商店卖的是「还没打过任何事件」的初始形态。</p>
      *
      * <p><b>绝不退化</b>：{@link VariantStacks#of} 返回空栈时原样返回 {@link ItemStack#EMPTY}。
-     * 参考工程 {@code TccShopEntry#stack()} 在变体缺失时退回 {@code new ItemStack(host)}，
-     * 发出去的是紫黑格空壳 —— 宁可整单失败也不能发那种东西。</p>
+     * 变体缺失时退回 {@code new ItemStack(host)} 会发出紫黑格空壳 —— 宁可整单失败也不能发那种东西。</p>
      */
     public ItemStack stack(int count) {
         if (count <= 0 || this.host == null || this.variantId == null || this.variantId.isBlank()) {

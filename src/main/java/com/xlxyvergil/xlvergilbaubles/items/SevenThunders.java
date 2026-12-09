@@ -13,12 +13,14 @@ import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -319,7 +321,9 @@ public class SevenThunders extends XlBoundCurioItem {
         if (attacker == null || attacker.level().isClientSide()) {
             return false;
         }
-        if (!headshot || target == null || target.isDeadOrDying()) {
+        // 不判 isDeadOrDying：Kill 路径（EntityKillByGunEvent）传进来的目标必然已濒死，
+        // 旧实现 T2/T3 都专门为 Kill 挂同一套 handleHit，致死命中同样要结算溅射。
+        if (!headshot || target == null) {
             return false;
         }
         if (!GunTypeChecker.isHoldingSniper(attacker)) {
@@ -441,6 +445,40 @@ public class SevenThunders extends XlBoundCurioItem {
         double elapsedSeconds = continuousAimTicks / 20.0D;
         double ratio = Math.max(0.0D, Math.min(1.0D, elapsedSeconds / timeToMax));
         return maxAmp * ratio;
+    }
+
+    /**
+     * Pre 事件：开镜蓄力增幅作用于本发子弹的基础伤害（旧 {@code RavenKeyAimHandler#onGunHurtPre}）。
+     *
+     * <p>旧实现三档共用：{@code EntityHurtByGunEvent.Pre} 里 {@code baseAmount × (1 + amp)}。
+     * 本方法由 {@code XlvbGunEvents#onGunHurtPreBonuses}（Pre LOW）调用；开镜 tick 从
+     * {@link AimChargeTracker} 读取——Pre 先于 Post/Kill 的 {@code dispatchGunAftermath} 清零，
+     * 所以读到的是本次命中前的蓄力值。</p>
+     *
+     * @return 是否改写了伤害
+     */
+    public static boolean applyAimDamage(@Nullable EntityHurtByGunEvent.Pre event) {
+        if (event == null) {
+            return false;
+        }
+        LivingEntity attacker = event.getAttacker();
+        if (attacker == null || attacker.level().isClientSide()) {
+            return false;
+        }
+        if (!GunTypeChecker.isHoldingSniper(attacker)) {
+            return false;
+        }
+        Profile profile = profileOfWearer(attacker);
+        if (profile == null) {
+            return false;
+        }
+        int aimTicks = attacker instanceof Player player ? AimChargeTracker.chargeTicks(player) : 0;
+        double amp = computeAimAmp(attacker, aimTicks);
+        if (amp <= 0.0D) {
+            return false;
+        }
+        event.setBaseAmount(event.getBaseAmount() * (float) (1.0D + amp));
+        return true;
     }
 
     // ================================================================== tooltip

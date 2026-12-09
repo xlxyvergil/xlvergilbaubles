@@ -73,6 +73,12 @@ public final class XlvbTooltipExtension implements LibClientTooltip.TooltipExten
         // 冷却秒数不进 tooltip：它是按键节奏参数，不是玩家读 tooltip 时会用到的信息
         builder.line(literal(String.format("%s光环半径 %.1f 格 · 效果 %d 秒",
                 prefix(), range, duration)));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.eden.immunity_suffocation")
+                .withStyle(ChatFormatting.GRAY));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.eden.immunity_drowning")
+                .withStyle(ChatFormatting.GRAY));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.eden.immunity_cramming")
+                .withStyle(ChatFormatting.GRAY));
     }
 
     // ============================================================== 内部工具

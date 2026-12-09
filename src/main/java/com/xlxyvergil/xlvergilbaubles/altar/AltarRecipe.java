@@ -10,7 +10,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlockEntity;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -48,8 +47,7 @@ import java.util.stream.Stream;
  * <p><b>1.21.1 改写点</b>：</p>
  * <ul>
  *   <li>配方 id 不再由配方持有 —— 外层 {@code RecipeHolder} 提供，因此本类删掉 id 字段，
- *       需要 id 的调用方（{@code AltarBlock} / {@code AltarBlockEntity}）直接用
- *       {@code RecipeHolder#id()}；</li>
+ *       需要 id 的调用方直接用 {@code RecipeHolder#id()}；</li>
  *   <li>{@code Container} → {@link RecipeInput}，{@code RegistryAccess} → {@link HolderLookup.Provider}；</li>
  *   <li>三件套 {@code fromJson/fromNetwork/toNetwork} → {@link MapCodec} + {@link StreamCodec}。
  *       JSON 解析仍是同一套 Gson 逻辑（{@link ItemReq} 有自定义的「字符串或对象」写法，

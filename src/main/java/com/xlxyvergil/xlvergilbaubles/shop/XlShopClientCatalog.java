@@ -6,10 +6,8 @@ import java.util.Optional;
 /**
  * 客户端目录缓存。
  *
- * <p>参考工程的 {@code TccShopCatalog} 是编译期硬编码的静态表，所以界面可以直接读它；
- * 我们的目录来自数据包（{@code event_*.json} 里的 {@code shopPrice}），只能在服务端算出来，
- * 于是需要一个「服务端算 → 网络包下发 → 客户端存」的缓存。界面读这里，等价于参考工程的
- * {@code TccShopCatalog.entries()}。</p>
+ * <p>目录来自数据包（{@code event_*.json} 里的 {@code shopPrice}），只能在服务端算出来，
+ * 于是需要一个「服务端算 → 网络包下发 → 客户端存」的缓存；界面只读这份缓存，不自己算价。</p>
  *
  * <p>本类不引用任何客户端专属类型（没有 {@code Minecraft}/{@code Screen}），所以放在通用包里也
  * 不会被服务端意外加载；真正写它的只有 {@code SyncShopCatalogS2CPacket} 的客户端分支。</p>

@@ -21,8 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 视图，仍能移除受保护效果。这一层是 tcclib 文档里明确写着「由内容模组自己补」的 API 级保护。</p>
  *
  * <p><b>与 tcclib 判定口径一致</b>：只调 {@link LibEffectGuard#isProtectedEffect}（命名空间集合），
- * 不另写一份 {@code namespace.equals("...")}；死亡豁免也照抄 {@code GuardedEffectMap#protect}
- * 的条件（{@code owner.isDeadOrDying()} 时放行），避免留下遗体清不掉的死锁。</p>
+ * 不另写一份 {@code namespace.equals("...")}；死亡豁免的条件与 {@code GuardedEffectMap#protect}
+ * 相同（{@code owner.isDeadOrDying()} 时放行），避免留下遗体清不掉的死锁。</p>
  *
  * <p><b>priority = 1</b>：与旧实现一致 —— 让本处理器排在所有默认优先级（1000）的 HEAD 注入
  * 之前生效，其它模组的 HEAD 取消在这里之后仍可覆盖我们（取消语义本来就该由更晚的一方决定）。</p>

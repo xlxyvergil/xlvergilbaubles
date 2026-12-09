@@ -251,7 +251,7 @@ public class EdenStar extends XlBoundCurioItem {
         if (profile == null || !profile.convertsGunDamage()) {
             return false;
         }
-        return GunTypeChecker.isHoldingPistol(attacker);
+        return true;
     }
 
     // ================================================================== tooltip

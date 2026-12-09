@@ -36,7 +36,7 @@ public record AltarShardParticleOption(ItemStack stack, Vec3 target) implements 
      *
      * <p>服务端和客户端必须用同一个值：客户端靠它算插值进度，服务端靠它推算
      * 「最后一枚碎屑还要多久才散尽」，据此决定收尾淡出什么时候开始。放在这个
-     * {@code common} 包里的类上，因为 {@code AltarBlockEntity} 在服务端也要读它。</p>
+     * {@code common} 包里的类上，因为服务端的祭坛方块实体也要读它。</p>
      */
     public static final int TRAVEL_TICKS = 12;
 

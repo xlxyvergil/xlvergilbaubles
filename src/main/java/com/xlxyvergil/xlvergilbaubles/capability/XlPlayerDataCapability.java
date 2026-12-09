@@ -197,7 +197,7 @@ public final class XlPlayerDataCapability {
 
         // -------------------------------------------------------------- 维护
 
-        /** 调试/测试用：清空进度与计数器（不动群系/维度记录，旧工程同款）。 */
+        /** 调试/测试用：清空进度与计数器（不动群系/维度记录）。 */
         public void clearProgressAndCounters() {
             achievementProgress.clear();
             counters.clear();

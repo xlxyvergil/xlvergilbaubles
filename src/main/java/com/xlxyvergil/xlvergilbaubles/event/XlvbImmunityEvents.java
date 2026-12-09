@@ -28,7 +28,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
 /**
- * 伤害免疫 / 保护分派器（P0）：把旧工程 TaczCurios 的 4 个免疫处理器整族移植过来。
+ * 伤害免疫 / 保护分派器（P0）：四族常驻硬免疫（素系 / 真我 / 伊甸系 / 火焰系）。
  *
  * <p><b>为什么单独成类</b>：这 4 族免疫在旧工程里是 4 个互不相干的 {@code LivingAttackEvent}
  * 监听器（素系 / 真我 / 伊甸系 / 火焰系），语义是「佩戴者常驻硬免疫」，与本工程的
@@ -55,8 +55,8 @@ import net.neoforged.bus.api.SubscribeEvent;
  * 字面量写死并在注释里标出宿主出处——与 {@code XlvbMeleeEvents} 按 {@code retainFactor}
  * 分流的口径一致。</p>
  *
- * <p><b>覆盖范围与旧工程完全一致</b>：只对「玩家 + 女仆（TLM）」生效，走
- * {@link MaidCompat#isPlayerOrMaid}，不扩大到其它生物，也不缩小（女仆在旧工程里同样吃这 4 族免疫）。</p>
+ * <p><b>覆盖范围</b>：只对「玩家 + 女仆（TLM）」生效，走 {@link MaidCompat#isPlayerOrMaid}，
+ * 不扩大到其它生物。</p>
  *
  * <p><b>优先级占位</b>见 {@link XlvbEvents} 的类注释：本类新增
  * {@code LivingAttackEvent/HIGHEST}、{@code ProjectileImpactEvent/LOWEST}、
@@ -65,10 +65,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 public final class XlvbImmunityEvents {
 
     /**
-     * 免疫类别（旧 {@code ImmunityHelper.Type} 的一对一移植）。
+     * 免疫类别。
      *
-     * <p>保留「类别」这一层是因为旧实现的语义就是「某族饰品 → 一组类别」，直接搬过来
-     * 可逐条对照，不需要反推。</p>
+     * <p>保留「类别」这一层，是因为「某族饰品 → 一组类别」的语义比逐条 if 更好对照。</p>
      */
     private enum ImmuneType {
         /** 弹射物伤害（箭、三叉戟、火球、TACZ 子弹等）。 */
@@ -142,8 +141,8 @@ public final class XlvbImmunityEvents {
         if (!matches(immunities, source)) {
             return;
         }
-        // 旧 ImmunityHelper.cancelDamage 的同款副作用：吃到火伤时顺手把身上的火清掉，
-        // 否则「免了这次伤害」之后玩家仍然处于燃烧状态，下一个 tick 又是一次伤害判定。
+        // 免掉火伤时顺手把身上的火清掉：否则「这次伤害免了」之后玩家仍然处于燃烧状态，
+        // 下一个 tick 又是一次伤害判定。
         if (immunities.contains(ImmuneType.FIRE) && isFire(source)) {
             entity.clearFire();
         }
