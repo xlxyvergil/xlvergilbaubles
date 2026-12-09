@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles;
 
 import com.xlxyvergil.tcclib.registry.LibRarities;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
+import com.xlxyvergil.xlvergilbaubles.altar.multiblock.MultiBlockManager;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -94,6 +95,11 @@ public class Xlvergilbaubles {
         // 祭坛配方类型（12 基座集合匹配）。和上面的崩坏结晶配方是两套并行类型，
         // 各自独立注册，互不影响。
         com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes.register(modBus);
+
+        // 多方块结构注册表：只填静态列表，不碰注册表。漏了这一步设计图右键会静默无反应
+        // （列表为空 → 循环不进入 → 落到「已成型」分支，日志一句都没有）。必须早于任何交互，
+        // 且不能挂在手册集成里 —— 帕秋莉是可选前置，没装手册的玩家照样得能成型祭坛。
+        MultiBlockManager.init();
 
         // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb 保持旧 id，只换注册方）
         modBus.addListener(Xlvergilbaubles::intermodStuff);

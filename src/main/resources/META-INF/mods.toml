@@ -80,10 +80,12 @@ versionRange="[0.7.0,)"
 ordering="AFTER"
 side="BOTH"
 
-# ── 前置：Patchouli 手册（硬依赖，玩家必须安装）──────────────
+# ── 前置：Patchouli 手册（可选软依赖，不装也能正常游玩）──────────────
+# 手册、多方块结构图解由它提供；祭坛本体、设计图成型与仪式全部不依赖它。
+# 代码侧用 ModList 软检测，未加载时不会触碰 Patchouli 的类。
 [[dependencies.xlvergilbaubles]]
     modId="patchouli"
-    mandatory=true
+    mandatory=false
     versionRange="[1.20.1-84,)"
     ordering="AFTER"
     side="BOTH"
