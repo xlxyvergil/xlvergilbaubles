@@ -31,7 +31,7 @@ public final class XlShopCatalog {
     /** 目录条数上限：开屏包是单包载荷，超过这个数说明数据包有问题，直接截断。 */
     public static final int MAX_ENTRIES = 256;
 
-    /** 变体 id 的最大长度（与 {@code FriendlyByteBuf#readUtf} 的校验一致）。 */
+    /** 变体 id 的最大长度（受 {@code FriendlyByteBuf#readUtf} 的校验限制）。 */
     private static final int MAX_VARIANT_ID_LENGTH = 128;
 
     /** 只读快照；{@code volatile} 保证 reload 线程与游戏线程的可见性。 */

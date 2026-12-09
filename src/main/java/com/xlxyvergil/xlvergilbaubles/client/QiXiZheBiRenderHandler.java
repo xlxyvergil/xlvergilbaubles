@@ -23,7 +23,7 @@ import net.minecraftforge.fml.common.Mod;
         bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class QiXiZheBiRenderHandler {
 
-    /** 第三人称是否看得见自己。默认 false，与旧实现一致（要看得见改成 true）。 */
+    /** 第三人称是否看得见自己。默认 false（要看得见改成 true）。 */
     private static final boolean SHOW_SELF_IN_THIRD_PERSON = false;
 
     private QiXiZheBiRenderHandler() {

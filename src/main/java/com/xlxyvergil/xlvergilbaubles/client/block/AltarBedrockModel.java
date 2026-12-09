@@ -7,10 +7,8 @@ import net.minecraft.world.entity.Entity;
 import java.io.InputStream;
 
 /**
- * 加载祭坛的 Bedrock 几何模型（{@code altar.geo.json}）。
- *
- * <p>照女仆 {@code BedrockModelLoader.getModel(BedrockModelLoader.ALTAR)} 的做法：
- * 首次渲染时从 classpath 读 {@code .geo.json}，解析成 {@link SimpleBedrockModel} 后缓存。</p>
+ * 加载祭坛的 Bedrock 几何模型：首次渲染时从 classpath 读 {@code altar.geo.json}，
+ * 解析成 {@link SimpleBedrockModel} 后缓存。
  */
 public final class AltarBedrockModel {
 

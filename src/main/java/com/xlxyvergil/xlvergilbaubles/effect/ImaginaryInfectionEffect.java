@@ -18,14 +18,13 @@ import java.util.UUID;
  * 写法（效果实例被总线强引用、且每个实例一份监听器），这里一律把需要聚合的逻辑放到
  * {@code event.XlvbImaginaryHandler} 的静态方法里。</p>
  *
- * <p>颜色 / UUID / 每级数值与旧 {@code tcc:imaginary_infection} 逐字一致，旧存档里的效果实例
- * 与属性修饰 UUID 因此可以原样继承。</p>
+ * <p>颜色 / UUID / 每级数值保持不变，旧存档里的效果实例与属性修饰 UUID 因此可以原样继承。</p>
  */
 public class ImaginaryInfectionEffect extends MobEffect {
     /** 每级数值。注册期读不到配置，所以写死在常量里；tooltip 复用同一个常量。 */
     public static final double VALUE_PER_LEVEL = 5.0D;
 
-    /** 与旧工程一致：虚数抗性 -5/级 的修饰符 UUID。 */
+    /** 虚数抗性 -5/级 的修饰符 UUID；保持不变，否则旧存档会叠出第二份修饰符。 */
     private static final UUID RESISTANCE_REDUCTION_UUID = UUID.fromString("c5e93bb9-7164-4ed3-b2fb-b103a80496b0");
 
     public ImaginaryInfectionEffect() {

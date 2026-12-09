@@ -18,15 +18,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 
 /**
- * 泰辛工作台方块。
- *
- * <p>属性照抄参考工程 {@code com.xlxyvergil.tcc.blocks.TeshinWorkbenchBlock}：
- * {@code strength(3.0F, 6.0F) + lightLevel(8) + noOcclusion()}，由 {@code registry.XlBlocks}
- * 在注册时传入。</p>
- *
- * <p>商店链路（{@code use} → {@code XlShopMenuProvider} → {@code counting_bench} 菜单 →
- * 客户端 {@code XlCountingShopScreen}；下单走 {@code ShopBuyC2SPacket}，服务端在
- * {@code XlShopPurchaseHandler} 里扣货币发饰品）。</p>
+ * 泰辛工作台方块：右键打开事件饰品商店。
+ * 方块属性（{@code strength(3,6) + lightLevel(8) + noOcclusion}）由 {@code registry.XlBlocks} 注册时传入。
  */
 public class XlCountingBenchBlock extends Block implements EntityBlock {
 
@@ -35,15 +28,8 @@ public class XlCountingBenchBlock extends Block implements EntityBlock {
     }
 
     /**
-     * 右键入口：打开泰辛商店。
-     *
-     * <p>潜行右键保持 {@link InteractionResult#PASS}，方便叠方块。</p>
-     *
-     * <p><b>目录同步</b>：照参考工程 {@code TeshinWorkbenchBlock} 的写法，用
-     * {@code NetworkHooks.openScreen(player, provider, pos)} 只把方块坐标写进开屏包；
-     * 目录由 {@code XlShopMenuProvider#createMenu} 在菜单构造期间通过
-     * {@code SyncShopCatalogS2CPacket} 先发一趟。菜单因此不持有目录，客户端读的是
-     * {@code XlShopClientCatalog}。</p>
+     * 右键入口：打开商店；潜行右键保持 {@link InteractionResult#PASS}，方便叠方块。
+     * 开屏包只带方块坐标，目录由 {@code XlShopMenuProvider#createMenu} 另行下发。
      */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,

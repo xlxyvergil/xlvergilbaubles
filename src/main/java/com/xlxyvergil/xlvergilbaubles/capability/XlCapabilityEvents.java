@@ -18,8 +18,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * 注册入口仍然只有 {@code XlvbEvents.register} 一处（游戏总线）与主类构造器一处
  * （mod 总线由 {@link #register(IEventBus)} 收口）。</p>
  *
- * <p><b>只挂 Player</b>：S13 的约束是「女仆/一般生物不需要」。旧工程对所有
- * {@code LivingEntity} 挂 {@code CurioAdaptationCapability}，本工程收敛到玩家。</p>
+ * <p><b>只挂 Player</b>：S13 的约束是「非玩家生物不需要」，因此收敛到玩家。</p>
  */
 public final class XlCapabilityEvents {
 
@@ -38,7 +37,7 @@ public final class XlCapabilityEvents {
                 XlPlayerDataCapability.ID, XlAdaptationCapability.ID);
     }
 
-    /** 游戏总线：给每个 LivingEntity 挂两份能力（旧工程同样挂在所有 LivingEntity 上，女仆也吃适应）。 */
+    /** 游戏总线：给每个 LivingEntity 挂两份能力，非玩家生物同样参与适应结算。 */
     public static void onAttachCapabilities(AttachCapabilitiesEvent<Entity> event) {
         if (!(event.getObject() instanceof LivingEntity)) {
             return;

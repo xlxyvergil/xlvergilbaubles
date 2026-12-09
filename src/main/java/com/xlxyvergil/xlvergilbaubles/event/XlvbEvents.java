@@ -10,10 +10,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  *
  * <p>本类只做一件事：把六个按事件域拆开的分派类挂到 Forge 游戏总线上，
  * 外加 S13 的能力挂载监听（{@link XlCapabilityEvents#onAttachCapabilities}）。
- * 本工程不使用 {@code @Mod.EventBusSubscriber} 注解（与 {@link XlvbImaginaryHandler}
- * 之外的历史风格保持一致，便于在构造器里显式控制注册顺序），所以由
- * {@link com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles} 的构造器显式调用
- * {@link #register(IEventBus)}。</p>
+ * 不使用 {@code @Mod.EventBusSubscriber}，由 {@link com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles}
+ * 的构造器显式调用 {@link #register(IEventBus)}，便于控制注册顺序。</p>
  *
  * <p><b>分派层的职责边界</b>：只做「守卫 → 取出佩戴者 → 转调」。所有数值
  * （伤害倍率、抗性换算、层数上限）都由 {@code items} 包内各饰品的 public static

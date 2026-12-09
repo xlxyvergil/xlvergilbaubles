@@ -27,7 +27,7 @@ import java.util.List;
  * 让 {@code levels} 能更新、效果能施加。</p>
  *
  * <p><b>光柱本身不放行</b>：{@code beamSections} 依旧是空的，渲染上看不到光柱穿过祭坛，
- * 与「祭坛挡光柱」的原始设定一致。</p>
+ * 与「祭坛挡光柱」的设定相符。</p>
  */
 @Mixin(BeaconBlockEntity.class)
 public class BeaconBlockEntityMixin {

@@ -73,7 +73,7 @@ import java.util.List;
  * 由 {@code XlvbGunEvents#onGunKill} 的 {@code if (event.isHeadShot())} 分支单独计数，
  * 与 {@code event_gunkill} 分工明确 —— 前者只管「爆头击杀」，后者只管「枪械击杀」。</p>
  *
- * <p><b>目标限定</b>：{@code target} 与变体 JSON 里的 {@code eventTarget} 语法完全一致
+ * <p><b>目标限定</b>：{@code target} 与变体 JSON 里的 {@code eventTarget} 语法相同
  * （{@code entity:xxx} / {@code mob_type:undead} / {@code #tag} …），语义是「配方额外收窄」。
  * 变体自带的目标是「这个饰品默认数什么」，条件里的目标是「这条配方只认其中的哪一部分」——
  * 两者都写了就取交集（条件优先，因为它是更具体的那一层）。</p>
@@ -370,7 +370,7 @@ public record XlEventCondition(double minDistance,
      * 默认数「枪杀任意生物」，某个 T3 配方要求「枪杀末影龙」，就在材料上写
      * {@code {eventCond:{target:"entity:minecraft:ender_dragon"}}}。</p>
      *
-     * <p>失败策略与 {@link #fromJson} 一致：字段写错只忽略该项。</p>
+     * <p>失败策略与 {@link #fromJson} 相同：字段写错只忽略该项。</p>
      *
      * @param tag {@code eventCond} 对应的 compound；为 {@code null} 时返回 {@link #EMPTY}
      */

@@ -46,7 +46,7 @@ public final class XlvbEventCounter {
     /**
      * 给玩家身上所有匹配 {@code eventType} 的事件饰品加计数。
      *
-     * @param player    玩家（女仆载体由调用方解析成主人后再传进来；本方法只认 {@link ServerPlayer}）
+     * @param player    玩家（非玩家佩戴者由调用方解析成主人后再传进来；本方法只认 {@link ServerPlayer}）
      * @param eventType 事件类型串，必须与变体 JSON 的 {@code eventType} 逐字相等
      * @param delta     增量，非正数直接返回
      */
@@ -130,7 +130,7 @@ public final class XlvbEventCounter {
     /**
      * 直接给单个 stack 加计数（供 {@code survival_time} 的时间结算复用）。
      *
-     * <p>与 {@link #add} 一样只做「clamp + 写 NBT」，不校验变体类型 —— 调用方必须自己确认
+     * <p>与 {@link #add} 相同，只做「clamp + 写 NBT」，不校验变体类型，调用方必须自己确认
      * 这个 stack 是该变体的宿主。</p>
      *
      * @return 计数是否真的变了（已满 / 空栈 / delta ≤ 0 时返回 {@code false}）

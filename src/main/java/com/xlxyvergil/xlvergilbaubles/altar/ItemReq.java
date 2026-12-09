@@ -273,7 +273,7 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
     }
 
     /**
-     * 同一个 stack 上相关键的实际值，键集合与 {@link #requirementSummary()} 一致；缺键显示 {@code ?}。
+     * 同一个 stack 上相关键的实际值，键集合取自 {@link #requirementSummary()}；缺键显示 {@code ?}。
      */
     public String actualSummary(ItemStack stack) {
         CompoundTag actual = stack.getTag();

@@ -21,8 +21,7 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 /**
  * 饰品发放的唯一入口。
  *
- * <p>两个方法从已删除的 {@code evolution.XlEvolutionExecutor#variantStack} / {@code #give}
- * 逐字搬过来；旧类随成就链一起删除，所以这里是现在<b>唯一</b>的「凭空发一件变体饰品」实现。</p>
+ * <p>这里是<b>唯一</b>的「凭空发一件变体饰品」实现，不要另开旁路。</p>
  *
  * <p><b>注意构造方式</b>：变体栈一律走 {@link VariantStacks#of}，不要手写
  * {@code new ItemStack(Item, int, CompoundTag)}（该三参构造在 1.20.1 上会被

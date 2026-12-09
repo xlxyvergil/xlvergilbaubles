@@ -94,7 +94,7 @@ public abstract class AbstractBedrockModel extends Model implements BedrockModel
         float height = description.getVisibleBoundsHeight() / 2.0f;
         renderBoundingBox = new AABB(offsetX - width, offsetY - height, offsetZ - width, offsetX + width, offsetY + height, offsetZ + width);
 
-        // 往 indexBones 里面注入数据，为后续坐标转换做参考
+        // 往 indexBones 里面注入数据，供后续坐标转换使用
         for (BonesItem bones : pojo.getGeometryModelNew().getBones()) {
             // 塞索引，这是给后面坐标转换用的
             indexBones.put(bones.getName(), bones);
@@ -201,7 +201,7 @@ public abstract class AbstractBedrockModel extends Model implements BedrockModel
         float height = pojo.getGeometryModelLegacy().getVisibleBoundsHeight() / 2.0f;
         renderBoundingBox = new AABB(offsetX - width, offsetY - height, offsetZ - width, offsetX + width, offsetY + height, offsetZ + width);
 
-        // 往 indexBones 里面注入数据，为后续坐标转换做参考
+        // 往 indexBones 里面注入数据，供后续坐标转换使用
         for (BonesItem bones : pojo.getGeometryModelLegacy().getBones()) {
             // 塞索引，这是给后面坐标转换用的
             indexBones.put(bones.getName(), bones);

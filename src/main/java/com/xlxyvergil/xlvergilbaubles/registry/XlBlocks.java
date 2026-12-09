@@ -73,9 +73,8 @@ public final class XlBlocks {
     /**
      * 泰辛工作台：右键打开事件饰品商店。
      *
-     * <p>属性照抄参考工程 {@code TccBlocks#COUNTING_BENCH}：
-     * {@code strength(3.0F, 6.0F) + lightLevel(8) + noOcclusion()}。
-     * {@code noOcclusion} 是因为模型顶部要露出自旋核心，不能挡住后面。</p>
+     * <p>属性 {@code strength(3.0F, 6.0F) + lightLevel(8) + noOcclusion()}；
+     * noOcclusion 是因为模型顶部要露出自旋核心，不能挡住后面。</p>
      */
     public static final RegistryObject<Block> COUNTING_BENCH =
             BLOCKS.register("counting_bench", () -> new XlCountingBenchBlock(

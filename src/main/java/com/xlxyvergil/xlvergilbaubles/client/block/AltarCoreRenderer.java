@@ -17,15 +17,9 @@ import net.minecraft.world.entity.Entity;
 import org.joml.Matrix4f;
 
 /**
- * 祭坛上方悬浮的金色自旋核心。
- *
- * <p>一条体对角线竖直、绕这条轴自转的立方体，只有仪式进行时才出现，前后各有一小段
- * 透明度淡入淡出。形态与泰辛工作台的核心一致，颜色换成金色，用来当「材料被抽向哪里」的终点。</p>
- *
- * <p><b>为什么用 {@code entityTranslucent} 而不是 {@code entityTranslucentEmissive}</b>：
- * 后者只写颜色不写深度，核心后面的方块模型会直接透出来，看着像一块玻璃；
- * 前者写深度，核心能正常挡住背后的东西。亮度不是问题 —— 顶点里已经写死了满亮度
- * 的 {@code uv2}，在哪儿都亮。</p>
+ * 祭坛上方悬浮的金色自旋核心：一条体对角线竖直、绕这条轴自转的立方体，只在仪式进行时出现。
+ * 用 {@code entityTranslucent}（写深度）而不是 emissive 版本，核心才能挡住背后的方块模型；
+ * 亮度靠顶点里写死的满亮度 {@code uv2}，与光照无关。
  */
 public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBlockEntity> {
 
@@ -34,14 +28,8 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
             new ResourceLocation(Xlvergilbaubles.MODID, "textures/block/altar_core.png");
 
     /**
-     * 整座结构的贴图 —— 由 {@code bake_altar_atlas.py} 从 {@code altar_geo_solid.bbmodel}
-     * 的 9 种方块材质烘焙出的 16×144 竖排 atlas。
-     *
-     * <p>为什么不用原版方块贴图集（{@code textures/atlas/blocks.png}）：Bedrock 的
-     * {@code RenderType} 直接按 UV 采样贴图，而方块图集里每张贴图的位置由
-     * {@code TextureAtlasSprite} 在运行期决定，写不进 {@code .geo.json}。自己烘一张
-     * atlas 才能把「台阶是平滑石英、柱子是石英柱侧 + 黑曜石、核心是石英顶面、金块点缀」
-     * 这些材质固定下来。</p>
+     * 整座结构的贴图：从 {@code altar_geo_solid.bbmodel} 的 9 种方块材质烘焙出的 16×144 竖排 atlas。
+     * 不能用方块图集 —— 每张贴图在其中的位置由运行期 {@code TextureAtlasSprite} 决定，写不进 .geo.json。
      */
     private static final ResourceLocation MODEL_TEXTURE =
             new ResourceLocation(Xlvergilbaubles.MODID, "textures/block/altar_model.png");
@@ -50,9 +38,8 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
     private static final float HALF = 0.1875F;
 
     /**
-     * {@code AbstractBedrockEntityModel#convertPivot} 给根骨骼的固定纵向偏移，单位是
-     * 基岩版模型单位（16 单位 = 1 格）。我们的 {@code altar.geo.json} 所有根骨骼 pivotY
-     * 都是 0，所以每个骨骼都被抬到 {@code 24 - 0 = 24} 单位。渲染时要按这个常量反向补偿。
+     * {@code convertPivot} 给根骨骼的固定纵向偏移（基岩版单位，16 单位 = 1 格）：所有根骨骼
+     * pivotY 都是 0，因此每个骨骼都被抬到 24 单位，渲染时要按这个常量反向补偿。
      */
     private static final double BONE_Y_PIVOT_UNITS = 24.0D;
 
@@ -77,10 +64,8 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
     private static final int MAX_ALPHA = 235;
 
     /**
-     * 淡入 / 淡出各占多少 tick。
-     *
-     * <p>淡出直接用 {@link AltarStructureBlockEntity#FADE_TICKS}，跟法阵与环境音对齐 —— 三处各写
-     * 一个数字的话，改动仪式时间轴时必然漏掉一处，出现「法阵还在、核心先没了」。</p>
+     * 淡入 / 淡出各占多少 tick：直接取 {@link AltarStructureBlockEntity#FADE_TICKS}，
+     * 与法阵、环境音共用一处常量，改时间轴时不会漏掉一处。
      */
     private static final int FADE_TICKS = AltarStructureBlockEntity.FADE_TICKS;
 
@@ -117,9 +102,8 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
             renderStructure(altar, pose, buffers, light, overlay);
         }
 
-        // 金色自旋核心必须画在**宿主格**上（仪式 timer 只存在于那一格），所以不能写在
-        // 上面那个 isRenderModel() 分支的 return 之后 —— 那样它在成型后永远不会出现。
-        // currentAlpha() 自带门槛：没在跑仪式时返回 0，非宿主格也是 0，等于不画。
+        // 金色核心画在**宿主格**上（timer 只在那格），不能放进 isRenderModel 分支之后；
+        // currentAlpha() 自带门槛：没跑仪式、非宿主格都返回 0，等于不画。
         float alpha = currentAlpha(altar, partialTick);
         if (alpha <= 0.0F) {
             return;
@@ -141,15 +125,8 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
         pose.popPose();
     }
     /**
-     * 画整座多方块结构 —— 照女仆 {@code TileEntityAltarRenderer}，用 Bedrock 几何模型直接渲染。
-     *
-     * <p>为什么不用 {@code renderSingleBlock}：{@code BlockRenderDispatcher.renderSingleBlock}
-     * 会跳过 {@code RenderShape.ENTITYBLOCK_ANIMATED} 的方块，altar_structure 正是这个类型，
-     * 调用等于什么都不画。</p>
-     *
-     * <p>为什么不用 BakedQuad：方块模型的 quad 面朝向固定，从背面看时法线朝外、光照反向，
-     * 会出现「背向视角模型消失」。Bedrock 模型由 {@code SimpleBedrockModel.renderToBuffer}
-     * 自己按顶点写数据，配合 {@code RenderType.entityTranslucent}（双面）和女仆完全一致。</p>
+     * 画整座多方块结构：用 Bedrock 几何模型直接渲染。不用 {@code renderSingleBlock}（它会跳过
+     * {@code RenderShape.ENTITYBLOCK_ANIMATED}，等于什么都不画），也不用 BakedQuad（背面会消失）。
      */
     private static void renderStructure(AltarStructureBlockEntity altar, PoseStack pose, MultiBufferSource buffers,
                                         int light, int overlay) {
@@ -158,24 +135,10 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
             return;
         }
         pose.pushPose();
-        // —— 坐标换算，逐条对应女仆 TileEntityAltarRenderer ——
-        //
-        // 1) 基岩版模型是「y 向下」的实体模型坐标系。LivingEntityRenderer 渲染模型前会先
-        //    乘一个 poseStack.scale(-1,-1,1)，而 BlockEntityRenderer 没有这一步，所以
-        //    直接把 Bedrock 模型塞进 BER 会上下颠倒。女仆的解法就是自己补上
-        //    poseStack.mulPose(Axis.ZN.rotationDegrees(180))（等价于 scale(-1,-1,1)），
-        //    这里照抄。顺便：我们的 geo.json x 是 -13..0（Blockbench 导出时镜像过），
-        //    这次 180 度又把 x 翻回去，两个镜像相消，方向和 .nbt 一致。
-        //
-        // 2) AbstractBedrockEntityModel 的 convertPivot 对根骨骼返回 24 - pivotY，
-        //    我们的模型所有根骨骼 pivotY 都是 0，所以每个骨骼先被抬到 +24 单位
-        //    （= 1.5 格，女仆那份模型正好靠 translate(0,-1.5,…) 抵消）。上面的
-        //    180 度把 +24 变成 -24，要让模型底面（geo y=0）落在本地 y=-3
-        //    （渲染宿主是模板 (6,3,6)，模板 y=0 即本地 -3），于是 y 平移 = -3 + 24 = 21。
-        //
-        // 3) 这份 geo.json 是「1 单位 = 1 方块」建的（每个方块 size 都是 1），而加载器按
-        //    基岩版规范一律除以 16，所以载入后模型只有 13/16 格大，必须再乘回 16。
-        //    x/z 在乘回 16 之后正好是 0..13，减去 6 就落到本地的 -6..7。
+        /* ① 模型 y 向下，BER 没有 scale(-1,-1,1) 那一步，所以绕 Z 转 180 度；
+         *    geo.x 是 -13..0（导出时镜像过），翻转后与 .nbt 同向。
+         * ② 根骨骼被 convertPivot 抬到 +24 单位，转 180 度后要让 geo y=0 落在本地 -3，故 y 平移 = 21。
+         * ③ 模型按「1 单位 = 1 方块」建，加载器按规范除以 16，必须乘回 16。 */
         pose.translate(-6.0D, BONE_Y_PIVOT_UNITS - 3.0D, -6.0D);
         pose.scale(16.0F, 16.0F, 16.0F);
         pose.mulPose(Axis.ZN.rotationDegrees(180.0F));
@@ -187,20 +150,13 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
     }
 
     /**
-     * 成型后必须关掉视锥剔除。
-     *
-     * <p>模型跨 13 格、5 层高，而方块实体只挂在核心那一格上 —— 1.20.1 的 BER 判定用的是
-     * 单方块包围盒，离远一点整座祭坛就会被剔掉。{@code getRenderBoundingBox} 是 1.21 才有的
-     * 接口，这里的等价开关就是让 {@code shouldRenderOffScreen} 返回 true（女仆的祭坛渲染器
-     * 也这么写）。</p>
+     * 成型后必须关掉视锥剔除：模型跨 13 格、5 层高，而 BE 只挂在核心那一格，1.20.1 的 BER 用
+     * 单方块包围盒判定，离远一点整座祭坛就被剔掉。{@code getRenderBoundingBox} 是 1.21 才有的接口。
      */
     @Override
     public boolean shouldRenderOffScreen(AltarStructureBlockEntity altar) {
-        // 恒 true —— 照女仆 TileEntityAltarRenderer#shouldRenderOffScreen。
-        // 之前写的是 altar.isFormed()，而 isFormed() 是服务端同步过来的字段：刚进区块、
-        // 同步包丢失、或者客户端重新加载时它可能还是 false，那一瞬间整座模型就被视锥剔除，
-        // 表现为「某些情况下模型突然不显示」。恒 true 与渲染内容无关，由 render() 内部的
-        // isRenderModel() 判断决定画不画。
+        // 恒 true：isFormed() 是服务端同步过来的字段，刚进区块、丢包或重载时可能还是 false，
+        // 那一瞬间整座模型会被剔掉。画不画由 render() 里的 isRenderModel() 决定。
         return true;
     }
 
@@ -208,9 +164,8 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
 
 
     /**
-     * 当前透明度：仪式头 {@link #FADE_TICKS} 淡入、末 {@link #FADE_TICKS} 淡出，中间满值。
-     *
-     * <p>没在跑仪式时直接返回 0，整个核心不画 —— 静息状态下祭坛上方应该是空的。</p>
+     * 当前透明度：仪式头 {@link #FADE_TICKS} 淡入、末 {@link #FADE_TICKS} 淡出，中间满值；
+     * 没在跑仪式时返回 0，整个核心不画。
      */
     private static float currentAlpha(AltarStructureBlockEntity altar, float partialTick) {
         if (!altar.isRunning()) {
@@ -228,9 +183,8 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
     }
 
     /**
-     * 把立方体六个面写进指定缓冲。
-     *
-     * <p>手写六个面而不是用烘焙模型：省掉一个只为八个顶点存在的 block model 与烘焙开销。</p>
+     * 把立方体六个面写进指定缓冲。手写六面而不是用烘焙模型，省掉一个只为八个顶点存在的
+     * block model 与烘焙开销。
      */
     private static void renderCube(PoseStack pose, VertexConsumer consumer,
                                    int red, int green, int blue, int alpha, int overlay) {

@@ -51,7 +51,7 @@ import top.theillusivec4.curios.api.SlotContext;
  */
 public class XukongWancang extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "xukong_tdk";
 
     private static final String VARIANT_XUKONG_WANCANG = "xukong_wancang";
@@ -224,7 +224,7 @@ public class XukongWancang extends XlBoundCurioItem {
 
     // ================================================================== 周期补弹
 
-    /** 每 20 tick 给手持重武器补一次弹；口径与旧三档 {@code curioTick} 一致。 */
+    /** 每 20 tick 给手持重武器补一次弹。 */
     @Override
     public void curioTick(SlotContext slotContext, ItemStack stack) {
         LivingEntity entity = slotContext == null ? null : slotContext.entity();

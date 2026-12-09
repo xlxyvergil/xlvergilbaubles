@@ -181,7 +181,7 @@ public final class XlvbNetSync {
      * 读服务端自己的配置全文。
      *
      * <p>优先读磁盘原文（保留注释与键序，客户端 tooltip 之外若要做原样展示也是这一份）；
-     * 拿不到文件（例如配置由代码注入、非文件型）时退回内存序列化 —— 值完全一致，只是丢注释。</p>
+     * 拿不到文件（例如配置由代码注入、非文件型）时退回内存序列化 —— 值相同，只是丢注释。</p>
      */
     @Nullable
     public static String readServerToml() {

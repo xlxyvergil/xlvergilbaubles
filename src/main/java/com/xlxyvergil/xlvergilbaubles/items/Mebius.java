@@ -47,7 +47,7 @@ import net.minecraft.world.level.Level;
  */
 public class Mebius extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "mebius_3rd";
 
     /** 击杀记录键前缀（沿用旧键名，语义不变：值 = 实体 id 字符串）。 */
@@ -139,10 +139,8 @@ public class Mebius extends XlBoundCurioItem {
     /**
      * 声明虚数抗性（常驻）与全属性加成（狙击门槛，否则清零）。
      *
-     * <p>旧 {@code Mebius.java:76-98}：满足门槛时 {@code bonus = 记录数 × 单类型比例}，
-     * 不满足时以 0.0 调同一个方法 —— 也就是「清零」而非「不声明」。
-     * {@code applyInfiniteAllAttributesModifier} 在非收集模式下对 0.0 的处理正是移除既有修饰符，
-     * 所以这里的兜底与旧语义完全一致。</p>
+     * <p>不满足门槛时以 0.0 调同一个方法 —— 「清零」而非「不声明」：
+     * {@code applyInfiniteAllAttributesModifier} 在非收集模式下对 0.0 的处理正是移除既有修饰符。</p>
      */
     @Override
     protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
@@ -166,7 +164,7 @@ public class Mebius extends XlBoundCurioItem {
                 nameOf(profile, "all_attributes"), bonus);
     }
 
-    /** 卸载：先清零全属性，再摘虚数抗性（与旧 {@code Mebius.removeModifiers} 顺序一致）。 */
+    /** 卸载：先清零全属性，再摘虚数抗性（顺序不可颠倒）。 */
     @Override
     protected void removeVariantModifiers(LivingEntity entity) {
         for (Profile profile : PROFILES) {
@@ -197,11 +195,10 @@ public class Mebius extends XlBoundCurioItem {
     /**
      * 记一次击杀，返回<b>是否记入了新的实体类型</b>（false = 没佩戴 / 门槛不满足 / 类型已记过 / 已达上限）。
      *
-     * <p>旧的 {@code LivingDeathEvent} 静态监听器已折叠成这个纯静态入口，由 S5 在击杀结算时调用。
-     * 判定顺序与旧 {@code Mebius.onLivingDeath}（113-152 行）逐条一致：</p>
+     * <p>纯静态入口，由 S5 在击杀结算时调用；判定顺序：</p>
      * <ol>
      *   <li>被杀实体在服务端（客户端不记账）；</li>
-     *   <li>直接击杀者经 {@link MaidCompat#resolveOwnerPlayer} 归到玩家（女仆代杀也算）；</li>
+     *   <li>直接击杀者经 {@link MaidCompat#resolveOwnerPlayer} 归到玩家（非玩家佩戴者代杀也算）；</li>
      *   <li>该玩家戴着本系列某一档，且主手是狙击枪；</li>
      *   <li>被杀实体有注册 id，且当前记录数未达上限；</li>
      *   <li>键不存在才写入 —— 记过一次的类型不会重复触发属性刷新。</li>

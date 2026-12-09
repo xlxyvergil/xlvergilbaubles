@@ -45,7 +45,7 @@ import net.minecraft.world.level.Level;
  */
 public class Griseo extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "griseo_3rd";
 
     private static final String VARIANT_GRISEO = "griseo";

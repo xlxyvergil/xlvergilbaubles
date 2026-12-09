@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * （该变体在本模组眼里等同于「没有档位」，依赖档位的效果全部不生效），并只 warn 一次。
  * 不做「缺省按 T1 处理」这类兜底 —— 数据错就该立刻暴露。</p>
  *
- * <p>进化目标的一致性（T1/T2 必须有、T3/special 必须没有）由 {@link KeyTier} 在读取时校验，
+ * <p>进化目标的有无（T1/T2 必须有、T3/special 必须没有）由 {@link KeyTier} 在读取时校验，
  * 那里能同时拿到档位与定义本体。</p>
  */
 public final class XlBoundVariantDefinition {

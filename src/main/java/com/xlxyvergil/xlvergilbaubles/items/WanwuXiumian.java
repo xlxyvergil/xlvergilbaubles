@@ -52,7 +52,7 @@ import top.theillusivec4.curios.api.SlotContext;
  */
 public class WanwuXiumian extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "wanwu_tdk";
 
     private static final String VARIANT_WANWU_XIUMIAN = "wanwu_xiumian";
@@ -205,10 +205,9 @@ public class WanwuXiumian extends XlBoundCurioItem {
     // ================================================================== 周期补弹
 
     /**
-     * 每 20 tick 给手持步枪补一次弹 —— 与旧三档的 {@code curioTick} 逐条一致
-     * （服务端 → 未死亡 → 持步枪 → 到达刻度）。
+     * 每 20 tick 给手持步枪补一次弹（服务端 → 未死亡 → 持步枪 → 到达刻度）。
      *
-     * <p>实际回补交给 tcclib {@link AmmoRegenHelper#regenAmmo}：
+     * <p>实际回补交给 {@link AmmoRegenHelper#regenAmmo}：
      * 它内部用 {@code MagazineState.canRegen()} 判「有枪 / 有弹匣 / 非背包直读 / 未满」，
      * 并按最终容量取整、至少 1 发。</p>
      */
@@ -265,8 +264,8 @@ public class WanwuXiumian extends XlBoundCurioItem {
      * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者佩戴
      * {@code yinguo_zhuanlun} 档、手持步枪、目标未濒死。</p>
      *
-     * <p>伤害公式与旧实现一致：{@code 枪械基础伤害 × (虚数抗性 ÷ 100) × imaginaryDamageScale}，
-     * 四舍五入到 4 位（旧实现只 round 到 4 位的是伤害值本身，这里在 float 转换前取 4 位）。
+     * <p>伤害公式：{@code 枪械基础伤害 × (虚数抗性 ÷ 100) × imaginaryDamageScale}，
+     * 四舍五入到 4 位（在 float 转换前取）。
      * 追加伤害走 {@link XlvbImaginaryHandler#applyImaginaryDamage}（带重入保护、虚数伤害
      * 无视无敌帧），抗性结算由 {@code XlvbImaginaryHandler} 的 LivingHurt(LOW) 统一处理。</p>
      */

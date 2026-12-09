@@ -16,8 +16,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  * 在加载物品类时就触发客户端类的解析。物品侧通过 {@code DistExecutor} 延迟引用这里，
  * 服务端分支永远不会加载本类。</p>
  *
- * <p>语义与旧 {@code TaczCuriosClientTooltip.resolveWearer} + 光柱结算公式一致：
- * {@code 虚数抗性 / 100 * 最大生命}。</p>
+ * <p>光柱结算：{@code 虚数抗性 / 100 * 最大生命}。</p>
  */
 @OnlyIn(Dist.CLIENT)
 public final class ZhenWoTooltipPreview {

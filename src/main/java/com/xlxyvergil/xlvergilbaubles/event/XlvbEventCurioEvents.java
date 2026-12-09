@@ -89,7 +89,7 @@ public final class XlvbEventCurioEvents {
     /** 高度比较容差：浮点尺寸差 1e-3 以内算同高，避免 1.8 vs 1.8 被判成「更高」。 */
     private static final double HEIGHT_EPSILON = 1.0E-3;
 
-    /** TACZ 的枪械原始类型 → 本模组统一类型；与 tcclib 的 {@code GunTypeChecker} 保持一致。 */
+    /** TACZ 的枪械原始类型 → 本模组统一类型（别名表取自 {@code GunTypeChecker}）。 */
     static final Map<String, String> GUN_TYPE_ALIASES = Map.of("dmr", "rifle");
     public static final String EVENT_KILL_TALLER = "kill_taller";
     public static final String EVENT_KILL_SHORTER = "kill_shorter";
@@ -196,7 +196,7 @@ public final class XlvbEventCurioEvents {
      * 把 {@code "#minecraft:undead"} 解析成实体标签。
      *
      * <p>裸路径（{@code "#undead"}）由 {@link ResourceLocation#tryParse} 补上 {@code minecraft:}，
-     * 与数据包里其它 id 的写法一致。</p>
+     * id 写法与数据包里的其它 id 相同。</p>
      */
     private static TagKey<EntityType<?>> entityTag(String target) {
         ResourceLocation id = ResourceLocation.tryParse(target.substring(TAG_PREFIX.length()));
@@ -303,7 +303,7 @@ public final class XlvbEventCurioEvents {
      *
      * <p>支持维度过滤后 {@code equip_at} 的语义变成「在目标维度里的进入时刻」：离开目标维度就结算
      * 并清掉起表点，重新进入再起一次表 —— 一次进出就是一组时间戳对，多次叠加即总时长。
-     * 目标维度为空时退化成「任意维度」，行为与以前完全一致。</p>
+     * 目标维度为空时退化成「任意维度」。</p>
      */
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {

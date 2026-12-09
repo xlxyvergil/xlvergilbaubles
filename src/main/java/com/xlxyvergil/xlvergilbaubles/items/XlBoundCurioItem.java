@@ -46,9 +46,9 @@ import top.theillusivec4.curios.api.type.capability.ICurio.DropRule;
  *   <li><b>绑定标记</b>：装备时把 {@link #TAG_BOUND} / {@link #TAG_BOUND_PLAYER} /
  *       {@link #TAG_BOUND_PLAYER_NAME} 写进物品 NBT，此后只有该玩家能装；</li>
  *   <li><b>掉落规则</b>：玩家身上的绑定饰品绝不掉落（{@link DropRule#ALWAYS_KEEP}），
- *       女仆身上照常掉落（{@link DropRule#DEFAULT}）；</li>
+ *       非玩家佩戴者身上照常掉落（{@link DropRule#DEFAULT}）；</li>
  *   <li><b>卸载门禁</b>：只有档位被配置为可卸、或背包里有崩坏结晶、或创造模式才放行；</li>
- *   <li><b>绑定提示</b>：{@link IBindable#getBindHint(ItemStack)} 由 tcclib 的
+ *   <li><b>绑定提示</b>：{@link IBindable#getBindHint(ItemStack)} 由库的
  *       {@code LibClientTooltip} 在 {@code isBound} 为真时追加。</li>
  * </ol>
  *
@@ -97,9 +97,9 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 首次装备时把归属玩家写进 NBT。
      *
-     * <p>与旧 {@code tcc.items.BoundCurioItem#bindIfNeeded} 逐条对齐：</p>
+     * <p>两条约束：</p>
      * <ul>
-     *   <li>只对 {@link Player} 绑定 —— 女仆佩戴时<b>不</b>写绑定，所以女仆身上永远没有主人锁定；</li>
+     *   <li>只对 {@link Player} 绑定 —— 非玩家佩戴时<b>不</b>写绑定，因此永远没有主人锁定；</li>
      *   <li>幂等：已经 {@code IsBound=true} 时直接返回，不覆盖原归属（换绑是独立逻辑）。</li>
      * </ul>
      *
@@ -125,7 +125,7 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
         });
     }
 
-    /** 装备钩子：先绑定，再交给父类施加属性与副作用（顺序与旧实现一致）。 */
+    /** 装备钩子：先绑定，再交给父类施加属性与副作用（顺序不可颠倒）。 */
     @Override
     public void onEquip(SlotContext slotContext, ItemStack prevStack, ItemStack stack) {
         bindIfNeeded(slotContext.entity(), stack);
@@ -158,12 +158,10 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     // ================================================================== 2. 掉落规则
 
     /**
-     * 死亡掉落规则：玩家身上的绑定饰品永不掉落，女仆身上的照常按原版规则掉落。
+     * 死亡掉落规则：玩家身上的绑定饰品永不掉落，非玩家佩戴者按原版规则掉落。
      *
-     * <p>旧实现用 {@code MaidCompat.isMaid} 判定，这里按契约用
-     * {@link MaidCompat#isPlayerOrMaid}：它等于 {@code instanceof Player || isMaid}，
-     * 所以「是玩家/女仆之一但不是玩家」恰好等价于「持有者是女仆」，并且 TLM 未加载时
-     * 稳定返回 false —— 不会因为反射失败把玩家饰品误判成女仆饰品。</p>
+     * <p>用 {@link MaidCompat#isPlayerOrMaid}（等于 {@code instanceof Player || isMaid}）：
+     * 软依赖未加载时稳定返回 false，不会因反射失败把玩家饰品误判成非玩家饰品。</p>
      */
     @Override
     public DropRule getDropRule(SlotContext slotContext, DamageSource source, int lootingLevel,
@@ -181,8 +179,8 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
      * 能否卸下。六个放行分支，任一成立即放行：
      * <ol>
      *   <li>{@code slotContext} 为空（无上下文，别拦）；</li>
-     *   <li>女仆且已濒死 —— 死亡流程必须能脱下，否则物品卡在尸体上；</li>
-     *   <li>解析不到归属玩家 —— 非玩家/无主女仆载体，不施加限制；</li>
+     *   <li>非玩家佩戴者且已濒死 —— 死亡流程必须能脱下，否则物品卡在尸体上；</li>
+     *   <li>解析不到归属玩家 —— 无主载体，不施加限制；</li>
      *   <li>创造模式 —— 便于测试与搭建；</li>
      *   <li>不在 {@link #BOUND_SLOT_IDS} 内的槽位（空白之键的 {@code tcc_kb}）；</li>
      *   <li>当前档位允许直接卸下，或背包里有可用的崩坏结晶。</li>
@@ -205,7 +203,7 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
             return false;
         }
         LivingEntity wearer = slotContext.entity();
-        // 女仆死亡时放行，否则饰品会卡在尸体上。
+        // 非玩家佩戴者死亡时放行，否则饰品会卡在尸体上。
         if (wearer != null && MaidCompat.isMaid(wearer) && wearer.isDeadOrDying()) {
             return false;
         }
@@ -300,8 +298,8 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 找第一个可消耗的崩坏结晶所在槽位；找不到返回 -1。
      *
-     * <p>用 {@code getContainerSize()/getItem()} 而不是 {@code items} 字段：前者覆盖主背包、
-     * 护甲与副手，与旧实现的扫描范围逐格一致。</p>
+     * <p>用 {@code getContainerSize()/getItem()} 而不是 {@code items} 字段：
+     * 前者覆盖主背包、护甲与副手。</p>
      */
     private static int findCrystalSlot(Player player) {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
@@ -386,9 +384,9 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     }
 
     /**
-     * 解析「归属玩家」：玩家本人，或女仆的主人。
+     * 解析「归属玩家」：玩家本人，或非玩家佩戴者的主人。
      *
-     * <p>与 tcclib 枪械触发器的约定一致 —— 女仆身上发生的一切都记在主人名下。</p>
+     * <p>非玩家佩戴者身上发生的一切都记在主人名下，与枪械触发器的归属约定相同。</p>
      */
     @Nullable
     protected static Player resolveOwner(SlotContext slotContext) {
@@ -437,10 +435,9 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 变体 + 属性 → 稳定 UUID（RFC 4122 v3，同一组合在任何运行/机器上恒定）。
      *
-     * <p>本工程不兼容旧存档，因此不再照抄旧工程的魔数 UUID；唯一要求是「同一
-     * (变体, 属性) 永远得到同一个 UUID」—— 否则卸下时摘不掉、重装时叠出第二份修饰符。
-     * 派生走 tcclib 的 {@link VariantModifier#derive}（{@code nameUUIDFromBytes("变体id|属性id")}），
-     * 只用它的派生能力，<b>不用</b> {@code apply/remove}（那是数据驱动属性表走的另一条路）。</p>
+     * <p>要求「同一 (变体, 属性) 永远得到同一个 UUID」—— 否则卸下时摘不掉、重装时叠出第二份修饰符。
+     * 派生走 {@link VariantModifier#derive}（{@code nameUUIDFromBytes("变体id|属性id")}），
+     * <b>不用</b> 它的 {@code apply/remove}（那是数据驱动属性表走的另一条路）。</p>
      */
     protected static UUID uuidFor(String variantId, Attribute attribute) {
         ResourceLocation attrId = BuiltInRegistries.ATTRIBUTE.getKey(attribute);
@@ -452,15 +449,11 @@ public class XlBoundCurioItem extends CurioVariantItem implements IBindable {
     /**
      * 装备时确保「本档成长闸门计数」NBT 存在。
      *
-     * <p><b>成长规则已按设计决定舍弃</b>（旧 25 条「击杀 / 生存天数 / 维度停留 / 附魔 → 虚数抗性」
-     * 规则不移植），因此本档闸门键<b>没有任何写入方</b>，这里补进去的只是 {@code 0.0} 占位。
-     * 保留它的理由只有一个：进化时目标档要能明确地「从 0 开始」，而
-     * {@code XlEvolutionExecutor} 进化后会调 {@link XlGrowthCounter#reset} 清旧键 ——
-     * 「先建再清」比「什么都不做、让旧存档的残留键跟着整份 NBT 复制过去」可控。</p>
+     * <p>成长规则已舍弃，本档闸门键<b>没有任何写入方</b>，这里补的只是 {@code 0.0} 占位：进化时
+     * 目标档要能明确「从 0 开始」，{@code XlEvolutionExecutor} 进化后会调 {@link XlGrowthCounter#reset}
+     * 清旧键 —— 「先建再清」比让残留键跟着整份 NBT 复制过去可控。</p>
      *
-     * <p>键的形状由 {@link XlGrowthCounter} 统一定义：进度键跨档共用
-     * {@code Progress_<item_id>}、闸门键每档一份 {@code CapCounter_<item_id>_<tier>_imaginary}。
-     * 已有值不动（旧 {@code BoundCurioItem:192-196} 同款）。</p>
+     * <p>键的形状由 {@link XlGrowthCounter} 统一定义（进度键跨档共用，闸门键每档一份）；已有值不动。</p>
      */
     protected void ensureCapCounters(ItemStack stack) {
         XlGrowthCounter.ensure(stack);

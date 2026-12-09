@@ -166,8 +166,7 @@ public final class XlvbMiscEvents {
         if (entity == null || entity.level().isClientSide) {
             return;
         }
-        // 旧版是「佩戴即免疫负面」（玩家或女仆都算），不要求结界处于激活状态；
-        // 结界激活只是额外保护。这里用 isEquipped 判定，与旧 ZhenWo.onEffectApplicable 对齐。
+        // 佩戴即免疫负面效果，不要求结界已激活；结界激活只是额外保护。
         if (!MaidCompat.isPlayerOrMaid(entity) || !ZhenWo.isEquipped(entity)) {
             return;
         }
@@ -197,8 +196,8 @@ public final class XlvbMiscEvents {
      * <p><b>为什么取 HIGHEST</b>：批量移除一旦被别的监听先放行就来不及了；
      * {@code Applicable} 那一档的 HIGHEST 已被 {@link #onEffectApplicable} 占用，但两者是不同事件，不冲突。</p>
      *
-     * <p><b>死亡放行</b>：与 {@code GuardedEffectMap#protect} 的条件一致（{@code isDeadOrDying} 时不管），
-     * 否则遗体清不干净、复活（{@code PlayerEvent.Clone}）会带着一身的锁定效果。</p>
+     * <p><b>死亡放行</b>：{@code isDeadOrDying} 时不管，否则遗体清不干净、
+     * 复活（{@code PlayerEvent.Clone}）会带着一身的锁定效果。</p>
      *
      * <p><b>自然到期不经过这里</b>（走 {@code MobEffectEvent.Expired}），所以不会出现「效果永远消不掉」。</p>
      */
@@ -270,11 +269,8 @@ public final class XlvbMiscEvents {
     /**
      * 烤熟掉落：击杀者佩戴千劫系任意一档时，把掉落物里<b>可食用</b>的东西按熔炉配方烤一遍。
      *
-     * <p><b>旧实现 → 本处</b>：{@code OLD/event/CookedDropsHandler.java:29-62}。映射表不是我决定的 ——
-     * 旧代码就没有硬编码映射，而是对每个可食用掉落物查一次 {@code RecipeType.SMELTING}
-     * （{@code :50-56}），命中就把整堆替换成 {@code result.copyWithCount(原数量)}（{@code :60}）。
-     * 所以生牛肉→牛排、生猪排→熟猪排、生鳕鱼→熟鳕鱼以及其它模组的熔炉配方，全由数据包决定，
-     * 一条也不写进代码。此处逐行照搬。</p>
+     * <p><b>映射不做硬编码</b>：对每个可食用掉落物查一次 {@code RecipeType.SMELTING}，命中就把整堆
+     * 替换成 {@code result.copyWithCount(原数量)}。所以生牛肉→牛排以及其它模组的熔炉配方全由数据包决定。</p>
      *
      * <p><b>配置开关</b>：旧版<b>没有</b>开关（{@code hasCookedDrops} 只判佩戴），新工程
      * {@code XlvbConfig} 也没有对应键，所以只要击杀者佩戴千劫系，烤熟行为恒开。</p>
@@ -551,12 +547,12 @@ public final class XlvbMiscEvents {
     /**
      * 伊甸之星：范围内有佩戴者手持手枪时，禁止目标传送。
      *
-     * <p>{@link EdenStar#blocksTeleport} 内部已做「服务端 + 玩家或女仆」过滤，
+     * <p>{@link EdenStar#blocksTeleport} 内部已做「服务端 + 玩家或非玩家佩戴者」过滤，
      * 这里只补一层空值保护；返回 true 时取消事件（Forge 的传送事件被取消即不传送）。</p>
      */
     /**
      * 服务器停止时清空受击冷却表：冷却按世界 gameTime 记录，换存档后 tick 原点不同，
-     * 不清空会把旧时间戳误判成「仍在冷却中」（旧 {@code DamageResistanceHandler.onServerStopped} 的等价实现）。
+     * 不清空会把旧时间戳误判成「仍在冷却中」。
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onServerStopped(ServerStoppedEvent event) {

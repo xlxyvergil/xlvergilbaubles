@@ -18,7 +18,7 @@ import net.minecraftforge.registries.RegistryObject;
  * {@code TccAttributes}：默认 20，范围 -100 ~ 100，负值表示受到更多虚数伤害。
  * 创建走 TAA 的 {@link AttributesLibCompat#create} —— 装了 attributeslib 得到百分比属性
  * （tooltip 显示 20%），未装则退回原版 {@code RangedAttribute}，两种情况下 attribute id /
- * descriptionId 完全一致，存档不丢。</p>
+ * descriptionId 沿用既有字符串，存档不丢。</p>
  */
 public final class XlAttributes {
     /** RangedAttribute 的 descriptionId 就是完整 lang key（不会再拼父路径）。 */
@@ -28,7 +28,7 @@ public final class XlAttributes {
     public static final DeferredRegister<Attribute> ATTRIBUTES =
             DeferredRegister.create(Registries.ATTRIBUTE, Xlvergilbaubles.MODID);
 
-    /** 默认 20、范围 -100 ~ 100（与旧工程 TccAttributes 逐字一致）。 */
+    /** 默认 20，范围 -100 ~ 100；数值沿用既有定义，旧存档不漂移。 */
     public static final RegistryObject<Attribute> IMAGINARY_DAMAGE_RESISTANCE =
             ATTRIBUTES.register("imaginary_damage_resistance", () -> AttributesLibCompat
                     .create(IMAGINARY_DAMAGE_RESISTANCE_DESC, 20.0D, -100.0D, 100.0D)

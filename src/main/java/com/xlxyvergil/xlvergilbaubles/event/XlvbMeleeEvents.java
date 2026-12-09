@@ -69,11 +69,8 @@ public final class XlvbMeleeEvents {
      * <p><b>为什么取 HIGHEST</b>：本类是唯一需要「整次取消」的入口，比 {@code XlvbImmunityEvents}
      * 的硬免疫（同为 HIGHEST，但注册更晚，见 {@code XlvbEvents#register}）先跑，免疫与否都不影响结界。</p>
      *
-     * <p><b>耐久 / 冷却</b>：旧版结界<b>没有</b>耐久条，也<b>没有</b>冷却 ——
-     * {@code OLD/items/curios/bound/ZhenWo.java:186-188} 明写「没有任何自动触发、没有冷却、也没有按键关闭，
-     * 结束只靠计时走完」，{@code :355-366} 的 {@code activateBarrier} 也只写 {@code BARRIER_KEY}。
-     * 新工程 {@code items/ZhenWo.java:226-231} 的 {@code curioTick} 逐 tick 递减同一个键，语义一致，
-     * 因此这里不需要补任何扣减逻辑，本监听器只读状态、不写 NBT。</p>
+     * <p><b>耐久 / 冷却</b>：结界没有耐久条也没有冷却，只有「计时走完」一条结束途径；
+     * {@code curioTick} 逐 tick 递减同一个键，因此本监听器只读状态、不写 NBT。</p>
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLivingAttackBarrier(LivingAttackEvent event) {

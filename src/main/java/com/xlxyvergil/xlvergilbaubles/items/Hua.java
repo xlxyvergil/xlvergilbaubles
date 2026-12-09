@@ -41,7 +41,7 @@ import net.minecraft.world.level.Level;
  */
 public class Hua extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "hua_3rd";
 
     private static final String VARIANT_HUA = "hua";
@@ -113,10 +113,8 @@ public class Hua extends XlBoundCurioItem {
     /**
      * 声明虚数抗性（常驻）与护甲/护甲韧性（近战门槛，否则 0.0 兜底）。
      *
-     * <p>旧 {@code Hua.java:63-74} 在不满足门槛时调 {@code removeModifier} 摘除两条修饰符；
-     * 但 {@code AttributeHelper.removeModifier} 在声明收集模式下是空操作，搬过来等于「不摘」。
-     * 这里改为<b>恒声明、值取 0.0</b>：非收集模式下就会写入一条 0 值的同 UUID 修饰符，
-     * 效果与旧实现的「清掉」等价，且不会残留上一档的数值。</p>
+     * <p><b>恒声明、值取 0.0</b>：{@code AttributeHelper.removeModifier} 在声明收集模式下是空操作，
+     * 靠它摘不掉；写入 0 值等价于清掉，且不会残留上一档的数值。</p>
      */
     @Override
     protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {

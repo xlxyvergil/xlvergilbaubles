@@ -38,19 +38,18 @@ import top.theillusivec4.curios.api.SlotContext;
  * {@code island_boom_raven}，分别对应 T1 / T2 / T3）。</p>
  *
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@code XlBoundCurioItem.uuidFor}，RFC 4122 v3）：
- * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」，
- * 换运行、换机器都一样。同一栏位只可能戴一个变体，因此三个变体的 UUID 互不重叠，
+ * 唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」，换运行、换机器都不变。
+ * 同一栏位只可能戴一个变体，因此三个变体的 UUID 互不重叠，
  * 卸载时按系列整体回收。</p>
  *
- * <p><b>行为要点</b>：护甲与移速只在「手持狙击枪」时生效（{@code matchesRestrictionEitherHand}，
- * 旧行为），虚数抗性常驻；气息遮蔽按配置间隔刷新，且同样要求手持狙击枪；
+ * <p><b>行为要点</b>：护甲与移速只在「手持狙击枪」时生效（{@code matchesRestrictionEitherHand}），虚数抗性常驻；气息遮蔽按配置间隔刷新，且同样要求手持狙击枪；
  * T3 额外每 200 tick 给一次再生，<b>再生同样在持枪门槛之后</b>（不持狙不回血，旧实现同）。
  * 周期逻辑写在 {@code curioTick} —— 库的
  * {@code applySideEffects} 只在装备/属性重建时跑一次，不是每 tick。</p>
  */
 public class Xiora extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "raven_3rd";
 
     private static final String VARIANT_XIORA = "xiora";
@@ -209,10 +208,8 @@ public class Xiora extends XlBoundCurioItem {
     /**
      * 周期副作用：三档都在「手持狙击枪」时按配置间隔刷新气息遮蔽；T3 另外每 200 tick 一次再生。
      *
-     * <p>顺序照抄旧 {@code IslandBoomRaven.curioTick}（旧类:78 武器门槛 → :81 气息遮蔽 → :87 再生）：
-     * 门槛在最前，不持狙击枪直接早退，气息遮蔽与再生都不刷新（旧类:77-78 原注释：
-     * 「前置：主手或副手任一持有狙击枪，气息遮蔽与生命恢复才续期；切走后不再刷新、自然到期」）。
-     * 分钟换算刻意写成 {@code 2 * 60 * 20}（旧代码原样，2 分钟 = 2400 tick）。</p>
+     * <p>顺序：武器门槛 → 气息遮蔽 → 再生。门槛在最前，不持狙击枪直接早退，
+     * 两者都不刷新、自然到期。分钟换算写成 {@code 2 * 60 * 20}（2 分钟 = 2400 tick）。</p>
      */
     @Override
     public void curioTick(SlotContext slotContext, ItemStack stack) {
@@ -224,8 +221,7 @@ public class Xiora extends XlBoundCurioItem {
         if (profile == null) {
             return;
         }
-        // 握枪门槛必须排在再生之前：旧 IslandBoomRaven.curioTick:78 不满足就直接 return，
-        // 再生在旧类:87 位于门槛之后，所以不持狙/不持枪时不回血。此处顺序与旧类逐条一致。
+        // 握枪门槛必须排在再生之前：不满足直接 return，因此不持枪时不回血。
         if (!matchesRestrictionEitherHand(entity)) {
             return;
         }

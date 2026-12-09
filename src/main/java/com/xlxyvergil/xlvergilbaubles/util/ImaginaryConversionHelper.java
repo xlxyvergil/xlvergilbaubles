@@ -58,9 +58,8 @@ public final class ImaginaryConversionHelper {
      * 仅子弹伤害转换：该事件由 EntityKineticBullet 命中实体时发布，bullet 恒为子弹实体本身。
      * bullet 为 null 属于异常（如客户端同步包未能按 id 取回实体），此时不做转换。
      *
-     * <p><b>已按旧实现恢复三参</b>：{@code XlDamageSources.imaginaryDamage(level, bullet, attacker)}
-     * 把 {@code directEntity} 保留为子弹，与旧 {@code TccDamageSources} 一致 ——
-     * 枪杀计数（{@code XlvbGunKillHandler} 的 {@code instanceof EntityKineticBullet}）依赖它。</p>
+     * <p><b>必须保留三参</b>：{@code XlDamageSources.imaginaryDamage(level, bullet, attacker)}
+     * 把 {@code directEntity} 保留为子弹 —— 枪杀计数（{@code instanceof EntityKineticBullet}）依赖它。</p>
      */
     public static void convertToImaginary(EntityHurtByGunEvent.Pre event) {
         LivingEntity attacker = event.getAttacker();

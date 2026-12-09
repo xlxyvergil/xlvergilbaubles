@@ -67,7 +67,7 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
         // KubeJS 6 加载已有数据包配方时把每一条原样丢进来，是 Gson 的 JsonObject
         // （不是 Map、也不是 ItemStack）。没有这个分支，本模组全部祭坛配方都会
         // 报「Failed to parse recipe ... Falling back to vanilla」，日志刷屏且 KubeJS
-        // 侧再也改不动它们。这里直接复用数据包的解析入口，两条路径永远一致。
+        // 侧再也改不动它们。这里直接复用数据包的解析入口，两条路径不会走偏。
         if (from instanceof JsonElement json) {
             return ItemReq.fromJson(json);
         }

@@ -47,7 +47,7 @@ public final class XlvbKongbaiTooltip {
                         attributeName(link.target())).withStyle(ChatFormatting.GRAY));
             }
         } else {
-            // 空表是默认形态（与旧工程 tcc_links 零文件一致），照实说明当前不可佩戴
+            // 空表是默认形态（零条规则），照实说明当前不可佩戴
             builder.line(Component.translatable(XlvbClientLinks.isSynced() ? PREFIX + "no_rules"
                     : PREFIX + "awaiting_sync").withStyle(ChatFormatting.DARK_GRAY));
         }

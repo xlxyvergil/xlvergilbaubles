@@ -274,7 +274,7 @@ public class AltarRecipe implements Recipe<Container> {
             ResourceLocation adv = json.has("advancement")
                     ? new ResourceLocation(GsonHelper.getAsString(json, "advancement"))
                     : null;
-            // 目标物必填：祭坛的工作方式是"把一样东西处理成另一样"，
+            // 目标物必填：祭坛的工作方式是"把一件物品处理成另一件"，
             // 没有目标物的配方等于凭空产出，不允许存在。
             if (!json.has("target")) {
                 throw new JsonParseException("祭坛配方必须有 target：" + id);

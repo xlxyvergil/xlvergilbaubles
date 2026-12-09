@@ -103,11 +103,8 @@ public final class XlvbRefreshEvents {
     // ================================================================== 装备槽变化
 
     /**
-     * 主/副手与护甲槽变化：旧 {@code CuriosItemEventHandler#onLivingEquipmentChange} 的位置。
-     *
-     * <p>只处理玩家与女仆：这两个槽位决定「主手枪类型」（{@code Kosma} 的攻速/攻伤、
-     * {@code Griseo} 的幸运看是否持近战）与护甲值（{@code Hua} 的护甲派生），
-     * 其它生物不佩戴绑定饰品，跳过可省掉整条属性扫描。</p>
+     * 主/副手与护甲槽变化：这两个槽位决定「主手枪类型」与护甲值，
+     * 其余生物不佩戴绑定饰品，跳过可省掉整条属性扫描。
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
@@ -144,8 +141,8 @@ public final class XlvbRefreshEvents {
     // ================================================================== tick 末冲销
 
     /**
-     * 冲销点：把本 tick 攒下的实体一次性重算。放在 {@code ServerTickEvent.END}，
-     * 此时所有实体（含玩家与女仆）的 tick 与属性结算都已完成。
+     * 冲销点：放在 {@code ServerTickEvent.END}，此时所有实体的 tick 与属性结算都已完成，
+     * 把本 tick 攒下的实体一次性重算。
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onServerTick(TickEvent.ServerTickEvent event) {

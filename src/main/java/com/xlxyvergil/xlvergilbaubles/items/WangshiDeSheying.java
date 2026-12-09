@@ -49,7 +49,7 @@ import net.minecraft.world.level.Level;
  */
 public class WangshiDeSheying extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "sheying_tdk";
 
     private static final String VARIANT_WANGSHI_DE_SHEYING = "wangshi_de_sheying";
@@ -184,8 +184,8 @@ public class WangshiDeSheying extends XlBoundCurioItem {
      * {@link ImaginaryConversionHelper} 转伤门统一调用）—— 服务端、攻击者佩戴 {@code shesha} 档、
      * 手持狙击枪。</p>
      *
-     * <p><b>有意偏离</b>：旧实现只判「佩戴」不看武器类型，任意枪（甚至切到近战时的残留枪）都会转伤；
-     * 新实现要求手持狙击枪，与本系列 {@code getWeaponTypeRestriction()} 保持一致。</p>
+     * <p><b>要求手持狙击枪</b>：只看「佩戴」时，甚至切到近战残留的枪也会转伤，
+     * 因此这里按本系列的枪械限制（狙击枪）判定。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {

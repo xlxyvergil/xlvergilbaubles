@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 同理 {@code getArmorCoverPercentage()} 决定「护甲是否仍然暴露玩家」，是音波侦测与
  * 监守者一类机制的输入，不归零则隐身只对眼睛生效、对声音无效。</p>
  *
- * <p><b>目标方法签名证据</b>（本工程构建后 refmap 应与之一致）：
+ * <p><b>目标方法签名证据</b>（构建后 refmap 应指向这些名字）：
  * <ul>
  *   <li>{@code updateInvisibilityStatus} → {@code m_8034_()V}</li>
  *   <li>{@code getArmorCoverPercentage} → {@code m_21207_()F}</li>
@@ -34,7 +34,7 @@ public abstract class QiXiZheBiMixin {
 
     /**
      * 原版每 tick 会重新判定可见度：只要附近有生物「看得见」自己就强制显形。
-     * 效果在身时在 TAIL 把它按回隐身 —— 位置与旧实现一致（TAIL，覆盖原版本 tick 的判定结果）。
+     * 效果在身时在 TAIL 把它按回隐身 —— 放在 TAIL 才能覆盖原版 tick 的判定结果。
      */
     @Inject(method = "updateInvisibilityStatus", at = @At("TAIL"))
     private void xlvb$forceInvisible(CallbackInfo ci) {

@@ -31,12 +31,12 @@ import java.util.UUID;
  *
  * <p>与旧实现的差别只有一处：佩戴判定从「三个物品类」改成「三个变体 id」
  * （见 {@link HighlightSkillCurios}）。其余语义（半径 64、持续 30 秒、开箱即时刷新、
- * 换维度/退出清理）与旧工程一致。</p>
+ * 换维度/退出清理）。</p>
  */
 @Mod.EventBusSubscriber(modid = Xlvergilbaubles.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HighlightSkillHandler {
 
-    /** 扫描半径（格）：与旧工程一致，也是客户端线框的有效范围。 */
+    /** 扫描半径（格）：也是客户端线框的有效范围。 */
     public static final int RADIUS = 64;
 
     /** 半径平方（避免每次开方）。 */

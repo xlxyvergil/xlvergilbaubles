@@ -35,7 +35,7 @@ import net.minecraft.world.level.Level;
  * 并额外施加虚数侵染。</p>
  *
  * <p>本类<b>不产生任何佩戴者属性</b>：削甲作用在<b>被击目标</b>身上，走
- * {@link AttributeHelper#applyStackingModifier} 的「叠加式临时修饰符」，与旧实现一致。
+ * {@link AttributeHelper#applyStackingModifier} 的「叠加式临时修饰符」。
  * 因此这里没有条件性属性需要 0.0 兜底，也没有需要 {@code removeVariantModifiers} 清理的 UUID ——
  * 削甲 UUID 由 {@link #uuidFor} 按「变体 id + 属性」派生，重复命中时同一个 UUID 会继续叠加，
  * 不会产生新修饰符。</p>
@@ -45,7 +45,7 @@ import net.minecraft.world.level.Level;
  */
 public class DizangYuhun extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "dizang_tdk";
 
     private static final String VARIANT_DIZANG_YUHUN = "dizang_yuhun";
@@ -157,7 +157,7 @@ public class DizangYuhun extends XlBoundCurioItem {
      * 伤害源为 {@code player_attack} 或 {@code mob_attack}、服务端、攻击者存活且主手是近战武器、
      * 攻击者佩戴本系列任一档、目标未濒死。</p>
      *
-     * <p>削甲顺序与旧实现一致：先按<b>当前</b>护甲值算出本次削去量（四舍五入到 2 位小数，
+     * <p>削甲顺序：先按<b>当前</b>护甲值算出本次削去量（四舍五入到 2 位小数，
      * 且不超过当前值），再对 {@code ARMOR} 与 {@code ARMOR_TOUGHNESS} 各叠加一次负向 ADDITION。
      * 因为每次都读「已削过」的当前值，多次命中是收敛的（不会把护甲削成负数）。</p>
      *

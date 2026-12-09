@@ -28,47 +28,14 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * 伤害免疫 / 保护分派器（P0）：把旧工程 TaczCurios 的 4 个免疫处理器整族移植过来。
- *
- * <p><b>为什么单独成类</b>：这 4 族免疫在旧工程里是 4 个互不相干的 {@code LivingAttackEvent}
- * 监听器（素系 / 真我 / 伊甸系 / 火焰系），语义是「佩戴者常驻硬免疫」，与本工程的
- * {@code LivingHurtEvent} 数值改写组（{@link XlvbMeleeEvents} 的 {@code retainFactor} 比例减伤）
- * 是<b>两件事</b>：免疫走 {@code LivingAttackEvent#setCanceled}，在伤害结算之前整条掐断；
- * 比例减伤走 {@code LivingHurtEvent#setAmount}。混进 {@link XlvbMeleeEvents} 会让「免疫」
- * 退化成「减伤 100%」——仍然吃击退、吃火焰点燃、吃弹射物命中特效。</p>
- *
- * <p><b>旧工程 → 新工程的身份搬迁</b>：旧工程是「一件饰品一个物品类」，新工程是
- * 「1 宿主物品 + N 变体 NBT」，所以判定必须<b>按变体 id</b>，不能按物品类：</p>
- * <ul>
- *   <li>旧 {@code Su} / {@code Juezhe} / {@code Tianhui} → {@link Su} 的变体
- *       {@code su} / {@code juezhe} / {@code tianhui}；</li>
- *   <li>旧 {@code ZhenWo} → {@link ZhenWo} 的单变体 {@link ZhenWo#VARIANT_ID}；</li>
- *   <li>旧 {@code Eden} / {@code CuiyaoZhiGe} / {@code Huangjin} → {@link Eden} 的变体
- *       {@code eden} / {@code cuiyao_zhi_ge} / {@code huangjin}；</li>
- *   <li>旧 {@code SummerBeach} / {@code BrahmaBeasts} / {@code Salvation} → {@link SummerBeach}
- *       的变体 {@code summer_beach} / {@code brahma_beasts} / {@code salvation}；</li>
- *   <li>旧 {@code Kosma} / {@code LimingZhiShao} / {@code Xuguang} → {@link Kosma} 的变体
- *       {@code kosma} / {@code liming_zhi_shao} / {@code xuguang}。</li>
- * </ul>
- *
- * <p>变体常量在各自 item 类里是 {@code private}（宿主不对外暴露档位表），这里按变体 id
- * 字面量写死并在注释里标出宿主出处——与 {@code XlvbMeleeEvents} 按 {@code retainFactor}
- * 分流的口径一致。</p>
- *
- * <p><b>覆盖范围与旧工程完全一致</b>：只对「玩家 + 女仆（TLM）」生效，走
- * {@link MaidCompat#isPlayerOrMaid}，不扩大到其它生物，也不缩小（女仆在旧工程里同样吃这 4 族免疫）。</p>
- *
- * <p><b>优先级占位</b>见 {@link XlvbEvents} 的类注释：本类新增
- * {@code LivingAttackEvent/HIGHEST}、{@code ProjectileImpactEvent/LOWEST}、
- * {@code LivingEvent.LivingTickEvent/NORMAL} 三个组合，与既有订阅全部错开。</p>
+ * 伤害免疫分派器（P0）：四族免疫走 {@code LivingAttackEvent#setCanceled}，在伤害结算前整条掐断，
+ * 与 {@link XlvbMeleeEvents} 走 {@code LivingHurtEvent#setAmount} 的比例减伤互不重叠。
+ * 判定按<b>变体 id</b>而非物品类（一个宿主物品承载多档），只对玩家与非玩家佩戴者生效。
  */
 public final class XlvbImmunityEvents {
 
     /**
-     * 免疫类别（旧 {@code ImmunityHelper.Type} 的一对一移植）。
-     *
-     * <p>保留「类别」这一层是因为旧实现的语义就是「某族饰品 → 一组类别」，直接搬过来
-     * 可逐条对照，不需要反推。</p>
+     * 免疫类别：一族饰品映射到一组类别，判定时按类别查表。
      */
     private enum ImmuneType {
         /** 弹射物伤害（箭、三叉戟、火球、TACZ 子弹等）。 */
@@ -142,8 +109,7 @@ public final class XlvbImmunityEvents {
         if (!matches(immunities, source)) {
             return;
         }
-        // 旧 ImmunityHelper.cancelDamage 的同款副作用：吃到火伤时顺手把身上的火清掉，
-        // 否则「免了这次伤害」之后玩家仍然处于燃烧状态，下一个 tick 又是一次伤害判定。
+        // 免掉火伤时顺手清火，否则免伤之后仍处于燃烧状态，下一个 tick 又判一次伤害。
         if (immunities.contains(ImmuneType.FIRE) && isFire(source)) {
             entity.clearFire();
         }
@@ -187,7 +153,7 @@ public final class XlvbImmunityEvents {
      * 因此这里按「最便宜的门槛→最贵的查询」逐级早退：</p>
      * <ol>
      *   <li>{@code isOnFire()} 为假直接返回（绝大多数实体绝大多数 tick 都走这条）；</li>
-     *   <li>{@code MaidCompat.isPlayerOrMaid} 为假返回（女仆兼容未安装时连类都不碰）；</li>
+     *   <li>{@code MaidCompat.isPlayerOrMaid} 为假返回（软依赖未安装时连类都不碰）；</li>
      *   <li>最后才查佩戴——{@link CurioSearchHelper} 内部按 {@code tickCount} 做每实体每 tick
      *       快照，同一 tick 内多次查询只算一次槽位扫描。</li>
      * </ol>
@@ -214,9 +180,8 @@ public final class XlvbImmunityEvents {
     // ------------------------------------------------------------------
 
     /**
-     * 旧工程所有免疫处理器的共同前置条件：只对玩家与女仆生效，且客户端不处理
-     * （{@code LivingAttackEvent} 与 {@code ProjectileImpactEvent} 在客户端也会触发，
-     * 旧实现在两端各自判定，这里统一在同一处过闸）。
+     * 共同前置条件：非客户端、玩家或非玩家佩戴者。{@code LivingAttackEvent} 与
+     * {@code ProjectileImpactEvent} 在客户端也会触发，两端统一在这一处过闸。
      */
     private static boolean eligible(LivingEntity entity) {
         if (entity == null) {

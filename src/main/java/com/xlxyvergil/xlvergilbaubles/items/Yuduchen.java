@@ -47,7 +47,7 @@ import net.minecraft.world.level.Level;
  */
 public class Yuduchen extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "yuduchen_tdk";
 
     /** 旧 {@code SpeedZeroHelper} 的固定 UUID：羽渡尘/凡尘难渡/不识时务共用，重复命中不叠加。 */
@@ -212,8 +212,8 @@ public class Yuduchen extends XlBoundCurioItem {
     /**
      * 本档的护甲折算虚数伤害数值。
      *
-     * <p>口径与旧实现一致：取<b>攻击者</b>护甲（不是目标的），乘 {@code armorImaginaryScale}；
-     * T3 再乘「虚数抗性 ÷ 100」（旧 {@code BushiShiwu} 第 92–94 行）。
+     * <p>取<b>攻击者</b>护甲（不是目标的），乘 {@code armorImaginaryScale}；
+     * T3 再乘「虚数抗性 ÷ 100」。
      * <b>本方法不派发伤害</b>。</p>
      */
     public static float computeImaginaryDamage(@Nullable LivingEntity attacker) {

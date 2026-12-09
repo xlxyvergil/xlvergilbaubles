@@ -21,7 +21,7 @@ import java.util.function.Supplier;
  */
 public record SyncZhenWoBarrierS2CPacket(int entityId, int remainingTicks, int radiusCenti) {
 
-    /** 半径硬上限（格）：与配置 defineInRange 的上界一致，超出视为畸形包。 */
+    /** 半径硬上限（格）：等于配置 defineInRange 的上界，超出视为畸形包。 */
     public static final double MAX_RADIUS = 512.0D;
 
     /** VarInt 编码后半径字段的最大值（百分之一格）。 */

@@ -31,11 +31,11 @@ import net.minecraftforge.common.util.LazyOptional;
  *
  * <p><b>为什么是 capability 而不是 {@code persistentData}</b>：{@code persistentData} 是
  * 「谁都能写、键名全靠约定」的公共抽屉，写进去的数据没有归属、没人负责序列化时机；
- * capability 由 Forge 随实体 NBT 一起读写与跨维度克隆，语义和旧工程一致。</p>
+ * capability 由 Forge 随实体 NBT 一起读写与跨维度克隆，语义沿用既有实现。</p>
  *
  * <p><b>只给 Player</b>：{@link XlCapabilityEvents#onAttachCapabilities} 只对
- * {@link Player} 挂 provider。女仆 / 一般生物不需要这份账本（旧工程挂在所有
- * {@code LivingEntity} 上，是过度挂载）。</p>
+ * {@link Player} 挂 provider。这份账本只有玩家需要，挂到所有
+ * {@code LivingEntity} 上是过度挂载。</p>
  *
  * <p><b>旧数据迁移</b>：S13 之前本工程把成就进度写在 {@code player.getPersistentData()} 的
  * {@code XlvbAchProgress} / {@code XlvbAchCounters} / {@code XlvbVisitedBiomes} /
@@ -188,7 +188,7 @@ public final class XlPlayerDataCapability {
 
         // -------------------------------------------------------------- 维护
 
-        /** 调试/测试用：清空进度与计数器（不动群系/维度记录，旧工程同款）。 */
+        /** 调试/测试用：清空进度与计数器，不动群系/维度记录。 */
         public void clearProgressAndCounters() {
             achievementProgress.clear();
             counters.clear();

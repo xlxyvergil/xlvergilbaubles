@@ -49,7 +49,7 @@ import net.minecraft.world.level.Level;
  */
 public class QianjieYicheng extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "qianjie_tdk";
 
     private static final String VARIANT_QIANJIE_YICHENG = "qianjie_yicheng";
@@ -148,7 +148,7 @@ public class QianjieYicheng extends XlBoundCurioItem {
     /**
      * 声明幸运与（T2/T3 的）派生暴击。
      *
-     * <p>顺序与旧实现一致：先施加幸运，再读<b>当前</b>幸运属性算暴击 —— 读取发生在同一个声明通道内，
+     * <p>顺序：先施加幸运，再读<b>当前</b>幸运属性算暴击 —— 读取发生在同一个声明通道内，
      * 靠 {@link #dependsOnOtherAttributes()} = true 让引擎在属性写入后再收集一次。</p>
      *
      * <p>不满足武器限制时三条属性全部声明 {@code 0.0}（不是 return，更不是 removeModifier）。</p>
@@ -302,7 +302,7 @@ public class QianjieYicheng extends XlBoundCurioItem {
             DoubleSupplier chancePerLuck = profile.critChancePerLuck();
             DoubleSupplier damagePerLuck = profile.critDamagePerLuck();
             if (chancePerLuck != null && damagePerLuck != null) {
-                // tooltip 里展示「满档幸运」能给出多少暴击，与声明通道的实际计算口径一致
+                // tooltip 展示「满档幸运」能给出多少暴击，算法与声明通道同源
                 double luck = Math.max(0.0D, profile.luck().getAsInt());
                 builder.modifierPercent(chancePerLuck.getAsDouble() * luck, "%.2f%%",
                         AttributeHelper.CRIT_CHANCE.getDescriptionId(), style);

@@ -7,10 +7,8 @@ import net.minecraft.world.entity.LivingEntity;
 /**
  * 虚数抗性的读侧工具（旧 {@code tcc.helpers.ImaginaryResistanceHelper} 的读侧部分）。
  *
- * <p><b>成长规则（{@code evolution_rules.json}）已主动舍弃</b>：旧版有 25 条规则让玩家凭
- * 击杀、生存天数、维度停留、附魔等行为给饰品积攒虚数抗性（数据 {@code tcc_defaults/evolution_rules.json}，
- * 读侧为 {@code getMaxExtraResistanceFromProgressRules(String itemId)}）。按设计决定不移植，
- * 因此本类里与"成长"相关的两个方法恒返回基础值，不再从物品 NBT 读取任何进度。</p>
+ * <p><b>成长规则已主动舍弃</b>：不再有「击杀 / 生存天数 / 维度停留 / 附魔 → 虚数抗性」这类规则，
+ * 因此与"成长"相关的两个方法恒返回基础值，不从物品 NBT 读取任何进度。</p>
  *
  * <p>保留 {@link #getExtraResistanceFromProgress(CompoundTag)} 与
  * {@link #calculateTotalResistance(int, CompoundTag)} 是因为 25 处调用点的语义都是

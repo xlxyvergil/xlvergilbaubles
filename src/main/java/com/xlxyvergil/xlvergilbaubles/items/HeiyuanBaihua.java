@@ -44,7 +44,7 @@ import net.minecraft.world.level.Level;
  */
 public class HeiyuanBaihua extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "finale_tdk";
 
     /** 唯一变体 id。 */
@@ -102,8 +102,8 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingHurtEvent}（{@code EventPriority.LOWEST}）——
      * 伤害<b>不是</b>虚数伤害（分派器需先跳过 {@code XlDamageSources.IMAGINARY_DAMAGE_TAG}，
-     * 否则会自激）、是生效中的攻击源（旧 {@code isActiveAttackSource}）、服务端、目标存活、
-     * 攻击者是玩家或女仆、攻击者佩戴本物品、目标不是攻击者自己。</p>
+     * 否则会自激）、是生效中的攻击源、服务端、目标存活、
+     * 攻击者是玩家或非玩家佩戴者、攻击者佩戴本物品、目标不是攻击者自己。</p>
      *
      * @param attacker 攻击者（佩戴者）
      * @param target   被命中的目标
@@ -135,9 +135,9 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}
      * （{@code EventPriority.LOWEST}）—— 逻辑端为服务端、被命中实体是未濒死的 {@code LivingEntity}、
-     * 攻击者非空且是玩家或女仆、佩戴本物品、目标不是攻击者自己。</p>
+     * 攻击者非空且是玩家或非玩家佩戴者、佩戴本物品、目标不是攻击者自己。</p>
      *
-     * <p>顺序与旧实现一致：追加虚数伤害 → 崩解（侵染由全局观察者代劳，见类注释）。</p>
+     * <p>顺序：追加虚数伤害 → 崩解（侵染由全局观察者代劳，见类注释）。</p>
      */
     public static void onGunHurt(@Nullable LivingEntity attacker, @Nullable Entity hurtEntity) {
         if (attacker == null || attacker.level().isClientSide()) {
@@ -160,8 +160,7 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
     // ================================================================== 内部工具
 
     /**
-     * 佩戴本物品、且攻击者是玩家或女仆（旧实现的两个前置：{@code isEquipped} +
-     * {@code Player || MaidCompat.isMaid}）。
+     * 佩戴本物品、且攻击者是玩家或非玩家佩戴者（{@code Player || MaidCompat.isMaid}）。
      */
     private static boolean isValidWearer(LivingEntity attacker) {
         if (!(attacker instanceof Player) && !MaidCompat.isMaid(attacker)) {

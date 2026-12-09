@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 多方块结构注册表 —— 照女仆 {@code MultiBlockManager}。
+ * 多方块结构注册表：按注册顺序保存全部结构实现，核心方块查询时遍历。
  */
 public final class MultiBlockManager {
 

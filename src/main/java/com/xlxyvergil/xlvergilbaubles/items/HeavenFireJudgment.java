@@ -79,7 +79,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
  */
 public class HeavenFireJudgment extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "heaven_fire_tdk";
 
     private static final String VARIANT_JUDGMENT = "heaven_fire_judgment";
@@ -90,11 +90,9 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
     private static final String BRAHMA_BEASTS_VARIANT = "brahma_beasts";
 
     /**
-     * IGNITE 加成硬编码 +2.0：{@code taa:ignitefire} 是 RangedAttribute、默认 1.0、范围 0.01~3.0，
-     * 旧三档都写死 2.0（&gt;= 2.0 才点燃），旧实现也没有配置键，故保持一致。
-     *
-     * <p>属性删除后本常量<b>不再参与任何判定</b>，只作为 {@link #igniteSeconds} 等价推导里的历史值保留
-     * （旧的「+2 点燃效果」tooltip 行已改成行为文案）。</p>
+     * IGNITE 加成固定 2.0：{@code taa:ignitefire} 是 RangedAttribute、默认 1.0、范围 0.01~3.0，
+     * 点燃门槛是 &gt;= 2.0，也没有配置项。属性删除后本常量<b>不再参与判定</b>，
+     * 只作为 {@link #igniteSeconds} 等价推导里的取值保留。
      */
     private static final double IGNITE_BONUS = 2.0D;
 
@@ -227,7 +225,7 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
      * <p>本方法供 {@link #applyVariantHitBonuses} 在 {@code EntityHurtByGunEvent.Pre} 里改
      * {@code setBaseAmount(base × (1 + x))}：TACZ 只有在 Pre 之后才把 {@code baseAmount} 交给
      * {@code tacAttackEntity}（先按距离分段、再乘爆头倍率），两侧的 {@code (1 + x)} 都乘在同一个
-     * 基数的<b>最前面</b>，与后续分段/爆头的乘法可交换，故结果与旧属性版一致
+     * 基数的<b>最前面</b>，与后续分段/爆头的乘法可交换，故结果与属性版相同
      * （差异仅剩 {@code double → float} 的截断）。</p>
      */
     private static double gunDamageBonus(Profile profile, LivingEntity attacker) {
@@ -340,7 +338,7 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}，
      * {@code EventPriority.LOW} —— S5 的 {@code XlvbGunEvents} 把它与燃烧加成串在同一个处理器里
-     * （燃烧先读、点燃后写，与 TACZ 原生「先判伤害、再点燃目标」的时序一致）；攻击者非空且非客户端、
+     * （燃烧先读、点燃后写，符合 TACZ「先判伤害、再点燃目标」的时序）；攻击者非空且非客户端、
      * 佩戴本系列任一档、主手枪械类型符合 {@link #getWeaponTypeRestriction()}、
      * 且<b>本事件发生这一刻</b>的生命值满足该档的门（{@link #healthGateSatisfied}）。</p>
      *

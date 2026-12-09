@@ -21,22 +21,9 @@ import java.util.List;
 /**
  * 祭坛设计图：把搭好的祭坛激活成多方块。
  *
- * <h3>触发方式（照女仆 {@code ItemHakureiGohei} 的做法）</h3>
- * <p>女仆的成型完全在物品的 {@code useOn} 里，通过 {@code IMultiBlock#isCoreBlock(BlockState)}
- * 判断「点到的方块是不是核心方块」，再比对模板逐格建造 —— <b>全程不碰方块实体</b>：</p>
- *
- * <pre>{@code
- * // ItemHakureiGohei.useOn
- * for (IMultiBlock multiBlock : MultiBlockManager.getMultiBlockList()) {
- *     if (multiBlock.isCoreBlock(blockState)
- *         && multiBlock.directionIsSuitable(direction)
- *         && checkAndBuild(context, multiBlock, serverLevel, pos, direction)) { ... }
- * }
- * }</pre>
- *
- * <p>我们照搬这个结构：点到的方块是 {@code altar} 就校验 + 成型。祭坛方块本身是纯方块、
- * 没有方块实体，所以判定只能用 {@code getBlockState(pos).is(...)} —— 一旦掺进
- * {@code getBlockEntity(...) instanceof ...}，未成型时必然拿到 null，整条链路就断了。</p>
+ * <p>成型全部在 {@code useOn} 里完成：遍历 {@code MultiBlockManager} 找能认领点击方块的结构，
+ * 校验通过就比对模板逐格建造，全程不碰方块实体。判定只用 {@code getBlockState(pos).is(...)}，
+ * 一旦掺进 {@code getBlockEntity(...) instanceof ...}，未成型时必然拿到 null，整条链路就断了。</p>
  *
  * <h3>两种状态的核心格</h3>
  * <ul>
@@ -60,7 +47,7 @@ public class AltarBlueprintItem extends Item {
         BlockPos clicked = context.getClickedPos();
         Player player = context.getPlayer();
 
-        // ① 未成型：遍历注册表，找能认领这个核心方块的多方块结构（照女仆 ItemHakureiGohei）
+        // ① 未成型：遍历注册表，找能认领这个核心方块的多方块结构
         for (com.xlxyvergil.xlvergilbaubles.altar.multiblock.IMultiBlock multiBlock
                 : com.xlxyvergil.xlvergilbaubles.altar.multiblock.MultiBlockManager.getMultiBlockList()) {
             if (!multiBlock.isCoreBlock(level.getBlockState(clicked))) {

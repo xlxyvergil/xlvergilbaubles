@@ -35,7 +35,7 @@ public final class ImaginaryInfectionHelper {
 
     /** 根据攻击者身上已装备神之键的最高档位，确定对目标施加的虚数侵染允许堆叠到的最大层数。 */
     public static int resolveMaxLevel(LivingEntity attacker) {
-        // 神之键仅玩家/女仆可佩戴，非佩戴者直接返回默认档位，免去槽位扫描
+        // 神之键仅玩家与非玩家佩戴者可佩戴，其余直接返回默认档位，免去槽位扫描
         if (attacker == null || !MaidCompat.isPlayerOrMaid(attacker)) {
             return XlvbConfig.TIER1_MAX_LEVEL.get();
         }

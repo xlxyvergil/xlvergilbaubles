@@ -276,11 +276,10 @@ public class AltarStructureBlockEntity extends BlockEntity
     private BlockPos hostPos = BlockPos.ZERO;
 
     /**
-     * 整座结构的 269 格世界坐标 —— 照女仆 {@code TileEntityAltar.getBlockPosList()}。
+     * 整座结构的 269 格世界坐标。
      *
-     * <p>拆除时必须按这份列表逐格还原，而不是用 {@code AltarPattern.forEachMember} 再推算一遍：
-     * 模型宿主已经从「祭坛方块」变成了「祭坛下方一格」，代码推算会整体偏移一层，
-     * 结果就是挖掉方块后既没还原原方块、占位方块也没清掉。</p>
+     * <p>拆除时按这份列表逐格还原，不能用 {@code AltarPattern.forEachMember} 重新推算：
+     * 模型宿主是「祭坛方块下方一格」，推算会整体偏移一层。</p>
      */
     private java.util.List<BlockPos> posList = java.util.List.of();
 
@@ -466,18 +465,14 @@ public class AltarStructureBlockEntity extends BlockEntity
 
 
     /**
-     * 把除自己以外的每一格还原成各自 {@code storedState} 里记的原方块 ——
-     * 照女仆 {@code BlockAltar#restoreStorageBlock}。
+     * 把除自己以外的每一格还原成各自 {@code storedState} 里记的原方块。
      *
-     * <p>为什么用「自己 BE 里的 posList」而不是回头找模型宿主：女仆的 269 格每一格都是
-     * {@code altar} 方块实体，每一格都带着完整的 posList，所以挖任意一格都能就地解散整座
-     * 结构，不需要额外的「宿主在哪」这层间接。之前这里绕了一次 {@code getHostPos()}，而
-     * 那个坐标存的是祭坛方块本身（不是承载 formed 的渲染宿主），{@code isFormed()} 恒 false，
-     * 于是挖了任何一格都不会还原 —— 结构就地变成一地看不见的占位方块。</p>
+     * <p>用自身 BE 里的 posList 而不是回头找模型宿主：269 格每一格都是
+     * {@code altar_structure} 方块实体，都带完整 posList，所以挖任意一格都能就地解散整座结构。</p>
      *
      * <p>自己那格<b>故意不还原</b>：它正被玩家挖掉，由 {@link
-     * com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlock#playerWillDestroy} 负责
-     * 把原方块作为掉落物还给玩家（女仆同款处理）。</p>
+     * com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlock#playerWillDestroy}
+     * 把原方块作为掉落物还给玩家。</p>
      */
     public void restoreAllExceptSelf() {
         if (level == null || level.isClientSide) {
@@ -1069,25 +1064,16 @@ public class AltarStructureBlockEntity extends BlockEntity
     }
 
     /**
-     * 渲染包围盒。
+     * 渲染包围盒，按 {@link #renderModel} 分两种。
      *
-     * <p><b>两套需求互相拉扯，所以按 {@link #renderModel} 分开给：</b></p>
-     *
-     * <p>1. <b>模型宿主格（{@code renderModel == true}）必须给大盒子。</b>
-     * Forge 的 {@code LevelRenderer#setupRender} 决定要不要渲染一个方块实体之前，会先用
+     * <p><b>模型宿主格</b>要给大盒子：{@code LevelRenderer#setupRender} 会用
      * {@link net.minecraftforge.common.extensions.IForgeBlockEntity#getRenderBoundingBox()}
-     * 过一遍视锥。默认实现只返回<b>方块实体自己那一格</b>的 1×1×1 盒子，而整座祭坛跨
-     * 13×5×13、方块实体只挂在核心那一格 —— 玩家站在祭坛边上、把视线抬到某个角度时，
-     * 那一格被剔出视锥，整座模型就整块消失，但方块选中框还在（选中框走射线检测，另一条路），
-     * 表现为「某个视角祭坛突然不渲染」。女仆的 {@code TileEntityAltar} 也是靠重写这个方法
-     * 撑到 {@code offset(-9,-5,-9)..offset(9,5,9)} 才稳的。</p>
+     * 过一遍视锥，默认只覆盖方块自己那一格。整座结构跨 13×5×13，视线一偏那一格就被剔掉，
+     * 整块模型消失而选中框还在。</p>
      *
-     * <p>2. <b>其余 268 格保持默认的 1×1×1。</b> 它们本来就不画东西，让它们被正常剔除，
-     * 省掉每帧 268 次空渲染调用。这一条也顺带避开了另一个坑：把盒子横向撑到跨 section 边界
-     * （17 格 &gt; 16 格一段）时，{@code LevelRenderer} 可能对同一个 BE 在每个相关 section
-     * 各画一遍，法阵会出现错位重影 —— 所以只有在真的要画整座模型时才用大盒子。</p>
+     * <p><b>其余 268 格</b>保持 1×1×1：它们不画东西，正常剔除即可，省掉每帧空渲染调用。</p>
      *
-     * <p>纵向额外要盖住悬在 {@link #CORE_HEIGHT} 格高处的金色核心，否则核心会被剔掉。</p>
+     * <p>纵向要盖住悬在 {@link #CORE_HEIGHT} 格高处的金色核心。</p>
      */
     @Override
     public AABB getRenderBoundingBox() {

@@ -50,7 +50,7 @@ import net.minecraft.world.level.material.FluidState;
  */
 public class Kosma extends XlBoundCurioItem implements IFluidWalk {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "kosma_3rd";
 
     private static final String VARIANT_KOSMA = "kosma";
@@ -186,7 +186,7 @@ public class Kosma extends XlBoundCurioItem implements IFluidWalk {
         return "xlvergilbaubles." + profile.variantId() + "." + suffix;
     }
 
-    /** 攻速/攻伤随主手武器变化，必须事件驱动重算（与旧 {@code isEventDriven} 一致）。 */
+    /** 攻速/攻伤随主手武器变化，必须事件驱动重算（不能只靠声明通道）。 */
     @Override
     public boolean isEventDriven() {
         return true;

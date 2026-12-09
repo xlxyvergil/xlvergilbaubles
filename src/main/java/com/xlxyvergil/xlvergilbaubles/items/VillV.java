@@ -46,7 +46,7 @@ import top.theillusivec4.curios.api.SlotContext;
  */
 public class VillV extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "vill_v_3rd";
 
     private static final String VARIANT_VILL_V = "vill_v";
@@ -148,7 +148,7 @@ public class VillV extends XlBoundCurioItem {
     // ================================================================== 黄心续期
 
     /**
-     * 黄心按间隔补满：与旧 {@code VillV.curioTick}（60-72 行）逐条一致。
+     * 黄心按间隔补满。
      *
      * <p>顺序：客户端跳过 → 必须是服务端实体且未死亡 → 主手持重武器 → 到达间隔刻度 →
      * {@code setAbsorptionAmount(max(当前, 配置值))}（只抬不压，不会把金苹果的黄心削掉）。</p>

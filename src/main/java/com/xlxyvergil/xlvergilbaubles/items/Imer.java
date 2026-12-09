@@ -57,7 +57,7 @@ import net.minecraft.world.level.Level;
  */
 public class Imer extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "imer_tdk";
 
     private static final String VARIANT_IMER = "imer";
@@ -168,7 +168,7 @@ public class Imer extends XlBoundCurioItem {
         return 0.0D;
     }
 
-    /** 某一档要写的生命偷取值（T1/T2 恒 0.0，四舍五入到 4 位与旧实现一致）。 */
+    /** 某一档要写的生命偷取值（T1/T2 恒 0.0，四舍五入到 4 位）。 */
     private static double lifeStealFor(Profile profile, double resistance) {
         if (profile.lifeStealPerResistance() == null) {
             return 0.0D;
@@ -267,9 +267,9 @@ public class Imer extends XlBoundCurioItem {
      * 本次近战命中的追加虚数伤害数值（纯数值，不派发）。
      *
      * <ul>
-     *   <li>T1：{@code 0.0}（旧 {@code Imer} 没有追加伤害）。</li>
+     *   <li>T1：{@code 0.0}（不追加伤害）。</li>
      *   <li>T2：虚数抗性本身，四舍五入到 4 位。</li>
-     *   <li>T3：{@code (虚数抗性 ÷ 100) × 攻击伤害 × 配置倍率}（不取整，与旧实现一致）。</li>
+     *   <li>T3：{@code (虚数抗性 ÷ 100) × 攻击伤害 × 配置倍率}（不取整）。</li>
      * </ul>
      *
      * <p>数值可以因为负抗性/负攻伤变成负数，调用方应按 {@code <= 0} 跳过。</p>
@@ -299,9 +299,8 @@ public class Imer extends XlBoundCurioItem {
      * 佩戴 {@code dominance_key} 或 {@code meta_morph} 档、手持近战武器、目标未濒死且不是自己。
      * T3 在追加伤害之后还会施加虚数侵染（{@link ImaginaryInfectionHelper#resolveMaxLevel}）。</p>
      *
-     * <p>旧实现自己 new 了一次 {@code TccDamageSources.imaginaryDamageMelee} 并调
-     * {@code applyImaginaryDamage}；本工程统一走 {@link XlvbImaginaryHandler#applyImaginaryDamage}
-     * （唯一带重入保护与 {@code bypasses_cooldown} 的入口），口径一致。</p>
+     * <p>统一走 {@link XlvbImaginaryHandler#applyImaginaryDamage}（唯一带重入保护与
+     * {@code bypasses_cooldown} 的入口），不要另建伤害源。</p>
      */
     public static void onMeleeHurt(@Nullable LivingEntity attacker, @Nullable LivingEntity target) {
         if (attacker == null || target == null || target == attacker) {
@@ -337,8 +336,7 @@ public class Imer extends XlBoundCurioItem {
      * tooltip：空行 → 攻伤（T1 百分比 / T2-T3 抗性换算点数）→（T3）生命偷取 →
      * 追加虚数伤害 → 抗性来源提示 → 绑定提示。
      *
-     * <p>T2/T3 显示的是「按本物品自身抗性进度折算后」的数值，与旧实现
-     * {@code formatModifierTooltip(resistance * 0.5, ...)} 的口径一致。</p>
+     * <p>T2/T3 显示的是「按本物品自身抗性进度折算后」的数值。</p>
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -346,8 +344,7 @@ public class Imer extends XlBoundCurioItem {
         Profile profile = profileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            // 旧实现用 TaczCuriosClientTooltip.resolveWearer 解析佩戴者后读实体真实抗性；
-            // 这里用 tcclib 的等价入口，动态数值才与战斗结算一致。
+            // 经 LibClientTooltip.resolveWearer 解析佩戴者并读实体真实抗性，动态数值才与战斗结算同源。
             LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
             double resistance = wearer != null
                     ? resistanceOf(wearer)

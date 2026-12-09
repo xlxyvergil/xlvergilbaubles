@@ -48,7 +48,7 @@ import top.theillusivec4.curios.api.SlotContext;
  */
 public class Su extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "su_3rd";
 
     private static final String VARIANT_SU = "su";
@@ -191,7 +191,7 @@ public class Su extends XlBoundCurioItem {
     /**
      * 抗性提升：装备即生效、不受武器门槛限制，每 200 tick 续期一次（时长 2400 tick = 2 分钟）。
      *
-     * <p>与旧 {@code curioTick} 逐条一致：先判非客户端，卸下时不主动移除 buff，让其自然到期。</p>
+     * <p>先判非客户端；卸下时不主动移除 buff，让其自然到期。</p>
      */
     @Override
     public void curioTick(SlotContext slotContext, ItemStack stack) {

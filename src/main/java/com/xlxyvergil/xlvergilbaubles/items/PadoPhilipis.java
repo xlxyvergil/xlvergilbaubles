@@ -46,7 +46,7 @@ import net.minecraft.world.level.Level;
  */
 public class PadoPhilipis extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "pado_3rd";
 
     private static final String VARIANT_PADO_PHILIPIS = "pado_philipis";
@@ -146,8 +146,7 @@ public class PadoPhilipis extends XlBoundCurioItem {
     /**
      * 钓到东西时的额外奖励，返回<b>额外给出的那一份</b>（{@link ItemStack#EMPTY} = 没触发/没佩戴）。
      *
-     * <p>旧的 {@code ItemFishedEvent} 监听器已折叠成纯静态入口，由 S5 在钓鱼结算时调用。
-     * 判定顺序与旧 {@code PadoPhilipis.onItemFished}（78-94 行）逐条一致：</p>
+     * <p>纯静态入口，由 S5 在钓鱼结算时调用；判定顺序：</p>
      * <ol>
      *   <li>钓鱼者是服务端玩家；</li>
      *   <li>该玩家戴着本系列某一档；</li>
@@ -181,11 +180,10 @@ public class PadoPhilipis extends XlBoundCurioItem {
     /**
      * 击杀掉落翻倍，返回<b>被翻倍的堆数</b>（0 = 没触发/没佩戴）。
      *
-     * <p>旧的 {@code LivingDropsEvent} 监听器已折叠成纯静态入口，由 S5 在掉落结算时调用，
-     * 直接把 {@code LivingDropsEvent#getDrops()} 传进来即可。判定顺序与旧实现（96-119 行）一致：</p>
+     * <p>纯静态入口，由 S5 在掉落结算时调用（直接传 {@code LivingDropsEvent#getDrops()}）。判定顺序：</p>
      * <ol>
-     *   <li>击杀者是服务端生物（旧实现就是直接取 {@code getSource().getEntity()}，
-     *       <b>不</b>经 {@code MaidCompat.resolveOwnerPlayer} —— 女仆代杀不享受翻倍，此处照旧）；</li>
+     *   <li>击杀者是服务端生物（直接取 {@code getSource().getEntity()}，<b>不</b>经
+     *       {@code MaidCompat.resolveOwnerPlayer} —— 非玩家佩戴者代杀不享受翻倍）；</li>
      *   <li>该生物戴着本系列某一档，且主手是霰弹枪；</li>
      *   <li>几率门槛 = 该生物的实击虚数抗性概率：{@code random.nextDouble() >= 概率} 则放弃；</li>
      *   <li>逐堆 {@code stack.grow(count)} —— 原地翻倍，不改动掉落实体本身。</li>

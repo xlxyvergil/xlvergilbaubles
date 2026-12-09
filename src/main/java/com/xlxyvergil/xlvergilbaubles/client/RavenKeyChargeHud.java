@@ -62,7 +62,7 @@ public final class RavenKeyChargeHud implements IGuiOverlay {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        // 单人暂停时服务端不推进计时，HUD 同样冻结，避免与服务端不一致
+        // 单人暂停时服务端不推进计时，HUD 同样冻结，避免读数与服务端不同步
         if (player == null || mc.level == null || mc.isPaused()) {
             resetCharge();
             return;
@@ -108,7 +108,7 @@ public final class RavenKeyChargeHud implements IGuiOverlay {
     }
 
     /**
-     * 连续开镜 tick 数 → 蓄力比例（0..1），与服务端 {@code computeAimAmp} 的除法口径一致。
+     * 连续开镜 tick 数 → 蓄力比例（0..1），算法与 {@code computeAimAmp} 同源。
      *
      * <p>{@code timeToMax <= 0} 时返回 1.0：配置成 0 秒即「一开镜就满」，旧实现同样如此。</p>
      */

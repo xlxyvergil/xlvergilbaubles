@@ -17,7 +17,7 @@ import java.util.Optional;
 /**
  * 本模组唯一的网络通道：{@code xlvergilbaubles:main}。
  *
- * <p>协议版本由常量 {@link #PROTOCOL_VERSION} 自管，两端不一致时 Forge 会在握手阶段
+ * <p>协议版本由常量 {@link #PROTOCOL_VERSION} 自管，两端不同时 Forge 会在握手阶段
  * 直接拒连（{@code newSimpleChannel} 的第 3/4 个参数就是两侧的版本比对谓词），
  * 因此包里不需要再带「通道版本」。包里携带的是 <b>载荷格式版本</b>
  * {@link SyncXlvbConfigS2CPacket#FORMAT_VERSION}，用于让客户端在新旧服务端混搭时
@@ -42,7 +42,7 @@ public final class XlvbNet {
             PROTOCOL_VERSION::equals,
             PROTOCOL_VERSION::equals);
 
-    /** 包 id 自增游标；Forge 要求同一通道内 id 不重复且两侧完全一致。 */
+    /** 包 id 自增游标；Forge 要求同一通道内 id 不重复且两侧相同。 */
     private static int nextMessageId;
     /** 幂等标记：{@link #register()} 只能真正执行一次（其它切片重复调用也无害）。 */
     private static boolean initialized;
@@ -85,7 +85,7 @@ public final class XlvbNet {
 
         // 成就/进化定义下发（旧 id 5）与成就进度下发（旧 id 6）随成就链在 S5 整链删除。
         // id 5/6 永久空出、不得复用：后续所有包（从下面的 ResetRavenCharge 起）的 id 必须保持
-        // 与已发布版本一致，否则旧存档的客户端会按错位的 id 解包。
+        // 必须与已发布版本相同，否则旧客户端会按错位的 id 解包。
         nextMessageId += 2;
 
         // 渡鸦蓄力清零（本包把 PROTOCOL_VERSION 提到 5）：无载荷，命中后让客户端 HUD 归零
@@ -117,7 +117,7 @@ public final class XlvbNet {
                 ShopResultS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
         // 商店目录整份下发（追加 id 13，本包把 PROTOCOL_VERSION 提到 8）。
-        // 界面改成参考工程那种「菜单只带坐标」的结构后，目录不再是菜单状态，必须自己走一趟：
+        // 菜单只带坐标，目录不再是菜单状态，必须自己走一趟：
         // 由 XlShopMenuProvider#createMenu 在开屏包构造期间先发（见该方法注释）。
         CHANNEL.registerMessage(nextMessageId++, SyncShopCatalogS2CPacket.class,
                 SyncShopCatalogS2CPacket::encode, SyncShopCatalogS2CPacket::decode,
@@ -274,7 +274,7 @@ public final class XlvbNet {
     }
 
     /**
-     * 客户端下单：整张购物车一次发出（参考工程的 {@code NetworkHandler#sendShopBuy}）。
+     * 客户端下单：整张购物车一次发出。
      *
      * <p>一行一个下标，同下标由服务端合并；空列表不发 —— 服务端对空单只会回
      * {@code CODE_INVALID}，没必要浪费一趟往返。</p>

@@ -219,19 +219,18 @@ public final class XlvbImaginaryHandler {
         }
     }
 
-    /** 崩解伤害入口：与其它虚数伤害一致，统一走常规 hurt。由 {@code ImaginaryCollapseEffect} 调用。 */
+    /** 崩解伤害入口：与其它虚数伤害同样走常规 hurt。由 {@code ImaginaryCollapseEffect} 调用。 */
     public static boolean applyCollapseDamage(LivingEntity target, DamageSource source, float intendedDamage) {
         return applyImaginaryDamage(target, source, intendedDamage);
     }
 
     /**
      * 虚数抗性结算：{@code baseDamage × (1 - resistance / 100)}，抗性先 clamp 到 {@code [-100, 100]}，
-     * 结果四舍五入到 4 位小数（与旧工程逐字一致，改精度会让旧存档的伤害数值漂移）。
+     * 结果四舍五入到 4 位小数（精度不可改，否则旧存档的伤害数值漂移）。
      *
-     * <p><b>本方法里没有、旧实现里也没有"按侵染层数乘算"的项。</b>旧
-     * {@code ImaginaryCollapseEffect} 的层数只作 {@code level <= 0} 的触发闸门
-     * （见旧 {@code ImaginaryCollapseEffect.java:38-43}）。侵染层数影响伤害只有一条路径：
-     * 每层给目标扣 {@code -5.0} 虚数抗性（{@code ImaginaryInfectionEffect.java:19/27}），
+     * <p><b>这里没有"按侵染层数乘算"的项。</b>旧
+     * 崩解效果的层数只作 {@code level <= 0} 的触发闸门，不参与伤害乘算。
+     * 侵染层数影响伤害只有一条路径：每层给目标扣 {@code -5.0} 虚数抗性，
      * 再经本方法的 {@code (1 - resistance / 100)} 被<b>间接</b>放大。
      *
      * <p>所以要调"侵染让伤害变高多少"，改的是每层的抗性削减量；<b>不要在这里乘层数</b>——
@@ -248,8 +247,8 @@ public final class XlvbImaginaryHandler {
         return (float) ((float) Math.round(damageAfterResistance * 10000.0) / 10000.0);
     }
 
-    // 吸血 / 溢疗没有第二个入口：旧 applyImaginary 的重实现已删除，统一由 tcclib 的
-    // LifeStealOverhealHandler（LOWEST、只读、对所有伤害生效）处理，见类 javadoc。
+    // 吸血 / 溢疗没有第二个入口：统一由 LifeStealOverhealHandler
+    // （LOWEST、只读、对所有伤害生效）处理，见类 javadoc。
 
     // ------------------------------------------------------------------ 施加效果
 
@@ -281,7 +280,7 @@ public final class XlvbImaginaryHandler {
         // 同时绕过 MobEffectEvent.Added 被其他 mod 取消。
         living.forceAddEffect(newInstance, attacker);
 
-        // 记录来源攻击者用于击杀归属（女仆则记其主人）。
+        // 记录来源攻击者用于击杀归属（非玩家佩戴者记其主人）。
         LivingEntity credited = MaidCompat.resolveOwnerPlayer(attacker);
         living.getPersistentData().putString(
                 INFECTION_ATTACKER_KEY, (credited != null ? credited : attacker).getStringUUID());
@@ -305,7 +304,7 @@ public final class XlvbImaginaryHandler {
                 false, false, true
         ), attacker);
 
-        // 记录来源攻击者用于击杀归属（女仆则记其主人）。
+        // 记录来源攻击者用于击杀归属（非玩家佩戴者记其主人）。
         LivingEntity credited = MaidCompat.resolveOwnerPlayer(attacker);
         target.getPersistentData().putString(
                 INFECTION_ATTACKER_KEY, (credited != null ? credited : attacker).getStringUUID());

@@ -9,11 +9,8 @@ import net.minecraft.world.entity.Entity;
 import java.io.InputStream;
 
 /**
- * 不做任何动画的基岩版实体模型 —— 照女仆
- * {@code com.github.tartaricacid.touhoulittlemaid.client.model.bedrock.SimpleBedrockModel}。
- *
- * <p>只负责把 {@code .geo.json} 读成可渲染的 {@link AbstractBedrockEntityModel}，
- * {@link #setupAnim} 留空（静态结构体无骨骼动画）。</p>
+ * 不做任何动画的静态基岩版模型：把 {@code .geo.json} 读成可渲染的 {@link AbstractBedrockEntityModel}，
+ * {@link #setupAnim} 留空（静态结构体没有骨骼动画）。
  */
 public class SimpleBedrockModel<T extends Entity> extends AbstractBedrockEntityModel<T> {
     public static final BedrockPart EMPTY = new BedrockPart();

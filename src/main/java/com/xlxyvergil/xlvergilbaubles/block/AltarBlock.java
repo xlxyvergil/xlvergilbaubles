@@ -11,15 +11,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 核心祭坛方块 —— <b>玩家摆放的装饰方块，正常渲染</b>。
- *
- * <p>它不是「多方块的不渲染占位」：那一步由成型时的
- * {@link AltarStructureBlock} 取代。这个方块只负责摆在结构正中央、
- * 让 {@code AltarPattern} 认出「这里是一座祭坛的核心」。成型后它会被整座换成
- * {@code altar_structure}，原方块记在 BE 的 {@code storedState} 里，破坏时还原。</p>
- *
- * <p>和女仆的对照：女仆玩家摆的是原版方块（橡木/羊毛），成型时换成 {@code BlockAltar}（不渲染）；
- * 我们玩家摆的是这个方块，成型时换成 {@code altar_structure}（不渲染）—— 同一套模式。</p>
+ * 核心祭坛方块 —— <b>玩家摆放的装饰方块，正常渲染</b>；让 {@code AltarPattern} 认识结构中心。
+ * 成型时整座换成不渲染的 {@link AltarStructureBlock}，原方块记在 BE 的 {@code storedState} 里。
  */
 public class AltarBlock extends Block {
 

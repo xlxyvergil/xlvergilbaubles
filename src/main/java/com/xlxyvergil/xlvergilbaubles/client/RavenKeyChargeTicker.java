@@ -14,7 +14,7 @@ import net.minecraftforge.fml.common.Mod;
  * {@code TickEvent.ClientTickEvent}；而比例必须<b>按 tick</b>累加，不能按帧 —— 帧率越高的机器
  * 蓄力越快是最典型的错误实现。所以这里单独一个 FORGE 总线的极薄类，只做一次转调。</p>
  *
- * <p>取 {@code Phase.END}：与旧实现一致，保证同一 tick 里「开镜状态」已被 TACZ 更新过。</p>
+ * <p>取 {@code Phase.END}：保证同一 tick 里「开镜状态」已被 TACZ 更新过。</p>
  */
 @Mod.EventBusSubscriber(modid = Xlvergilbaubles.MODID, value = Dist.CLIENT,
         bus = Mod.EventBusSubscriber.Bus.FORGE)

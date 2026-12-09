@@ -11,9 +11,8 @@ import net.minecraft.world.item.ItemStack;
 /**
  * 「这口吃的算不算鱼」的唯一定义处（成就 {@code fish_food_eaten} 的计数前置判定）。
  *
- * <p>判定顺序与旧工程 {@code tcc/event/FishFoodStatHandler.java} 一致：<b>先标签、后物品</b>，
- * 两者是「或」的关系。标签来自 {@code fish_food_tags.tags}，物品来自 {@code fish_food_items.items}，
- * 默认值逐条照搬旧工程（标签 7 条、物品 64 条）。</p>
+ * <p>判定顺序：<b>先标签、后物品</b>，两者是「或」的关系。标签来自 {@code fish_food_tags.tags}，
+ * 物品来自 {@code fish_food_items.items}；默认值标签 7 条、物品 64 条。</p>
  *
  * <p><b>为什么不是一句 {@code stack.is(ItemTags.FISHES)}</b>：原版 {@code minecraft:fishes} 标签只覆盖
  * 生鳕鱼 / 生鲑鱼 / 热带鱼 / 河豚四条，各类模组鱼料理（Miner's Delight 的鱿鱼料理、Crabber's Delight 的

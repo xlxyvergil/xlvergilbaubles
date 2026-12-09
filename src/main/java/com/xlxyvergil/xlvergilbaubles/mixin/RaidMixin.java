@@ -24,8 +24,7 @@ import java.util.UUID;
  * 计的是「每次袭击胜利各 +1」（事件饰品 {@code raid} 的计数需要多次袭击累计）。用那一次性的
  * 成就当信号源，玩家第 2 次及以后的袭击永远不会计数，所以必须在每次 {@code Raid} 胜利时直接派发。</p>
  *
- * <p>注入点与同版本已验证的 Mod 一致，仅以 {@code isVictory()} 守卫；语义为「每次袭击胜利
- * 给每个参与玩家 +1」，与旧工程 {@code RaidVictoryEventHandler} 同口径。</p>
+ * <p>注入点以 {@code isVictory()} 守卫；语义为「每次袭击胜利给每个参与玩家 +1」。</p>
  */
 @Mixin(Raid.class)
 public abstract class RaidMixin {

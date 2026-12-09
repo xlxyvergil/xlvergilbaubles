@@ -56,16 +56,15 @@ import top.theillusivec4.curios.api.SlotContext;
  *       本类只提供纯函数）；</li>
  *   <li><b>网络与渲染负责</b>：开界 C2S 包 {@code ActivateZhenWoBarrierC2SPacket}、状态广播
  *       {@code XlvbNet#broadcastBarrier} 与客户端 {@code ZhenWoBarrierRenderer} 的结界绘制都已接线。
- *       旧实现里「粉色光柱在第 20 tick 结算」的时序没有回填，光柱那一击仍是<b>瞬时结算</b>
- *       （见 {@link #strikeTarget}），伤害公式与旧实现一致。</li>
+ *       光柱那一击是<b>瞬时结算</b>（见 {@link #strikeTarget}），不做延迟回填。</li>
  * </ul>
  *
- * <p><b>NBT 键 {@code tcc_zhen_wo_barrier} 保持旧名不改</b>：结界剩余 tick 存在物品上，
+ * <p><b>NBT 键 {@code tcc_zhen_wo_barrier} 不得改名</b>：结界剩余 tick 存在物品上，
  * 改键等于让已开界的老存档在升级后瞬间失去结界。</p>
  */
 public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
 
-    /** 系列 id，与变体 JSON 的 series 一致。 */
+    /** 系列 id：对应变体 JSON 的 series 字段。 */
     public static final String SERIES = "finale_3rd";
     /** 本类唯一变体 id。 */
     public static final String VARIANT_ID = "zhen_wo";
@@ -113,7 +112,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
 
     /**
      * 结界剩余 tick；{@code > 0} 表示结界正在展开，也是「技能键能否开启」的唯一判据。
-     * <b>键名与旧工程一致，不得改动</b>（老存档兼容）。
+     * <b>键名不得改动</b>（老存档兼容）。
      */
     public static final String BARRIER_KEY = "tcc_zhen_wo_barrier";
 
@@ -204,7 +203,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
     /**
      * 结界维护 + 抗性续期 + 伤害吸收保底。
      *
-     * <p>顺序与旧实现逐条一致：非服务端 / 濒死返回 → 非玩家且非女仆清理残留 →
+     * <p>顺序：非服务端 / 濒死返回 → 非玩家佩戴者清理残留 →
      * 同步激活集 → 每 200 tick 续期抗性提升 → 按间隔抬伤害吸收 → 结界倒计时与结界内效果。
      * 结界<b>只有</b>「计时走完」这一条结束途径（没有按键关闭、没有冷却、没有自动触发）。</p>
      */
@@ -214,7 +213,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        // 收束：真我只对玩家与女仆生效；其他实体不再享有减伤与结界，并清理历史残留
+        // 收束：真我只对玩家与非玩家佩戴者生效；其他实体不再享有减伤与结界，并清理残留
         if (!MaidCompat.isPlayerOrMaid(entity)) {
             ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
             ItemNbtHelper.updateTag(stack, tag -> {
@@ -319,7 +318,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
                 XlDamageSources.imaginaryDamageMelee(owner.level(), owner), damage);
     }
 
-    /** 治疗结界内的友军：玩家回满血与饱食度/饱和度，女仆回满血。 */
+    /** 治疗结界内的友军：玩家回满血与饱食度/饱和度，非玩家佩戴者只回血。 */
     private static void healAllies(LivingEntity owner, double radiusSq, AABB sphereBox) {
         for (Player player : owner.level().getEntitiesOfClass(Player.class, sphereBox,
                 p -> p.isAlive() && p.distanceToSqr(owner) <= radiusSq)) {
@@ -349,8 +348,8 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
     /**
      * 该实体是否站在某个激活中的结界里。
      *
-     * <p>遍历同维度玩家 + 附近的、存活的女仆，逐个判「戴着真我 + 结界计时 &gt; 0 + 距离内」。
-     * 女仆必须单列：TLM 的女仆不是 {@link Player}，不会出现在 {@code level.players()} 里。</p>
+     * <p>遍历同维度玩家 + 附近存活的非玩家佩戴者，逐个判「戴着真我 + 结界计时 &gt; 0 + 距离内」。
+     * 后者必须单列：这类实体不是 {@link Player}，不会出现在 {@code level.players()} 里。</p>
      */
     public static boolean isInsideActiveBarrier(LivingEntity entity) {
         if (entity == null || entity.level().isClientSide()) {

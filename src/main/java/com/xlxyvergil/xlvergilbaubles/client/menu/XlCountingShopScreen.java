@@ -27,13 +27,10 @@ import java.util.Optional;
 
 /**
  * 泰辛商店界面：340×240，全部用 fill / renderItem / drawString 画出来，不依赖任何贴图。
- * 列表 + 搜索 + 购物车 + 购买按钮，逐行照抄参考工程
- * {@code com.xlxyvergil.tcc.client.menu.TeshinShopScreen}。
+ * 列表 + 搜索 + 购物车 + 购买按钮，全部自绘。
  *
- * <p>与参考工程的差异只有四处：菜单类名、目录来源（{@link XlShopClientCatalog} 由网络包填充，
- * 不再读硬编码静态表）、货币硬编码为下界合金碎片（我们没有 {@code ShopCurrency} 配置项）、
- * 下单走 {@link XlvbNet}。布局常量、340×240 基准、列宽、颜色、滚动条、搜索框、购物车、
- * −/＋ 控件全部保持原样。</p>
+ * <p>目录来源是 {@link XlShopClientCatalog}（由网络包填充，不是硬编码静态表），货币固定为
+ * 下界合金碎片，下单走 {@link XlvbNet}。</p>
  *
  * <p>本类只允许在物理客户端加载：由 {@code client.XlClientInit} 在 {@code FMLClientSetupEvent}
  * 里通过 {@code MenuScreens.register} 引用，服务端类不静态引用本类。</p>
@@ -176,7 +173,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         this.addRenderableWidget(this.buyButton);
 
         // 数量输入框：平时藏着，点某行的数量格子时才盖到那一格上。
-        // 上限与协议一致（9999），正常交易到不了这个数。
+        // 上限与协议相同（9999），正常交易到不了这个数。
         this.editingRow = -1;
         this.qtyEdit = new LayeredEditBox(this.font, this.leftPos, this.topPos, QTY_W, 12,
                 Component.empty(), WIDGET_Z);
@@ -401,7 +398,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         int content = this.contentLeft();
         int nameWidth = this.nameColW();
 
-        // 商品区自己的表头，列轴与购物车完全一致
+        // 商品区自己的表头，列轴与购物车相同
         int headerY = this.topPos + this.listY + 1;
         guiGraphics.drawString(this.font, Component.translatable("xlvb.shop.col_name"), x0 + this.nameX(), headerY,
                 COLOR_TEXT_DIM, false);
@@ -503,7 +500,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         return Math.max(1, this.cartRowsDrawn() * this.cartRowH - 1);
     }
 
-    /** 购物车明细区（屏幕坐标）的顶部 Y，和商品列表一样从区域起点开始画轨道。 */
+    /** 购物车明细区（屏幕坐标）的顶部 Y，与商品列表同样从区域起点开始画轨道。 */
     private int cartRowsTopY() {
         return this.topPos + this.topOfCartRows();
     }
@@ -670,7 +667,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
             XlShopEntry entry = XlShopClientCatalog.entries().get(line.getKey());
             int y = rowsTop + i * this.cartRowH;
             // 每条明细自己一块行底色，行与行之间留 1px 露出面板底色；
-            // 行宽与商品列表的行完全一致（同一个 x0、同一个 rowW）
+            // 行宽与商品列表的行相同（同一个 x0、同一个 rowW）
             guiGraphics.fill(x0, y, x0 + this.cartW, y + this.cartRowH - 1, COLOR_ROW);
             guiGraphics.fill(x0, y + this.cartRowH - 1, x0 + this.cartW, y + this.cartRowH, COLOR_ROW_LINE);
 

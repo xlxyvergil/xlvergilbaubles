@@ -38,7 +38,7 @@ public final class XlShopClientHandler {
             return;
         }
         if (success && minecraft.screen instanceof XlCountingShopScreen screen) {
-            // 照参考工程 ClientPacketHandler#handleShopResult：成交后清购物车。
+            // 成交后清购物车。
             screen.onPurchaseSuccess();
         }
         lastBalance = Math.max(0, newBalance);

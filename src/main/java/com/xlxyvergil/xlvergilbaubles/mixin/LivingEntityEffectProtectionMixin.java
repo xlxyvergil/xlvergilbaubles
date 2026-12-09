@@ -17,13 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * {@code LivingEntityActiveEffectsGuardMixin} 只兜住「取到 effects 表再删」这一条路径；
  * 所有直接调 {@code LivingEntity#removeEffect(MobEffect)} 的第三方代码（净化、驱散、其它模组
  * 的 debuff 清理）走的是 {@code activeEffects.remove(effect)} 的<b>私直接路径</b>，不经过 getter
- * 视图，仍能移除受保护效果。这一层是 tcclib 文档里明确写着「由内容模组自己补」的 API 级保护。</p>
+ * 视图，仍能移除受保护效果。这一层是库文档里明确要求「由内容模组自己补」的 API 级保护。</p>
  *
- * <p><b>与 tcclib 判定口径一致</b>：只调 {@link LibEffectGuard#isProtectedEffect}（命名空间集合），
- * 不另写一份 {@code namespace.equals("...")}；死亡豁免也照抄 {@code GuardedEffectMap#protect}
- * 的条件（{@code owner.isDeadOrDying()} 时放行），避免留下遗体清不掉的死锁。</p>
+ * <p><b>只调库里的判定</b>：{@link LibEffectGuard#isProtectedEffect}（命名空间集合），
+ * 不另写一份 {@code namespace.equals("...")}；{@code owner.isDeadOrDying()} 时放行，
+ * 避免留下遗体清不掉的死锁。</p>
  *
- * <p><b>priority = 1</b>：与旧实现一致 —— 让本处理器排在所有默认优先级（1000）的 HEAD 注入
+ * <p><b>priority = 1</b>：让本处理器排在所有默认优先级（1000）的 HEAD 注入
  * 之前生效，其它模组的 HEAD 取消在这里之后仍可覆盖我们（取消语义本来就该由更晚的一方决定）。</p>
  *
  * <p><b>目标方法签名证据</b>：{@code removeEffect(Lnet/minecraft/world/effect/MobEffect;)Z} →
@@ -43,7 +43,7 @@ public abstract class LivingEntityEffectProtectionMixin {
         if (effect == null || !LibEffectGuard.isProtectedEffect(effect)) {
             return;
         }
-        // 假装「没删掉」：调用方拿到的返回值与原版一致（false = 该效果本来就不在/没被移除）
+        // 假装「没删掉」：返回值与原版相同（false = 该效果本来就不在/没被移除）
         cir.setReturnValue(false);
         cir.cancel();
     }

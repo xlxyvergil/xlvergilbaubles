@@ -46,9 +46,8 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
  *
  * <p>联动来源全部是数据包（{@link CurioLinkRegistry}），本类只负责三件事：</p>
  * <ol>
- *   <li>解析「当前佩戴组合」命中了哪些规则（{@link #resolveRules}，与旧
- *       {@code ResolveRules} 语义逐条一致：规则里的 {@code slot} 是<b>被联动饰品</b>所在槽位，
- *       {@code curio} 是该槽里必须戴着的物品；空白之键自身永不参与匹配）；</li>
+ *   <li>解析「当前佩戴组合」命中了哪些规则（{@link #resolveRules}：{@code slot} 是<b>被联动饰品</b>
+ *       所在槽位，{@code curio} 是该槽里必须戴着的物品；空白之键自身永不参与匹配）；</li>
  *   <li>把命中的规则换算成目标属性上的修饰符（{@link #applyValue}）；</li>
  *   <li>真正施加时先按 {@code xlvergilbaubles.link.} 前缀摘掉自己挂过的全部修饰符，再按当前
  *       规则表重新声明（{@link #applySideEffects}）；卸下 / 重载时同样按前缀清空
@@ -84,11 +83,9 @@ public class KongbaiZhijian extends BaseCurioItem {
     /**
      * 佩戴条件：玩家 + 栏位标签 + 未重复佩戴 + （规则表非空，或「装上过」豁免）。
      *
-     * <p><b>女仆刻意排除</b>（产品口径）：空白之键不是给女仆用的。Curios 5.14.1 的槽位注册
-     * （{@code SlotTypeMessage.Builder}）本来就没有实体白名单参数，{@code ISlotType} 也没有
-     * {@code getValidEntities()} —— 槽位层面无法区分实体，所以「谁能戴」唯一的落点就是这里。
-     * 旧版也是 {@code instanceof Player}，本方法保持该语义，<b>不要</b>改成
-     * {@code MaidCompat.isPlayerOrMaid}：那会让女仆戴上联动饰品，而规则表是给玩家配装设计的。</p>
+     * <p><b>只给玩家</b>（产品口径）：Curios 的槽位注册（{@code SlotTypeMessage.Builder}）没有实体
+     * 白名单参数，{@code ISlotType} 也没有 {@code getValidEntities()}，所以「谁能戴」唯一的落点就是这里。
+     * <b>不要</b>改成 {@code MaidCompat.isPlayerOrMaid}：规则表是按玩家配装设计的。</p>
      *
      * <p>规则表全空时新拿到的空白之键戴不上（旧行为）。{@link #BOUND_TAG} 豁免照旧版
      * 「快照豁免」的用途保留：Curios 在重生 / 换维度恢复饰品栏时会重新校验一次
@@ -286,7 +283,7 @@ public class KongbaiZhijian extends BaseCurioItem {
      *
      * <p><b>为什么不写声明缓存</b>：本方法只在非收集模式下运行，直接落到
      * {@link #applyValue} → {@code AttributeHelper#applyModifier}，后者对新旧 (amount, operation)
-     * 做相等判断，一样就跳过。所以一次「什么都没变」的出手只有几次属性读，不产生任何属性写，
+     * 做相等判断，相同就跳过。所以一次「什么都没变」的出手只有几次属性读，不产生任何属性写，
      * 不会引起属性重算或客户端同步（这就是本路径的节流，不需要额外的 tick 去重）。</p>
      *
      * <p><b>为什么不用 {@code refreshEffects}</b>：那会先 {@code removeModifiers}

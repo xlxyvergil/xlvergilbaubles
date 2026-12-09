@@ -20,10 +20,9 @@ import net.minecraft.world.item.ItemStack;
  *       所以必须与档位绑定：否则 T2 规则会继承 T1 的满计数，当场永久失效。</li>
  * </ul>
  *
- * <p><b>为什么是代码推导而不是读规则数据</b>：旧工程的键来自
- * {@code tcc_defaults/evolution_rules.json} 的 {@code nbtKey} / {@code capCounterKey}
- * 字段。那份 25 条成长规则（击杀 / 生存天数 / 维度停留 / 附魔 → 虚数抗性）<b>已按设计决定舍弃</b>，
- * 不会移植，所以本工程不存在也不会有该数据文件；键的形状只能由代码自身定义，本类即单一事实来源。</p>
+ * <p><b>为什么是代码推导而不是读规则数据</b>：25 条成长规则（击杀 / 生存天数 / 维度停留 /
+ * 附魔 → 虚数抗性）<b>已按设计决定舍弃</b>，不存在该数据文件；键的形状只能由代码自身定义，
+ * 本类即单一事实来源。</p>
  *
  * <p><b>舍弃后本类仍然有用</b>：进化时要把旧存档可能残留的 {@code Progress_*} / {@code CapCounter_*}
  * 清掉（{@code XlEvolutionExecutor} 会调 {@link #reset}），否则旧键会跟着整份 NBT 复制到新变体上。</p>

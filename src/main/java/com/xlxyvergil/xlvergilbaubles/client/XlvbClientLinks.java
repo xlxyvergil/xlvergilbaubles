@@ -13,7 +13,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  *
  * <p>服务端权威：客户端既不读数据包、也不解析本地文件，只接受
  * {@code SyncCurioLinksS2CPacket} 下发的文本。解析失败、版本不符一律<b>保留旧快照</b>并只
- * 警告一次 —— 与 {@code XlvbClientConfig} 的降级策略一致，任何情况下都不抛异常。</p>
+ * 警告一次 —— 降级策略与 {@code XlvbClientConfig} 相同，任何情况下都不抛异常。</p>
  */
 @OnlyIn(Dist.CLIENT)
 public final class XlvbClientLinks {

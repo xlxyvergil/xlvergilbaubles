@@ -20,7 +20,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 /**
  * 「空白之键」的一条属性联动规则（数据包 {@code data/<ns>/xlvb_links/*.json} 的单个条目）。
  *
- * <p>字段与旧工程 {@code AttributeLinkData} 完全一致，只把旧版的 {@code uuid} 字段换成
+ * <p>字段沿用既有 JSON 键，只把 {@code uuid} 字段换成
  * {@code id}：1.20.1 的修饰符身份由 {@link #modifierUuid()} 从「规则 id + 目标属性」派生，
  * 同一个 {@link ResourceLocation} 永远得到同一个 UUID，所以存档、重登、重载都不会出现
  * 同一条规则挂出两份修饰符，也不需要再在物品 NBT 里快照旧 UUID 列表。</p>
@@ -38,7 +38,7 @@ public record CurioLinkData(String slot, String curio, String source, String tar
     /** 数据包目录名（{@code data/<ns>/xlvb_links/*.json}）。 */
     public static final String DIRECTORY = "xlvb_links";
 
-    /** {@code operation} 缺省值：与旧版 {@code parseOperation} 的兜底一致。 */
+    /** {@code operation} 缺省值（解析失败时的兜底）。 */
     private static final String DEFAULT_OPERATION = "multiply_base";
 
     /** 规则 JSON 的根键。 */
@@ -197,7 +197,7 @@ public record CurioLinkData(String slot, String curio, String source, String tar
             }
         }
         if (ratio == 0.0D) {
-            // 与旧版 AttributeLinkRegistry 一致：倍率为 0 的规则没有意义，直接丢弃（不警告）。
+            // 倍率为 0 的规则没有意义，直接丢弃（不警告）。
             return null;
         }
         AttributeModifier.Operation operation = parseOperation(string(object, "operation"), origin);
@@ -236,7 +236,7 @@ public record CurioLinkData(String slot, String curio, String source, String tar
 
     // ================================================================== 序列化
 
-    /** 单条规则 → JSON 对象（同步包与调试输出共用，字段名与 schema 一致）。 */
+    /** 单条规则 → JSON 对象（同步包与调试输出共用，字段名取自 schema）。 */
     public JsonObject toJson() {
         JsonObject object = new JsonObject();
         object.addProperty("slot", this.slot);

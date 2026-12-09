@@ -104,9 +104,8 @@ public final class XlvbGunEvents {
      * 天火审判三档的爆伤加成：TACZ 的弹药爆炸不经过本类的枪械事件，只能在这里改
      * （识别方式与等价推导见 {@link HeavenFireJudgment#applyVariantExplosionBonus}）。
      *
-     * <p>取 NORMAL 而不是 LOW：{@link XlvbImaginaryHandler#onLivingHurtResistance} 在 LOW 结算虚数
-     * 抗性，爆炸伤害不带虚数标签、两者不会互相干扰，但排在它之后能让「先抗性、后增伤」的顺序
-     * 与近战流水线（{@code XlvbMeleeEvents#onLivingHurtAmount}，NORMAL）保持一致。</p>
+     * <p>取 NORMAL 而不是 LOW：爆炸伤害不带虚数标签，与 LOW 档的虚数抗性结算互不干扰；
+     * 排在它之后能让「先抗性、后增伤」的次序与近战流水线（NORMAL）同序。</p>
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingHurtExplosion(LivingHurtEvent event) {
@@ -225,12 +224,8 @@ public final class XlvbGunEvents {
         // 3. 阿波尼亚：霰弹枪命中上负面（含一次掷骰，一次命中只调一次）
         Aponia.applyDebuffsOnGunHit(attacker, target, attacker.getRandom());
 
-        // 4. 七雷：爆头溅射 + 崩解
-        //    蓄力增幅的真实来源：AimChargeTracker（服务端每 tick 读 TACZ 的
-        //    IGunOperator#getSynIsAiming() 累加连续开镜 tick，松镜/命中清零），
-        //    aimTicks 是本次命中结算前一刻的值 —— 与旧工程 RavenKeyAimHandler 的分发时机一致。
-        //    溅射与崩解是两次独立掷骰（旧 JudgementKey：崩解在溅射之后无条件再掷一次），
-        //    不能把崩解嵌在 shouldProc 里，否则概率被叠成 0.1×0.1。
+        // 4. 七雷：爆头溅射 + 崩解。aimTicks 取 {@code AimChargeTracker} 在结算前一刻的连续开镜值；
+        //    溅射与崩解是两次独立掷骰，崩解不能嵌进 shouldProc，否则概率被叠成 0.1×0.1。
         if (SevenThunders.shouldProc(attacker, target, headshot)) {
             double aimAmp = SevenThunders.computeAimAmp(attacker, aimTicks);
             float splash = SevenThunders.computeSplashAmount(attacker, target, headshotMultiplier, aimAmp);

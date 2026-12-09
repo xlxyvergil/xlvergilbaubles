@@ -224,6 +224,6 @@ public final class XlCreativeTab {
             new SeriesFill(XlItems.HEIYUAN_BAIHUA, HeiyuanBaihua.SERIES),
             // ---------------------------------------------------------- tcc_event（商店货）
             // 11 个事件饰品全部是同一个物品 xlvergilbaubles:event_charm，靠 tcc_variant
-            // 区分；这里的顺序只影响创造页观感，与 modelPredicateValue 不必一致。
+            // 区分；这里的顺序只影响创造页观感，与 modelPredicateValue 无关。
             new SeriesFill(XlItems.EVENT_CHARM, "event"));
 }

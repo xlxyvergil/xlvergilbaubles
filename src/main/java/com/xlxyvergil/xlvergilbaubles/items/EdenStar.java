@@ -31,8 +31,8 @@ import net.minecraft.world.level.Level;
  * {@code QidianChonggou}（T3）。三档<b>都没有佩戴者属性</b>，差异只有两处：</p>
  * <ul>
  *   <li><b>范围传送封锁</b>（T1 16 格 / T2 32 格 / T3 64 格）：范围内有佩戴者时，
- *       非玩家、非女仆实体的末影珍珠 / 紫颂果 / {@code /tp} / {@code /spreadplayers} 传送全部取消。
- *       旧实现是每个类各写 5 个 {@code @SubscribeEvent}，本工程折叠成
+ *       非玩家实体的末影珍珠 / 紫颂果 / {@code /tp} / {@code /spreadplayers} 传送全部取消。
+ *       每个档位类各订阅 5 个事件，本工程折叠成
  *       {@link #blocksTeleport(Entity)} 一个静态入口，由 S5 在 5 个 {@code EntityTeleportEvent}
  *       子类里统一调用。</li>
  *   <li><b>T3 额外的枪伤转虚数</b>（旧 {@code QidianChonggou.onGunHurtPre}），经
@@ -48,7 +48,7 @@ import net.minecraft.world.level.Level;
  */
 public class EdenStar extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "eden_tdk";
 
     private static final String VARIANT_EDEN_STAR = "eden_star";
@@ -125,7 +125,7 @@ public class EdenStar extends XlBoundCurioItem {
         return profileOf(worn);
     }
 
-    /** 三档里最大的封锁半径（用于一次性收集候选女仆，避免逐档重复扫描）。 */
+    /** 三档里最大的封锁半径（一次性收集候选佩戴者，避免逐档重复扫描）。 */
     private static double maxTeleportRange() {
         double max = 0.0D;
         for (Profile profile : PROFILES) {
@@ -171,8 +171,8 @@ public class EdenStar extends XlBoundCurioItem {
      * {@code TeleportCommand} / {@code SpreadPlayersCommand}，优先级 {@code NORMAL}，
      * 由 S5 统一转调本方法，返回 {@code true} 时调用方执行 {@code event.setCanceled(true)}。</p>
      *
-     * <p>命中条件：被传送实体<b>不是</b>玩家/女仆、服务端；附近（按每档各自的半径）存在
-     * 佩戴本物品且手持手枪的玩家或女仆。</p>
+     * <p>命中条件：被传送实体<b>不是</b>玩家或非玩家佩戴者、服务端；附近（按每档各自的半径）存在
+     * 佩戴本物品且手持手枪的玩家或非玩家佩戴者。</p>
      *
      * <p><b>有意偏离</b>：旧实现每个档位类各订阅 5 个事件、并且只认自己那个类；
      * 这里三档共用一次扫描（半径取三档最大值收集，再按实际档位半径判定），
@@ -186,7 +186,7 @@ public class EdenStar extends XlBoundCurioItem {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
             return false;
         }
-        // 玩家与女仆自己的传送不受限制（保护对象是「它们」，不是它们自己的位移）
+        // 玩家与非玩家佩戴者自己的传送不受限制（保护对象是它们，不是它们自己的位移）
         if (entity instanceof Player || MaidCompat.isMaid(entity)) {
             return false;
         }
@@ -194,13 +194,13 @@ public class EdenStar extends XlBoundCurioItem {
         if (searchRadius <= 0.0D) {
             return false;
         }
-        // 玩家：服务端在线列表即可（旧实现就是遍历 serverLevel.players()）
+        // 玩家：服务端在线列表即可
         for (Player player : serverLevel.players()) {
             if (blocksFor(player, entity)) {
                 return true;
             }
         }
-        // 女仆：半径内扫描（女仆不是真实玩家，必须在世界里找）
+        // 非玩家佩戴者：半径内扫描（这类实体不在 players() 里，必须在世界里找）
         for (LivingEntity maid : MaidCompat.getMaidsNear(serverLevel, entity.blockPosition(), searchRadius)) {
             if (blocksFor(maid, entity)) {
                 return true;
@@ -212,10 +212,8 @@ public class EdenStar extends XlBoundCurioItem {
     /**
      * 单个潜在保护者是否封锁这次传送。
      *
-     * <p>旧实现逐条：{@code findFirstEquippedStack} → 非空 → {@code matchesRestriction} →
-     * {@code distanceToSqr <= range²}。这里把 {@code matchesRestriction} 换成
-     * {@link #profileOfWearer} + {@link GunTypeChecker#isHoldingPistol}，效果一致
-     * （本系列 {@code getWeaponTypeRestriction()} 就是 {@code pistol}）。</p>
+     * <p>判定顺序：饰品 stack 非空 → 戴的是本系列档位 → 手持手枪 → 距离在档位半径内
+     * （{@link #profileOfWearer} + {@link GunTypeChecker#isHoldingPistol}）。</p>
      */
     private static boolean blocksFor(@Nullable LivingEntity holder, Entity entity) {
         if (holder == null || holder == entity || holder.level() != entity.level()) {
@@ -236,8 +234,7 @@ public class EdenStar extends XlBoundCurioItem {
      * {@link ImaginaryConversionHelper} 的转伤门统一调用）—— 服务端、攻击者佩戴
      * {@code qidian_chonggou} 档、手持手枪。</p>
      *
-     * <p><b>有意偏离</b>：旧实现只判「佩戴」不看武器类型（任意枪都会转伤）；
-     * 新实现要求手持手枪，与本系列 {@code getWeaponTypeRestriction()} 一致。</p>
+     * <p><b>要求手持手枪</b>：只看「佩戴」会让任意枪械都转伤，而本系列的枪械限制就是 {@code pistol}。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {

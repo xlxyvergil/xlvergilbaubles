@@ -51,7 +51,7 @@ import net.minecraft.tags.FluidTags;
  */
 public class Aponia extends XlBoundCurioItem implements IFluidWalk {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "aponia_3rd";
 
     private static final String VARIANT_APONIA = "aponia";
@@ -175,11 +175,10 @@ public class Aponia extends XlBoundCurioItem implements IFluidWalk {
     /**
      * 枪击命中后按几率施加随机负面效果，返回<b>实际施加的个数</b>（0 = 没触发/没佩戴）。
      *
-     * <p>旧的 {@code EntityHurtByGunEvent.Post} 静态监听器已折叠成这个纯静态入口，
-     * 由 S5 的枪击命中分派器在服务端调用。判定顺序与旧实现逐条一致：</p>
+     * <p>纯静态入口，由 S5 的枪击命中分派器在服务端调用；判定顺序：</p>
      * <ol>
      *   <li>攻击者身上戴着本系列任一档；</li>
-     *   <li>攻击者主手是霰弹枪（{@code matchesRestriction} 的静态复刻）；</li>
+     *   <li>攻击者主手是霰弹枪（按 {@code matchesRestriction} 静态复刻判定）；</li>
      *   <li>{@code random.nextDouble() < debuffChance}；</li>
      *   <li>循环 {@code debuffCount} 次：取一个随机有害效果，时长 {@code debuffDurationSeconds × 20}。</li>
      * </ol>

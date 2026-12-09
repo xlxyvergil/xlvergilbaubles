@@ -25,7 +25,7 @@ import java.util.Map;
  * （缺的 + 多的，平手再比谁的缺失更少），取最接近的一条来报。</p>
  *
  * <p><b>为什么差异用两遍贪心</b>：{@link AltarRecipe#matchesPedestals} 本身就是「按要求顺序、
- * 每项找第一个能匹配的基座」。这里第一遍先让严格匹配的占位（行为与匹配器完全一致），
+ * 每项找第一个能匹配的基座」。这里第一遍先让严格匹配的占位（与匹配器同序），
  * 第二遍才把「同物品、数据不符」的基座指出来 —— 否则可能先被一条错误数据占掉后面的名额，
  * 报出来的「缺失」就不准了。</p>
  *
@@ -128,7 +128,7 @@ public final class AltarDiagnostics {
         List<ItemReq> reqs = recipe.rawIngredients();
         boolean[] matched = new boolean[reqs.size()];
 
-        // 第一遍：严格匹配，顺序与 AltarRecipe#matchesPedestals 的贪心完全一致
+        // 第一遍：严格匹配，顺序沿用 AltarRecipe#matchesPedestals 的贪心
         for (int r = 0; r < reqs.size(); r++) {
             ItemReq req = reqs.get(r);
             for (int i = 0; i < filled.size(); i++) {

@@ -15,14 +15,11 @@ import net.minecraftforge.network.NetworkEvent;
 /**
  * 服务端 → 客户端：整份泰辛商店目录。
  *
- * <p>参考工程没有这个包（它的 {@code TccShopCatalog} 是硬编码静态表），我们的目录来自数据包，
- * 只能在服务端算出来，所以必须有这么一跳。载荷就是「宿主物品注册名 + 变体全 id + 价格」，
- * 编码格式与 {@link XlShopCatalog#writeTo} 完全一致，由
- * {@link XlShopCatalog#writeEntries} / {@link XlShopCatalog#readFrom} 共用。</p>
+ * <p>目录来自数据包（{@code event_*.json} 的 {@code shopPrice}），只能在服务端算出来，
+ * 载荷是「宿主物品注册名 + 变体全 id + 价格」，编码与 {@link XlShopCatalog#writeTo} 同源。
  *
- * <p><b>为什么单独发包，而不是塞进开屏包的 writer</b>：菜单已经改成参考工程那种极简结构
- * （只读一个 {@code BlockPos}），目录不再属于菜单状态；把它放在自己包里，「客户端目录」就能
- * 在多个界面/多次开屏之间复用，也方便以后做「/reload 后给已开界面热更新」。</p>
+ * <p><b>为什么单独发包</b>：菜单只带一个 {@code BlockPos}，目录不属于菜单状态；放在自己包里
+ * 就能在多个界面/多次开屏之间复用，也方便以后做「/reload 后热更新已开界面」。</p>
  */
 public record SyncShopCatalogS2CPacket(List<XlShopEntry> entries) {
 

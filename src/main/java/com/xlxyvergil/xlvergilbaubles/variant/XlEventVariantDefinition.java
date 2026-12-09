@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 事件饰品变体的私有字段读取器。
  *
- * <p>形态与 {@link XlBoundVariantDefinition} 完全一致：共用库只保留变体 JSON 的<b>原文</b>
+ * <p>形态与 {@link XlBoundVariantDefinition} 相同：共用库只保留变体 JSON 的<b>原文</b>
  * （{@link VariantDatapackSource#rawJson(ResourceLocation)}），事件相关的三个私有字段
  * 由本模组自己解读 —— 库既不懂 {@code eventType}，也不为它留位。</p>
  *

@@ -38,7 +38,7 @@ import net.minecraft.world.level.Level;
  */
 public class WangshiDeHuanmeng extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "huanmeng_tdk";
 
     private static final String VARIANT_WANGSHI_DE_HUANMENG = "wangshi_de_huanmeng";
@@ -227,8 +227,8 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
      * {@code EntityKillByGunEvent}（LOWEST）—— 服务端、攻击者佩戴 {@code la_zhi_yan} 档、
      * 手持霰弹枪、目标是存活的 {@link LivingEntity} 且不是攻击者自己。</p>
      *
-     * <p>旧实现用 {@code event.getLogicalSide().isClient()} 过滤，这里统一用
-     * {@code level().isClientSide()}（服务端判定口径一致，且对 {@code EntityKillByGunEvent} 同样适用）。</p>
+     * <p>统一用 {@code level().isClientSide()} 过滤：{@code EntityKillByGunEvent} 上同样可用，
+     * 不必再区分逻辑端。</p>
      */
     public static void onGunHurtPost(@Nullable LivingEntity attacker, @Nullable LivingEntity target) {
         if (attacker == null || target == null || target == attacker) {

@@ -80,8 +80,8 @@ public final class XlvbGunKillHandler {
     /**
      * 把枪械注册 id 归一到类型字符串（{@code sniper} / {@code rifle} / {@code pistol} …）。
      *
-     * <p>TACZ 的 {@code CommonGunIndex#getType} 返回 {@code dmr} 这类原始类型，
-     * 本模组统一按 {@code rifle} 处理，别名表与 tcclib 的 {@code GunTypeChecker} 保持一致。</p>
+     * <p>TACZ 的 {@code CommonGunIndex#getType} 返回 {@code dmr} 这类原始类型，本模组统一按
+     * {@code rifle} 处理（别名表见 {@code GunTypeChecker}）。</p>
      *
      * @param gunId 枪械注册 id；为 {@code null} 或索引里查不到时返回 {@code null}
      */

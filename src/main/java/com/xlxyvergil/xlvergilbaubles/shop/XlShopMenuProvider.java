@@ -13,9 +13,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 /**
  * 商店开屏提供者：只带一个方块坐标，别的什么都不存。
  *
- * <p>结构照抄参考工程 {@code com.xlxyvergil.tcc.shop.TccShopMenuProvider}：{@code createMenu}
- * 里先把「界面要用到的共享状态」发给玩家，再返回菜单。参考工程发的是货币物品
- * （{@code sendShopCurrency}），我们发的是整份在售目录（{@code SyncShopCatalogS2CPacket}）。</p>
+ * <p>{@code createMenu} 里先把界面要用的共享状态发给玩家，再返回菜单 —— 这里发的是
+ * 整份在售目录（{@code SyncShopCatalogS2CPacket}）。</p>
  *
  * <p>{@code createMenu} 由 {@code NetworkHooks.openScreen} 在开屏包里同步调用，所以目录包一定
  * 排在开屏包之前到达客户端 —— 界面 {@code init()} 第一次读 {@link XlShopClientCatalog} 时

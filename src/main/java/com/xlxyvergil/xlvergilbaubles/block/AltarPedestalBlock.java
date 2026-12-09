@@ -75,7 +75,7 @@ public class AltarPedestalBlock extends Block {
      * {@code AltarStructureBlockEntity} 承载，带 {@code canPlaceItem} 标志，
      * 放料、取料、合成匹配都走那条路（见 {@code AltarStructureBlock#use}）。</p>
      *
-     * <p>这里一律 PASS：对着未成型的基座右键不会塞进任何东西，和普通建筑方块一致。</p>
+     * <p>这里一律 PASS：对着未成型的基座右键不会塞进任何东西，等同普通建筑方块。</p>
      */
 
 }

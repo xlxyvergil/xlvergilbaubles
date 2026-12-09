@@ -28,7 +28,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
  * <p><b>必须挂 game bus</b>：{@link AddReloadListenerEvent} 不是 {@code IModBusEvent}，
  * 挂到 mod 总线既不会触发也不会报错，整张表会永远是空的。</p>
  *
- * <p><b>双端一致</b>：客户端不读数据包，只接受服务端下发的快照
+ * <p><b>双端同源</b>：客户端不读数据包，只接受服务端下发的快照
  * （{@code SyncCurioLinksS2CPacket} → {@code XlvbClientLinks}）；本类的 {@link #toDocument()}
  * 就是那份载荷的唯一来源。</p>
  */

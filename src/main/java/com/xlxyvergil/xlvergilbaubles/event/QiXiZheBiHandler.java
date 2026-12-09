@@ -35,7 +35,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  */
 public final class QiXiZheBiHandler {
 
-    /** 脱战半径（格）：与旧实现逐字一致，距离内所有正在锁佩戴者的生物一起解绑。 */
+    /** 脱战半径（格）：距离内所有正在锁佩戴者的生物一起解绑。 */
     private static final double AGGRO_CLEAR_RADIUS = 64.0D;
 
     /**

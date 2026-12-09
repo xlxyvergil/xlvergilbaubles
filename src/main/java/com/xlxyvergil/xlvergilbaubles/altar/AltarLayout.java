@@ -26,10 +26,10 @@ public final class AltarLayout {
     public static final int PEDESTAL_Y_OFFSET = 0;
 
     /**
-     * 相对祭坛方块的水平偏移，从正北（{@code -Z}）开始顺时针，与钟面读数一致：
+     * 相对祭坛方块的水平偏移，从正北（{@code -Z}）开始顺时针，按钟面读数：
      * 0 = 北，3 = 东，6 = 南，9 = 西。
      *
-     * <p>基座摆放、JEI 摆位图、符文点亮位置都读这张表，三处必须一致，
+     * <p>基座摆放、JEI 摆位图、符文点亮位置都读这张表，三处必须同源，
      * 否则玩家照 JEI 摆完会发现符文亮在别处。</p>
      */
     private static final int[][] OFFSETS = {

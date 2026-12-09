@@ -52,7 +52,7 @@ import java.util.Map;
  * 游戏里 {@code AltarLayout.OFFSETS} 同源，否则玩家照着摆会对不上；硬编码副本迟早会分叉。</p>
  *
  * <p><b>NBT 怎么显示</b>：{@link ItemReq} 带 NBT 时，那一格摆的是带该 NBT 的示例 stack，
- * 玩家能看见变体名与 tooltip。T1/T2/T3 是同一个物品 id，不显示 NBT 的话三个档位看起来一模一样。</p>
+ * 玩家能看见变体名与 tooltip。T1/T2/T3 是同一个物品 id，不显示 NBT 的话三个档位外观完全相同。</p>
  */
 public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
 
@@ -120,7 +120,7 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
         }
 
         // 12 个基座：按角度均匀分布（30° 一格）。AltarLayout 的格点表相邻间距在 2.83~3.16 格
-        // 之间波动，直接按格点画会有几处挤在一起；这里只借用「半径 6、正北起顺时针」的布局语义，
+        // 之间波动，直接按格点画会有几处挤在一起；这里只沿用「半径 6、正北起顺时针」的布局语义，
         // 位置改由角度算，视觉上等距。
         List<ItemReq> ingredients = recipe.rawIngredients();
         for (int i = 0; i < ingredients.size() && i < AltarLayout.SLOT_COUNT; i++) {
@@ -188,7 +188,7 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
      *
      * <p>26 个宿主物品共用同一个物品 id，T1/T2/T3 的区别全在 NBT 的
      * {@code tcc_variant} 里，而物品自身的 tooltip 不写变体名 —— 不加这段，
-     * 两个终章配方的 12 个材料在 JEI 里看起来完全一样。</p>
+     * 两个终章配方的 12 个材料在 JEI 里外观完全相同。</p>
      *
      * <p>只列配方<b>要求</b>的键（{@link ItemReq#nbt()} 是子集匹配的必需项），
      * 不是示例栈的全部 NBT。{@link ItemReq#nbtMin()} 的键另起「至少 N」行，

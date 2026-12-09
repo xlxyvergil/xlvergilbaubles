@@ -28,14 +28,14 @@ import org.jetbrains.annotations.Nullable;
  * </pre>
  *
  * <p><b>台子与柱子接受三种石材任意混搭</b>：石英块 / 黑曜石 / 錾制石英块。不要求同层同材质 ——
- * 玩家想用黑曜石柱子配石英台面就该能搭出来，材质一致性不是结构完整性的一部分。</p>
+ * 玩家想用黑曜石柱子配石英台面就该能搭出来，材质是否统一不属于结构完整性。</p>
  *
  * <p>成型后模型会把这些方块统一覆盖成白石英台 + 黑曜石柱 + 镶金的整体外观，所以搭建时的
  * 配色选择只影响成型前的手感，不影响成型结果。</p>
  */
 public final class AltarPattern {
 
-    /** 柱子数量，与 {@link AltarLayout#SLOT_COUNT} 一致。 */
+    /** 柱子数量，取自 {@link AltarLayout#SLOT_COUNT}。 */
     public static final int PILLAR_COUNT = AltarLayout.SLOT_COUNT;
 
     /** 柱子高度（格）。cy-1 ~ cy-3。 */

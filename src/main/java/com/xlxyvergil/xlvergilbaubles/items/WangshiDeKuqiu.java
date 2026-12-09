@@ -43,7 +43,7 @@ import top.theillusivec4.curios.api.SlotContext;
  */
 public class WangshiDeKuqiu extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "kuqiu_tdk";
 
     private static final String VARIANT_WANGSHI_DE_KUQIU = "wangshi_de_kuqiu";
@@ -195,8 +195,8 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
      * 也可由 S5 在任意「佩戴者需要补光环」的时机手动调用（服务端、佩戴者存活、手持霰弹枪）。
      * 本方法自身只做服务端与存活检查。</p>
      *
-     * <p>扫描口径与旧实现逐条一致：{@code AABB(host.blockPosition()).inflate(radius)} 内的
-     * {@link LivingEntity}，排除自己、玩家、女仆、已死亡实体，并且再做一次真实距离判定
+     * <p>扫描 {@code AABB(host.blockPosition()).inflate(radius)} 内的 {@link LivingEntity}，
+     * 排除自己、玩家、非玩家佩戴者、已死亡实体，再做一次真实距离判定
      * （方块 AABB 会覆盖严格半径外的边角）。施加走
      * {@link ImaginaryConversionHelper#applyInfection(LivingEntity, LivingEntity, int, int)}。</p>
      */
@@ -241,8 +241,7 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
      * {@link ImaginaryConversionHelper} 的转伤门统一调用）—— 服务端、攻击者佩戴
      * {@code shenen_jiejie} 档、手持霰弹枪。</p>
      *
-     * <p><b>有意偏离</b>：旧实现只判「佩戴」不看武器类型（任意枪都会转伤）；
-     * 新实现要求手持霰弹枪，与本系列 {@code getWeaponTypeRestriction()} 一致。</p>
+     * <p><b>要求手持霰弹枪</b>：只看「佩戴」会让任意枪械都转伤，而本系列的枪械限制就是霰弹枪。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {

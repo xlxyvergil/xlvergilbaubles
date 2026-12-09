@@ -13,13 +13,13 @@ import vazkii.patchouli.api.PatchouliAPI;
  * 把祭坛多方块结构注册成 Patchouli 的 multiblock，供手册里的
  * {@code patchouli:multiblock} 页面做结构图解和世界内半透明可视化。
  *
- * <p>坐标取向与 {@code AltarPattern} 一致：第 0 层是底盘（cy-4），第 4 层是基座与核心（cy）。
+ * <p>坐标取向与 {@code AltarPattern} 相同：第 0 层是底盘（cy-4），第 4 层是基座与核心（cy）。
  * 网格是 13×13 —— 和真实结构的水平尺寸逐格对齐，所以手册里看到的形状就是玩家要搭的形状。</p>
  *
  * <h3>字符含义</h3>
  * <ul>
  *   <li>{@code S} 石材：平滑石英块（{@code smooth_quartz}）——与
- *       {@code AltarPattern#isStructureMaterial} 的结构校验、手册文字条目三者一致</li>
+ *       {@code AltarPattern#isStructureMaterial} 的结构校验、手册文字条目三者同源</li>
  *   <li>{@code P} 基座</li>
  *   <li>{@code 0} 核心祭坛 —— Patchouli 约定用字符 '0' 标记结构中心，缺了会抛 "A structure can't have no center"</li>
  *   <li>{@code _} 不校验（ANY，台子与柱子用这个）；{@code 空格} 必须是空气（AIR，基座层空隙用这个）</li>
@@ -34,7 +34,7 @@ public final class MultiblockRegistry {
     /**
     /**
 
-     * 虚影模板 —— 5 层 × 13×13，静态写死（与女仆的做法一致）。
+     * 虚影模板 —— 5 层 × 13×13，静态写死。
 
      *
 

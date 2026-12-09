@@ -14,7 +14,7 @@ import java.util.List;
  * 旧工程其余 96 个段、159 个键（枪械、祝福、商店、方块、融合、Riven 等）归 tcc，不在本类。
  * 段名沿用旧叶子段名，并去掉了旧 TOML 的 {@code tcc_curios.} 与 {@code vill_v.} 两层前缀；
  * 键名统一改为短驼峰（如 {@code xiora.armorMultiplier}），其中 23 个键相对旧名做了改写
- * （19 处改键名、4 处仅换段），完整对照见 {@code _split-analysis/config-audit.md}。</p>
+ * （19 处改键名、4 处仅换段），完整清单见 {@code _split-analysis/config-audit.md}。</p>
  *
  * <p><b>不要在本类之外新建第二个 spec</b>：同一 mod 出现两份 common 配置会让迁移与键数校验失效。</p>
  *
@@ -132,7 +132,7 @@ public final class XlvbConfig {
     // ---------------------------------------------------------- su_3rd 系列（T1 su / T2 juezhe / T3 tianhui）
     //
     // 三个变体共用「最大生命值惩罚 + 虚数抗性 + 抗性提升」一套语义，只差数值与
-    // T3 的「按抗性折算减伤」算法。默认值与上下界与旧工程一致，键名改短驼峰。
+    // T3 的「按抗性折算减伤」算法。默认值与上下界沿用既有数值，键名用短驼峰。
 
     /** T1「苏」的最大生命值乘数（负数 = 惩罚）。 */
     public static final ForgeConfigSpec.DoubleValue SU_MAX_HEALTH_REDUCTION;
@@ -564,7 +564,7 @@ public final class XlvbConfig {
     // ---------------------------------------------------------- eden_tdk 系列（第 7 批）
     //
     // 伊甸之星三档：T1「伊甸之星」/ T2「吞天之键」/ T3「起点·重构」。手枪限制；
-    // 半径内存在佩戴者时封锁非玩家/非女仆实体的传送，T3 额外把枪伤转虚数。
+    // 半径内存在佩戴者时封锁非玩家实体的传送，T3 额外把枪伤转虚数。
 
     /** T1「伊甸之星」：传送封锁半径（格）。 */
     public static final ForgeConfigSpec.DoubleValue EDEN_STAR_TELEPORT_RANGE;
@@ -1711,7 +1711,7 @@ public final class XlvbConfig {
                 .defineInRange("imaginaryDamageScale", 1.0D, 0.0D, 1000.0D);
         builder.pop();
 
-        // 鱼类判定：默认值逐条照搬旧工程 TaczCuriosConfig 的 fish_food_tags / fish_food_items
+        // 鱼类判定：默认值沿用既有配置（标签 7 条、物品 64 条）
         builder.comment("统计为「食用鱼类」的判定：吃到命中「鱼类标签」或「鱼类物品列表」的食物后 fish_food_eaten +1",
                         "标签优先；未安装对应模组时该标签解析为空集，不报错，也不影响物品列表判定",
                         "默认只把标签覆盖不到的物品（各类鱼料理、贝类与头足类食材）留在物品列表里")

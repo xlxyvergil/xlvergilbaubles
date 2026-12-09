@@ -17,23 +17,22 @@ import net.minecraft.world.item.ItemStack;
  * 因此事件层必须自己按<b>变体 id</b> 分辨档位 —— 按物品 id 判会把同宿主的三档全部糊成同一件事。</p>
  *
  * <p><b>身份键的唯一取法</b>：{@link ItemVariantKey#of}（变体 id → 物品注册名回落）。
- * 三个集合里写的都是「裸变体路径」，与旧工程物品 id 的尾部一致：</p>
+ * 三个集合里写的都是「裸变体路径」，即物品 id 去掉命名空间后的尾部：</p>
  * <ul>
- *   <li>千劫系（旧 {@code Kalpas} / {@code HuajieZhiyan} / {@code AoMie}）：
+ *   <li>千劫系（{@code Kalpas} / {@code HuajieZhiyan} / {@code AoMie} 三档合并）：
  *       {@code kalpas} / {@code huajie_zhiyan} / {@code aomie}；</li>
- *   <li>羽系（旧 {@code Xiora} / {@code Raven} / {@code IslandBoomRaven}）：
+ *   <li>羽系（{@code Xiora} / {@code Raven} / {@code IslandBoomRaven} 三档合并）：
  *       {@code xiora} / {@code raven} / {@code island_boom_raven}；</li>
- *   <li>帕多系（旧 {@code PadoPhilipis} / {@code LuejiZhiShou} / {@code Kongmeng}）：
+ *   <li>帕多系（{@code PadoPhilipis} / {@code LuejiZhiShou} / {@code Kongmeng} 三档合并）：
  *       {@code pado_philipis} / {@code lueji_zhi_shou} / {@code kongmeng}。</li>
  * </ul>
  *
- * <p><b>NBT 缺失时放行基础档</b>：与 {@code XlvbImmunityEvents#matchesVariant} 同一口径 ——
+ * <p><b>NBT 缺失时放行基础档</b>：与 {@code XlvbImmunityEvents#matchesVariant} 同口径 ——
  * 变体 NBT 不存在的残缺 stack（{@code /give} 手搓、NBT 被别的模组洗过）按 T1 处理，
- * 否则「给到手就没有机制」比「按最低档生效」更容易被当成 bug。旧工程按物品类判定时
- * 这类 stack 也是生效的。</p>
+ * 否则「给到手就没有机制」比「按最低档生效」更容易被当成 bug。</p>
  *
  * <p><b>为什么不用 {@code XlAchievementMatcher.hasEquipped}</b>：那个入口只接受 {@link net.minecraft.world.entity.player.Player}，
- * 而本类的调用方里既有玩家也有女仆等任意 {@link LivingEntity}（击杀者、被摔者、振动源）。</p>
+ * 而本类的调用方里既有玩家也有非玩家佩戴者等任意 {@link LivingEntity}（击杀者、被摔者、振动源）。</p>
  */
 public final class XlvbWornVariants {
 
@@ -55,7 +54,7 @@ public final class XlvbWornVariants {
     /**
      * 该生物身上是否戴着 {@code host} 宿主物品的、且变体 id 落在 {@code variantPaths} 里的某一档。
      *
-     * @param entity       被检查的生物（玩家、女仆或任意 LivingEntity）
+     * @param entity       被检查的生物（玩家、非玩家佩戴者或任意 LivingEntity）
      * @param host         宿主物品类（{@code Kalpas.class} 之类）
      * @param variantPaths 裸变体路径集合（{@link #KALPAS_SERIES} 之类）
      */

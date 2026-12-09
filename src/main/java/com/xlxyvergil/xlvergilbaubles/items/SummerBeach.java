@@ -49,7 +49,7 @@ import top.theillusivec4.curios.api.SlotContext;
  */
 public class SummerBeach extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "heaven_fire_3rd";
 
     private static final String VARIANT_SUMMER_BEACH = "summer_beach";

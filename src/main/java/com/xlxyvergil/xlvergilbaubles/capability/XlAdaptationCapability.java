@@ -28,20 +28,18 @@ import net.minecraftforge.common.util.LazyOptional;
  * 饰品适应状态能力（S13 从旧 {@code CurioAdaptationCapability} 搬来）。
  *
  * <p><b>它解决的是「状态住在哪儿」</b>：苦痛的适应机制需要跨 tick、跨重登记住
- * 「最近在挨哪一类伤害、叠了几层、什么时候该忘了」，这份状态既不属于物品（同款饰品
- * 可以有两件）、也不属于某个事件（事件没有生命周期），只能挂在<b>佩戴者</b>身上。</p>
+ * 「最近在挨哪一类伤害、叠了几层、什么时候该忘了」，这份状态既不属于物品（同类饰品可以有两件）、也不属于某个事件（事件没有生命周期），只能挂在<b>佩戴者</b>身上。</p>
  *
  * <p><b>数据形状</b>：{@code 饰品族 id → AdaptInstance}，一个实例管一整族饰品（苦痛三档
- * 共用 {@code kalpas} 这一个 id，与旧实现一致）。每个实例内部按 {@code DamageSource#getMsgId()}
+ * 共用 {@code kalpas} 这一个 id，进化换档不丢层数）。每个实例内部按 {@code DamageSource#getMsgId()}
  * 记层数，换伤害类型即重头算。</p>
  *
  * <p><b>衰减</b>：{@code decayTicks} 内没再挨打就整族清零（旧实现 {@code checkDecay} 的语义，
  * 不是「掉一层」）。判定两处都会做 —— 受击时惰性判定（保证数值永远正确），
  * 以及每 tick 的 {@link #tickDecay}（保证内存不留死条目）。</p>
  *
- * <p><b>只给 Player</b>：见 {@link XlCapabilityEvents#onAttachCapabilities}。旧工程挂在所有
- * {@code LivingEntity} 上，本工程按 S13 的约束只挂玩家，因此女仆等非玩家佩戴者不再有适应状态
- * （写进 S13 汇报的语义差异）。</p>
+ * <p><b>只给 Player</b>：见 {@link XlCapabilityEvents#onAttachCapabilities}。
+ * 非玩家佩戴者没有适应状态（S13 汇报的语义差异）。</p>
  */
 public final class XlAdaptationCapability {
 
@@ -142,7 +140,7 @@ public final class XlAdaptationCapability {
      * 一族饰品（如苦痛三档）的适应状态。
      *
      * <p>{@code memory} 只用于「保持最近受击类型的顺序」与调试可读性，真正的层数在
-     * {@code counts} 里；两者同时清空（旧实现同款）。</p>
+     * {@code counts} 里；两者同时清空。</p>
      */
     public static final class AdaptInstance {
 

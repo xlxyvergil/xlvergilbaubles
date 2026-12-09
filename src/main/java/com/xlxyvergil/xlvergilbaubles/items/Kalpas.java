@@ -52,12 +52,11 @@ public class Kalpas extends XlBoundCurioItem {
     /**
      * 适应状态在玩家能力里的族 id。
      *
-     * <p>三档共用一个 id（旧实现 {@code ADAPT_ID = "kalpas"} 同款）：进化换档不该丢掉
-     * 已经积累的适应层数，否则每次进化都等于把苦痛打回白板。</p>
+     * <p>三档共用一个 id：进化换档不该丢掉已积累的适应层数，否则每次进化都等于打回白板。</p>
      */
     public static final String ADAPTATION_ID = "kalpas";
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "kalpas_3rd";
 
     private static final String VARIANT_KALPAS = "kalpas";
@@ -251,7 +250,7 @@ public class Kalpas extends XlBoundCurioItem {
      * tooltip：空行 → 虚数抗性 →（T2/T3）最大生命值 → 适应性说明 → 熟食掉落 →
      * （T2/T3）受虚数抗性影响 → 绑定提示。
      *
-     * <p>最大生命值行与旧实现一样按「佩戴者当前虚数抗性」现算：客户端用
+     * <p>最大生命值行按「佩戴者当前虚数抗性」现算：客户端用
      * {@code LibClientTooltip.resolveWearer} 找佩戴者，找不到（物品在背包里未佩戴）
      * 就退回「本饰品自身的抗性 = 1 + 成长进度」。</p>
      */

@@ -29,7 +29,7 @@ import net.minecraft.world.entity.LivingEntity;
  * 会优先读这个键，于是这枚饰品的后续计数就只认记录下来的那套限定 —— 也就是玩家常说的
  * 「首杀限定，后面只按限定计数」。</p>
  *
- * <p>写进去的内容与配方 {@code eventCond} 的 JSON 结构完全一致（{@link XlEventCondition#fromNbt}），
+ * <p>写进去的内容与配方 {@code eventCond} 的 JSON 同构（{@link XlEventCondition#fromNbt}），
  * 因此配方照旧用 {@code nbt} 子集匹配即可；但匹配不能按等值比 —— 记录的是「实测值」（例如
  * 距离 137.2、高度 63.0、目标僵尸），配方写的是「门槛」（距离 ≥100、高度 ≥200、目标亡灵类），
  * 所以要按 {@link #satisfies} 的满足关系判定。</p>
@@ -81,7 +81,7 @@ public final class XlEventWitness {
             if (distance > 0.0D) {
                 tag.put("distance", bounds(distance));
             }
-            // 高度看事件发生的位置：击杀事件里就是被击杀者的 y（与 XlEventCondition#matches 一致）
+            // 高度看事件发生的位置：击杀事件里就是被击杀者的 y（口径见 XlEventCondition#matches）
             tag.put("height", bounds(round(victim.getY())));
             tag.put("attacker", sideOf(attacker));
         }

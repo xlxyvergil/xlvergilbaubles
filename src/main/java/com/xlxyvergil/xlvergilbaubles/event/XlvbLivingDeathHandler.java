@@ -81,7 +81,7 @@ public final class XlvbLivingDeathHandler {
 
         // 体型差：拿碰撞箱高度比。玩家的 1.8 格是所有生物尺寸表里的基准线，
         // 用 getBbHeight() 而不是模型 JSON，才能把蜘蛛（0.9）、末影人（2.9）这类
-        // 碰撞箱与外观一致的实体和坐着/游泳等姿态变化一起算对。
+        // 碰撞箱与外观匹配的实体和坐着/游泳等姿态变化一起算对。
         if (victim.getBbHeight() > killer.getBbHeight() + HEIGHT_EPSILON) {
             XlvbEventCounter.add(killer, XlvbEventCurioEvents.EVENT_KILL_TALLER, 1);
         } else if (victim.getBbHeight() < killer.getBbHeight() - HEIGHT_EPSILON) {

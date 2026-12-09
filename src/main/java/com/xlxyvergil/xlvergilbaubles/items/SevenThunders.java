@@ -55,7 +55,7 @@ import net.minecraft.world.level.Level;
  */
 public class SevenThunders extends XlBoundCurioItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
     public static final String SERIES = "seven_thunders_tdk";
 
     private static final String VARIANT_SEVEN_THUNDERS = "seven_thunders";
@@ -272,7 +272,7 @@ public class SevenThunders extends XlBoundCurioItem {
     /**
      * 佩戴者档位的 {@code aimTimeToMax} 在配置里的 TOML 路径（{@code "judgement_key.aimTimeToMax"}）。
      *
-     * <p>变体档案的 {@code variantId} 与配置文件里的段名一致（{@code seven_thunders} /
+     * <p>变体档案的 {@code variantId} 即配置文件里的段名（{@code seven_thunders} /
      * {@code seven_thunders_thunder_seen} / {@code judgement_key}），所以路径可以由档案直接拼出来，
      * 不需要在客户端另抄一张表。未佩戴时返回 {@code null}，调用方据此跳过同步值读取。</p>
      */
@@ -338,11 +338,10 @@ public class SevenThunders extends XlBoundCurioItem {
     /**
      * 本档的溅射伤害数值（不含范围查询与派发，交给 S5 的 {@code SplashMagic}）。
      *
-     * <p>口径逐条对齐旧实现：</p>
+     * <p>两档的算法：</p>
      * <ul>
      *   <li>T2：{@code extra = round(目标最大生命 × extraHpDamage, 4 位)}，溅射量 = {@code extra × (1 + amp)}。</li>
-     *   <li>T3：{@code 面板伤害(狙击) × headshotMultiplier × directDamagePercent × (1 + amp)}，
-     *       与旧 {@code JudgementKey} 第 98 / 105 行一致。</li>
+     *   <li>T3：{@code 面板伤害(狙击) × headshotMultiplier × directDamagePercent × (1 + amp)}。</li>
      * </ul>
      *
      * @param headshotMultiplier 事件的 {@code getHeadshotMultiplier()}（T2 不用，T3 参与计算）

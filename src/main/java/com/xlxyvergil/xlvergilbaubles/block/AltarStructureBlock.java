@@ -28,12 +28,7 @@ import java.util.List;
 
 /**
  * 祭坛成型后每一格的占位方块 —— <b>方块层完全不渲染</b>。
- *
- * <p>和女仆 {@code BlockAltar} 在成型后扮演的角色一样：整座 13×13×5 的画面全部由
- * {@code AltarCoreRenderer} 一次画完，这 269 格只负责持有数据（原方块、物品、角色标志）。</p>
- *
- * <p>玩家摆放用的是 {@link AltarBlock}（可见的装饰方块）；成型时 {@code formAt} 把整座替换成
- * 这个方块，原方块记进各自 BE 的 {@code storedState}，破坏时逐格还原。</p>
+ * 整座 13×13×5 的画面由 {@code AltarCoreRenderer} 一次画完，这 269 格只持有数据（原方块、物品、角色标志）。
  */
 public class AltarStructureBlock extends Block implements EntityBlock {
 
@@ -83,10 +78,8 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        // 仪式状态（timer / charge / pendingResult）全在渲染宿主那一格上，而玩家点得到、
-        // 看得见的只有宿主<b>上方一格</b>那块祭坛方块。所以点核心格时要转去宿主操作，
-        // 并把「祭坛原点」（12 个基座的位置表从这里推算）定成核心格本身 ——
-        // 用宿主当原点会让基座环整体下移一层，配方永远匹配不上。
+        // 仪式状态（timer / charge / pendingResult）在渲染宿主那一格，玩家点得到的只有宿主上方那格，
+        // 所以点核心格要转去宿主操作；祭坛原点取核心格本身，用宿主当原点会让基座环整体下移一层。
         if (level.getBlockEntity(be.getHostPos()) instanceof AltarStructureBlockEntity host
                 && host.isRenderModel() && pos.equals(host.getBlockPos().above())) {
             return useCore(level, host, player, hand);
@@ -118,16 +111,9 @@ public class AltarStructureBlock extends Block implements EntityBlock {
     }
 
     /**
-     * 核心格的操作：放核心物 / 开仪式 / 取成品。
-     *
-     * <p>参数是<b>渲染宿主</b>的 BE（仪式状态都在它身上），祭坛原点取它上方一格 ——
-     * 那一格才是玩家点得到、也是 12 个基座位置表 {@link AltarLayout} 的原点。</p>
-     *
-     * <p><b>主槽是 {@code target}，不是 {@code storedItem}</b>：基座用的是 {@code storedItem}，
-     * 祭坛主槽用的是 {@code target} —— {@code absorbTarget()} / {@code placeResult()} /
-     * {@code dropTarget()} 和客户端绘制读的全是 {@code target}。之前这里写错槽位，
-     * 结果是仪式能开、能转完，但 {@code absorbTarget()} 拿到空槽直接返回，
-     * 成品不落盘、目标物也不消耗。</p>
+     * 核心格的操作：放核心物 / 开仪式 / 取成品。参数是<b>渲染宿主</b>的 BE，祭坛原点取它上方一格
+     * （{@link AltarLayout} 的 12 个基座位置表以此为准）。
+     * <b>主槽是 {@code target}，不是 {@code storedItem}</b>：基座用 storedItem，主槽全链路读 target。
      */
     private static InteractionResult useCore(Level level, AltarStructureBlockEntity host, Player player,
                                              InteractionHand hand) {
@@ -183,13 +169,8 @@ public class AltarStructureBlock extends Block implements EntityBlock {
     }
 
     /**
-     * 挖掉任意一格 → 整座结构就地还原成建造前的方块。
-     *
-     * <p>照女仆 {@code BlockAltar#playerWillDestroy}：每一格都可能是玩家挖的那一格，
-     * 所以不查「宿主在哪」，直接用<b>这一格自己</b> BE 里存的 posList 把其它 268 格还原；
-     * 自己这格已经是空气了，就把它的原方块作为掉落物还给玩家（否则玩家白丢一块平滑石英）。
-     * 这一格换回原方块由 {@code super.playerWillDestroy} 之后的正常破坏流程完成 ——
-     * 也就是说挖掉的那格直接变成原方块，和女仆完全一致。</p>
+     * 挖掉任意一格 → 整座结构就地还原成建造前的方块。每一格都可能是被挖的那格，所以不查宿主，
+     * 直接用<b>这一格自己</b> BE 里的 posList 还原其它 268 格；自身那格的原方块作为掉落物还给玩家。
      */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
