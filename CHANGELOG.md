@@ -10,39 +10,66 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
-## 未发布
+## v1.0.3-1.21.1
 
 ### 中文
 
+适用于 NeoForge 1.21.1。
+
 #### 变更
 
-- **祭坛改成显式成型的多方块结构**：信标 + 4 层金字塔 + 12 座基座 + 核心祭坛合为一体。结构齐了用**祭坛设计图右键成型**，成型后才允许放核心物开始仪式；拆掉任意一格会在 1 秒内自动解散，正在跑的仪式按中断处理（已吃掉的料不退，方块和物品都不动）。
-  - 新增 `altar/AltarPattern`：结构由锚点（核心方块自身）代码推导，共 178 格，不写进存档。金字塔按原版规则校验：方块须在 `#minecraft:beacon_base_blocks` 里、每层填满、同一层同材质。
-  - 祭坛方块实体新增 `formed` 状态（随存档并随数据包同步，客户端拿它画粒子）、`form()` / `disband()`，以及每 20 tick 一次的成型巡检。巡检遇到区块未加载时不判，避免玩家走远祭坛就散。
-  - `AltarBlueprintItem` 语义变更：**普通右键 = 成型 / 解散**，**潜行右键 = 开关 12 格基座虚影**（原来右键开关虚影的行为挪到潜行键）。
-  - **不再要求信标被激活**：信标现在只是结构的一格地基，玩家选没选过效果与结构完整性无关。`AltarStructure` 整体删除（含 `primaryPower` 读取）；`BeaconBlockEntityMixin` 保留——想拿信标效果的人往信标里塞矿物照样能用。
-  - 放核心物时先现算结构：缺哪一格、在哪个坐标，直接在聊天栏说清楚。
+- **祭坛改为模板驱动的多方块结构**：结构定义在 `data/xlvergilbaubles/structure/altar.nbt`（13×5×13，269 格），结构比对与发放都读同一份模板，不再由代码推导。成型后拿祭坛设计图右键任意一格即可解散，269 格逐格还原成玩家原本放的方块。
+- **整座结构改由一个 Bedrock 几何模型渲染**：模型在 `models/bedrock/altar.geo.json`，以祭坛方块下方一格为宿主统一绘制；法阵、金色核心、物品与碎屑共用同一套坐标基准。
+- **成型后在祭坛方块正上方一格放 `minecraft:light[level=15]`**，整座祭坛因此有亮度；解散时同格清理。不给占位方块加 `lightLevel`，避免 269 格全部当发光方块。
+- **祭坛 / 基座 / 计数素材台三个方块模型重做**：材质统一收到 `textures/block/altar50/`。计数素材台改成方鼎形制 —— 铜绿器身配金口沿、四足与双立耳，器口是真实空腔。
+- **方块改名**：`altar` 显示为「祭坛核心」，`pedestal` 显示为「刻印台」，`altar_structure` 显示为「逐火祭坛」。
+- **新增祭坛指南手册（Patchouli）**：指南书、分类与结构条目齐备，结构图在启动时由 `altar.nbt` 现算生成，模板改了手册跟着改，不会再教玩家搭旧形状。帕秋莉是**可选**软依赖 —— 没装时祭坛、设计图与仪式全部照常可用，只是没有手册。
+- **成型 / 解散 / 失败不再弹文字提示**：成型与解散本来就有音效，动作栏文字是多余的。
+
+#### 修复
+
+- 计数素材台的粒子环移除（原先每 6 tick 生成 44 枚深蓝 dust 围成一圈）。
+- 祭坛粉色花瓣落到主槽物品所在高度；收场音改成信标升调叠一层附魔台余韵。
+- fusedcrit 的 CurseForge 坐标换成新项目（该项目改过名，slug 与 fileId 都变了）。
+- 构建：去掉 `mavenLocal` 解析源与 `-PlocalTcclib` 通道，前置模组统一走 CurseForge 分发。
 
 #### 注意
 
 - 旧存档里已经摆好的祭坛不会自动成型，需要拿祭坛设计图右键一次。
-- JEI 祭坛页的硬性条件文案从「需要信标满层」改成「需要成型的祭坛结构」。
+- 信标不再参与祭坛：`BeaconBlockEntityMixin` 已删除，信标压在祭坛下方不会再被强制激活。
+#### 与本版同时补齐的部分
+
+- 祭坛的多方块改造、Bedrock 整座渲染、三个方块模型与改名，全部从 1.20.1 线同步过来，两个版本的祭坛行为与外观现在一致。
+- 删除旧架构：`AltarBlockEntity`、`AltarPedestalBlockEntity`、`AltarBlueprintClient`、`AltarLocator`、`AltarStructure`。
 
 ### English
 
 #### Changed
 
-- **The altar is now an explicitly formed multiblock**: beacon + 4-layer pyramid + 12 pedestals + altar core are treated as one structure. Form it by right-clicking with the Altar Blueprint; only a formed altar accepts a core item to start a ritual. Removing any single block disbands it within one second, interrupting a running ritual (already consumed materials are not refunded; no blocks and no items are destroyed).
-  - New `altar/AltarPattern`: the structure is derived from the anchor (the core block itself), 178 cells, never stored in NBT. The pyramid follows vanilla rules: blocks in `#minecraft:beacon_base_blocks`, each layer full, one material per layer.
-  - The altar block entity gains a `formed` flag (saved and synced to clients for particles), `form()` / `disband()`, and a once-per-20-ticks formation sweep that skips unloaded chunks so walking away does not disband the altar.
-  - `AltarBlueprintItem` behaviour changed: **right-click = form / disband**, **sneak + right-click = toggle the 12-pedestal outline** (the old outline toggle moved to sneak).
-  - **The beacon no longer has to be activated**: it is just one foundation block now. `AltarStructure` is gone (including the `primaryPower` read); `BeaconBlockEntityMixin` stays, so players who still put a mineral in the beacon keep getting its effects.
-  - Inserting a core item re-checks the structure and reports the missing cell and its coordinates in chat.
+- **The altar is now a template-driven multiblock**: the structure lives in `data/xlvergilbaubles/structure/altar.nbt` (13x5x13, 269 blocks). Matching and construction read the same template, so nothing is derived in code any more. Once formed, right-clicking any of its cells with the Altar Blueprint disbands it and restores all 269 cells to the blocks the player placed.
+- **The whole structure is drawn by a single Bedrock geometry model** (`models/bedrock/altar.geo.json`), rendered from the cell below the altar block. The sigil, the golden core, the displayed items and the shards all share that one coordinate frame.
+- **Forming places `minecraft:light[level=15]` one block above the altar block**, so the altar lights its surroundings; disbanding clears it again. The placeholder block does not get a `lightLevel`, which would turn all 269 cells into light sources.
+- **The altar, the pedestal and the counting bench got new block models**: their textures now share `textures/block/altar50/`. The counting bench became a square ding - oxidised copper body with gold rim, four legs and two loop handles, and a genuinely hollow mouth.
+- **Renamed blocks**: `altar` shows as "Altar Core", `pedestal` as "Engraving Pedestal", `altar_structure` as "Flame-Chasing Altar".
+- **New in-game guide book (Patchouli)** with book, category and a structure entry whose multiblock preview is generated from `altar.nbt` at startup, so the manual can never drift from the real template. Patchouli is an **optional** soft dependency: without it the altar, the blueprint and rituals all keep working, you just get no book.
+- **Forming, disbanding and failing no longer print chat messages**; the sounds remain.
+
+#### Fixed
+
+- The counting bench's particle ring is gone (44 dark-blue dust particles every 6 ticks).
+- The altar's pink bloom now sits at the main-slot item height, and the closing sound is a beacon rising chord with an enchanting-table tail.
+- The fusedcrit CurseForge coordinate now points at the renamed project (slug and fileId both changed).
+- Build: `mavenLocal` resolution and the `-PlocalTcclib` channel were removed; prerequisites are distributed through CurseForge only.
 
 #### Notes
 
-- Altars built in existing worlds are not formed automatically; right-click once with the Altar Blueprint.
-- The JEI altar page now states "requires a formed altar structure" instead of "requires a full beacon pyramid".
+- Altars already built in existing worlds are not formed automatically; right-click once with the Altar Blueprint.
+- The beacon no longer takes part in the altar: `BeaconBlockEntityMixin` is gone, so a beacon under the altar is not force-activated any more.
+#### Brought over with this release
+
+- The multiblock rework, the single-model Bedrock rendering, the three block models and the renames were all synced from the 1.20.1 line, so both versions now behave and look the same.
+- Removed the old architecture: `AltarBlockEntity`, `AltarPedestalBlockEntity`, `AltarBlueprintClient`, `AltarLocator`, `AltarStructure`.
+
 ## v1.0.2-1.21.1
 
 ### 中文
