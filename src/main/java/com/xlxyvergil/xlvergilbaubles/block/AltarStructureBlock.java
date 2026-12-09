@@ -122,6 +122,12 @@ public class AltarStructureBlock extends Block implements EntityBlock {
      *
      * <p>参数是<b>渲染宿主</b>的 BE（仪式状态都在它身上），祭坛原点取它上方一格 ——
      * 那一格才是玩家点得到、也是 12 个基座位置表 {@link AltarLayout} 的原点。</p>
+     *
+     * <p><b>主槽是 {@code target}，不是 {@code storedItem}</b>：基座用的是 {@code storedItem}，
+     * 祭坛主槽用的是 {@code target} —— {@code absorbTarget()} / {@code placeResult()} /
+     * {@code dropTarget()} 和客户端绘制读的全是 {@code target}。之前这里写错槽位，
+     * 结果是仪式能开、能转完，但 {@code absorbTarget()} 拿到空槽直接返回，
+     * 成品不落盘、目标物也不消耗。</p>
      */
     private static InteractionResult useCore(Level level, AltarStructureBlockEntity host, Player player,
                                              InteractionHand hand) {
@@ -129,17 +135,18 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         ItemStack held = player.getItemInHand(hand);
 
         if (held.isEmpty()) {
-            if (host.getStored().isEmpty()) {
+            if (!host.hasTarget()) {
                 return InteractionResult.PASS;
             }
-            ItemStack out = host.extractAll();
+            ItemStack out = host.getTarget().copy();
+            host.setTarget(ItemStack.EMPTY);
             if (!player.addItem(out)) {
                 player.drop(out, false);
             }
             return InteractionResult.SUCCESS;
         }
 
-        if (!host.getStored().isEmpty()) {
+        if (host.hasTarget()) {
             player.displayClientMessage(Component.translatable(
                     "message.xlvergilbaubles.altar.slot_full").withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
@@ -160,7 +167,7 @@ public class AltarStructureBlock extends Block implements EntityBlock {
                         .withStyle(ChatFormatting.YELLOW), true);
                 return InteractionResult.CONSUME;
             }
-            host.setStoredItem(held.copyWithCount(1));
+            host.setTarget(held.copyWithCount(1));
             if (!player.isCreative()) {
                 held.shrink(1);
             }

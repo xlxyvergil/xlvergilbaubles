@@ -131,14 +131,14 @@ public class AltarStructureBlockEntity extends BlockEntity
      * <p>客户端渲染与粒子终点共用这一个值：改高时粒子会自动跟着飞向新位置，
      * 不会出现「核心挪了、碎片还飞旧地方」。</p>
      */
-    public static final double CORE_HEIGHT = 3.5D;
+    public static final double CORE_HEIGHT = 13.5D;
 
     /**
      * 基座上方物品的渲染高度（相对基座方块底面）。
      *
      * <p>碎片的起点必须和它对齐，否则看起来是「从物品旁边凭空冒出来」。
      */
-    public static final double PEDESTAL_ITEM_HEIGHT = 1.05D;
+    public static final double PEDESTAL_ITEM_HEIGHT = 4.05D;
 
     /**
      * 祭坛主槽上方物品的渲染高度（相对<b>渲染宿主</b>方块底面，即祭坛方块底面 + 1 格）。
@@ -149,7 +149,7 @@ public class AltarStructureBlockEntity extends BlockEntity
      * <p>为什么是 2.55 而不是 1.55：多方块改成「祭坛方块上方一格 = 渲染宿主」之后，
      * 渲染宿主比祭坛方块低了一层，常量跟着 +1 才对得上。</p>
      */
-    public static final double ALTAR_ITEM_HEIGHT = 2.55D;
+    public static final double ALTAR_ITEM_HEIGHT = 12.55D;
 
     /** 每次发射的碎屑枚数。3 枚足够读出「碎裂」，再多只是白烧带宽。 */
     private static final int SHARDS_PER_EMIT = 3;
