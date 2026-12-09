@@ -4,6 +4,7 @@ import com.xlxyvergil.xlvergilbaubles.altar.AltarPattern;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
+import com.xlxyvergil.xlvergilbaubles.altar.multiblock.AltarMultiBlock;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import net.minecraft.core.BlockPos;
@@ -497,6 +498,7 @@ public class AltarStructureBlockEntity extends BlockEntity
         this.formed = false;
         this.renderModel = false;
         this.storageStates.clear();
+        AltarMultiBlock.removeLight(level, hostPos.above());
         level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE,
                 SoundSource.BLOCKS, 2.0F, 1.1F);
     }
@@ -530,6 +532,7 @@ public class AltarStructureBlockEntity extends BlockEntity
         this.formed = false;
         this.renderModel = false;
         this.storageStates.clear();
+        AltarMultiBlock.removeLight(level, hostPos.above());
         level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE,
                 SoundSource.BLOCKS, 2.0F, 1.1F);
         abort();

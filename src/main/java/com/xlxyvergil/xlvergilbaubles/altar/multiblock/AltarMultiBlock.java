@@ -93,6 +93,37 @@ public class AltarMultiBlock implements IMultiBlock {
         }
         level.playSound(null, core, net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE,
                 net.minecraft.sounds.SoundSource.BLOCKS, 2.5F, 0.9F);
+        placeLight(level, core);
+    }
+
+    /**
+     * 在祭坛方块正上方一格放光源。
+     *
+     * <p>用独立的 {@code minecraft:light} 而非给 269 格占位方块加 {@code lightLevel}：
+     * 后者会让每一格都当发光方块渲染，且拆除后光照迟迟不刷新。只有那一格是光源，
+     * 整座结构的亮度由它铺下来。</p>
+     *
+     * <p>目标格不是空气就跳过 —— 玩家可能已经在那儿放了东西，不能覆盖。</p>
+     */
+    public static void placeLight(Level level, BlockPos core) {
+        BlockPos lightPos = core.above();
+        if (!level.getBlockState(lightPos).isAir()) {
+            return;
+        }
+        level.setBlock(lightPos,
+                net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 15),
+                Block.UPDATE_ALL);
+    }
+
+    /** 移除 {@link #placeLight} 放下的光源；只清我们自己放的，别动玩家手里的发光方块。 */
+    public static void removeLight(Level level, BlockPos core) {
+        BlockPos lightPos = core.above();
+        if (level.getBlockState(lightPos).is(net.minecraft.world.level.block.Blocks.LIGHT)) {
+            level.setBlock(lightPos,
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                    Block.UPDATE_ALL);
+        }
     }
 
     @SuppressWarnings("unchecked")
