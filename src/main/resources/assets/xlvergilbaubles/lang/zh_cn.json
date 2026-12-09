@@ -446,8 +446,8 @@
   "tooltip.xlvergilbaubles.kongbai_zhijian.no_rules": "未配置联动",
   "tooltip.xlvergilbaubles.kongbai_zhijian.awaiting_sync": "联动规则尚未从服务端同步",
   "tooltip.xlvergilbaubles.kongbai_zhijian.bound_marker": "已铭刻联动印记",
-  "block.xlvergilbaubles.altar": "祭坛",
-  "block.xlvergilbaubles.pedestal": "祭坛基座",
+  "block.xlvergilbaubles.altar": "祭坛核心",
+  "block.xlvergilbaubles.pedestal": "刻印台",
   "message.xlvergilbaubles.altar.no_match": "祭坛没有反应，基座上的材料不构成任何配方（扫到 %s 个有材料的基座）。",
   "message.xlvergilbaubles.altar.no_match.header": "祭坛没有反应，最接近的配方是「%s」，但不对：",
   "message.xlvergilbaubles.altar.no_match.missing": "缺少：%s",
@@ -654,5 +654,6 @@
   "item.xlvergilbaubles.dream.key_effect": "概率造成伤害造成 %s 倍伤害",
   "item.xlvergilbaubles.dream.fall_immunity": "免疫摔落伤害",
   "item.xlvergilbaubles.dream.fishing_speed": "佩戴后，等待鱼咬钩的时间减半",
-  "message.xlvergilbaubles.altar.no_recipe": "祭坛没有反应：基座上的材料不构成任何配方。"
+  "message.xlvergilbaubles.altar.no_recipe": "祭坛没有反应：基座上的材料不构成任何配方。",
+  "block.xlvergilbaubles.altar_structure": "逐火祭坛"
 }

@@ -650,5 +650,8 @@
   "item.xlvergilbaubles.dream.lootr_highlight.line4": "for 30 seconds",
   "message.xlvergilbaubles.altar.no_recipe": "The altar does nothing: the pedestal materials match no recipe.",
   "message.xlvergilbaubles.altar.slot_full": "The altar already holds an item",
-  "message.xlvergilbaubles.altar.locked": "The altar's power is not unlocked yet."
+  "message.xlvergilbaubles.altar.locked": "The altar's power is not unlocked yet.",
+  "block.xlvergilbaubles.altar": "Altar Core",
+  "block.xlvergilbaubles.pedestal": "Engraving Pedestal",
+  "block.xlvergilbaubles.altar_structure": "Flame-Chasing Altar"
 }
