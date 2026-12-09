@@ -57,8 +57,6 @@ repositories {
         }
     }
     mavenCentral()
-    // 本机发布的构件（下游联调时用 mavenLocal 里的 com.xlxyvergil:*）
-    mavenLocal()
 }
 
 dependencies {
@@ -69,13 +67,8 @@ dependencies {
     // 坐标走 CurseForge（curse.maven）：tcclib 的 gh-pages maven 只发到 0.1.2，0.1.3 只在 CF 上，
     // CI 没有 mavenLocal，从 gh-pages 解析会直接失败。transitive 关掉，依赖由本工程显式管理。
     // tcclib 坐标走 CurseForge（curse.maven），fileId 见 gradle.properties 的 tcclib_cf。
-    // 本地联调（改了 tcclib 还没发版）：-PlocalTcclib，改走 mavenLocal 的 dev 构件。
-    if (project.hasProperty('localTcclib')) {
-        implementation "com.xlxyvergil:tcclib-${minecraft_version}:${tcclib_local_version}"
-    } else {
-        implementation("curse.maven:tcc-lib-1853695:${tcclib_cf}") {
-            transitive = false
-        }
+    implementation("curse.maven:tcc-lib-1853695:${tcclib_cf}") {
+        transitive = false
     }
 
     // 硬依赖的第三方模组（与 tcclib 保持同一组坐标，避免两套 API 版本同时上 classpath）
@@ -199,29 +192,4 @@ jar {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.addAll(['-Xmaxerrs', '400'])
-}
-// ---------------------------------------------------------------------------
-// mavenLocal 发布：下游 tcc 通过 `com.xlxyvergil:xlvergilbaubles-1.21.1:<ver>` 依赖本模组。
-// 与 tcclib 的发布块同构（同样发「普通」与「-prod」两个坐标）：
-// 1.20.1 线发两个名字是因为 FG6 的 jarJar.ranged() 需要 SRG 名；1.21.1 运行期即 mojmap、没有 reobf，
-// 两个名字背后是同一个 jar，只为保持下游坐标写法一致。
-// ---------------------------------------------------------------------------
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            groupId = 'com.xlxyvergil'
-            artifactId = "xlvergilbaubles-${minecraft_version}"
-            version = mod_version
-            artifact tasks.named('jar')
-        }
-        mavenProd(MavenPublication) {
-            groupId = 'com.xlxyvergil'
-            artifactId = "xlvergilbaubles-${minecraft_version}-prod"
-            version = mod_version
-            artifact tasks.named('jar')
-        }
-    }
-    repositories {
-        mavenLocal()
-    }
 }
