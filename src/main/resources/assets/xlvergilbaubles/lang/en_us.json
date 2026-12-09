@@ -356,9 +356,6 @@
   "message.xlvergilbaubles.altar.pedestal_locked": "The altar is running. Pedestals are locked.",
   "message.xlvergilbaubles.altar.form.ready": "The altar structure is complete. Right-click it with the Altar Blueprint to form it.",
   "message.xlvergilbaubles.altar.form.not_formed": "This altar is not formed yet. Right-click it with the Altar Blueprint.",
-  "message.xlvergilbaubles.altar.form.formed": "The altar is formed.",
-  "message.xlvergilbaubles.altar.form.disbanded": "The altar is disbanded. Nothing was removed.",
-  "message.xlvergilbaubles.altar.form.failed": "The altar could not be formed.",
   "message.xlvergilbaubles.altar.form.unloaded": "A nearby chunk is not loaded, so the structure cannot be checked right now.",
   "message.xlvergilbaubles.altar.form.core_wrong": "The altar core block is missing.",
   "message.xlvergilbaubles.altar.form.need_beacon": "Missing the beacon right under the core at %s.",
@@ -655,5 +652,6 @@
   "item.xlvergilbaubles.dream.lootr_highlight.line1": "While worn, press the skill key (default V):",
   "item.xlvergilbaubles.dream.lootr_highlight.line2": "outline your unopened loot targets within 64 blocks",
   "item.xlvergilbaubles.dream.lootr_highlight.line3": "chests in green, loot minecarts in blue",
-  "item.xlvergilbaubles.dream.lootr_highlight.line4": "for 30 seconds"
+  "item.xlvergilbaubles.dream.lootr_highlight.line4": "for 30 seconds",
+  "message.xlvergilbaubles.altar.no_recipe": "The Flame-Chasing Altar does nothing: the Engraving Pedestal materials match no recipe."
 }

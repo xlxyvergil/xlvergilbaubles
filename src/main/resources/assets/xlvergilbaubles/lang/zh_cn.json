@@ -341,9 +341,6 @@
   "message.xlvergilbaubles.altar.locked": "祭坛的力量尚未解封。",
   "message.xlvergilbaubles.altar.form.ready": "结构已完整：手持祭坛设计图右键祭坛即可成型",
   "message.xlvergilbaubles.altar.form.not_formed": "这座祭坛还没成型：手持祭坛设计图右键即可成型",
-  "message.xlvergilbaubles.altar.form.formed": "祭坛已成型",
-  "message.xlvergilbaubles.altar.form.disbanded": "祭坛已解散，方块和物品都没动过",
-  "message.xlvergilbaubles.altar.form.failed": "祭坛成型失败",
   "message.xlvergilbaubles.altar.form.unloaded": "附近区块尚未加载，暂时无法校验结构",
   "message.xlvergilbaubles.altar.form.core_wrong": "找不到核心祭坛方块",
   "message.xlvergilbaubles.altar.form.need_beacon": "核心正下方缺少信标方块（%s）",
@@ -655,5 +652,6 @@
   "item.xlvergilbaubles.dream.spawner_highlight.line3": "显示红色线框轮廓30秒",
   "item.xlvergilbaubles.dream.key_effect": "概率造成伤害造成 %s 倍伤害",
   "item.xlvergilbaubles.dream.fall_immunity": "免疫摔落伤害",
-  "item.xlvergilbaubles.dream.fishing_speed": "佩戴后，等待鱼咬钩的时间减半"
+  "item.xlvergilbaubles.dream.fishing_speed": "佩戴后，等待鱼咬钩的时间减半",
+  "message.xlvergilbaubles.altar.no_recipe": "逐火祭坛没有反应：刻印台上的材料不构成任何配方。"
 }
