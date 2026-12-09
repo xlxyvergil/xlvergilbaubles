@@ -141,9 +141,9 @@ dependencies {
     // fg.deobf 负责把发布档的 SRG 名重映射成 dev 的 official 名；
     // 直接把发布 jar 丢进 run/mods 会炸 Attribute.m_22084_ 的 NoSuchMethodError。
     //
-    // 坐标走 CurseForge：该项目改过名，ID 和 slug 都变了，旧的本地 maven 坐标
-    // （com.xlxyvergil:fusedcrit-core-*）公网不存在，CI 上会把 runtimeClasspath 直接解析失败。
-    runtimeOnly fg.deobf("curse.maven:fusedcrit-tuning-1678871:${fusedcrit_file}")
+    // 坐标走 CurseForge（slug: fused-critical，projectId 1859610）。
+    // 旧的本地 maven 坐标 com.xlxyvergil:fusedcrit-core-* 公网不存在，CI 上会把 runtimeClasspath 直接解析失败。
+    runtimeOnly fg.deobf("curse.maven:fused-critical-1859610:${fusedcrit_file}")
 
     // Patchouli：可选前置（mods.toml 里 mandatory=false）。
     // 手册、多方块世界可视化、祭坛配方页都由它提供；没装的玩家只是没有手册，
