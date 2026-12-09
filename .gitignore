@@ -43,3 +43,5 @@ docs/_q2.py
 # 本地脚本与备份
 *.bak
 _geo.py
+bbmodel_to_java_block.py
+bake_model_atlas.py

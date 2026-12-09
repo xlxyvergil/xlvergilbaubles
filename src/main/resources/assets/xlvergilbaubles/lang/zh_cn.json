@@ -653,5 +653,6 @@
   "item.xlvergilbaubles.dream.spawner_highlight.line3": "显示红色线框轮廓30秒",
   "item.xlvergilbaubles.dream.key_effect": "概率造成伤害造成 %s 倍伤害",
   "item.xlvergilbaubles.dream.fall_immunity": "免疫摔落伤害",
-  "item.xlvergilbaubles.dream.fishing_speed": "佩戴后，等待鱼咬钩的时间减半"
+  "item.xlvergilbaubles.dream.fishing_speed": "佩戴后，等待鱼咬钩的时间减半",
+  "message.xlvergilbaubles.altar.no_recipe": "祭坛没有反应：基座上的材料不构成任何配方。"
 }

@@ -115,9 +115,11 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
         // 成型后整座结构由这里一次画完：方块自己全是 ENTITYBLOCK_ANIMATED，不渲染。
         if (altar.isRenderModel()) {
             renderStructure(altar, pose, buffers, light, overlay);
-            return;
         }
 
+        // 金色自旋核心必须画在**宿主格**上（仪式 timer 只存在于那一格），所以不能写在
+        // 上面那个 isRenderModel() 分支的 return 之后 —— 那样它在成型后永远不会出现。
+        // currentAlpha() 自带门槛：没在跑仪式时返回 0，非宿主格也是 0，等于不画。
         float alpha = currentAlpha(altar, partialTick);
         if (alpha <= 0.0F) {
             return;

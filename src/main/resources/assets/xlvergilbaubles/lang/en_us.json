@@ -647,5 +647,8 @@
   "item.xlvergilbaubles.dream.lootr_highlight.line1": "While worn, press the skill key (default V):",
   "item.xlvergilbaubles.dream.lootr_highlight.line2": "outline your unopened loot targets within 64 blocks",
   "item.xlvergilbaubles.dream.lootr_highlight.line3": "chests in green, loot minecarts in blue",
-  "item.xlvergilbaubles.dream.lootr_highlight.line4": "for 30 seconds"
+  "item.xlvergilbaubles.dream.lootr_highlight.line4": "for 30 seconds",
+  "message.xlvergilbaubles.altar.no_recipe": "The altar does nothing: the pedestal materials match no recipe.",
+  "message.xlvergilbaubles.altar.slot_full": "The altar already holds an item",
+  "message.xlvergilbaubles.altar.locked": "The altar's power is not unlocked yet."
 }

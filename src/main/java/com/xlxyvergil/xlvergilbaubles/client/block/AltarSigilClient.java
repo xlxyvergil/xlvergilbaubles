@@ -178,12 +178,16 @@ public final class AltarSigilClient {
         double iz = be.getBlockPos().getZ() + 0.5;
         float spin = t * 45.0F;
 
-        // 祭坛本体上的目标物：和悬浮花的中心同高（1.55），视觉上就是「花托着它」。
-        // 吸收期起逐渐收缩，碎屑落定（ABSORB_END）那一拍缩到 0 —— 读作「被吸干净」。
+        // 祭坛本体上的目标物：起始悬在祭坛方块上方。
+        // 基座材料吸完之后（absorbStart 起）它自己飞进金色自旋方块的中心，边飞边缩，
+        // 到 ABSORB_END 缩到 0 —— 读作「被吞进核心」。这一段不发碎屑。
         ItemStack target = be.getTarget();
         float targetScale = targetScale(be.getTimer(), be.getAbsorbStartTick(), partialTick);
         if (!target.isEmpty() && targetScale > 0.01F) {
-            renderOnAltar(pose, buffer, mc, target, ix, iy, iz, spin, 0.75F * targetScale);
+            float tp = targetProgress(be.getTimer(), be.getAbsorbStartTick(), partialTick);
+            double targetY = iy + (AltarStructureBlockEntity.CORE_HEIGHT
+                    - AltarStructureBlockEntity.ALTAR_ITEM_HEIGHT) * tp;
+            renderOnAltar(pose, buffer, mc, target, ix, targetY, iz, spin, 0.75F * targetScale);
         }
 
         // 612 ~ 662：产物从核心落下、由 0 长到满，读作「在粒子里凝聚成形」。
@@ -197,7 +201,7 @@ public final class AltarSigilClient {
         // 12 个基座上的材料。
         // 服务端 consumeAt 吃的是 filled 列表的第 0 个，而 filled 按钟位索引升序扫出来 ——
         // 顺序确定，所以客户端自己扫一遍就能知道下一个被吃的是哪一个，不必额外同步。
-        BlockPos altarPos = be.getBlockPos();
+        BlockPos altarPos = be.getBlockPos().above();
         int shrinking = -1;
         if (be.getTimer() >= 0) {
             List<AltarPedestals.Slot> filled = AltarPedestals.filled(mc.level, altarPos);
@@ -255,6 +259,27 @@ public final class AltarSigilClient {
      *
      * <p>没在跑仪式、或还没开始吸时恒为 1；吸收收尾后也恒为 1（那时槽里是落盘的成品）。</p>
      */
+    /**
+     * 主槽目标物「飞进核心」的进度：从 {@code absorbStart} 的 0 线性走到 {@code ABSORB_END} 的 1。
+     *
+     * <p>和 {@link #targetScale} 拆成两个函数：缩放走平方衰减（前快后慢），位移走线性，
+     * 两条曲线分开调才不会互相牵制 —— 想要「先原地缩一点再飞进去」就直接改这里。</p>
+     */
+    private static float targetProgress(int timer, int absorbStart, float partialTick) {
+        if (timer < 0 || absorbStart < 0) {
+            return 0.0F;
+        }
+        float t = timer + partialTick;
+        if (t <= absorbStart) {
+            return 0.0F;
+        }
+        if (t >= AltarStructureBlockEntity.ABSORB_END) {
+            return 1.0F;
+        }
+        return Mth.clamp((t - absorbStart)
+                / (float) (AltarStructureBlockEntity.ABSORB_END - absorbStart), 0.0F, 1.0F);
+    }
+
     private static float targetScale(int timer, int absorbStart, float partialTick) {
         if (timer < 0 || absorbStart < 0) {
             return 1.0F;
@@ -405,13 +430,13 @@ public final class AltarSigilClient {
 
             // 主层：亮粉，标准大小，最高不透明度，顺时针最慢
             bloomLayer(pose, buffer, px, py, pz, now, fade, 0.0F,
-                    1.55F, 1.00F, 0.28F, C_PINK_CORE, 1.00F);
+                    2.55F, 1.00F, 0.28F, C_PINK_CORE, 1.00F);
             // 外层：紫，1.46 倍大、压低 0.15 格、半透明、反向慢转
             bloomLayer(pose, buffer, px, py, pz, now, fade, 1.2F,
-                    1.40F, 1.46F, -0.18F, C_PINK_OUTER, 0.16F);
+                    2.40F, 1.46F, -0.18F, C_PINK_OUTER, 0.16F);
             // 内芯：浅粉，0.52 倍小、抬高 0.20 格、反向快转
             bloomLayer(pose, buffer, px, py, pz, now, fade, 2.4F,
-                    1.75F, 0.52F, -0.42F, C_PINK_INNER, 0.18F);
+                    2.75F, 0.52F, -0.42F, C_PINK_INNER, 0.18F);
         }
 
         // 基座各自的符文牌：位置固定在基座上方，亮灭和法阵上的 12 符文同一个 runeP 驱动。
@@ -469,7 +494,7 @@ public final class AltarSigilClient {
             if (v <= 0.01F) {
                 continue;
             }
-            BlockPos pos = AltarLayout.at(be.getBlockPos(), k);
+            BlockPos pos = AltarLayout.at(be.getBlockPos().above(), k);
             if (!(level.getBlockEntity(pos) instanceof AltarStructureBlockEntity)) {
                 continue;
             }

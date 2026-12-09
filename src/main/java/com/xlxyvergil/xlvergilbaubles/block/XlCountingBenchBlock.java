@@ -5,9 +5,7 @@ import javax.annotation.Nullable;
 import com.xlxyvergil.xlvergilbaubles.shop.XlShopMenuProvider;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +16,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
-import org.joml.Vector3f;
 
 /**
  * 泰辛工作台方块。
@@ -32,10 +29,6 @@ import org.joml.Vector3f;
  * {@code XlShopPurchaseHandler} 里扣货币发饰品）。</p>
  */
 public class XlCountingBenchBlock extends Block implements EntityBlock {
-
-    /** 深蓝粒子环：从方块中心向外扩散，颜色比核心更深。 */
-    private static final DustParticleOptions RING =
-            new DustParticleOptions(new Vector3f(0.06F, 0.20F, 0.55F), 0.5F);
 
     public XlCountingBenchBlock(Properties properties) {
         super(properties);
@@ -66,27 +59,6 @@ public class XlCountingBenchBlock extends Block implements EntityBlock {
             return InteractionResult.CONSUME;
         }
         return InteractionResult.PASS;
-    }
-
-    /** 向外扩散的深蓝粒子环：每 2 秒一圈，半径从 0.95 格缩到 0.20 格。 */
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        long time = level.getGameTime();
-        if (time % 6L != 0L) {
-            return;
-        }
-        double phase = (time % 42L) / 42.0D;
-        double radius = 0.95D - phase * 0.75D;
-        double centerX = pos.getX() + 0.5D;
-        double centerZ = pos.getZ() + 0.5D;
-        double y = pos.getY() + 0.25D + phase * 0.85D;
-        for (int i = 0; i < 44; i++) {
-            double angle = Math.PI * 2.0D * i / 44.0D;
-            double cos = Math.cos(angle);
-            double sin = Math.sin(angle);
-            level.addParticle(RING, centerX + cos * radius, y, centerZ + sin * radius,
-                    -cos * 0.010D, 0.0D, -sin * 0.010D);
-        }
     }
 
     /** 只用于给顶部自旋核心提供渲染锚点。 */

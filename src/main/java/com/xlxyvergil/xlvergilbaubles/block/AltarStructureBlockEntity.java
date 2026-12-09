@@ -131,14 +131,14 @@ public class AltarStructureBlockEntity extends BlockEntity
      * <p>客户端渲染与粒子终点共用这一个值：改高时粒子会自动跟着飞向新位置，
      * 不会出现「核心挪了、碎片还飞旧地方」。</p>
      */
-    public static final double CORE_HEIGHT = 13.5D;
+    public static final double CORE_HEIGHT = 4.5D;
 
     /**
      * 基座上方物品的渲染高度（相对基座方块底面）。
      *
      * <p>碎片的起点必须和它对齐，否则看起来是「从物品旁边凭空冒出来」。
      */
-    public static final double PEDESTAL_ITEM_HEIGHT = 4.05D;
+    public static final double PEDESTAL_ITEM_HEIGHT = 1.05D;
 
     /**
      * 祭坛主槽上方物品的渲染高度（相对<b>渲染宿主</b>方块底面，即祭坛方块底面 + 1 格）。
@@ -149,7 +149,7 @@ public class AltarStructureBlockEntity extends BlockEntity
      * <p>为什么是 2.55 而不是 1.55：多方块改成「祭坛方块上方一格 = 渲染宿主」之后，
      * 渲染宿主比祭坛方块低了一层，常量跟着 +1 才对得上。</p>
      */
-    public static final double ALTAR_ITEM_HEIGHT = 12.55D;
+    public static final double ALTAR_ITEM_HEIGHT = 2.55D;
 
     /** 每次发射的碎屑枚数。3 枚足够读出「碎裂」，再多只是白烧带宽。 */
     private static final int SHARDS_PER_EMIT = 3;
@@ -343,6 +343,17 @@ public class AltarStructureBlockEntity extends BlockEntity
 
     public boolean isRenderModel() {
         return renderModel;
+    }
+
+    /**
+     * 「祭坛方块」的坐标 —— 12 个基座的位置表 {@link com.xlxyvergil.xlvergilbaubles.altar.AltarLayout}
+     * 全部以它为原点，而本方块实体挂在它<b>下方一格</b>（渲染宿主）。
+     *
+     * <p>凡是查基座/基座槽位的地方都必须用这个，用 {@code worldPosition} 会把整圈基座查低一层，
+     * 结果是「基座上的物品画不出来、材料一直不被消耗、基座到核心的碎屑也不发」。</p>
+     */
+    public BlockPos altarPos() {
+        return worldPosition.above();
     }
 
     public void setRenderModel(boolean render) {
@@ -709,11 +720,12 @@ public class AltarStructureBlockEntity extends BlockEntity
         }
         timer++;
         if (timer >= TOTAL_TICKS) {
-            // 龙吼放在仪式真正收场这一拍：此时法阵、金色核心、环境音都已经淡完，
-            // 一声吼就是「结束了」的信号。早先它在出货那一拍响，吼完之后法阵还要转
-            // 三秒才停，玩家会以为合成还没完。
-            level.playSound(null, worldPosition, SoundEvents.ENDER_DRAGON_GROWL,
-                    SoundSource.BLOCKS, 6.0F, 0.85F);
+            // 收场音：一发清脆的信标升调 + 一层低音量的附魔台余韵。
+            // 原来是末影龙龙吼，气势太大、跟「一件东西合成好了」完全不对味。
+            level.playSound(null, worldPosition, SoundEvents.BEACON_POWER_SELECT,
+                    SoundSource.BLOCKS, 1.6F, 1.0F);
+            level.playSound(null, worldPosition, SoundEvents.ENCHANTMENT_TABLE_USE,
+                    SoundSource.BLOCKS, 0.9F, 1.25F);
             timer = -1;
             recipeId = "";
         }
@@ -737,7 +749,7 @@ public class AltarStructureBlockEntity extends BlockEntity
      * 如果继续发，就会出现「产物已经躺在台上、碎屑却还在源源不断从基座喷出来」的错拍。</p>
      */
     private void auraTick(int tick) {
-        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, worldPosition);
+        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, altarPos());
 
         for (AltarPedestals.Slot slot : filled) {
             slot.holder().lock();
@@ -754,17 +766,13 @@ public class AltarStructureBlockEntity extends BlockEntity
                         slot.stack());
             }
 
-            // 基座已经吃空，就先开始吸台上那件 —— 否则材料少的配方要干等一大段没有碎屑。
-            // 材料充足时仍按 ABSORB_START 统一切入，节奏与符文全亮对齐。
+            // 祭坛上那件目标物<b>不发碎屑</b>：它和金色核心在同一层（ALTAR_ITEM_HEIGHT ==
+            // CORE_HEIGHT），碎屑一出膛就已经在核心位置，只会糊成一团光点。
+            // 这里只记下「开始被吸」的第一拍，客户端据此算缩小比例 —— 视觉上就是
+            // 「基座材料全被吸完之后，台上那件自己慢慢缩到消失」。
             if (tick >= ABSORB_START || filled.isEmpty()) {
-                ItemStack onAltar = getTarget();
-                if (!onAltar.isEmpty()) {
-                    // 记下第一拍：客户端据此算缩小比例，缩放与碎屑同步
-                    if (absorbStartTick < 0) {
-                        absorbStartTick = tick;
-                    }
-                    emitShard(server, worldPosition.getX() + 0.5D, worldPosition.getY() + ALTAR_ITEM_HEIGHT,
-                            worldPosition.getZ() + 0.5D, onAltar);
+                if (absorbStartTick < 0 && !getTarget().isEmpty()) {
+                    absorbStartTick = tick;
                 }
             }
         }
@@ -839,7 +847,7 @@ public class AltarStructureBlockEntity extends BlockEntity
         if (index >= RUNE_COUNT) {
             return;
         }
-        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, worldPosition);
+        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, altarPos());
         if (filled.isEmpty()) {
             return;
         }
