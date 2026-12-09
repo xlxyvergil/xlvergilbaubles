@@ -1046,15 +1046,31 @@ public class AltarStructureBlockEntity extends BlockEntity
     /**
      * 渲染包围盒。
      *
-     * <p>X / Z 保持方块本身的 1×1 —— 撑到 17×15×17 必然跨 section 边界（16 格一段），
-     * {@code LevelRenderer} 对每个包含该 BE 的 RenderChunk 各画一次，同一法阵被画 2~4 遍、
-     * 错开半个 section，看起来像两朵花、符文重影。</p>
+     * <p><b>两套需求互相拉扯，所以按 {@link #renderModel} 分开给：</b></p>
      *
-     * <p>Y 向上扩到金色核心之外：核心悬在 {@link #CORE_HEIGHT} 格高处，不扩包围盒会被
-     * 所以纵向扩大不会带来重影。</p>
+     * <p>1. <b>模型宿主格（{@code renderModel == true}）必须给大盒子。</b>
+     * Forge 的 {@code LevelRenderer#setupRender} 决定要不要渲染一个方块实体之前，会先用
+     * {@link net.minecraftforge.common.extensions.IForgeBlockEntity#getRenderBoundingBox()}
+     * 过一遍视锥。默认实现只返回<b>方块实体自己那一格</b>的 1×1×1 盒子，而整座祭坛跨
+     * 13×5×13、方块实体只挂在核心那一格 —— 玩家站在祭坛边上、把视线抬到某个角度时，
+     * 那一格被剔出视锥，整座模型就整块消失，但方块选中框还在（选中框走射线检测，另一条路），
+     * 表现为「某个视角祭坛突然不渲染」。女仆的 {@code TileEntityAltar} 也是靠重写这个方法
+     * 撑到 {@code offset(-9,-5,-9)..offset(9,5,9)} 才稳的。</p>
+     *
+     * <p>2. <b>其余 268 格保持默认的 1×1×1。</b> 它们本来就不画东西，让它们被正常剔除，
+     * 省掉每帧 268 次空渲染调用。这一条也顺带避开了另一个坑：把盒子横向撑到跨 section 边界
+     * （17 格 &gt; 16 格一段）时，{@code LevelRenderer} 可能对同一个 BE 在每个相关 section
+     * 各画一遍，法阵会出现错位重影 —— 所以只有在真的要画整座模型时才用大盒子。</p>
+     *
+     * <p>纵向额外要盖住悬在 {@link #CORE_HEIGHT} 格高处的金色核心，否则核心会被剔掉。</p>
      */
     @Override
     public AABB getRenderBoundingBox() {
+        if (this.renderModel) {
+            return new AABB(
+                    worldPosition.offset(-9, -5, -9),
+                    worldPosition.offset(9, (int) Math.ceil(CORE_HEIGHT) + 1, 9));
+        }
         return new AABB(worldPosition).inflate(0.0D, CORE_HEIGHT + 1.0D, 0.0D);
     }
 }
