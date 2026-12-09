@@ -25,7 +25,7 @@ run-gametest/
 logs/
 
 
-# CI 从 CHANGELOG.md 生成的发布说明
+# CI 浠?CHANGELOG.md 鐢熸垚鐨勫彂甯冭鏄?
 release-notes.md
 docs/GOETY_PEDESTAL_REFERENCE.md
 ALTAR_DESIGN_DRAFT.md
@@ -39,3 +39,7 @@ docs/_check_conflict.py
 docs/_check_t1_dup.py
 docs/_q.py
 docs/_q2.py
+
+# 本地脚本与备份
+*.bak
+_geo.py

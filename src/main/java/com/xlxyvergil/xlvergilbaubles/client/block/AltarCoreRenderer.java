@@ -6,12 +6,14 @@ import com.mojang.math.Axis;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.client.sound.AltarAmbientSound;
+import com.xlxyvergil.xlvergilbaubles.client.bedrock.SimpleBedrockModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import org.joml.Matrix4f;
 
 /**
@@ -30,6 +32,19 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
     /** 核心贴图。 */
     public static final ResourceLocation TEXTURE =
             new ResourceLocation(Xlvergilbaubles.MODID, "textures/block/altar_core.png");
+
+    /**
+     * 整座结构的贴图 —— 由 {@code bake_altar_atlas.py} 从 {@code altar_geo_solid.bbmodel}
+     * 的 9 种方块材质烘焙出的 16×144 竖排 atlas。
+     *
+     * <p>为什么不用原版方块贴图集（{@code textures/atlas/blocks.png}）：Bedrock 的
+     * {@code RenderType} 直接按 UV 采样贴图，而方块图集里每张贴图的位置由
+     * {@code TextureAtlasSprite} 在运行期决定，写不进 {@code .geo.json}。自己烘一张
+     * atlas 才能把「台阶是平滑石英、柱子是石英柱侧 + 黑曜石、核心是石英顶面、金块点缀」
+     * 这些材质固定下来。</p>
+     */
+    private static final ResourceLocation MODEL_TEXTURE =
+            new ResourceLocation(Xlvergilbaubles.MODID, "textures/block/altar_model.png");
 
     /** 半边长 0.1875 格，即 6/16 的立方体。 */
     private static final float HALF = 0.1875F;
@@ -116,45 +131,40 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
 
         pose.popPose();
     }
-
     /**
-     * 画整座多方块结构。
+     * 画整座多方块结构 —— 照女仆 {@code TileEntityAltarRenderer}，用 Bedrock 几何模型直接渲染。
      *
-     * <p>模型坐标在出资产时被除过 16（Minecraft 方块模型的 {@code from/to} 必须落在 -16..32，
-     * 而整座结构有 13 格宽），所以这里 scale(16) 放大回来。</p>
+     * <p>为什么不用 {@code renderSingleBlock}：{@code BlockRenderDispatcher.renderSingleBlock}
+     * 会跳过 {@code RenderShape.ENTITYBLOCK_ANIMATED} 的方块，altar_structure 正是这个类型，
+     * 调用等于什么都不画。</p>
      *
-     * <p>平移量：模型几何中心是 (6.5, 4, 6.5)，方块实体渲染原点在方块左下角、核心方块中心是
-     * (0.5, 0, 0.5)，所以偏移 (0.5-6.5, -4, 0.5-6.5)。</p>
+     * <p>为什么不用 BakedQuad：方块模型的 quad 面朝向固定，从背面看时法线朝外、光照反向，
+     * 会出现「背向视角模型消失」。Bedrock 模型由 {@code SimpleBedrockModel.renderToBuffer}
+     * 自己按顶点写数据，配合 {@code RenderType.entityTranslucent}（双面）和女仆完全一致。</p>
      */
     private static void renderStructure(AltarStructureBlockEntity altar, PoseStack pose, MultiBufferSource buffers,
                                         int light, int overlay) {
-        net.minecraft.world.level.block.state.BlockState state =
-                com.xlxyvergil.xlvergilbaubles.registry.XlBlocks.ALTAR_STRUCTURE.get().defaultBlockState();
-        // renderSingleBlock / renderBatched 都会跳过 ENTITYBLOCK_ANIMATED 的方块（1.20.1 的
-        // BlockRenderDispatcher 里写着 if (renderShape != INVISIBLE && renderShape !=
-        // ENTITYBLOCK_ANIMATED)）。altar_structure 正是 ENTITYBLOCK_ANIMATED，直接调它等于
-        // 什么都不画 —— 女仆不用它，而是直接用 Bedrock 模型 renderToBuffer 绕过这个判断。
-        // 这里改成从 BakedModel 取 BakedQuad 逐个 putBulkData。
-        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
-        net.minecraft.client.resources.model.BakedModel model = minecraft.getBlockRenderer()
-                .getBlockModelShaper().getBlockModel(state);
-        net.minecraft.client.renderer.RenderType renderType =
-                net.minecraft.client.renderer.RenderType.cutout();
-        com.mojang.blaze3d.vertex.VertexConsumer buffer = buffers.getBuffer(renderType);
+        SimpleBedrockModel<Entity> model = AltarBedrockModel.get();
+        if (model == null) {
+            return;
+        }
         pose.pushPose();
-        pose.translate(0.5D - 6.5D, -4.0D, 0.5D - 6.5D);
-        pose.scale(16.0F, 16.0F, 16.0F);
-        com.mojang.blaze3d.vertex.PoseStack.Pose entry = pose.last();
-        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create();
-        for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
-            for (net.minecraft.client.renderer.block.model.BakedQuad quad
-                    : model.getQuads(state, direction, random)) {
-                buffer.putBulkData(entry, quad, 1.0F, 1.0F, 1.0F, light, overlay);
-            }
-        }
-        for (net.minecraft.client.renderer.block.model.BakedQuad quad : model.getQuads(state, null, random)) {
-            buffer.putBulkData(entry, quad, 1.0F, 1.0F, 1.0F, light, overlay);
-        }
+        // 模型坐标：x -13..0（Blockbench 导出时镜像了 x）、y 0..4.9375、z 0..13，单位是「格」——
+        // 这份 geo.json 是 1 单位 = 1 方块建的（每个方块 size 都是 1），不是基岩版默认的 1/16 格。
+        // AbstractBedrockEntityModel 会统一再除 16，所以这里不再缩放。
+        //
+        // 世界坐标对齐：渲染宿主（本 BE）是模板里的 (6,3,6)，模板坐标减 (6,3,6) 就是相对本格的
+        // 偏移，于是结构在本地占 x/z -6..7、y -3..2 的方块空间。
+        //   x：镜像后 -px ∈ 0..13，再减 6 得 -6..7 ✔（负号让 x 翻回来，法线由 PoseStack 的
+        //      normal 矩阵一并取反，光照仍然正确）
+        //   y：py ∈ 0..4.9375 减 3 得 -3..1.9375 ✔
+        //   z：pz ∈ 0..13 减 6 得 -6..7 ✔
+        pose.translate(-6.0D, -3.0D, -6.0D);
+        pose.scale(-1.0F, 1.0F, 1.0F);
+        // entityCutoutNoCull：结构全是实心方块贴图，不需要半透明排序（用 entityTranslucent
+        // 反而会因为排序抖动出现面闪烁），NoCull 保留双面，背向视角也不会消失。
+        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(MODEL_TEXTURE));
+        model.renderToBuffer(pose, buffer, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
         pose.popPose();
     }
 

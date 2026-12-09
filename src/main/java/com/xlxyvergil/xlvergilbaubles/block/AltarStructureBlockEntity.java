@@ -268,8 +268,26 @@ public class AltarStructureBlockEntity extends BlockEntity
     /** 这一格放着的物品（材料或核心物）。 */
     private ItemStack storedItem = ItemStack.EMPTY;
 
-    /** 模型宿主那格的坐标（= 原核心祭坛位置），挖任意格时靠它找回状态机。 */
+    /** 模型宿主那格的坐标（= 祭坛方块下方一格），挖任意格时靠它找回状态机。 */
     private BlockPos hostPos = BlockPos.ZERO;
+
+    /**
+     * 整座结构的 269 格世界坐标 —— 照女仆 {@code TileEntityAltar.getBlockPosList()}。
+     *
+     * <p>拆除时必须按这份列表逐格还原，而不是用 {@code AltarPattern.forEachMember} 再推算一遍：
+     * 模型宿主已经从「祭坛方块」变成了「祭坛下方一格」，代码推算会整体偏移一层，
+     * 结果就是挖掉方块后既没还原原方块、占位方块也没清掉。</p>
+     */
+    private java.util.List<BlockPos> posList = java.util.List.of();
+
+    public java.util.List<BlockPos> getPosList() {
+        return posList;
+    }
+
+    public void setPosList(java.util.List<BlockPos> list) {
+        this.posList = java.util.List.copyOf(list);
+        setChanged();
+    }
 
     public BlockState getStoredState() {
         return storedState;
@@ -439,24 +457,22 @@ public class AltarStructureBlockEntity extends BlockEntity
         if (!formed) {
             return;
         }
-        // 先还原方块再清状态：顺序反过来的话，中途异常会留下 formed=false 但满地占位方块的残骸
+        // 先还原方块再清状态：顺序反过来的话，中途异常会留下 formed=false 但满地占位方块的残骸。
+        // 遍历用的是建造时存下的 269 格世界坐标（照女仆 getBlockPosList），不是代码推算 ——
+        // 模型宿主从「祭坛方块」换成了「祭坛下方一格」，代码推算会整体偏移一层。
         if (level != null) {
-            AltarPattern.forEachMember(worldPosition, (pos, kind) -> {
+            for (BlockPos pos : posList) {
                 if (pos.equals(worldPosition)) {
-                    return;
+                    continue;
                 }
-                // 优先用每格自己存的原方块；BE 丢失时退回核心的备份列表，再不行就留空气。
                 net.minecraft.world.level.block.state.BlockState restore = null;
                 if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity structure) {
                     restore = structure.getStoredState();
                 }
-                if (restore == null || restore.isAir()) {
-                    restore = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-                }
                 if (restore != null && !restore.isAir()) {
                     level.setBlock(pos, restore, net.minecraft.world.level.block.Block.UPDATE_ALL);
                 }
-            });
+            }
         }
         this.storageStates.clear();
         this.formed = false;
@@ -872,6 +888,11 @@ public class AltarStructureBlockEntity extends BlockEntity
         tag.putBoolean(TAG_FORMED, formed);
         tag.put(TAG_STORED, NbtUtils.writeBlockState(storedState));
         tag.putLong("HostPos", hostPos.asLong());
+    long[] posArray = new long[posList.size()];
+    for (int i = 0; i < posList.size(); i++) {
+        posArray[i] = posList.get(i).asLong();
+    }
+    tag.putLongArray("PosList", posArray);
         tag.putBoolean("CanPlaceItem", canPlaceItem);
         tag.putBoolean("RenderModel", renderModel);
         if (!storedItem.isEmpty()) {
@@ -911,6 +932,12 @@ public class AltarStructureBlockEntity extends BlockEntity
                 net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(),
                 tag.getCompound(TAG_STORED));
         this.hostPos = BlockPos.of(tag.getLong("HostPos"));
+    long[] posArray = tag.getLongArray("PosList");
+    java.util.List<BlockPos> loaded = new java.util.ArrayList<>(posArray.length);
+    for (long value : posArray) {
+        loaded.add(BlockPos.of(value));
+    }
+    this.posList = java.util.List.copyOf(loaded);
         this.canPlaceItem = tag.getBoolean("CanPlaceItem");
         this.renderModel = tag.getBoolean("RenderModel");
         this.storedItem = tag.contains(TAG_ITEM) ? ItemStack.of(tag.getCompound(TAG_ITEM)) : ItemStack.EMPTY;
@@ -932,6 +959,11 @@ public class AltarStructureBlockEntity extends BlockEntity
         tag.putBoolean(TAG_FORMED, formed);
         tag.put(TAG_STORED, NbtUtils.writeBlockState(storedState));
         tag.putLong("HostPos", hostPos.asLong());
+    long[] posArray = new long[posList.size()];
+    for (int i = 0; i < posList.size(); i++) {
+        posArray[i] = posList.get(i).asLong();
+    }
+    tag.putLongArray("PosList", posArray);
         tag.putBoolean("CanPlaceItem", canPlaceItem);
         tag.putBoolean("RenderModel", renderModel);
         if (!storedItem.isEmpty()) {

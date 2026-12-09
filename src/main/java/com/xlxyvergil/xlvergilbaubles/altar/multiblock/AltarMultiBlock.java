@@ -63,8 +63,21 @@ public class AltarMultiBlock implements IMultiBlock {
         // 渲染宿主（核心格）是「祭坛方块正下方一格」——模型原点在模型底部的中心，
         // 挂在祭坛方块本身会让整座模型向上穿出地面。女仆同理：核心格是鸟居上某块羊毛，
         // 不是结构中心。
-        BlockPos renderHost = core;
+        // 先把 269 格世界坐标全部算好（跳过空气格），照女仆 PosListData 的做法一次性存进每个 BE。
+        BlockPos renderHost = core.below();
+        java.util.List<BlockPos> allPositions = new java.util.ArrayList<>();
         for (StructureTemplate.StructureBlockInfo info : paletteOf(template)) {
+            if (info.state().isAir()) {
+                continue;
+            }
+            allPositions.add(worldPos(core, info.pos()));
+        }
+        java.util.List<BlockPos> posList = java.util.List.copyOf(allPositions);
+
+        for (StructureTemplate.StructureBlockInfo info : paletteOf(template)) {
+            if (info.state().isAir()) {
+                continue;
+            }
             BlockPos pos = worldPos(core, info.pos());
             // 先读原方块：setup 要靠它记住拆除时还原成什么
             BlockState stored = level.getBlockState(pos);
@@ -74,6 +87,7 @@ public class AltarMultiBlock implements IMultiBlock {
             if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity be) {
                 be.setup(stored, canPlace, isCore);
                 be.setHostPos(core);
+                be.setPosList(posList);
                 if (isCore) {
                     be.setFormed(true);
                     be.setChanged();
@@ -98,16 +112,8 @@ public class AltarMultiBlock implements IMultiBlock {
         // core 是玩家点中的 altar 方块；模板里 altar 在 (6,4,6)，渲染宿主是它下方 (6,3,6)。
         return core.below().offset(templatePos).offset(-6, -3, -6);
     }
+    /** 读模板第一个 palette 的方块列表 —— palettes 已由 Access Transformer 开放为 public。 */
     private static java.util.List<StructureTemplate.StructureBlockInfo> paletteOf(StructureTemplate template) {
-        try {
-            java.lang.reflect.Field field = StructureTemplate.class.getDeclaredField("f_74482_");
-            field.setAccessible(true);
-            java.util.List<StructureTemplate.Palette> palettes =
-                    (java.util.List<StructureTemplate.Palette>) field.get(template);
-            return palettes.isEmpty() ? java.util.List.of() : palettes.get(0).blocks();
-        } catch (ReflectiveOperationException e) {
-            Xlvergilbaubles.LOGGER.error("[altar] 读取结构模板调色板失败", e);
-            return java.util.List.of();
-        }
+        return template.palettes.isEmpty() ? java.util.List.of() : template.palettes.get(0).blocks();
     }
 }
