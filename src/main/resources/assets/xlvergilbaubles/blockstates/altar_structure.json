@@ -1,1 +1,5 @@
-{"variants":{"":{"model":"xlvergilbaubles:block/altar_structure"}}}
+{
+  "variants": {
+    "": { "model": "minecraft:block/air" }
+  }
+}
