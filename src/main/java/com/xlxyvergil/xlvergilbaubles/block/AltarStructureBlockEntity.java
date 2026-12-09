@@ -20,6 +20,7 @@ import com.xlxyvergil.xlvergilbaubles.particle.AltarShardParticleOption;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -448,41 +449,82 @@ public class AltarStructureBlockEntity extends BlockEntity
 
 
     /**
-     * 解散成型：只改状态，不动方块、不动物品；正在跑的仪式按中断处理（已吃掉的料不退）。
+     * 把除自己以外的每一格还原成各自 {@code storedState} 里记的原方块 ——
+     * 照女仆 {@code BlockAltar#restoreStorageBlock}。
      *
-     * <p>结构被破坏时由巡检自动调到这里，玩家手动解散也走同一条路 —— 只有一个出口，
-     * 不会出现「自动解散退还了东西、手动解散没退」这种两套语义。</p>
+     * <p>为什么用「自己 BE 里的 posList」而不是回头找模型宿主：女仆的 269 格每一格都是
+     * {@code altar} 方块实体，每一格都带着完整的 posList，所以挖任意一格都能就地解散整座
+     * 结构，不需要额外的「宿主在哪」这层间接。之前这里绕了一次 {@code getHostPos()}，而
+     * 那个坐标存的是祭坛方块本身（不是承载 formed 的渲染宿主），{@code isFormed()} 恒 false，
+     * 于是挖了任何一格都不会还原 —— 结构就地变成一地看不见的占位方块。</p>
+     *
+     * <p>自己那格<b>故意不还原</b>：它正被玩家挖掉，由 {@link
+     * com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlock#playerWillDestroy} 负责
+     * 把原方块作为掉落物还给玩家（女仆同款处理）。</p>
      */
-    public void disband() {
-        if (!formed) {
+    public void restoreAllExceptSelf() {
+        if (level == null || level.isClientSide) {
             return;
         }
-        // 先还原方块再清状态：顺序反过来的话，中途异常会留下 formed=false 但满地占位方块的残骸。
-        // 遍历用的是建造时存下的 269 格世界坐标（照女仆 getBlockPosList），不是代码推算 ——
-        // 模型宿主从「祭坛方块」换成了「祭坛下方一格」，代码推算会整体偏移一层。
-        if (level != null) {
-            for (BlockPos pos : posList) {
-                if (pos.equals(worldPosition)) {
-                    continue;
-                }
-                net.minecraft.world.level.block.state.BlockState restore = null;
-                if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity structure) {
-                    restore = structure.getStoredState();
-                }
+        for (BlockPos pos : posList) {
+            if (pos.equals(worldPosition)) {
+                continue;
+            }
+            if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity other) {
+                BlockState restore = other.getStoredState();
                 if (restore != null && !restore.isAir()) {
-                    level.setBlock(pos, restore, net.minecraft.world.level.block.Block.UPDATE_ALL);
+                    level.setBlock(pos, restore, Block.UPDATE_ALL);
                 }
             }
         }
-        this.storageStates.clear();
-        this.formed = false;
-        setChanged();
-        syncToClients();
-        if (level != null) {
-            level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE,
-                    SoundSource.BLOCKS, 2.0F, 1.1F);
+        // 物品栏里的东西往外吐，别跟着占位方块一起消失
+        if (!storedItem.isEmpty()) {
+            Block.popResource(level, worldPosition.above(), storedItem);
+            storedItem = ItemStack.EMPTY;
         }
+        this.formed = false;
+        this.renderModel = false;
+        this.storageStates.clear();
+        level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE,
+                SoundSource.BLOCKS, 2.0F, 1.1F);
+    }
+
+    /**
+     * 解散成型：把 269 格全部还原成原方块，包括自己这一格。
+     *
+     * <p>玩家手动解散（蓝图右键）走这里；正在跑的仪式按中断处理（已吃掉的料不退）。</p>
+     */
+    public void disband() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        // 自己那格的原方块先取出来 —— 一旦 setBlock 换掉自己，这个 BE 就被移除了。
+        BlockState selfState = this.storedState;
+        for (BlockPos pos : posList) {
+            if (pos.equals(worldPosition)) {
+                continue;
+            }
+            if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity other) {
+                BlockState restore = other.getStoredState();
+                if (restore != null && !restore.isAir()) {
+                    level.setBlock(pos, restore, Block.UPDATE_ALL);
+                }
+            }
+        }
+        if (!storedItem.isEmpty()) {
+            Block.popResource(level, worldPosition.above(), storedItem);
+            storedItem = ItemStack.EMPTY;
+        }
+        this.formed = false;
+        this.renderModel = false;
+        this.storageStates.clear();
+        level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE,
+                SoundSource.BLOCKS, 2.0F, 1.1F);
         abort();
+        // 最后才换自己：此后本 BE 已从世界移除，不能再碰任何字段。
+        if (selfState != null && !selfState.isAir()) {
+            level.setBlock(worldPosition, selfState, Block.UPDATE_ALL);
+        }
     }
 
     /**

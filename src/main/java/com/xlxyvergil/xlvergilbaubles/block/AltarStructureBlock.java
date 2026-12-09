@@ -162,12 +162,24 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         return InteractionResult.CONSUME;
     }
 
+    /**
+     * 挖掉任意一格 → 整座结构就地还原成建造前的方块。
+     *
+     * <p>照女仆 {@code BlockAltar#playerWillDestroy}：每一格都可能是玩家挖的那一格，
+     * 所以不查「宿主在哪」，直接用<b>这一格自己</b> BE 里存的 posList 把其它 268 格还原；
+     * 自己这格已经是空气了，就把它的原方块作为掉落物还给玩家（否则玩家白丢一块平滑石英）。
+     * 这一格换回原方块由 {@code super.playerWillDestroy} 之后的正常破坏流程完成 ——
+     * 也就是说挖掉的那格直接变成原方块，和女仆完全一致。</p>
+     */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof AltarStructureBlockEntity be) {
-            BlockPos host = be.getHostPos();
-            if (level.getBlockEntity(host) instanceof AltarStructureBlockEntity altar && altar.isFormed()) {
-                altar.disband();
+            be.restoreAllExceptSelf();
+            if (!player.isCreative()) {
+                BlockState stored = be.getStoredState();
+                if (stored != null && !stored.isAir()) {
+                    Block.popResource(level, pos, new ItemStack(stored.getBlock()));
+                }
             }
         }
         super.playerWillDestroy(level, pos, state, player);

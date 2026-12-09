@@ -86,7 +86,10 @@ public class AltarMultiBlock implements IMultiBlock {
             level.setBlock(pos, XlBlocks.ALTAR_STRUCTURE.get().defaultBlockState(), Block.UPDATE_ALL);
             if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity be) {
                 be.setup(stored, canPlace, isCore);
-                be.setHostPos(core);
+                // HostPos 记的是「承载 formed / renderModel 的那一格」，也就是渲染宿主，
+                // 不是玩家点的祭坛方块 —— 两者差一层，之前记成祭坛方块导致挖方块时的
+                // isFormed() 判定永远 false。
+                be.setHostPos(renderHost);
                 be.setPosList(posList);
                 if (isCore) {
                     be.setFormed(true);

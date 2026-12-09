@@ -49,6 +49,13 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
     /** 半边长 0.1875 格，即 6/16 的立方体。 */
     private static final float HALF = 0.1875F;
 
+    /**
+     * {@code AbstractBedrockEntityModel#convertPivot} 给根骨骼的固定纵向偏移，单位是
+     * 基岩版模型单位（16 单位 = 1 格）。我们的 {@code altar.geo.json} 所有根骨骼 pivotY
+     * 都是 0，所以每个骨骼都被抬到 {@code 24 - 0 = 24} 单位。渲染时要按这个常量反向补偿。
+     */
+    private static final double BONE_Y_PIVOT_UNITS = 24.0D;
+
     /** 每 tick 旋转角度，静息一圈约 3.75 秒。 */
     private static final float DEGREES_PER_TICK = 1.6F;
 
@@ -149,18 +156,27 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
             return;
         }
         pose.pushPose();
-        // 模型坐标：x -13..0（Blockbench 导出时镜像了 x）、y 0..4.9375、z 0..13，单位是「格」——
-        // 这份 geo.json 是 1 单位 = 1 方块建的（每个方块 size 都是 1），不是基岩版默认的 1/16 格。
-        // AbstractBedrockEntityModel 会统一再除 16，所以这里不再缩放。
+        // —— 坐标换算，逐条对应女仆 TileEntityAltarRenderer ——
         //
-        // 世界坐标对齐：渲染宿主（本 BE）是模板里的 (6,3,6)，模板坐标减 (6,3,6) 就是相对本格的
-        // 偏移，于是结构在本地占 x/z -6..7、y -3..2 的方块空间。
-        //   x：镜像后 -px ∈ 0..13，再减 6 得 -6..7 ✔（负号让 x 翻回来，法线由 PoseStack 的
-        //      normal 矩阵一并取反，光照仍然正确）
-        //   y：py ∈ 0..4.9375 减 3 得 -3..1.9375 ✔
-        //   z：pz ∈ 0..13 减 6 得 -6..7 ✔
-        pose.translate(-6.0D, -3.0D, -6.0D);
-        pose.scale(-1.0F, 1.0F, 1.0F);
+        // 1) 基岩版模型是「y 向下」的实体模型坐标系。LivingEntityRenderer 渲染模型前会先
+        //    乘一个 poseStack.scale(-1,-1,1)，而 BlockEntityRenderer 没有这一步，所以
+        //    直接把 Bedrock 模型塞进 BER 会上下颠倒。女仆的解法就是自己补上
+        //    poseStack.mulPose(Axis.ZN.rotationDegrees(180))（等价于 scale(-1,-1,1)），
+        //    这里照抄。顺便：我们的 geo.json x 是 -13..0（Blockbench 导出时镜像过），
+        //    这次 180 度又把 x 翻回去，两个镜像相消，方向和 .nbt 一致。
+        //
+        // 2) AbstractBedrockEntityModel 的 convertPivot 对根骨骼返回 24 - pivotY，
+        //    我们的模型所有根骨骼 pivotY 都是 0，所以每个骨骼先被抬到 +24 单位
+        //    （= 1.5 格，女仆那份模型正好靠 translate(0,-1.5,…) 抵消）。上面的
+        //    180 度把 +24 变成 -24，要让模型底面（geo y=0）落在本地 y=-3
+        //    （渲染宿主是模板 (6,3,6)，模板 y=0 即本地 -3），于是 y 平移 = -3 + 24 = 21。
+        //
+        // 3) 这份 geo.json 是「1 单位 = 1 方块」建的（每个方块 size 都是 1），而加载器按
+        //    基岩版规范一律除以 16，所以载入后模型只有 13/16 格大，必须再乘回 16。
+        //    x/z 在乘回 16 之后正好是 0..13，减去 6 就落到本地的 -6..7。
+        pose.translate(-6.0D, BONE_Y_PIVOT_UNITS - 3.0D, -6.0D);
+        pose.scale(16.0F, 16.0F, 16.0F);
+        pose.mulPose(Axis.ZN.rotationDegrees(180.0F));
         // entityCutoutNoCull：结构全是实心方块贴图，不需要半透明排序（用 entityTranslucent
         // 反而会因为排序抖动出现面闪烁），NoCull 保留双面，背向视角也不会消失。
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(MODEL_TEXTURE));
