@@ -10,6 +10,48 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.6-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 变更
+
+- **祭坛特效全面 Photon 化**：基座→核心的多彩拖尾能量流、三层反向旋转光刃环、合成时的脉冲扩散波纹、升腾光柱与核心光晕，全部由 Photon 渲染（.fx 资源，`/photon_editor` 可调参、`/xlvb fx reload` 热重载）。
+- **法阵常驻 + 合成叠加**：成型后法阵贴图/符文/环流等常驻显示（符文全亮+整体旋转）；脉冲波纹、升腾光柱、基座光柱与符文牌仅合成时出现，基座符文牌按节拍顺时针逐个点亮。
+- **渲染范围与可见性**：祭坛模型渲染范围提升到 128 格；超出范围模型不渲染时常驻特效一并停止，避免远处孤儿粒子。
+- **依赖收归 tcclib**：强制 tcclib ≥0.1.7；Photon/LDLib 运行期在场经 tcclib 的 required 声明与 CF relations 保证，xlvb 清单只 required tcclib，Photon 版本由 tcclib 单点钉死。
+
+#### 修复
+
+- **踩自定义方块落地粒子紫黑**：`altar_structure` 原用 air 模型（无 particle 纹理），补含 quartz particle 纹理的模型。
+- **CI 发布缺 tcclib 依赖关系**：CurseForge relations 补 `tcc-lib` requiredDependency，玩家/启动器现在能看到并自动装 tcclib。
+
+#### 注意
+
+- **必须使用 tcclib 0.1.7 或更高**（Photon/LDLib 的 required 声明自 0.1.7 起），并自行安装 Photon 1.1.17+ 与 LDLib（Photon 为 CC BY-NC-SA 非商用，不内嵌）。
+
+### English
+
+For Forge 1.20.1.
+
+#### Changed
+
+- Altar VFX fully migrated to Photon: multicolor trailing energy streams, three counter-rotating blade rings, crafting pulse waves, ascend pillar and core halo (.fx assets, editable via `/photon_editor`, hot-reload via `/xlvb fx reload`).
+- Sigil now persistent once formed (runes fully lit + rotating); pulse/pillar/pedestal beams & rune plates only appear during crafting, pedestal runes light up clockwise in sequence.
+- Model render distance raised to 128 blocks; ambient FX stop when the model is out of range.
+- Dependencies consolidated under tcclib: require tcclib ≥0.1.7; Photon/LDLib presence guaranteed by tcclib's required declarations and CF relations.
+
+#### Fixed
+
+- Purple-black landing particles on custom blocks (altar_structure now has a particle texture).
+- CI CurseForge relations now include `tcc-lib` as requiredDependency.
+
+#### Notes
+
+- Requires tcclib 0.1.7+ plus self-installed Photon 1.1.17+ and LDLib (Photon is CC BY-NC-SA, not bundled).
+
 ## v1.0.5-1.20.1
 
 ### 中文
