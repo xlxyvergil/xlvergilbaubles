@@ -1,12 +1,13 @@
 package com.xlxyvergil.xlvergilbaubles.client.block;
 
+import com.github.mcmodderanchor.simplebedrockmodel.v1.client.renderer.BedrockModelRenderTypes;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.common.model.BedrockModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.client.sound.AltarAmbientSound;
-import com.xlxyvergil.xlvergilbaubles.client.bedrock.SimpleBedrockModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -49,10 +50,28 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
     private static final float HALF = 0.1875F;
 
     /**
-     * {@code convertPivot} 给根骨骼的固定纵向偏移（基岩版单位，16 单位 = 1 格）：所有根骨骼
-     * pivotY 都是 0，因此每个骨骼都被抬到 24 单位，渲染时要按这个常量反向补偿。
+     * 结构模型在宿主方块空间里的偏移（格）。
+     *
+     * <p>这三个数只跟 {@code altar.geo.json} 的原点位置有关，与库的坐标系转换无关 ——
+     * 库已经把 Bedrock 的左手系翻成 MC 右手系、也不再套实体的 24 单位约定。模型按
+     * 「1 单位 = 1 方块」建（x/z 为 -13..0、根骨骼 pivotY 全 0），所以先把原点挪到
+     * 方块中心（-6 抵消 x/z 的 -13..0 区间），y 用 -3 让模型底面贴在宿主格下方三格。</p>
+     *
+     * <p>模型在 Blockbench 里按标准尺度（16 单位 = 1 方块）重建后，这组常量连同
+     * {@link #MODEL_SCALE} 应当整体换成官方示例的 {@code translate(0.5, 0, 0.5)}。</p>
      */
-    private static final double BONE_Y_PIVOT_UNITS = 24.0D;
+    private static final double MODEL_OFFSET_X = -6.0D;
+    private static final double MODEL_OFFSET_Y = -3.0D;
+    private static final double MODEL_OFFSET_Z = -6.0D;
+
+    /**
+     * 模型尺度补偿。
+     *
+     * <p>{@code altar.geo.json} 是按「1 单位 = 1 方块」建的，而 Bedrock 规范是
+     * 「16 单位 = 1 方块」，库按规范把每个坐标都除以 16，模型因此小了 16 倍，这里乘回去。
+     * 标准尺度重建后应为 1（删除这个缩放）。</p>
+     */
+    private static final float MODEL_SCALE = 16.0F;
 
     /** 每 tick 旋转角度，静息一圈约 3.75 秒。 */
     private static final float DEGREES_PER_TICK = 1.6F;
@@ -240,29 +259,36 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
         }
     }
     /**
-     * 画整座多方块结构：用 Bedrock 几何模型直接渲染。不用 {@code renderSingleBlock}（它会跳过
-     * {@code RenderShape.ENTITYBLOCK_ANIMATED}，等于什么都不画），也不用 BakedQuad（背面会消失）。
+     * 画整座多方块结构：用 SimpleBedrockModel 库直接渲染。不用 {@code renderSingleBlock}
+     * （它会跳过 {@code RenderShape.ENTITYBLOCK_ANIMATED}，等于什么都不画），也不用 BakedQuad（背面会消失）。
+     *
+     * <h3>坐标系为什么只剩两行变换</h3>
+     * <p>旧实现（自带一套解析器）要三件事一起做才能把模型摆正：
+     * 绕 Z 转 180 度补 y 轴方向、把根骨骼的 +24 单位补偿回去、再把被 /16 缩小的模型乘回 16 倍。
+     * 官方库把前两件都吃进了解析层（{@code part.x = -pivot[0]} 做左手系→右手系转换，
+     * 根骨骼 pivot 不再套实体的 24 单位约定），所以这里只剩「模型自身尺度」这一件事。</p>
+     *
+     * <h3>为什么还留着 scale(16)</h3>
+     * <p>{@code altar.geo.json} 是按「1 单位 = 1 方块」建的，而 Bedrock 规范是「16 单位 = 1 方块」，
+     * 库按规范除以 16 之后模型只有 13/16 格宽，必须乘回来。等模型在 Blockbench 里
+     * 按标准尺度重建后，这三行连同常量一起删掉即可（官方示例只写 {@code translate(0.5, 0, 0.5)}）。</p>
      */
     private static void renderStructure(AltarStructureBlockEntity altar, PoseStack pose, MultiBufferSource buffers,
                                         int light, int overlay) {
-        SimpleBedrockModel<Entity> model = AltarBedrockModel.get();
+        BedrockModel model = AltarBedrockModels.get();
         if (model == null) {
             return;
         }
         pose.pushPose();
-        /* ① 模型 y 向下，BER 没有 scale(-1,-1,1) 那一步，所以绕 Z 转 180 度；
-         *    geo.x 是 -13..0（导出时镜像过），翻转后与 .nbt 同向。
-         * ② 根骨骼被 convertPivot 抬到 +24 单位，转 180 度后要让 geo y=0 落在本地 -3，故 y 平移 = 21。
-         * ③ 模型按「1 单位 = 1 方块」建，加载器按规范除以 16，必须乘回 16。 */
-        pose.translate(-6.0D, BONE_Y_PIVOT_UNITS - 3.0D, -6.0D);
-        pose.scale(16.0F, 16.0F, 16.0F);
-        pose.mulPose(Axis.ZN.rotationDegrees(180.0F));
-        // entityCutoutNoCull：结构全是实心方块贴图，不需要半透明排序（用 entityTranslucent
-        // 反而会因为排序抖动出现面闪烁），NoCull 保留双面，背向视角也不会消失。
+        pose.translate(MODEL_OFFSET_X, MODEL_OFFSET_Y, MODEL_OFFSET_Z);
+        pose.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
         // 方块光照垫到 8：祭坛是魔法造物，夜里金块/钻石块不该糊成一团黑。
         int lit = LightTexture.pack(Math.max(LightTexture.block(light), 8), LightTexture.sky(light));
-        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(MODEL_TEXTURE));
-        model.renderToBuffer(pose, buffer, lit, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        // 四边形面走 entityCutoutNoCull（双面、不半透明排序；用 entityTranslucent 反而会因为
+        // 排序抖动出现面闪烁）；per-face UV 的三角形面需要库自带的 polyMesh 渲染类型，两者分别提交。
+        RenderType quadType = RenderType.entityCutoutNoCull(MODEL_TEXTURE);
+        RenderType triType = BedrockModelRenderTypes.polyMeshCutout(MODEL_TEXTURE);
+        model.renderToBuffer(pose, buffers, quadType, triType, lit, overlay);
         pose.popPose();
     }
 
