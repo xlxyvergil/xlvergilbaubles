@@ -101,18 +101,8 @@ side="BOTH"
     ordering="AFTER"
     side="BOTH"
 
-# ── 前置：Photon 特效引擎 + LDLib（硬依赖）──────────────────────────
-# 祭坛仪式的全部粒子/拖尾/光束特效由 Photon 渲染，没有回落路径。
-# side=BOTH：专用服务器也要装（Photon 双端发布，服务端只注册命令不渲染）。
-[[dependencies.xlvergilbaubles]]
-    modId="photon"
-    mandatory=true
-    versionRange="[1.1.17,)"
-    ordering="AFTER"
-    side="BOTH"
-[[dependencies.xlvergilbaubles]]
-    modId="ldlib"
-    mandatory=true
-    versionRange="[1.0.42,)"
-    ordering="AFTER"
-    side="BOTH"
+# ── Photon/LDLib：运行期经 tcclib 保证在场，本清单不重复声明 ──────────
+# 编译期 build.gradle 仍显式依赖 Photon/LDLib（CF curse.maven 的 POM 为空、不传递依赖）。
+# 运行期由 tcclib 的 mods.toml required photon/ldlib 强制在场（tcclib 0.1.7 起），
+# CF 页面 relations  likewise 由 tcclib 引导玩家下载；xlvb 只 required tcclib，
+# Photon 版本由 tcclib 单点钉死，避免 xlvb/tcc 各拉一套版本冲突。
