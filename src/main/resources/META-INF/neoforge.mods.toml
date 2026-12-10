@@ -32,6 +32,17 @@ versionRange="[0.1.0,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 
+# SimpleBedrockModel：祭坛 .geo.json 的加载与渲染库。
+# 本模组不内嵌它，由 tcclib 的 jarJar 提供 —— 但必须在这里声明，否则 FML 不会把
+# tcclib 展开出来的这个 mod 放进本模组的可见范围，渲染时 import 会 NoClassDefFoundError。
+# ordering=AFTER：模型注册事件由它自己 post，本模组只能排在它之后接收。
+[[dependencies.${mod_id}]]
+modId="simplebedrockmodel"
+type="required"
+versionRange="[2.6.2,)"
+ordering="AFTER"
+side="CLIENT"
+
 # Curios：饰品槽位载体，硬依赖——本模组所有饰品都实现 ICurioItem。
 [[dependencies.${mod_id}]]
 modId="curios"

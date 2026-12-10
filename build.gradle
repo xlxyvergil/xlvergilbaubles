@@ -56,6 +56,15 @@ repositories {
             includeGroup 'dev.latvian.apps'
         }
     }
+    // JitPack：SimpleBedrockModel 只发布在这里（compileOnly，运行期由 tcclib 内嵌提供）。
+    // 必须用 content 限定组，否则 JitPack 会被当成通用仓库逐个 artifact 去撞，解析极慢。
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+        content {
+            includeGroup 'com.github.mcmodderanchor'
+        }
+    }
     mavenCentral()
 }
 
@@ -88,6 +97,25 @@ dependencies {
     runtimeOnly "curse.maven:patchouli-306770:${patchouli_cf}"
     // 车万女仆兼容层的编译期类型
     compileOnly "curse.maven:touhou-little-maid-355044:${touhou_maid_cf}"
+
+    // SimpleBedrockModel：祭坛的 .geo.json 模型加载与渲染由它提供，本模组不再自带一份实现。
+    // 运行期由 tcclib 的 jarJar 内嵌提供（tcclib 的 META-INF/jarjar 里就是同一版本），
+    // 所以这里只需要编译期类型，既不 jarJar 也不进产物 —— 重复内嵌会触发 FML 的版本协商告警。
+    compileOnly "com.github.mcmodderanchor:simplebedrockmodel:${bedrock_model_version}"
+    // dev 运行（runClient / runServer）需要真实类：本地跑的 tcclib 是 CurseForge 上的已发布版，
+    // 内嵌要等本库自己发版才生效。runtimeOnly 只补 dev classpath，不进产物 jar。
+    runtimeOnly "com.github.mcmodderanchor:simplebedrockmodel:${bedrock_model_version}"
+    // 动画引擎：SimpleBedrockModel 的公共签名里有它的类型，上游排除了传递依赖，需显式声明才能编译。
+    compileOnly("com.maydaymemory:mae:1.1.4") {
+        exclude group: 'com.google.code.findbugs', module: 'jsr305'
+        exclude group: 'it.unimi.dsi', module: 'fastutil'
+        exclude group: 'org.joml', module: 'joml'
+    }
+    runtimeOnly("com.maydaymemory:mae:1.1.4") {
+        exclude group: 'com.google.code.findbugs', module: 'jsr305'
+        exclude group: 'it.unimi.dsi', module: 'fastutil'
+        exclude group: 'org.joml', module: 'joml'
+    }
 
     // JEI：本模组自己一个插件
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
