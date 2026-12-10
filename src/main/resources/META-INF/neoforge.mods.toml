@@ -25,11 +25,12 @@ mandatory=true
 # tcclib（与 tcc 共用的库）：不再是 jarJar 内嵌，改为独立必需模组。
 # 理由见 build.gradle 的依赖注释；fusedcrit-core 自 tcclib 0.1.5 起也不再内嵌，
 # 由 tcclib 自己声明为 required，本模组不重复声明。
-# 区间钉在 [0.1.6,1.0.0)：必须 ≥0.1.6（基岩版模型库由 tcclib 内嵌提供，旧版没有它）。
+# 区间钉在 [0.1.7,1.0.0)：必须 ≥0.1.7（Photon/LDLib2 的 required 声明与 maven 传递自 0.1.7 起，
+# 旧版 tcclib 不保证 Photon 在场，祭坛特效会缺类）。
 [[dependencies.${mod_id}]]
 modId="tcclib"
 type="required"
-versionRange="[0.1.6,1.0.0)"
+versionRange="[0.1.7,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 
