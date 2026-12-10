@@ -32,6 +32,9 @@ public final class SigilRenderTypes {
     /** 一张贴图一条 RenderType。 */
     private static final Map<ResourceLocation, RenderType> CACHE = new HashMap<>();
 
+    /** 辉光层单独一套缓存：同贴图的主层与辉光层是两条不同的 RenderType。 */
+    private static final Map<ResourceLocation, RenderType> GLOW_CACHE = new HashMap<>();
+
     /**
      * 法阵贴图都是「纯白 + alpha」的直通贴图，用 position_tex_color 着色器。
      *
@@ -65,6 +68,27 @@ public final class SigilRenderTypes {
     private static final RenderStateShard.CullStateShard NO_CULL =
             new RenderStateShard.CullStateShard(false);
 
+    /** 辉光层只写颜色不写深度：光晕不该挡住它背后的实体。 */
+    private static final RenderStateShard.WriteMaskStateShard WRITE_COLOR_ONLY =
+            new RenderStateShard.WriteMaskStateShard(true, false);
+
+    /**
+     * 真加法混合（SRC_ALPHA, ONE）：辉光专用。叠加处只会更亮，
+     * 多层光晕叠在一起也不会互相压暗 —— 普通混合做不到这一点。
+     */
+    private static final RenderStateShard.TransparencyStateShard ADDITIVE_GLOW =
+            new RenderStateShard.TransparencyStateShard("xlvb_sigil_glow_additive",
+                    () -> {
+                        RenderSystem.enableBlend();
+                        RenderSystem.blendFunc(
+                                com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+                    },
+                    () -> {
+                        RenderSystem.disableBlend();
+                        RenderSystem.defaultBlendFunc();
+                    });
+
     private SigilRenderTypes() {
     }
 
@@ -92,6 +116,34 @@ public final class SigilRenderTypes {
                         .setCullState(NO_CULL)
                         .createCompositeState(false));
         CACHE.put(texture, created);
+        return created;
+    }
+
+    /**
+     * 加法辉光层：画在主纹样之上的一圈「光」，不写深度、不受光照。
+     * 与 {@link #sigil} 分开两条 RenderType，主层保持普通混合保住 tint 本色。
+     */
+    public static RenderType sigilGlow(ResourceLocation texture) {
+        RenderType cached = GLOW_CACHE.get(texture);
+        if (cached != null) {
+            return cached;
+        }
+        RenderType created = RenderType.create(
+                "xlvb_sigil_glow/" + texture.getPath(),
+                DefaultVertexFormat.POSITION_TEX_COLOR,
+                VertexFormat.Mode.QUADS,
+                256,
+                false,
+                false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(SHADER_TEX)
+                        .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                        .setTransparencyState(ADDITIVE_GLOW)
+                        .setWriteMaskState(WRITE_COLOR_ONLY)
+                        .setLightmapState(NO_LIGHTMAP)
+                        .setCullState(NO_CULL)
+                        .createCompositeState(false));
+        GLOW_CACHE.put(texture, created);
         return created;
     }
 }

@@ -52,7 +52,11 @@ public class AltarStructureBlock extends Block implements EntityBlock {
                                                                  BlockEntityType<T> type) {
         return (lvl, pos, st, be) -> {
             if (be instanceof AltarStructureBlockEntity altar) {
-                altar.serverTick();
+                if (lvl.isClientSide) {
+                    altar.clientTick();
+                } else {
+                    altar.serverTick();
+                }
             }
         };
     }

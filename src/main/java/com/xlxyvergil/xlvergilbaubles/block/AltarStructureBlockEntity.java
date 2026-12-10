@@ -540,6 +540,81 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
                 stack.copy());
     }
 
+    /** 上一客户端 tick 的 timer：检测「跨过」某拍，爆发粒子只放一次。 */
+    private int prevClientTimer = -1;
+
+    /**
+     * 客户端每 tick 的环境粒子（只在模型宿主格跑）。
+     *
+     * <p>三类：① 附魔符文字流 —— 原版 ENCHANT 粒子自带「从偏移处归巢到目标点」的
+     * 运动，把目标点设成核心、偏移设成基座位置，就是现成的「符文被吸向核心」；
+     * ② 法阵边缘缓缓飘落的火花；③ 吸收收尾 / 成品落定两拍的粒子爆发。</p>
+     *
+     * <p>全部客户端本地生成，不走网络包 —— 纯观感，丢几个无所谓。</p>
+     */
+    public void clientTick() {
+        if (level == null || !isRenderModel() || timer < 0) {
+            prevClientTimer = timer;
+            return;
+        }
+        double coreX = worldPosition.getX() + 0.5D;
+        double coreY = worldPosition.getY() + CORE_HEIGHT;
+        double coreZ = worldPosition.getZ() + 0.5D;
+
+        // ① 符文字流：基座 → 核心，每 5 tick 每个基座一枚
+        if (timer >= RUNE_START && timer <= SHARD_END && timer % 5 == 0) {
+            for (AltarPedestals.Slot slot : AltarPedestals.filled(level, altarPos())) {
+                double jx = (level.random.nextDouble() - 0.5D) * 0.6D;
+                double jz = (level.random.nextDouble() - 0.5D) * 0.6D;
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.ENCHANT,
+                        coreX, coreY, coreZ,
+                        slot.pos().getX() + 0.5D - coreX + jx,
+                        slot.pos().getY() + PEDESTAL_ITEM_HEIGHT - coreY,
+                        slot.pos().getZ() + 0.5D - coreZ + jz);
+            }
+        }
+
+        // ② 法阵边缘火花：随机钟位、缓缓下飘，整段仪式都有
+        if (timer % 4 == 0) {
+            double th = level.random.nextDouble() * Math.PI * 2.0D;
+            double r = 5.13D;
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                    coreX + Math.cos(th) * r, worldPosition.getY() + 12.05D, coreZ + Math.sin(th) * r,
+                    (level.random.nextDouble() - 0.5D) * 0.02D,
+                    -0.01D - level.random.nextDouble() * 0.02D,
+                    (level.random.nextDouble() - 0.5D) * 0.02D);
+        }
+
+        // ③a 吸收收尾：核心一圈白色火花向外迸开
+        if (prevClientTimer < ABSORB_END && timer >= ABSORB_END) {
+            for (int i = 0; i < 12; i++) {
+                double th = i / 12.0D * Math.PI * 2.0D;
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                        coreX, coreY, coreZ,
+                        Math.cos(th) * 0.08D, 0.02D, Math.sin(th) * 0.08D);
+            }
+        }
+
+        // ③b 成品落定：祭坛上方一圈火花 + 几枚归巢符文，配合冲击波环
+        if (prevClientTimer < OUTPUT_TICK && timer >= OUTPUT_TICK) {
+            double iy = worldPosition.getY() + ALTAR_ITEM_HEIGHT;
+            for (int i = 0; i < 24; i++) {
+                double th = i / 24.0D * Math.PI * 2.0D;
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                        coreX, iy, coreZ,
+                        Math.cos(th) * 0.12D, 0.03D + level.random.nextDouble() * 0.04D, Math.sin(th) * 0.12D);
+            }
+            for (int i = 0; i < 6; i++) {
+                double th = level.random.nextDouble() * Math.PI * 2.0D;
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.ENCHANT,
+                        coreX, iy, coreZ,
+                        Math.cos(th) * 1.5D, 0.8D + level.random.nextDouble(), Math.sin(th) * 1.5D);
+            }
+        }
+
+        prevClientTimer = timer;
+    }
+
     public void serverTick() {
         if (!(level instanceof ServerLevel server)) {
             return;
