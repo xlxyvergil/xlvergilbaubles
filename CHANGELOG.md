@@ -10,6 +10,48 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.6-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。
+
+#### 变更
+
+- **祭坛特效按 1.20.1 重做并适配 Photon 2.x**：多彩拖尾能量流、三层反向旋转光刃环、合成脉冲波纹、升腾光柱与核心光晕（.fx 资源，`/photon_editor` 调参、`/xlvb fx reload` 热重载）；替换旧的 SigilMesh 粒子法阵 PoC。
+- **法阵常驻 + 合成叠加**：成型后法阵常驻（符文全亮+旋转）；脉冲/光柱/基座符文牌仅合成时出现并按节拍点亮。
+- **渲染范围 128 格 + 特效跟随可见性**。
+- **依赖收归 tcclib**：强制 tcclib ≥0.1.7；Photon/LDLib2 经 tcclib 自有 maven 的 POM **纯传递**（NeoForge mojmap 无 deobf），xlvb 不再显式声明 Photon；清单只 required tcclib。
+
+#### 修复
+
+- **踩自定义方块落地粒子紫黑**：altar_structure 补 particle 纹理。
+
+#### 注意
+
+- **必须 tcclib 0.1.7+**，并自行安装 Photon 2.2.12+ 与 LDLib2 2.2.49+（Photon 为 CC BY-NC-SA 非商用，不内嵌）。
+- Photon 2.x 泛光改全局后处理，辉光观感与 1.20.1 略有差异。
+
+### English
+
+For NeoForge 1.21.1.
+
+#### Changed
+
+- Altar VFX redone per 1.20.1 and adapted to Photon 2.x (trailing energy streams, counter-rotating blade rings, pulse waves, pillar, core halo); replaces the SigilMesh PoC.
+- Sigil persistent once formed; pulse/pillar/pedestal runes only during crafting, lit in sequence.
+- Render distance 128 blocks; FX follow model visibility.
+- Dependencies consolidated under tcclib ≥0.1.7; Photon/LDLib2 resolved purely transitively via tcclib's maven POM (mojmap, no deobf).
+
+#### Fixed
+
+- Purple-black landing particles on custom blocks.
+
+#### Notes
+
+- Requires tcclib 0.1.7+ plus self-installed Photon 2.2.12+ and LDLib2 2.2.49+ (CC BY-NC-SA, not bundled).
+- Photon 2.x bloom is global post-processing; glow may differ slightly from 1.20.1.
+
 ## v1.0.5-1.21.1
 
 ### 中文

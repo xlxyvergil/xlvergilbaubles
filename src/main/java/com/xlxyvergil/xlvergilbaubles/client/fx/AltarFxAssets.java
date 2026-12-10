@@ -119,7 +119,7 @@ public final class AltarFxAssets {
      * 默认参数版本号。改动默认效果参数时 +1 —— 比它旧的生成文件会被重写，
      * 玩家在编辑器里导出后手动把 {@code _xlvb_gen} 改成更大值即可保留自己的版本。
      */
-    private static final int GEN_VERSION = 13;
+    private static final int GEN_VERSION = 14;
 
     private AltarFxAssets() {
     }
@@ -237,11 +237,11 @@ public final class AltarFxAssets {
         cfg.setStartLifetime(new RandomConstant(14, 20));
         // 初速按 6 格距离标定：0.05 × speed × 17 ≈ 6。实际距离由运行时的 scale 补偿。
         cfg.setStartSpeed(new RandomConstant(6.0F, 7.5F));
-        cfg.setStartSize(new NumberFunction3(0.25, 0.25, 0.25));
+        cfg.setStartSize(new NumberFunction3(0.18, 0.18, 0.18));
         // 出生纯白：本色由 ColorOverLifetime 全权控制（两者是相乘关系，
         // 出生带色会把渐变乘暗 —— 旧版「只见金色」的另一半原因）
         cfg.setStartColor(NumberFunction.color(-1));
-        cfg.emission.setEmissionRate(NumberFunction.constant(3.2F));
+        cfg.emission.setEmissionRate(NumberFunction.constant(2.0F));
 
         // 形状必须用 Cone(angle=0)：初速纯 +Y（= 流轴，运行时旋向核心）。
         // 旧版用 Circle —— 它的初速是圆盘径向（水平向外），根本没有沿流轴的分量，
@@ -288,9 +288,9 @@ public final class AltarFxAssets {
         // time=12 / minVertexDistance=0.05：稳态尾点数 ~10，远离渲染期越界边界。
         cfg.trails.config.setTime(12);
         cfg.trails.config.setMinVertexDistance(0.05F);
-        // 粗拖尾：widthOverTrail × 粒子实时尺寸（sizeAffectsWidth=true）。
-        // 0.45 × 0.25 ≈ 0.11 格实宽 —— 能量束而非细线；粒子末端缩小时尾巴同步收尖。
-        cfg.trails.config.setWidthOverTrail(taperCurve(0.45F, 0.05F));
+        // 拖尾：widthOverTrail × 粒子实时尺寸（sizeAffectsWidth=true）。
+        // 0.3 × 0.18 ≈ 0.054 格实宽 —— 适中能量丝，不过密过粗；末端缩小同步收尖。
+        cfg.trails.config.setWidthOverTrail(taperCurve(0.3F, 0.04F));
         Gradient tailFade = new Gradient();
         tailFade.getGradientColor().addAlpha(0, 0.0F);
         tailFade.getGradientColor().addAlpha(1, 1.0F);
