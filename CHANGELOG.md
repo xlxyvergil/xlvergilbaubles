@@ -10,36 +10,6 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
-## v1.0.6-1.20.1
-
-### 中文
-
-适用于 Forge 1.20.1。**修复 1.0.5 的祭坛不渲染问题**，请务必更新。
-
-#### 修复
-
-- **祭坛整座模型不显示**：1.0.5 把模型注册迁移到 `AltarBedrockModels` 时，`@Mod.EventBusSubscriber` 没有指定总线。Forge 的这个注解默认值是 **`Bus.FORGE`（game bus）**，而 SimpleBedrockModel 的 `RegisterBedrockModelEvent` 是 **mod bus** 事件（`implements IModBusEvent`），于是注册回调从未被调用、模型 ID 没进库的加载清单 —— 结果是祭坛能成型、法阵与核心都在，唯独那 269 格的整座结构不渲染。现在显式声明 `bus = Bus.MOD`。
-- 顺带补上**模型加载结果日志**：库的 `prepare()` 成功分支不打日志，所以「日志里没有 Loading」并不能说明成功，这个盲区正是本问题漏到发布版的原因。现在资源重载收尾会输出 `[altar-model] reload done: altar loaded=…`，失败时额外给出警告与排查提示。
-
-#### 注意
-
-- 1.21.1 线不受影响（NeoForge 把 `bus` 参数废弃、改为按事件类型自动路由，该线一直是正常的），故它保持 1.0.5 不变。
-- 其余内容与 1.0.5 一致。
-
-### English
-
-For Forge 1.20.1. **Fixes the altar not rendering in 1.0.5** - please update.
-
-#### Fixed
-
-- **The whole altar structure was not rendered**: when 1.0.5 moved model registration into `AltarBedrockModels`, the `@Mod.EventBusSubscriber` had no bus specified. Forge's default for that annotation is **`Bus.FORGE` (the game bus)**, while SimpleBedrockModel's `RegisterBedrockModelEvent` is a **mod bus** event (`implements IModBusEvent`), so the register callback was never invoked and the model id never entered the library's load list - the altar could still form, the sigil and core still drew, but the 269-cell structure itself was invisible. It now declares `bus = Bus.MOD` explicitly.
-- Added a **model load result log**. The library's `prepare()` does not log on success, so "no Loading line in the log" did not mean success - which is exactly why this defect reached a release. A resource reload now reports `[altar-model] reload done: altar loaded=…`, with a warning and hint when it fails.
-
-#### Notes
-
-- The 1.21.1 line is unaffected (NeoForge deprecated the `bus` parameter in favour of routing by event type, and that line was always working), so it stays on 1.0.5.
-- Everything else matches 1.0.5.
-
 ## v1.0.5-1.20.1
 
 ### 中文
@@ -51,6 +21,11 @@ For Forge 1.20.1. **Fixes the altar not rendering in 1.0.5** - please update.
 - **祭坛模型改用官方 SimpleBedrockModel 库**：删除自带的 bedrock 解析器（19 个类，其中含 296 行零调用的 `AbstractBedrockModel`）与 `AltarBedrockModel`，改由 tcclib 内嵌的官方库负责解析、坐标系转换、Sodium 快速路径与资源重载；本模组只剩模型注册（`AltarBedrockModels`）。
 - **修掉两处隐患**：旧实现在加载失败时没有失败标记，BER 每帧都会重读 classpath 流并解析一次、再打一条 ERROR，日志与帧率都会被拖垮；`format_version` 两种判断都不命中时会静默产出零骨骼模型，画面上什么都不显示且无提示。
 - **渲染坐标简化**：从 `translate(-6, 21, -6) + scale(16) + rotateZ(180)` 变为 `translate(-6, -3, -6) + scale(16)`。官方库已内建 Bedrock 左手系到 MC 右手系的转换，且根骨骼 pivot 不再套实体的 24 单位约定，那两处补偿因此不再需要。
+
+#### 修复
+
+- **祭坛整座模型不渲染**：本版把模型注册迁到 `AltarBedrockModels` 时，`@Mod.EventBusSubscriber` 未指定总线。Forge 该注解默认 `Bus.FORGE`（game bus），而 `RegisterBedrockModelEvent` 是 mod bus 事件（`implements IModBusEvent`），注册回调从未被调用、模型 ID 未进库的加载清单 —— 祭坛能成型、法阵与核心正常，但 269 格的整座结构完全不渲染。现显式声明 `bus = Bus.MOD`。
+- 顺带补上**模型加载结果日志**：库的 `prepare()` 成功分支不打日志，所以「日志里没有 Loading」并不能说明成功 —— 这个盲区正是本问题未被早发现的原因。现在资源重载收尾会输出 `[altar-model] reload done: altar loaded=…`，失败时额外给出警告与排查提示。
 
 #### 注意
 
@@ -66,6 +41,11 @@ For Forge 1.20.1.
 - **The altar now uses the official SimpleBedrockModel library**: the bundled bedrock parser (19 classes, including a 296-line `AbstractBedrockModel` with zero callers) and `AltarBedrockModel` are gone. Parsing, coordinate conversion, the Sodium fast path and resource reloading are handled by the library that tcclib bundles; this mod only registers the model (`AltarBedrockModels`).
 - **Two latent bugs fixed**: the old loader had no failure marker, so every frame re-read the classpath stream, re-parsed it and logged another ERROR - both the log and the frame rate suffered. And when neither `format_version` branch matched, it silently produced a model with no bones: nothing rendered and nothing warned.
 - **Simpler render transform**: `translate(-6, 21, -6) + scale(16) + rotateZ(180)` became `translate(-6, -3, -6) + scale(16)`. The library already converts Bedrock's left-handed space to Minecraft's right-handed one and no longer applies the entity-style 24-unit pivot convention, so both workarounds are gone.
+
+#### Fixed
+
+- **The whole altar structure was not rendered**: this release moved model registration into `AltarBedrockModels` without specifying a bus. Forge's `@Mod.EventBusSubscriber` defaults to **`Bus.FORGE` (the game bus)**, while SimpleBedrockModel's `RegisterBedrockModelEvent` is a **mod bus** event (`implements IModBusEvent`), so the register callback was never invoked and the model id never entered the library's load list - the altar could still form, the sigil and core still drew, but the 269-cell structure itself was invisible. It now declares `bus = Bus.MOD` explicitly.
+- Added a **model load result log**. The library's `prepare()` does not log on success, so "no Loading line in the log" did not mean success - which is exactly why this defect was not caught earlier. A resource reload now reports `[altar-model] reload done: altar loaded=…`, with a warning and hint when it fails.
 
 #### Notes
 
