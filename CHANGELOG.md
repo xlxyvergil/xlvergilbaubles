@@ -10,6 +10,36 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.6-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。**修复 1.0.5 的祭坛不渲染问题**，请务必更新。
+
+#### 修复
+
+- **祭坛整座模型不显示**：1.0.5 把模型注册迁移到 `AltarBedrockModels` 时，`@Mod.EventBusSubscriber` 没有指定总线。Forge 的这个注解默认值是 **`Bus.FORGE`（game bus）**，而 SimpleBedrockModel 的 `RegisterBedrockModelEvent` 是 **mod bus** 事件（`implements IModBusEvent`），于是注册回调从未被调用、模型 ID 没进库的加载清单 —— 结果是祭坛能成型、法阵与核心都在，唯独那 269 格的整座结构不渲染。现在显式声明 `bus = Bus.MOD`。
+- 顺带补上**模型加载结果日志**：库的 `prepare()` 成功分支不打日志，所以「日志里没有 Loading」并不能说明成功，这个盲区正是本问题漏到发布版的原因。现在资源重载收尾会输出 `[altar-model] reload done: altar loaded=…`，失败时额外给出警告与排查提示。
+
+#### 注意
+
+- 1.21.1 线不受影响（NeoForge 把 `bus` 参数废弃、改为按事件类型自动路由，该线一直是正常的），故它保持 1.0.5 不变。
+- 其余内容与 1.0.5 一致。
+
+### English
+
+For Forge 1.20.1. **Fixes the altar not rendering in 1.0.5** - please update.
+
+#### Fixed
+
+- **The whole altar structure was not rendered**: when 1.0.5 moved model registration into `AltarBedrockModels`, the `@Mod.EventBusSubscriber` had no bus specified. Forge's default for that annotation is **`Bus.FORGE` (the game bus)**, while SimpleBedrockModel's `RegisterBedrockModelEvent` is a **mod bus** event (`implements IModBusEvent`), so the register callback was never invoked and the model id never entered the library's load list - the altar could still form, the sigil and core still drew, but the 269-cell structure itself was invisible. It now declares `bus = Bus.MOD` explicitly.
+- Added a **model load result log**. The library's `prepare()` does not log on success, so "no Loading line in the log" did not mean success - which is exactly why this defect reached a release. A resource reload now reports `[altar-model] reload done: altar loaded=…`, with a warning and hint when it fails.
+
+#### Notes
+
+- The 1.21.1 line is unaffected (NeoForge deprecated the `bus` parameter in favour of routing by event type, and that line was always working), so it stays on 1.0.5.
+- Everything else matches 1.0.5.
+
 ## v1.0.5-1.20.1
 
 ### 中文

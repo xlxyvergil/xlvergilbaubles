@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.client.block;
 
 import com.github.mcmodderanchor.simplebedrockmodel.v1.common.model.BedrockModel;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.event.RegisterBedrockModelEvent;
+import com.github.mcmodderanchor.simplebedrockmodel.v1.event.RegisterBedrockModelReloadListenerEvent;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.resource.BedrockModelResourceSet;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.resource.RawResourceLoaders;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
@@ -35,7 +36,7 @@ import javax.annotation.Nullable;
  * 文件本身不用挪、不用改名。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Xlvergilbaubles.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = Xlvergilbaubles.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class AltarBedrockModels {
 
     /**
@@ -60,6 +61,27 @@ public final class AltarBedrockModels {
     @SubscribeEvent
     public static void onRegisterModel(RegisterBedrockModelEvent event) {
         event.register(ALTAR, RawResourceLoaders.COMMON_LOADER);
+    }
+
+    /**
+     * 模型加载完成回调：确认祭坛模型真的进了库的模型表。
+     *
+     * <p>库的 {@code prepare()} 在成功分支上不打日志，所以「日志里没有 Loading」并不能说明失败；
+     * 反过来，缺了这条回调时「事件到底有没有收到」也无从判断 —— 1.0.5 的 1.20.1 就是因为
+     * 注解默认挂了 game bus（{@code Bus bus() default Bus.FORGE}）、压根没收到 mod bus 事件，
+     * 而全程没有任何日志能看出来。现在重载收尾会明确报出结果。</p>
+     */
+    @SubscribeEvent
+    public static void onModelLoaded(RegisterBedrockModelReloadListenerEvent event) {
+        event.register(models -> {
+            boolean loaded = models.containsKey(ALTAR);
+            Xlvergilbaubles.LOGGER.info("[altar-model] reload done: altar loaded={}, modelCount={}",
+                    loaded, models.size());
+            if (!loaded) {
+                Xlvergilbaubles.LOGGER.warn("[altar-model] 祭坛模型未进入模型表，祭坛将不会渲染。"
+                        + " 检查 assets/xlvergilbaubles/models/bedrock/altar.geo.json 是否存在且可解析。");
+            }
+        });
     }
 
     /**
