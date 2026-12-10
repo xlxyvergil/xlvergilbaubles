@@ -5,7 +5,8 @@ import com.xlxyvergil.xlvergilbaubles.altar.AltarItemHolder;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 import com.xlxyvergil.xlvergilbaubles.altar.multiblock.AltarMultiBlock;
-import com.xlxyvergil.xlvergilbaubles.particle.AltarShardParticleOption;
+import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
+import com.xlxyvergil.xlvergilbaubles.client.fx.AltarPhotonEffects;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -43,17 +44,16 @@ import java.util.List;
  * <p>职责：目标物槽、充能计数、仪式状态机、逐格物品与原方块。客户端只读 {@link #getTimer()} 推算动画。
  * 材料渐进消耗，副本记进 {@link #consumedItems} 随存档保存；中断时已吃掉的<b>不退</b>。</p>
  *
- * <h3>时序（tick，20/s）</h3>
+ * <h3>时序（tick，20/s；与 1.20.1 一致，视觉全部由 Photon 流光承载）</h3>
  * <pre>
- *    0 ~  20   外圆环淡入
- *   20 ~  40   中心花淡入
- *   40 ~ 520   12 个符文每隔 40 tick 亮起一个，每 40 tick 吃掉一个材料
- *  520 ~ 600   吸收期：基座材料碎成粒子被吸进金色核心
- *  600 ~ 612   最后一批吸收碎屑还在飞
- *  612         碎屑落定：目标物被吸净、从台上消失，法阵与核心开始淡出
- *  612 ~ 662   反向输出：核心向祭坛喷出成品的碎屑
- *  662         成品落到祭坛上
- *  672         淡出结束
+ *    0 ~  40   准备期（法阵常驻全亮，不再按节拍淡入）
+ *   40 ~ 520   12 个符文每隔 40 tick 亮起一个，每 40 tick 吃掉一个材料（基座→核心能量流）
+ *  520 ~ 600   吸收期：基座材料化成 Photon 流光被吸进金色核心
+ *  600 ~ 617   最后一批吸收流光还在飞（STREAM_TRAVEL_TICKS=17）
+ *  617         流光落定：目标物被吸净、从台上消失，法阵与核心开始淡出（ABSORB_END）
+ *  617 ~ 667   反向输出：核心把成品的流光洒回祭坛，渐渐凝成实物
+ *  667         成品落到祭坛上（OUTPUT_TICK）
+ *  677         淡出结束（TOTAL_TICKS）
  * </pre>
  */
 public class AltarStructureBlockEntity extends BlockEntity implements AltarItemHolder {
@@ -72,22 +72,32 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
     /** 吸收期时长（4 秒 = 80 tick）。 */
     public static final int ABSORB_TICKS = 80;
 
-    /** 最后一批吸收碎屑发出那一拍。 */
+    /** 最后一批吸收流光发出那一拍。 */
     public static final int SHARD_END = ABSORB_START + ABSORB_TICKS;
 
     /**
-     * 吸收收尾那一拍：最后一批吸收碎屑落定，台上那件东西被吸净、从槽里消失。
-     *
-     * <p>必须等碎屑飞完（{@link AltarShardParticleOption#TRAVEL_TICKS}）：物品如果和最后一批碎屑
-     * 同时消失，观感是「东西还在台上、碎屑却已经断了」。法阵与核心也从这一拍开始淡出。</p>
+     * 流光飞行时长（tick）：Photon 能量流从基座到核心的标定寿命。
+     * 与 altar_stream.fx 的 startLifetime（14~20，中值 17）对齐 ——
+     * 时序常量用它保证「流光还在飞、物品不能先消失」。
      */
-    public static final int ABSORB_END = SHARD_END + AltarShardParticleOption.TRAVEL_TICKS;
+    public static final int STREAM_TRAVEL_TICKS = 17;
 
-    /** 反向输出时长（612 ~ 662，2.5 秒 = 50 tick）。 */
+    /**
+     * 吸收收尾那一拍：最后一批流光落定，台上那件东西被吸净、从槽里消失。
+     *
+     * <p><b>必须等流光飞完：</b>{@link #SHARD_END} 发出的那批流光还要
+     * {@link #STREAM_TRAVEL_TICKS} tick 才抵达核心。物品如果和最后一批流光同时消失，
+     * 观感是「东西还在台上、流光却已经断了」—— 消失点必须落在流光落定点。</p>
+     *
+     * <p>法阵与核心也从这一拍开始淡出：吸收一结束就该收场。</p>
+     */
+    public static final int ABSORB_END = SHARD_END + STREAM_TRAVEL_TICKS;
+
+    /** 反向输出时长（2.5 秒 = 50 tick）。 */
     public static final int OUTFLOW_SPAN = 50;
 
-    /** 最后一批输出碎屑发出那一拍（还要飞 {@code TRAVEL_TICKS} 才落到祭坛上）。 */
-    public static final int OUTFLOW_END = ABSORB_END + OUTFLOW_SPAN - AltarShardParticleOption.TRAVEL_TICKS;
+    /** 最后一批输出流光发出那一拍（还要飞 {@code STREAM_TRAVEL_TICKS} 才落到祭坛上）。 */
+    public static final int OUTFLOW_END = ABSORB_END + OUTFLOW_SPAN - STREAM_TRAVEL_TICKS;
 
     /** 成品落到祭坛上那一拍 = 最后一批输出碎屑的落定点。 */
     public static final int OUTPUT_TICK = ABSORB_END + OUTFLOW_SPAN;
@@ -112,12 +122,6 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
      * <p>吸收期碎的正是这件东西，碎片起点必须和它重合。渲染宿主比祭坛方块低一层，所以比旧值大 1。</p>
      */
     public static final double ALTAR_ITEM_HEIGHT = 2.55D;
-
-    /** 每次发射的碎屑枚数。3 枚足够读出「碎裂」，再多只是白烧带宽。 */
-    private static final int SHARDS_PER_EMIT = 3;
-
-    /** 碎屑起点的随机散布半径（格），让同一件物品的碎屑不会叠成一条直线。 */
-    private static final double SHARD_SPREAD = 0.5D;
 
     private static final String TAG_CHARGE = "Charge";
     private static final String TAG_TIMER = "Timer";
@@ -544,49 +548,65 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
     private int prevClientTimer = -1;
 
     /**
-     * 客户端每 tick 的环境粒子（只在模型宿主格跑）。
+     * 客户端每 tick 的特效驱动（只在模型宿主格跑，与 1.20.1 一致）。
      *
-     * <p>三类：① 附魔符文字流 —— 原版 ENCHANT 粒子自带「从偏移处归巢到目标点」的
-     * 运动，把目标点设成核心、偏移设成基座位置，就是现成的「符文被吸向核心」；
-     * ② 法阵边缘缓缓飘落的火花；③ 吸收收尾 / 成品落定两拍的粒子爆发。</p>
+     * <p>成型后常驻法阵光效（Photon ambient）；合成时叠加脉冲波纹 + 仪式特效
+     * （能量流 / 吸收光束 / 反向输出流 / 升腾光柱 / 核心光晕 / 基座光柱），全部由
+     * {@link AltarPhotonEffects} 驱动。另有法阵边缘火花与吸收收尾 / 成品落定两拍的
+     * 原版粒子爆发点缀。超出 128 格渲染范围或祭坛解散时全停。</p>
      *
      * <p>全部客户端本地生成，不走网络包 —— 纯观感，丢几个无所谓。</p>
      */
     public void clientTick() {
-        if (level == null || !isRenderModel() || timer < 0) {
+        if (level == null || !isRenderModel()) {
+            // 祭坛解散 / 方块拆除 / 区块卸载：全停（含常驻法阵）
+            AltarPhotonEffects.stopAll(worldPosition);
             prevClientTimer = timer;
             return;
         }
+        // 模型渲染范围 128 格：超出则模型不渲染，常驻特效也一并停（避免远处孤儿粒子）
+        if (!AltarPhotonEffects.inRenderRange(worldPosition)) {
+            AltarPhotonEffects.stopAll(worldPosition);
+            prevClientTimer = timer;
+            return;
+        }
+        // 法阵常驻：成型后一直显示常驻光效（贴图/符文全亮旋转/环流/光尘等）
+        AltarPhotonEffects.ensureAmbient(level, worldPosition);
+        if (timer < 0) {
+            // 没在合成：仅停仪式特效，保留常驻法阵
+            if (prevClientTimer >= 0) {
+                AltarPhotonEffects.stopRitual(worldPosition);
+            }
+            prevClientTimer = timer;
+            return;
+        }
+        // 合成中：额外叠加向外扩散的脉冲波纹 + 仪式特效
+        AltarPhotonEffects.setPulse(level, worldPosition, true);
         double coreX = worldPosition.getX() + 0.5D;
         double coreY = worldPosition.getY() + CORE_HEIGHT;
         double coreZ = worldPosition.getZ() + 0.5D;
 
-        // ① 符文字流：基座 → 核心，每 5 tick 每个基座一枚
-        if (timer >= RUNE_START && timer <= SHARD_END && timer % 5 == 0) {
-            for (AltarPedestals.Slot slot : AltarPedestals.filled(level, altarPos())) {
-                double jx = (level.random.nextDouble() - 0.5D) * 0.6D;
-                double jz = (level.random.nextDouble() - 0.5D) * 0.6D;
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.ENCHANT,
-                        coreX, coreY, coreZ,
-                        slot.pos().getX() + 0.5D - coreX + jx,
-                        slot.pos().getY() + PEDESTAL_ITEM_HEIGHT - coreY,
-                        slot.pos().getZ() + 0.5D - coreZ + jz);
-            }
-        }
+        // ① 符文字流：基座 → 核心，由 Photon 螺旋拖尾能量流渲染（每 tick 驱动）。
+        //    效果参数在 ldlib2/assets/xlvergilbaubles/fx/altar_stream.fx，编辑器可调。
+        AltarPhotonEffects.tickStreams(level, worldPosition, timer);
 
-        // ② 法阵边缘火花：随机钟位、缓缓下飘，整段仪式都有
+        // ② 法阵边缘火花：随机钟位、缓缓下飘，整段仪式都有。
+        // 半径/高度读 AltarSigilClient 的公开常量 —— 法阵放大到 32 格后这里自动跟着走。
         if (timer % 4 == 0) {
             double th = level.random.nextDouble() * Math.PI * 2.0D;
-            double r = 5.13D;
+            double r = AltarSigilClient.RUNE_RING_R;
             level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
-                    coreX + Math.cos(th) * r, worldPosition.getY() + 12.05D, coreZ + Math.sin(th) * r,
+                    coreX + Math.cos(th) * r,
+                    worldPosition.getY() + AltarSigilClient.SIGIL_Y,
+                    coreZ + Math.sin(th) * r,
                     (level.random.nextDouble() - 0.5D) * 0.02D,
                     -0.01D - level.random.nextDouble() * 0.02D,
                     (level.random.nextDouble() - 0.5D) * 0.02D);
         }
 
-        // ③a 吸收收尾：核心一圈白色火花向外迸开
+        // ③a 吸收收尾：核心一圈白色火花向外迸开 + Photon 全向拖尾爆发
         if (prevClientTimer < ABSORB_END && timer >= ABSORB_END) {
+            AltarPhotonEffects.burstAbsorb(level, worldPosition);
             for (int i = 0; i < 12; i++) {
                 double th = i / 12.0D * Math.PI * 2.0D;
                 level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
@@ -597,6 +617,7 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
 
         // ③b 成品落定：祭坛上方一圈火花 + 几枚归巢符文，配合冲击波环
         if (prevClientTimer < OUTPUT_TICK && timer >= OUTPUT_TICK) {
+            AltarPhotonEffects.burstOutput(level, worldPosition);
             double iy = worldPosition.getY() + ALTAR_ITEM_HEIGHT;
             for (int i = 0; i < 24; i++) {
                 double th = i / 24.0D * Math.PI * 2.0D;
@@ -653,13 +674,18 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
     }
 
     /**
-     * 仪式期间每 tick 的观感与保护：锁基座、发碎屑。
+     * 仪式期间每 tick 的观感与保护：锁基座、记吸收起点。
      *
      * <p><b>为什么要锁</b>：材料按节拍逐个吃掉，玩家如果在被吃掉之前把基座上的东西拿走，
      * 配方就永远凑不齐。基座锁只拦外部取放，{@link AltarItemHolder#extractForRitual()} 照样能拿。</p>
      *
-     * <p><b>碎屑从哪发</b>：符文亮起到 {@link #SHARD_END}，每个还有东西的基座每 tick 发一枚
-     * 「物品自己的贴图碎屑」飞向金色核心。{@link #ABSORB_END} 起方向反过来。</p>
+     * <p><b>视觉全部交给 Photon</b>：基座→核心的多彩流光拖尾（altar_stream.fx）、
+     * 核心→祭坛的成品凝聚流光（altar_outflow.fx）都在客户端 {@link #clientTick()} 里
+     * 由 {@link AltarPhotonEffects} 驱动。服务端这里只管锁基座、记吸收起点 ——
+     * 不再发任何碎屑粒子包（旧的 AltarShardParticleOption 路径已废弃，与 1.20.1 一致）。</p>
+     *
+     * <p>时序常量（{@link #SHARD_END} / {@link #ABSORB_END} / {@link #OUTFLOW_END}）
+     * 保持不变：它们现在约束的是 Photon 流光的发射窗口与成品落盘节拍。</p>
      */
     private void auraTick(int tick) {
         List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, altarPos());
@@ -668,65 +694,14 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
             slot.holder().lock();
         }
 
-        if (!(level instanceof ServerLevel server)) {
-            return;
-        }
-
-        // 吸收：基座材料持续被抽向核心
+        // 吸收期起点：基座材料吃空（或进入吸收期）时记下第一拍，
+        // 客户端据此算目标物的缩小/飞入进度。纯状态记录，不发粒子。
         if (tick >= RUNE_START && tick <= SHARD_END) {
-            for (AltarPedestals.Slot slot : filled) {
-                emitShard(server, slot.pos().getX() + 0.5D, slot.pos().getY() + PEDESTAL_ITEM_HEIGHT,
-                        slot.pos().getZ() + 0.5D, slot.stack());
-            }
-
-            // 祭坛上那件目标物<b>不发碎屑</b>：它和金色核心在同一层，碎屑一出膛就糊成一团光点。
-            // 这里只记下「开始被吸」的第一拍，客户端据此把它慢慢缩到消失。
             if (tick >= ABSORB_START || filled.isEmpty()) {
                 if (absorbStartTick < 0 && !getTarget().isEmpty()) {
                     absorbStartTick = tick;
                 }
             }
-        }
-
-        // 反向输出：核心把成品的碎屑喷回祭坛，最后一批正好落在 OUTPUT_TICK
-        if (tick >= ABSORB_END && tick <= OUTFLOW_END && !pendingResult.isEmpty()) {
-            emitOutflow(server, pendingResult);
-        }
-    }
-
-    /**
-     * 从 {@code (x, y, z)} 发一枚该物品的碎屑，直线飞向金色核心。
-     *
-     * <p>用自定义的 {@link AltarShardParticleOption}：客户端拿到终点后自己插值，走满
-     * {@code TRAVEL_TICKS} 直接 {@code remove()}。原版物品粒子的水平速度只按 {@code 0.98}
-     * 衰减，寿命结束时还剩七成，必然穿过核心继续飞。</p>
-     */
-    private void emitShard(ServerLevel server, double x, double y, double z, ItemStack stack) {
-        Vec3 target = new Vec3(worldPosition.getX() + 0.5D, worldPosition.getY() + CORE_HEIGHT,
-                worldPosition.getZ() + 0.5D);
-        // 起点散开发：一枚一枚地发看起来像「整块物品平移过去」，散开发的才读得出「被打碎」
-        for (int i = 0; i < SHARDS_PER_EMIT; i++) {
-            double ox = x + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
-            double oy = y + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
-            double oz = z + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
-            server.sendParticles(new AltarShardParticleOption(stack, target),
-                    ox, oy, oz, 0, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    /** 反向输出：从金色核心发一枚成品碎屑，直线落向祭坛主槽上方（复用同一个粒子类型，方向反过来）。 */
-    private void emitOutflow(ServerLevel server, ItemStack stack) {
-        double fromX = worldPosition.getX() + 0.5D;
-        double fromY = worldPosition.getY() + CORE_HEIGHT;
-        double fromZ = worldPosition.getZ() + 0.5D;
-        Vec3 target = new Vec3(fromX, worldPosition.getY() + ALTAR_ITEM_HEIGHT, fromZ);
-
-        for (int i = 0; i < SHARDS_PER_EMIT; i++) {
-            double ox = fromX + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
-            double oy = fromY + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
-            double oz = fromZ + (server.random.nextDouble() - 0.5D) * SHARD_SPREAD;
-            server.sendParticles(new AltarShardParticleOption(stack, target),
-                    ox, oy, oz, 0, 0.0D, 0.0D, 0.0D, 0.0D);
         }
     }
 
@@ -928,6 +903,8 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
         super.setRemoved();
         if (level != null && level.isClientSide) {
             ClientSink.untrack(this);
+            // 方块被拆 / 区块卸载：Photon 常驻层跟着清掉，不留孤儿粒子
+            AltarPhotonEffects.stopAll(worldPosition);
         }
         if (level != null && !level.isClientSide) {
             // 方块被拆：目标物还给玩家，已消耗的材料不退；已经吸进核心的那份同样要还

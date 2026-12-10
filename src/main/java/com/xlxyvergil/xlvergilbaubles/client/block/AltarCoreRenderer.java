@@ -160,6 +160,12 @@ public class AltarCoreRenderer<T extends BlockEntity> implements BlockEntityRend
         return new AABB(be.getBlockPos());
     }
 
+    /** 模型渲染范围提升到 128 格（默认 64），与法阵/常驻特效的可见范围一致（与 1.20.1 同源）。 */
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
+
     /**
      * 画整座多方块结构：用 SimpleBedrockModel 库直接渲染。不用 {@code renderSingleBlock}
      * （它会跳过 {@code RenderShape.ENTITYBLOCK_ANIMATED}，等于什么都不画），也不用 BakedQuad（背面会消失）。

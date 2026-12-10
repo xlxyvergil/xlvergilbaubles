@@ -87,3 +87,8 @@ type="optional"
 versionRange="[1.11.0,)"
 ordering="AFTER"
 side="BOTH"
+
+# ── Photon/LDLib2：运行期经 tcclib 保证在场，本清单不重复声明 ──────────
+# 编译期经 tcclib 0.1.7 自有 maven 的 POM 传递（NeoForge mojmap 无 deobf 问题）。
+# 运行期由 tcclib neoforge.mods.toml required photon/ldlib2 强制在场（0.1.7 起），
+# CF relations  likewise 由 tcclib 引导下载；xlvb 只 required tcclib，版本单点钉死。

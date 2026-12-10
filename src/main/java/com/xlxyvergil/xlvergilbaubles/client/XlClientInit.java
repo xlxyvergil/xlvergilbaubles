@@ -1,8 +1,10 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
+import com.lowdragmc.lowdraglib2.LDLib2;
 import com.xlxyvergil.tcclib.client.TcclibClient;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
+import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxAssets;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
 import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
 import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
@@ -62,6 +64,10 @@ public final class XlClientInit {
 
         // 法阵走世界坐标渲染：没有 BE、没有视锥剔除，挂游戏总线（不是 MOD 总线）。
         NeoForge.EVENT_BUS.addListener(AltarSigilClient::onRenderLevel);
+
+        // 祭坛特效 .fx 资源：首次启动生成默认参数到 ldlib2/ 目录（已存在不覆盖，
+        // 玩家用 /photon_editor 调参导出的文件不会被冲掉）。
+        event.enqueueWork(() -> AltarFxAssets.ensureAll(LDLib2.getAssetsDir()));
     }
 
     /** 祭坛吸收碎屑的粒子工厂。 */

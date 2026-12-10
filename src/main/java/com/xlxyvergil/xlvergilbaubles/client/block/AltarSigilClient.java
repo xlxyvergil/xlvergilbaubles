@@ -10,11 +10,11 @@ import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -27,28 +27,39 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * 祭坛法阵的世界坐标渲染器。
+ * 祭坛法阵的世界坐标渲染器（手绘贴图法阵，与 1.20.1 设计一致）。
  *
  * <h3>为什么不用 BlockEntityRenderer</h3>
  * <p>BE 渲染走 chunk 收集 + 视锥剔除两条路径，法阵又大又高，怎么调 bbox 都会翻车：
  * bbox 小 → 抬头就出视锥、法阵消失；bbox 大 → 跨 section 被重复收录、画好几遍。
- * 这里在 {@link RenderLevelStageEvent} 里直接用世界坐标画，没有剔除、没有重复。</p>
+ * 这里在 {@link RenderLevelStageEvent} 里直接用世界坐标画，没有剔除、没有重复，
+ * 距离只受渲染距离限制。</p>
  *
- * <h3>依次点亮</h3>
- * <p>仪式中由服务端 timer 驱动，只进不退；符文亮起瞬间带一个放大 + 提亮脉冲。</p>
+ * <h3>常驻全亮 + 旋转</h3>
+ * <p>成型后法阵一直显示：符文全亮、整体旋转，不再按仪式节拍逐个点亮/淡出。
+ * 合成时额外叠加 Photon 脉冲波纹与仪式特效（见 clientTick / AltarPhotonEffects）。
+ * 基座符文牌仅合成时按节拍点亮。悬浮花已删除。</p>
  */
 public final class AltarSigilClient {
 
-    /** 已登记的渲染宿主。按坐标基准分两套：方块坐标 = 祭坛方块下方一格。 */
     private static final Set<AltarStructureBlockEntity> ACTIVE =
             Collections.newSetFromMap(new WeakHashMap<>());
 
-    /** 法阵平面高度（格，相对渲染宿主底面）。 */
-    private static final float SIGIL_Y = 12.05F;
-    private static final float SIGIL_HALF = 7.5F;
+    /**
+     * 法阵平面高度与半宽。
+     *
+     * <p>v1.0.6 起整体放大：半宽 7.5 → 16（直径 32 格），高度 12.05 → 16。
+     * 符文环、中心花、辉光全部按 {@link #PX_TO_BLOCK} 等比放大，纹样不变形。
+     * 基座环（半径 6）保持原位 —— 法阵现在是罩住整座祭坛的巨型天幕，
+     * 基座与符文牌都在它的投影之内。</p>
+     */
+    public static final float SIGIL_Y = 16.0F;
+    public static final float SIGIL_HALF = 16.0F;
     private static final float PX_TO_BLOCK = SIGIL_HALF / 234.0F;
-    private static final float RUNE_RING_R = 160.2F * PX_TO_BLOCK;
-    private static final float RUNE_HALF = (78.0F * 0.5F) * PX_TO_BLOCK;
+    /** 符文环半径（格）。公开给 Photon 环流发射器与 clientTick 边缘火花同源使用。 */
+    public static final float RUNE_RING_R = 160.2F * PX_TO_BLOCK;
+    // ×0.84：预览 1.2 基础上再缩 30%（实测 12 符文环上太挤）。符文随外框整体自转保留。
+    private static final float RUNE_HALF = (78.0F * 0.5F * 0.84F) * PX_TO_BLOCK;
 
     /** 基座符文牌中心距离、基座方块底面的格数。 */
     private static final float PEDESTAL_RUNE_Y = 5.0F;
@@ -60,6 +71,14 @@ public final class AltarSigilClient {
      * 竖牌在斜视角下会被压扁，同尺寸看着反而偏小。基座最小间距 2.83 格，1.30 不会和邻居重叠。</p>
      */
     private static final float PEDESTAL_RUNE_HALF = 1.30F;
+    /**
+     * 符文牌相对基座中心向外（远离祭坛中心）退开的格数。
+     *
+     * <p>光柱留在基座内（基座中心），符文牌外移到这里 —— 两者层级错开，
+     * 12 块符文牌在祭坛外围形成一圈包围。退 3 格后符文环半径约 9 格，
+     * 仍在 32 格天幕投影内，且与内侧光柱清晰分离。</p>
+     */
+    private static final float PEDESTAL_RUNE_RETREAT = 3.0F;
     private static final float CORE_HALF = (229.8F * 0.5F) * PX_TO_BLOCK;
 
     /** 基座材料在被吃掉前多少拍开始缩小（1 秒）。 */
@@ -67,17 +86,14 @@ public final class AltarSigilClient {
 
     /** 最后一次材料消耗的 tick（{@code RUNE_START + RUNE_STEP × (RUNE_COUNT - 1)} = 480）。 */
     private static final int LAST_CONSUME_TICK =
-            AltarStructureBlockEntity.RUNE_START
-                    + AltarStructureBlockEntity.RUNE_STEP * (AltarStructureBlockEntity.RUNE_COUNT - 1);
+            AltarStructureBlockEntity.RUNE_START + AltarStructureBlockEntity.RUNE_STEP * (AltarStructureBlockEntity.RUNE_COUNT - 1);
 
     /** 中心花与符文同色。 */
     private static final int C_GOLD_CORE = 0xFFD27A;
-    /** 悬浮花主层：亮粉。 */
+    /** 悬浮花主层：亮粉（悬浮花已删除，常量保留与 1.20.1 同源）。 */
     private static final int C_PINK_CORE = 0xFF8FE4;
-    /** 悬浮花外层：紫，铺开当底晕。 */
+    /** 悬浮花底晕：紫（悬浮花已删除，常量保留与 1.20.1 同源）。 */
     private static final int C_PINK_OUTER = 0xC05CFF;
-    /** 悬浮花内芯：浅粉，小而亮。 */
-    private static final int C_PINK_INNER = 0xFFD9F7;
     private static final int C_GOLD_RUNE = 0xFFD27A;
 
     /** 主体亮度：不走光照，靠这个值控制整体明暗。 */
@@ -145,7 +161,6 @@ public final class AltarSigilClient {
             // getPartialTick() 返回 DeltaTracker，取游戏时间插值分量
             float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
             renderItems(pose, buffer, be, partialTick);
-            renderBeams(pose, buffer, be, partialTick);
             renderShockwave(pose, buffer, be, partialTick);
         }
 
@@ -159,8 +174,7 @@ public final class AltarSigilClient {
      *
      * <p>用 {@code FULL_BRIGHT} 而非读方块光照：法阵本身自发光，物品跟着一起亮才不会一半亮一半暗。</p>
      */
-    private static void renderItems(PoseStack pose, MultiBufferSource buffer, AltarStructureBlockEntity be,
-                                    float partialTick) {
+    private static void renderItems(PoseStack pose, MultiBufferSource buffer, AltarStructureBlockEntity be, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;
@@ -171,8 +185,8 @@ public final class AltarSigilClient {
         double iz = be.getBlockPos().getZ() + 0.5;
         float spin = t * 45.0F;
 
-        // 祭坛本体上的目标物：基座材料吸完之后（absorbStart 起）自己飞进核心中心，边飞边缩，
-        // 到 ABSORB_END 缩到 0 —— 读作「被吞进核心」。这一段不发碎屑。
+        // 祭坛本体上的目标物：起始悬在祭坛方块上方。基座材料吸完之后（absorbStart 起）它自己飞进
+        // 金色自旋方块的中心，边飞边缩，到 ABSORB_END 缩到 0 —— 读作「被吞进核心」。这一段不发碎屑。
         ItemStack target = be.getTarget();
         float targetScale = targetScale(be.getTimer(), be.getAbsorbStartTick(), partialTick);
         if (!target.isEmpty() && targetScale > 0.01F) {
@@ -185,8 +199,8 @@ public final class AltarSigilClient {
             renderOnAltar(pose, buffer, mc, target, ix, targetY, iz, spin, 0.75F * targetScale);
         }
 
-        // 612 ~ 662：产物从核心落下、由 0 长到满，读作「在粒子里凝聚成形」。
-        // 662 起服务端把真正的成品写进目标物槽，pending 清空，这里自然不再画。
+        // ABSORB_END ~ OUTPUT_TICK：产物从核心落下、由 0 长到满，读作「在粒子里凝聚成形」。
+        // OUTPUT_TICK 起服务端把真正的成品写进目标物槽，pending 清空，这里自然不再画。
         ItemStack pending = be.getPendingResult();
         float pendingScale = pendingScale(be.getTimer(), partialTick);
         if (!pending.isEmpty() && pendingScale > 0.01F) {
@@ -195,8 +209,8 @@ public final class AltarSigilClient {
             renderOnAltar(pose, buffer, mc, pending, ix, iy + bob, iz, spin, 0.75F * pendingScale);
         }
 
-        // 12 个基座上的材料。服务端 consumeAt 吃的是 filled 列表的第 0 个，而 filled 按钟位索引
-        // 升序扫出来 —— 顺序确定，客户端自己扫一遍就知道下一个被吃的是哪一个，不必额外同步。
+        // 12 个基座上的材料。服务端 consumeAt 吃的是 filled 列表的第 0 个，而 filled 按钟位索引升序
+        // 扫出来 —— 顺序确定，客户端自己扫一遍就知道下一个被吃的是哪一个，不必额外同步。
         BlockPos altarPos = be.getBlockPos().above();
         int shrinking = -1;
         if (be.getTimer() >= 0) {
@@ -226,8 +240,7 @@ public final class AltarSigilClient {
             drawGroundGlow(pose, buffer, p.getX() + 0.5D, p.getY() + 1.02D, p.getZ() + 0.5D,
                     0.30F, C_GOLD_CORE, 0.14F * (k == shrinking ? shrinkScale : 1.0F));
             pose.pushPose();
-            pose.translate(p.getX() + 0.5, p.getY() + AltarStructureBlockEntity.PEDESTAL_ITEM_HEIGHT + bob,
-                    p.getZ() + 0.5);
+            pose.translate(p.getX() + 0.5, p.getY() + AltarStructureBlockEntity.PEDESTAL_ITEM_HEIGHT + bob, p.getZ() + 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(t * 40.0F + k * 30.0F));
             pose.scale(scale, scale, scale);
             mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND,
@@ -247,6 +260,43 @@ public final class AltarSigilClient {
         mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND,
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 pose, buffer, mc.level, 0);
+        pose.popPose();
+    }
+
+    /** 物品脚下的一小圈金色软光：读作「悬浮在能量上」。 */
+    private static void drawGroundGlow(PoseStack pose, MultiBufferSource buffer,
+                                       double x, double y, double z, float half, int rgb, float alpha) {
+        pose.pushPose();
+        pose.translate(x, y, z);
+        pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
+        drawQuadGlow(buffer, GLOW_TEX, pose, 0, 0, half, rgb, alpha);
+        pose.popPose();
+    }
+
+    // 吸收期能量光束已移交 Photon（altar_beam.fx / altar_target_beam.fx）：
+    // UV 流动 + 宽度脉动，/photon_editor 可视化调参。手绘四边形路径删除。
+
+    /**
+     * 成品落定那一拍的冲击波：一圈金环从祭坛向外扩散并淡出，垫一层软光。
+     * 窗口就是 OUTPUT_TICK → TOTAL_TICKS 那 10 tick，timer 归 -1 后自然停画。
+     */
+    private static void renderShockwave(PoseStack pose, MultiBufferSource buffer,
+                                        AltarStructureBlockEntity be, float partialTick) {
+        int timer = be.getTimer();
+        if (timer < AltarStructureBlockEntity.OUTPUT_TICK) {
+            return;
+        }
+        float span = AltarStructureBlockEntity.TOTAL_TICKS - AltarStructureBlockEntity.OUTPUT_TICK;
+        float p = Mth.clamp((timer + partialTick - AltarStructureBlockEntity.OUTPUT_TICK) / span, 0.0F, 1.0F);
+        float half = 0.4F + p * 3.4F;
+        float alpha = 1.0F - p;
+        pose.pushPose();
+        pose.translate(be.getBlockPos().getX() + 0.5,
+                be.getBlockPos().getY() + AltarStructureBlockEntity.ALTAR_ITEM_HEIGHT,
+                be.getBlockPos().getZ() + 0.5);
+        pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
+        drawQuadGlow(buffer, FRAME_TEX, pose, 0, 0, half, C_BEAM, alpha * 0.85F);
+        drawQuadGlow(buffer, GLOW_TEX, pose, 0, 0, half * 0.8F, C_GOLD_CORE, alpha * 0.30F);
         pose.popPose();
     }
 
@@ -272,11 +322,8 @@ public final class AltarSigilClient {
     }
 
     /**
-     * 祭坛上那件目标物的缩放：从它「真正开始被吸」的那一拍起平方衰减，到
-     * {@link AltarStructureBlockEntity#ABSORB_END} 归零。
-     *
-     * <p>{@code absorbStart} 由服务端记录并同步 —— 起点取决于基座材料何时被吃空。没在跑仪式、
-     * 或还没开始吸、或吸收已收尾时恒为 1。</p>
+     * 祭坛上那件目标物的缩放：从它「真正开始被吸」的那一拍起平方衰减，到 {@code ABSORB_END} 归零。
+     * 没在跑仪式、或还没开始吸、或吸收已收尾时恒为 1。
      */
     private static float targetScale(int timer, int absorbStart, float partialTick) {
         if (timer < 0 || absorbStart < 0) {
@@ -290,9 +337,8 @@ public final class AltarSigilClient {
         if (t <= absorbStart) {
             return 1.0F;
         }
-        float p = Mth.clamp((t - absorbStart)
-                / (float) (AltarStructureBlockEntity.ABSORB_END - absorbStart), 0.0F, 1.0F);
-        // 开始快、后面慢：前半程就缩掉大部分体积，线性会让长跨度吸收期「整段都在龟速变小」
+        float p = Mth.clamp((t - absorbStart) / (float) (AltarStructureBlockEntity.ABSORB_END - absorbStart), 0.0F, 1.0F);
+        // 开始快、后面慢：平方衰减 —— 前半程就缩掉大部分体积，后半程缓慢收尾
         float remain = 1.0F - p;
         return Mth.clamp(remain * remain, 0.0F, 1.0F);
     }
@@ -338,56 +384,38 @@ public final class AltarSigilClient {
     }
 
     private static void renderSigil(PoseStack pose, MultiBufferSource buffer, AltarStructureBlockEntity be) {
-        int timer = be.getTimer();
-        if (timer < 0) {
-            // 没在合成，一点都不画
-            return;
-        }
+        // 法阵常驻：成型后一直显示，符文全亮 + 整体旋转，不再按仪式节拍逐个点亮/淡出。
+        // 合成时额外叠加脉冲波纹与仪式特效（见 clientTick / AltarPhotonEffects）。
         float t = (Util.getMillis() % 1_000_000L) / 1000.0F;
         float frameSpin = t * 9.0F;
         float coreSpin = -t * 25.7F;
         // 全局呼吸：所有辉光层共用一条慢正弦，整阵像一盏缓缓吐纳的灯
         float breathe = 0.78F + 0.22F * (float) Math.sin(t * 2.3F);
 
-        // 由服务端 timer 驱动：先圈、再花、再符文，最后整体反向淡出。
-        float ringP;
-        float coreP;
+        // 常驻全亮
+        float ringP = 1.0F;
+        float coreP = 1.0F;
         float[] runeP = new float[AltarStructureBlockEntity.RUNE_COUNT];
-
-        if (timer >= AltarStructureBlockEntity.FADE_START) {
-            float p = 1.0F - (timer - AltarStructureBlockEntity.FADE_START)
-                    / (float) (AltarStructureBlockEntity.TOTAL_TICKS - AltarStructureBlockEntity.FADE_START);
-            ringP = coreP = p;
-            for (int k = 0; k < runeP.length; k++) {
-                runeP[k] = p;
-            }
-        } else {
-            ringP = ramp(timer - AltarStructureBlockEntity.RING_START, 20);
-            coreP = ramp(timer - AltarStructureBlockEntity.CORE_START, 20);
-            for (int k = 0; k < runeP.length; k++) {
-                runeP[k] = ramp(timer - AltarStructureBlockEntity.RUNE_START
-                        - k * AltarStructureBlockEntity.RUNE_STEP, AltarStructureBlockEntity.RUNE_STEP * 2);
-            }
+        for (int k = 0; k < runeP.length; k++) {
+            runeP[k] = 1.0F;
         }
 
         pose.pushPose();
-        pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + SIGIL_Y,
-                be.getBlockPos().getZ() + 0.5);
+        pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + SIGIL_Y, be.getBlockPos().getZ() + 0.5);
         pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
 
-        // 底晕：法阵平面下垫一层径向软金光，让纹样看起来自己在发光而不是悬空的贴纸
+        // 底晕：一层径向软金光垫底（Photon 环流负责边缘的「活」感，这里不再叠多层）。
         if (ringP > 0.01F) {
             drawQuadGlow(buffer, GLOW_TEX, pose, 0, 0, SIGIL_HALF * 0.95F, C_GOLD_CORE, ringP * 0.10F * breathe);
         }
 
-        // 外框 + 12 符文：整体同速自转
+        // 外框 + 12 符文：整体同速自转。只画单层本体 —— 旧版「同图案放大再叠画」在 32 格尺度下
+        // 偏移被放大成肉眼可见的重影，已删除；发光感由 Photon 环流 + 泛光承担。
         pose.pushPose();
         pose.mulPose(Axis.ZP.rotationDegrees(frameSpin));
 
         if (ringP > 0.01F) {
             drawQuad(buffer, FRAME_TEX, pose, 0, 0, SIGIL_HALF, C_GOLD_RUNE, ringP * SIGIL_BRIGHT);
-            // 辉光描边：同一图案放大一点点做加法叠光，图案本身不变
-            drawQuadGlow(buffer, FRAME_TEX, pose, 0, 0, SIGIL_HALF * 1.012F, C_GOLD_RUNE, ringP * 0.45F * breathe);
         }
 
         for (int k = 0; k < AltarStructureBlockEntity.RUNE_COUNT; k++) {
@@ -406,104 +434,48 @@ public final class AltarSigilClient {
             pose.translate(cx, cy, 0.0F);
             pose.mulPose(Axis.ZP.rotationDegrees(-k * 30.0F));
             drawQuad(buffer, RUNE_TEX[k], pose, 0.0F, 0.0F, RUNE_HALF * pulse, C_GOLD_RUNE, e * SIGIL_BRIGHT);
-            drawQuadGlow(buffer, RUNE_TEX[k], pose, 0.0F, 0.0F, RUNE_HALF * pulse * 1.16F, C_GOLD_RUNE, e * 0.45F * breathe);
             pose.popPose();
         }
         pose.popPose();
 
-        // 中心主纹：反向自转
+        // 中心主纹：反向自转，单层本体（重影叠画已删除）
         if (coreP > 0.01F) {
             pose.pushPose();
             pose.mulPose(Axis.ZP.rotationDegrees(coreSpin));
-            // 主纹轻微呼吸缩放：±1.5%，读作「花在开合」而不是整张贴图变大变小
             float coreHalf = CORE_HALF * (1.0F + 0.015F * (float) Math.sin(t * 1.8F));
             drawQuad(buffer, CORE_TEX, pose, 0, 0, coreHalf, C_GOLD_CORE, coreP * SIGIL_BRIGHT);
-            drawQuadGlow(buffer, CORE_TEX, pose, 0, 0, coreHalf * 1.05F, C_GOLD_CORE, coreP * 0.40F * breathe);
             pose.popPose();
         }
 
         pose.popPose();
 
-        // 合成进行时，祭坛正上方浮一层三层叠放的粉花（主层 / 外层紫晕 / 内芯）。
-        // 三层尺寸、高度、转速各不相同，各自带相位偏移做上下浮动与透明度呼吸，
-        // 叠起来才有「花在缓慢开合」的层次感，单层只会像一张贴纸。
-        if (timer >= 0) {
-            float now = (Util.getMillis() % 1_000_000L) / 1000.0F;
-            float fade = Math.min(1.0F, (float) timer / 12.0F);
-            float px = be.getBlockPos().getX() + 0.5F;
-            float py = be.getBlockPos().getY();
-            float pz = be.getBlockPos().getZ() + 0.5F;
+        // 悬浮花已删除：常驻特效足够丰富，额外一朵粉花反而杂乱。
 
-            // 主层：亮粉，标准大小，最高不透明度，顺时针最慢
-            bloomLayer(pose, buffer, px, py, pz, now, fade, 0.0F,
-                    2.55F, 1.00F, 0.28F, C_PINK_CORE, 1.00F);
-            // 外层：紫，1.46 倍大、压低 0.15 格、半透明、反向慢转
-            bloomLayer(pose, buffer, px, py, pz, now, fade, 1.2F,
-                    2.40F, 1.46F, -0.18F, C_PINK_OUTER, 0.16F);
-            // 内芯：浅粉，0.52 倍小、抬高 0.20 格、反向快转
-            bloomLayer(pose, buffer, px, py, pz, now, fade, 2.4F,
-                    2.75F, 0.52F, -0.42F, C_PINK_INNER, 0.18F);
-            // 底晕：一层紫色径向软光垫在花下，让悬浮花读作「发光体」
-            pose.pushPose();
-            pose.translate(px, py + 2.55F, pz);
-            pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
-            drawQuadGlow(buffer, GLOW_TEX, pose, 0, 0, 3.1F, C_PINK_OUTER,
-                    0.10F * fade * (0.8F + 0.2F * (float) Math.sin(now * 2.1F)));
-            pose.popPose();
-        }
-
-        // 基座各自的符文牌：位置固定在基座上方，亮灭和法阵上的 12 符文同一个 runeP 驱动。
-        // 和「哪个基座的材料被吃掉了」无关 —— 合成时长固定，这纯粹是一条进度指示。
-        renderPedestalRunes(pose, buffer, be, runeP);
+        // 基座各自的符文牌：仅合成时显示，按节拍逐个点亮（与 1.20.1 一致）。
+        renderPedestalRunes(pose, buffer, be);
     }
 
     /**
-     * 画悬浮花的一层。
+     * 12 个基座各自的符文牌。
      *
-     * <p>高度与透明度各自带相位偏移做正弦呼吸 —— 三层不同步才有「花开合」的错落感，
-     * 同步升降会变成一整块上下平移的贴图。</p>
-     *
-     * @param phase   相位偏移（弧度），三层各给一个不同值
-     * @param baseY   基准高度（格）
-     * @param scale   相对主层的尺寸倍数
-     * @param spin    自转角速度（弧度/秒，负值为反向）
-     * @param rgb     颜色
-     * @param opacity 基准不透明度
-     */
-    private static void bloomLayer(PoseStack pose, MultiBufferSource buffer,
-                                   float px, float py, float pz, float now, float fade,
-                                   float phase, float baseY, float scale, float spin,
-                                   int rgb, float opacity) {
-        float bob = baseY + 0.16F * (float) Math.sin(now * 1.6F + phase);
-        float breathe = opacity * (0.82F + 0.18F * (float) Math.sin(now * 2.1F + phase));
-        // 主层半宽 2.2 格，其余层按倍数缩放
-        float half = 2.2F * scale;
-
-        pose.pushPose();
-        pose.translate(px, py + bob, pz);
-        pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
-        // rad/s → deg/s
-        pose.mulPose(Axis.ZP.rotationDegrees((float) Math.toDegrees(now * spin)));
-        drawQuad(buffer, CORE_TEX, pose, 0, 0, half, rgb, breathe * fade);
-        pose.popPose();
-    }
-
-    /**
-     * 12 个基座各自的符文牌：竖立在基座上方、正面朝向祭坛中心 —— 玩家环顾时每块都是正对的完整符文。
-     *
-     * <p>位置读 {@link AltarLayout}，与基座摆放、JEI 摆位图同源；只画真的放了基座的位置。
-     * 亮灭由 {@code runeP} 驱动，和法阵的 12 符文完全同步。</p>
+     * <p>竖立在基座上方、正面朝向祭坛中心 —— 玩家环顾时每块都是正对的完整符文。
+     * 位置读 {@link AltarLayout}，与基座摆放、JEI 摆位图三处同源；只画真的放了基座的位置。
+     * 仅合成时显示，按 {@code RUNE_START + k*RUNE_STEP} 节拍逐个点亮。</p>
      */
     private static void renderPedestalRunes(PoseStack pose, MultiBufferSource buffer,
-                                            AltarStructureBlockEntity be, float[] runeP) {
+                                            AltarStructureBlockEntity be) {
         var level = be.getLevel();
         if (level == null) {
             return;
         }
+        int timer = be.getTimer();
+        if (timer < 0) {
+            return; // 基座符文牌仅合成时显示，按节拍逐个点亮
+        }
         float now = (Util.getMillis() % 1_000_000L) / 1000.0F;
-        float breathe = 0.78F + 0.22F * (float) Math.sin(now * 2.3F);
         for (int k = 0; k < AltarStructureBlockEntity.RUNE_COUNT; k++) {
-            float v = runeP[k];
+            float v = ramp(timer - AltarStructureBlockEntity.RUNE_START - k * AltarStructureBlockEntity.RUNE_STEP,
+                    AltarStructureBlockEntity.RUNE_STEP * 2);
             if (v <= 0.01F) {
                 continue;
             }
@@ -515,19 +487,24 @@ public final class AltarSigilClient {
             // 符牌轻轻上下浮动，12 块各错开相位，像悬在气流里
             float bob = 0.06F * (float) Math.sin(now * 1.4F + k * 0.7F);
 
-            pose.pushPose();
-            pose.translate(pos.getX() + 0.5, pos.getY() + PEDESTAL_RUNE_Y + bob, pos.getZ() + 0.5);
-            // 竖立的牌子，正面朝向祭坛中心；不自转、不随钟位旋转、不缩放。
-            // MC 的 yaw：0 = 朝南(+Z)，90 = 朝西(-X)，180 = 朝北(-Z)，270 = 朝东(+X)。
+            // 符文牌外移：从基座中心沿「远离祭坛中心」方向退 RETREAT 格，
+            // 与基座内的光柱层级错开，12 块在祭坛外围形成一圈包围。
             int dx = AltarLayout.offsetX(k);
             int dz = AltarLayout.offsetZ(k);
+            float len = Mth.sqrt(dx * dx + dz * dz);
+            double rx = pos.getX() + 0.5 + (dx / len) * PEDESTAL_RUNE_RETREAT;
+            double rz = pos.getZ() + 0.5 + (dz / len) * PEDESTAL_RUNE_RETREAT;
+
+            pose.pushPose();
+            pose.translate(rx, pos.getY() + PEDESTAL_RUNE_Y + bob, rz);
+            // 竖立的牌子，正面朝向祭坛中心；不自转、不随钟位旋转、不缩放。
+            // MC 的 yaw：0 = 朝南(+Z)，90 = 朝西(-X)，180 = 朝北(-Z)，270 = 朝东(+X)。
             float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));
             // Axis.YP 是数学逆时针（+Z→+X），而 yaw 的 90° 指向 -X，符号相反
             pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+            // 单层本体：放大叠画的辉光层在近距离是明显重影，已删除
             drawQuad(buffer, RUNE_TEX[k], pose, 0.0F, 0.0F,
                     PEDESTAL_RUNE_HALF, C_GOLD_RUNE, eased * SIGIL_BRIGHT);
-            drawQuadGlow(buffer, RUNE_TEX[k], pose, 0.0F, 0.0F,
-                    PEDESTAL_RUNE_HALF * 1.15F, C_GOLD_RUNE, eased * 0.45F * breathe);
             pose.popPose();
         }
     }
@@ -577,127 +554,6 @@ public final class AltarSigilClient {
                     .setOverlay(OverlayTexture.NO_OVERLAY)
                     .setUv2(LightTexture.FULL_BRIGHT & 0xFFFF, LightTexture.FULL_BRIGHT >>> 16);
         }
-    }
-
-    /** 物品脚下的一小圈金色软光：读作「悬浮在能量上」。 */
-    private static void drawGroundGlow(PoseStack pose, MultiBufferSource buffer,
-                                       double x, double y, double z, float half, int rgb, float alpha) {
-        pose.pushPose();
-        pose.translate(x, y, z);
-        pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
-        drawQuadGlow(buffer, GLOW_TEX, pose, 0, 0, half, rgb, alpha);
-        pose.popPose();
-    }
-
-    /**
-     * 吸收期的能量光束：每个还有材料的基座 → 金色核心，外加祭坛目标物 → 核心一条竖束。
-     *
-     * <p>两片正交的软光四边形（径向辉光贴图沿长度拉伸），加法混合。两端自然淡出，
-     * 中段最亮 —— 读作「材料正在被抽走」的可见通道，与飞行的碎屑互为表里。</p>
-     */
-    private static void renderBeams(PoseStack pose, MultiBufferSource buffer,
-                                    AltarStructureBlockEntity be, float partialTick) {
-        int timer = be.getTimer();
-        int absorbStart = be.getAbsorbStartTick();
-        if (timer < 0 || absorbStart < 0) {
-            return;
-        }
-        float t = timer + partialTick;
-        if (t < absorbStart || t >= AltarStructureBlockEntity.ABSORB_END) {
-            return;
-        }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
-            return;
-        }
-        float fade = Math.min(Mth.clamp((t - absorbStart) / 10.0F, 0.0F, 1.0F),
-                Mth.clamp((AltarStructureBlockEntity.ABSORB_END - t) / 10.0F, 0.0F, 1.0F));
-        float now = (Util.getMillis() % 1_000_000L) / 1000.0F;
-        Vec3 core = new Vec3(be.getBlockPos().getX() + 0.5,
-                be.getBlockPos().getY() + AltarStructureBlockEntity.CORE_HEIGHT,
-                be.getBlockPos().getZ() + 0.5);
-
-        for (AltarPedestals.Slot slot : AltarPedestals.filled(mc.level, be.getBlockPos().above())) {
-            Vec3 from = new Vec3(slot.pos().getX() + 0.5,
-                    slot.pos().getY() + AltarStructureBlockEntity.PEDESTAL_ITEM_HEIGHT,
-                    slot.pos().getZ() + 0.5);
-            float pulse = 0.7F + 0.3F * (float) Math.sin(now * 6.0F + slot.index() * 1.3F);
-            drawBeam(pose, buffer, from, core, 0.10F, C_BEAM, 0.20F * fade * pulse);
-        }
-        if (!be.getTarget().isEmpty()) {
-            Vec3 from = new Vec3(core.x, be.getBlockPos().getY() + AltarStructureBlockEntity.ALTAR_ITEM_HEIGHT, core.z);
-            float pulse = 0.7F + 0.3F * (float) Math.sin(now * 6.0F);
-            drawBeam(pose, buffer, from, core, 0.12F, C_BEAM, 0.22F * fade * pulse);
-        }
-    }
-
-    /** 一条光束 = 两片正交的辉光四边形，任何视角都看得到体积。 */
-    private static void drawBeam(PoseStack pose, MultiBufferSource buffer,
-                                 Vec3 from, Vec3 to, float halfWidth, int rgb, float alpha) {
-        int a = Math.round(alpha * 255.0F);
-        if (a <= 0) {
-            return;
-        }
-        Vec3 dir = to.subtract(from);
-        double len = dir.length();
-        if (len < 1.0E-4D) {
-            return;
-        }
-        dir = dir.scale(1.0D / len);
-        Vec3 ref = Math.abs(dir.y) > 0.98D ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
-        Vec3 side1 = dir.cross(ref).normalize();
-        Vec3 side2 = dir.cross(side1).normalize();
-
-        VertexConsumer vc = buffer.getBuffer(SigilRenderTypes.sigilGlow(GLOW_TEX));
-        int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
-        beamQuad(vc, pose.last().pose(), from, to, side1, halfWidth, r, g, b, a);
-        beamQuad(vc, pose.last().pose(), from, to, side2, halfWidth, r, g, b, a);
-    }
-
-    private static void beamQuad(VertexConsumer vc, org.joml.Matrix4f m, Vec3 from, Vec3 to,
-                                 Vec3 side, float w, int r, int g, int b, int a) {
-        double sx = side.x * w, sy = side.y * w, sz = side.z * w;
-        // u 沿长度、v 沿宽度：径向辉光的中段最亮、两端淡出
-        vc.addVertex(m, (float) (from.x - sx), (float) (from.y - sy), (float) (from.z - sz))
-                .setColor(r, g, b, a).setUv(0.0F, 0.0F)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setUv2(LightTexture.FULL_BRIGHT & 0xFFFF, LightTexture.FULL_BRIGHT >>> 16);
-        vc.addVertex(m, (float) (from.x + sx), (float) (from.y + sy), (float) (from.z + sz))
-                .setColor(r, g, b, a).setUv(0.0F, 1.0F)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setUv2(LightTexture.FULL_BRIGHT & 0xFFFF, LightTexture.FULL_BRIGHT >>> 16);
-        vc.addVertex(m, (float) (to.x + sx), (float) (to.y + sy), (float) (to.z + sz))
-                .setColor(r, g, b, a).setUv(1.0F, 1.0F)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setUv2(LightTexture.FULL_BRIGHT & 0xFFFF, LightTexture.FULL_BRIGHT >>> 16);
-        vc.addVertex(m, (float) (to.x - sx), (float) (to.y - sy), (float) (to.z - sz))
-                .setColor(r, g, b, a).setUv(1.0F, 0.0F)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setUv2(LightTexture.FULL_BRIGHT & 0xFFFF, LightTexture.FULL_BRIGHT >>> 16);
-    }
-
-    /**
-     * 成品落定那一拍的冲击波：一圈金环从祭坛向外扩散并淡出，垫一层软光。
-     * 窗口就是 OUTPUT_TICK → TOTAL_TICKS 那 10 tick，timer 归 -1 后自然停画。
-     */
-    private static void renderShockwave(PoseStack pose, MultiBufferSource buffer,
-                                        AltarStructureBlockEntity be, float partialTick) {
-        int timer = be.getTimer();
-        if (timer < AltarStructureBlockEntity.OUTPUT_TICK) {
-            return;
-        }
-        float span = AltarStructureBlockEntity.TOTAL_TICKS - AltarStructureBlockEntity.OUTPUT_TICK;
-        float p = Mth.clamp((timer + partialTick - AltarStructureBlockEntity.OUTPUT_TICK) / span, 0.0F, 1.0F);
-        float half = 0.4F + p * 3.4F;
-        float alpha = 1.0F - p;
-        pose.pushPose();
-        pose.translate(be.getBlockPos().getX() + 0.5,
-                be.getBlockPos().getY() + AltarStructureBlockEntity.ALTAR_ITEM_HEIGHT,
-                be.getBlockPos().getZ() + 0.5);
-        pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
-        drawQuadGlow(buffer, FRAME_TEX, pose, 0, 0, half, C_BEAM, alpha * 0.85F);
-        drawQuadGlow(buffer, GLOW_TEX, pose, 0, 0, half * 0.8F, C_GOLD_CORE, alpha * 0.30F);
-        pose.popPose();
     }
 
     /** 供调试命令/日志用的贴图数量（保持与 {@code RUNE_TEX} 同步）。 */
