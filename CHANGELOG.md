@@ -1,4 +1,4 @@
-﻿# 更新日志
+# 更新日志
 
 发布到 Modrinth / CurseForge 时优先使用本文件里的版本小节，匹配顺序：
 
@@ -9,6 +9,48 @@
 同一段落同时用于 GitHub Release、Modrinth 与 CurseForge 的更新说明：发布前改这里就够了，不再从提交历史拼文案。
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
+
+## v1.0.4-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。本版为**特效更新**：祭坛合成仪式的视觉全面升级，所有材质图案不变。
+
+#### 变更
+
+- **法阵辉光**：外框、12 符文、中心花与基座符牌各叠一层真加法混合（SRC_ALPHA/ONE）的辉光，整阵共用一条慢正弦「呼吸」；法阵平面下垫金色径向底晕，中心花 ±1.5% 呼吸缩放，悬浮花下加紫色软光。
+- **悬浮动画**：基座符牌与祭坛/基座上的物品轻轻上下浮动（12 钟位相位错开），物品脚下加一圈能量光圈。
+- **碎屑轨迹重做**：吸收碎屑从直线改为随机贝塞尔弧线 —— 缓入加速（越靠近核心越快）、翻滚自旋、末段缩小淡出，读作「旋着被吞进核心」。寿命与落点不变，仪式时序零改动。
+- **金色核心升级**：脉动缩放 + 放大 1.45 倍的反向慢转能量壳 + 正对相机的径向光晕 + 双倾角轨道环 + 祭坛到核心的竖直光柱；吸收收尾（tick 612）前后 8 tick 白闪。
+- **能量光束**：吸收期每个还有材料的基座到核心一条脉动软光束，祭坛目标物到核心一条竖束。
+- **冲击波**：成品落定那一拍，一圈金环从祭坛向外扩散淡出。
+- **环境粒子**（客户端本地生成，不占带宽）：附魔符文字流从基座归巢向核心、法阵边缘缓缓下飘的火花、吸收收尾与成品落定两拍的粒子爆发。
+- **结构光照**：整座模型夜间方块光照垫底到 8，金块/钻石块不再糊黑。
+
+#### 注意
+
+- 所有现有材质图案一个像素未动；新增贴图仅一张径向软辉光 `textures/block/altar/glow.png`。
+- 纯客户端观感升级：仪式时序、网络同步、配方逻辑全部不变，服务端可不更新。
+
+### English
+
+For Forge 1.20.1. This is a **VFX update**: the altar ritual visuals were overhauled while every material pattern stays untouched.
+
+#### Changed
+
+- **Sigil glow**: the frame, all 12 runes, the central flower and the pedestal rune plaques each get an additive-blended (SRC_ALPHA/ONE) glow pass sharing one slow breathing sine; a golden radial halo underlays the sigil plane, the central flower breathes ±1.5% in scale, and a soft purple glow sits under the floating bloom.
+- **Floating motion**: pedestal plaques and displayed items bob gently (phase-offset per clock position), with a small energy glow disc under each item.
+- **Shard trajectories reworked**: absorption shards now fly along randomized quadratic Bezier arcs with ease-in acceleration, tumbling roll, and shrink/fade near the core - "swirled into the core" instead of sliding pixels. Lifetime and landing point unchanged; ritual timing untouched.
+- **Golden core upgraded**: pulsing scale, a 1.45x counter-rotating energy shell, a camera-facing radial halo, two tilted orbit rings, and a vertical light pillar from altar to core; a white flash around the absorption finish (tick 612).
+- **Energy beams**: during absorption, each pedestal still holding material projects a pulsing soft beam to the core, plus a vertical beam from the altar target.
+- **Shockwave**: a golden ring expands and fades from the altar the moment the result lands.
+- **Ambient particles** (client-side only): enchanting glyphs streaming from pedestals to the core, sparks drifting down from the sigil rim, and particle bursts at absorption finish and result landing.
+- **Structure lighting**: block light floored at 8 for the whole model at night so gold/diamond blocks no longer go black.
+
+#### Notes
+
+- Not a single pixel of any existing material pattern changed; the only new texture is the radial glow `textures/block/altar/glow.png`.
+- Purely visual: ritual timing, network sync and recipe logic are unchanged; servers may skip this update.
 
 ## v1.0.3-1.20.1
 
