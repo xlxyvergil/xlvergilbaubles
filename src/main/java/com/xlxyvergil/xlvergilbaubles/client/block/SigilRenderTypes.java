@@ -45,6 +45,27 @@ public final class SigilRenderTypes {
     private static final RenderStateShard.WriteMaskStateShard WRITE_COLOR =
             new RenderStateShard.WriteMaskStateShard(true, true);
 
+    /** 辉光层只写颜色不写深度：光晕不该挡住它背后的实体。 */
+    private static final RenderStateShard.WriteMaskStateShard WRITE_COLOR_ONLY =
+            new RenderStateShard.WriteMaskStateShard(true, false);
+
+    /**
+     * 真加法混合（SRC_ALPHA, ONE）：辉光专用。叠加处只会更亮，
+     * 多层光晕叠在一起也不会互相压暗 —— 普通混合做不到这一点。
+     */
+    private static final RenderStateShard.TransparencyStateShard ADDITIVE_GLOW =
+            new RenderStateShard.TransparencyStateShard("xlvb_sigil_glow_additive",
+                    () -> {
+                        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                        com.mojang.blaze3d.systems.RenderSystem.blendFunc(
+                                com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+                    },
+                    () -> {
+                        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+                        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+                    });
+
     private static final RenderStateShard.LightmapStateShard NO_LIGHTMAP =
             new RenderStateShard.LightmapStateShard(false);
 
@@ -64,6 +85,28 @@ public final class SigilRenderTypes {
                         .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
                         .setTransparencyState(ADDITIVE)
                         .setWriteMaskState(WRITE_COLOR)
+                        .setLightmapState(NO_LIGHTMAP)
+                        .setCullState(new RenderStateShard.CullStateShard(false))
+                        .createCompositeState(false));
+    }
+
+    /**
+     * 加法辉光层：画在主纹样之上的一圈「光」，不写深度、不受光照。
+     * 与 {@link #sigil} 分开两条 RenderType，主层保持普通混合保住 tint 本色。
+     */
+    public static RenderType sigilGlow(net.minecraft.resources.ResourceLocation texture) {
+        return RenderType.create(
+                "xlvb_sigil_glow/" + texture.getPath(),
+                FORMAT_TEX,
+                VertexFormat.Mode.QUADS,
+                256,
+                false,
+                false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(POSITION_COLOR_TEX_SHADER)
+                        .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                        .setTransparencyState(ADDITIVE_GLOW)
+                        .setWriteMaskState(WRITE_COLOR_ONLY)
                         .setLightmapState(NO_LIGHTMAP)
                         .setCullState(new RenderStateShard.CullStateShard(false))
                         .createCompositeState(false));

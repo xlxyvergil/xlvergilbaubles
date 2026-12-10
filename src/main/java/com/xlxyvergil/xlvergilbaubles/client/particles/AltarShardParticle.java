@@ -14,10 +14,11 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 祭坛吸收期间的物品碎屑。
  *
- * <p><b>运动完全由这里接管</b>，不走原版粒子的速度积分：构造时记下起点与终点，
- * 每 tick 用 {@link Vec3#lerp} 沿直线插值，走满 {@link #TRAVEL_TICKS} 就
- * {@code remove()}。这样碎屑一定停在金色核心上，不会因为残余速度穿过去 ——
- * 原版 {@code ParticleTypes.ITEM} 做不到这一点，它的水平速度在寿命内衰减不完。</p>
+ * <p><b>运动完全由这里接管</b>，不走原版粒子的速度积分：构造时记下起点、终点与
+ * 一个随机的贝塞尔控制点，每 tick 沿弧线做缓入插值（越靠近核心越快），走满
+ * {@link #TRAVEL_TICKS} 就 {@code remove()}。这样碎屑一定停在金色核心上，不会因为
+ * 残余速度穿过去 —— 原版 {@code ParticleTypes.ITEM} 做不到这一点，它的水平速度在
+ * 寿命内衰减不完。弧线 + 翻滚 + 末段缩小淡出，读作「旋着被吞进核心」。</p>
  *
  * <p><b>贴图</b>不用整张物品图标 —— 那样只是「缩小的物品图片在飞」。这里先取物品模型的
  * 粒子图标（{@code getParticleIcon()}），再从这张图里随机抠一块
@@ -46,6 +47,16 @@ public class AltarShardParticle extends TextureSheetParticle {
     private final Vec3 to;
 
     /**
+     * 二次贝塞尔控制点：起点终点连线的中点再向侧上方偏一段。
+     * 每枚碎屑的偏移方向、幅度都随机，同一件物品崩出的碎屑各走一条弧线，
+     * 汇到核心时读作「旋着被吸进去」，而不是一排平移的像素点。
+     */
+    private final Vec3 ctrl;
+
+    /** 每 tick 的翻滚角速度（弧度），正负随机。 */
+    private final float spin;
+
+    /**
      * 当前这枚碎屑在 atlas 里的 UV。
      *
      * <p>{@code TextureSheetParticle} 自己没有 UV 字段，四个 UV 由 protected 的
@@ -63,6 +74,20 @@ public class AltarShardParticle extends TextureSheetParticle {
         super(level, x, y, z, 0.0D, 0.0D, 0.0D);
         this.from = new Vec3(x, y, z);
         this.to = option.target();
+
+        // 弧线控制点：横向垂直方向随机偏摆 + 向上拱起。偏摆幅度随水平距离缩放，
+        // 核心→祭坛那种近乎竖直的短途输出不会甩出夸张的大弯。
+        Vec3 delta = this.to.subtract(this.from);
+        double horiz = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+        Vec3 perp = horiz > 1.0E-3D
+                ? new Vec3(-delta.z / horiz, 0.0D, delta.x / horiz)
+                : new Vec3(1.0D, 0.0D, 0.0D);
+        double swirl = Math.min(1.3D, 0.25D + horiz * 0.22D) * (level.random.nextDouble() - 0.5D) * 2.0D;
+        double lift = 0.35D + level.random.nextDouble() * 0.75D;
+        this.ctrl = this.from.lerp(this.to, 0.5D).add(perp.scale(swirl)).add(0.0D, lift, 0.0D);
+        this.spin = (level.random.nextFloat() - 0.5F) * 0.5F;
+        this.roll = level.random.nextFloat() * ((float) Math.PI * 2.0F);
+        this.oRoll = this.roll;
 
         ItemStack stack = option.stack();
         TextureAtlasSprite sprite = Minecraft.getInstance().getItemRenderer()
@@ -89,13 +114,24 @@ public class AltarShardParticle extends TextureSheetParticle {
     @Override
     public void tick() {
         this.age++;
-        double progress = Math.min(1.0D, (double) this.age / TRAVEL_TICKS);
-        Vec3 pos = from.lerp(to, progress);
+        double linear = Math.min(1.0D, (double) this.age / TRAVEL_TICKS);
+        // 缓入加速：起步慢、越靠近核心越快 —— 「被吸走」而不是「匀速飘过去」。
+        // 指数 1.6 在 12 tick 的短寿命里末段不会跳变。
+        double p = Math.pow(linear, 1.6D);
+
+        // 二次贝塞尔：from → ctrl → to，弧线在 p=0/1 处精确落在起点/终点
+        Vec3 a = from.lerp(ctrl, p);
+        Vec3 b = ctrl.lerp(to, p);
+        Vec3 pos = a.lerp(b, p);
         this.setPos(pos.x, pos.y, pos.z);
 
-        // 线性插值会让碎屑从基座到核心一直保持同样的速度感；
-        // 想让它「越靠近越快」可以换成 progress * progress，但那样末段会跳。
-        if (progress >= 1.0D || this.getPos().distanceToSqr(this.to) < ARRIVE_EPSILON) {
+        // 翻滚 + 越接近核心越小越淡：碎屑被「吞」进去，而不是啪地消失
+        this.oRoll = this.roll;
+        this.roll += this.spin;
+        this.quadSize = 0.06F * (1.0F - 0.55F * (float) p);
+        this.alpha = 1.0F - 0.5F * (float) (p * p);
+
+        if (linear >= 1.0D || this.getPos().distanceToSqr(this.to) < ARRIVE_EPSILON) {
             this.remove();
         }
     }

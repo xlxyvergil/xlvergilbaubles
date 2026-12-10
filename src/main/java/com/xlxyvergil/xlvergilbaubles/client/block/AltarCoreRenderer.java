@@ -7,8 +7,11 @@ import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.client.sound.AltarAmbientSound;
 import com.xlxyvergil.xlvergilbaubles.client.bedrock.SimpleBedrockModel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
@@ -33,6 +36,14 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
      */
     private static final ResourceLocation MODEL_TEXTURE =
             new ResourceLocation(Xlvergilbaubles.MODID, "textures/block/altar_model.png");
+
+    /** 径向软辉光：光晕、光柱用。与法阵共用同一张，不属于任何材质图案。 */
+    private static final ResourceLocation GLOW_TEX =
+            new ResourceLocation(Xlvergilbaubles.MODID, "textures/block/altar/glow.png");
+
+    /** 法阵外框（纯圆环）：复用为核心周围的轨道环图案。 */
+    private static final ResourceLocation FRAME_TEX =
+            new ResourceLocation(Xlvergilbaubles.MODID, "textures/block/altar/frame.png");
 
     /** 半边长 0.1875 格，即 6/16 的立方体。 */
     private static final float HALF = 0.1875F;
@@ -110,19 +121,123 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
         }
 
         long gameTime = altar.getLevel() == null ? 0L : altar.getLevel().getGameTime();
-        float angle = (gameTime + partialTick) * DEGREES_PER_TICK * ACTIVE_SPIN_MULTIPLIER;
+        float time = gameTime + partialTick;
+        float angle = time * DEGREES_PER_TICK * ACTIVE_SPIN_MULTIPLIER;
+        // 呼吸与脉动：光晕亮度、核心尺寸共用，核心像一颗缓缓搏动的心脏
+        float breathe = 0.8F + 0.2F * Mth.sin(time * 0.18F);
+        float pulse = 1.0F + 0.05F * Mth.sin(time * 0.35F);
+        // 吸收收尾（ABSORB_END）前后 8 tick 的白闪：材料被吞净的那一瞬间
+        float flash = 0.0F;
+        int timer = altar.getTimer();
+        if (timer >= 0) {
+            float d = Math.abs(timer + partialTick - AltarStructureBlockEntity.ABSORB_END);
+            flash = Math.max(0.0F, 1.0F - d / 8.0F);
+        }
 
+        // ① 光柱：祭坛上方到核心上方的一束软光，两片正交，任何视角都有体积
+        renderPillar(pose, buffers, alpha * breathe);
+
+        // ② 内核：原图案、原姿态，只加一层脉动缩放
         pose.pushPose();
         pose.translate(0.5D, AltarStructureBlockEntity.CORE_HEIGHT, 0.5D);
+        pose.scale(pulse, pulse, pulse);
         // 自转写在最外层，先转再摆姿态：立方体一条体对角线始终竖直
         pose.mulPose(Axis.YP.rotationDegrees(angle));
         pose.mulPose(Axis.XP.rotationDegrees(DIAGONAL_TILT));
         pose.mulPose(Axis.YP.rotationDegrees(45.0F));
-
         renderCube(pose, buffers.getBuffer(RenderType.entityTranslucent(TEXTURE)),
                 CORE_RED, CORE_GREEN, CORE_BLUE, Math.round(MAX_ALPHA * alpha), overlay);
-
         pose.popPose();
+
+        // ③ 外层能量壳：同一图案放大 1.45 倍、反向慢转、加法叠光 —— 核心自带一圈能量回声
+        pose.pushPose();
+        pose.translate(0.5D, AltarStructureBlockEntity.CORE_HEIGHT, 0.5D);
+        float shell = 1.45F * pulse;
+        pose.scale(shell, shell, shell);
+        pose.mulPose(Axis.YP.rotationDegrees(-angle * 0.55F));
+        pose.mulPose(Axis.XP.rotationDegrees(DIAGONAL_TILT));
+        pose.mulPose(Axis.YP.rotationDegrees(45.0F));
+        renderCube(pose, buffers.getBuffer(SigilRenderTypes.sigilGlow(TEXTURE)),
+                CORE_RED, CORE_GREEN, CORE_BLUE,
+                Math.round((60.0F * breathe + 90.0F * flash) * alpha), overlay);
+        pose.popPose();
+
+        // ④ 光晕：永远正对相机的径向软光，闪光时变白变大
+        pose.pushPose();
+        pose.translate(0.5D, AltarStructureBlockEntity.CORE_HEIGHT, 0.5D);
+        pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        int haloG = Math.round(CORE_GREEN + (255 - CORE_GREEN) * flash);
+        int haloB = Math.round(CORE_BLUE + (255 - CORE_BLUE) * flash);
+        drawGlowQuad(buffers, GLOW_TEX, pose, 0.95F * pulse * (1.0F + 0.6F * flash),
+                CORE_RED, haloG, haloB, (0.30F * breathe + 0.5F * flash) * alpha);
+        pose.popPose();
+
+        // ⑤ 双轨道环：复用外框圆环图案，两条不同倾角、反向进动
+        renderRing(pose, buffers, angle, 0.62F, 65.0F, 1.0F, alpha * 0.5F * breathe);
+        renderRing(pose, buffers, angle, 0.80F, 115.0F, -1.0F, alpha * 0.4F * breathe);
+    }
+
+    /** 核心周围的一条轨道环：圆环图案倾斜放置，随自转进动。 */
+    private static void renderRing(PoseStack pose, MultiBufferSource buffers, float angle,
+                                   float radius, float tilt, float dir, float alpha) {
+        pose.pushPose();
+        pose.translate(0.5D, AltarStructureBlockEntity.CORE_HEIGHT, 0.5D);
+        pose.mulPose(Axis.YP.rotationDegrees(angle * 0.5F * dir));
+        pose.mulPose(Axis.XP.rotationDegrees(tilt));
+        pose.mulPose(Axis.ZP.rotationDegrees(angle * dir));
+        drawGlowQuad(buffers, FRAME_TEX, pose, radius, CORE_RED, CORE_GREEN, CORE_BLUE, alpha);
+        pose.popPose();
+    }
+
+    /** 祭坛 → 核心的竖直光柱：两片正交的拉伸辉光，中段最亮、两端淡出。 */
+    private static void renderPillar(PoseStack pose, MultiBufferSource buffers, float strength) {
+        int a = Math.round(0.10F * strength * 255.0F);
+        if (a <= 0) {
+            return;
+        }
+        VertexConsumer vc = buffers.getBuffer(SigilRenderTypes.sigilGlow(GLOW_TEX));
+        Matrix4f m = pose.last().pose();
+        float x = 0.5F, z = 0.5F, y0 = 2.3F, y1 = 5.4F, w = 0.22F;
+        pillarQuad(vc, m, x - w, y0, z, x + w, y0, z, x + w, y1, z, x - w, y1, z, a);
+        pillarQuad(vc, m, x, y0, z - w, x, y0, z + w, x, y1, z + w, x, y1, z - w, a);
+    }
+
+    private static void pillarQuad(VertexConsumer vc, Matrix4f m,
+                                   float x0, float y0, float z0, float x1, float y1, float z1,
+                                   float x2, float y2, float z2, float x3, float y3, float z3, int a) {
+        float[][] uv = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+        float[][] p = {{x0, y0, z0}, {x1, y1, z1}, {x2, y2, z2}, {x3, y3, z3}};
+        for (int i = 0; i < 4; i++) {
+            vc.vertex(m, p[i][0], p[i][1], p[i][2])
+                    .color(CORE_RED, CORE_GREEN, CORE_BLUE, a)
+                    .uv(uv[i][0], uv[i][1])
+                    .overlayCoords(OverlayTexture.NO_OVERLAY)
+                    .uv2(LightTexture.FULL_BRIGHT)
+                    .normal(0.0F, 1.0F, 0.0F)
+                    .endVertex();
+        }
+    }
+
+    /** 加法辉光四边形（局部坐标，中心在原点）。 */
+    private static void drawGlowQuad(MultiBufferSource buffers, ResourceLocation texture, PoseStack pose,
+                                     float half, int r, int g, int b, float alpha) {
+        int a = Math.round(alpha * 255.0F);
+        if (a <= 0) {
+            return;
+        }
+        VertexConsumer vc = buffers.getBuffer(SigilRenderTypes.sigilGlow(texture));
+        Matrix4f m = pose.last().pose();
+        float[][] uv = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
+        float[][] local = {{-half, half}, {-half, -half}, {half, -half}, {half, half}};
+        for (int i = 0; i < 4; i++) {
+            vc.vertex(m, local[i][0], local[i][1], 0.0F)
+                    .color(r, g, b, a)
+                    .uv(uv[i][0], uv[i][1])
+                    .overlayCoords(OverlayTexture.NO_OVERLAY)
+                    .uv2(LightTexture.FULL_BRIGHT)
+                    .normal(pose.last().normal(), 0.0F, 0.0F, 1.0F)
+                    .endVertex();
+        }
     }
     /**
      * 画整座多方块结构：用 Bedrock 几何模型直接渲染。不用 {@code renderSingleBlock}（它会跳过
@@ -144,8 +259,10 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
         pose.mulPose(Axis.ZN.rotationDegrees(180.0F));
         // entityCutoutNoCull：结构全是实心方块贴图，不需要半透明排序（用 entityTranslucent
         // 反而会因为排序抖动出现面闪烁），NoCull 保留双面，背向视角也不会消失。
+        // 方块光照垫到 8：祭坛是魔法造物，夜里金块/钻石块不该糊成一团黑。
+        int lit = LightTexture.pack(Math.max(LightTexture.block(light), 8), LightTexture.sky(light));
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(MODEL_TEXTURE));
-        model.renderToBuffer(pose, buffer, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        model.renderToBuffer(pose, buffer, lit, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
         pose.popPose();
     }
 
