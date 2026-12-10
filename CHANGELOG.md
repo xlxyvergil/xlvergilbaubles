@@ -10,6 +10,38 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.5-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 变更
+
+- **祭坛模型改用官方 SimpleBedrockModel 库**：删除自带的 bedrock 解析器（19 个类，其中含 296 行零调用的 `AbstractBedrockModel`）与 `AltarBedrockModel`，改由 tcclib 内嵌的官方库负责解析、坐标系转换、Sodium 快速路径与资源重载；本模组只剩模型注册（`AltarBedrockModels`）。
+- **修掉两处隐患**：旧实现在加载失败时没有失败标记，BER 每帧都会重读 classpath 流并解析一次、再打一条 ERROR，日志与帧率都会被拖垮；`format_version` 两种判断都不命中时会静默产出零骨骼模型，画面上什么都不显示且无提示。
+- **渲染坐标简化**：从 `translate(-6, 21, -6) + scale(16) + rotateZ(180)` 变为 `translate(-6, -3, -6) + scale(16)`。官方库已内建 Bedrock 左手系到 MC 右手系的转换，且根骨骼 pivot 不再套实体的 24 单位约定，那两处补偿因此不再需要。
+
+#### 注意
+
+- **必须使用 tcclib 0.1.6 或更高**。基岩版模型库由 tcclib 以 jarJar 内嵌提供，旧版 tcclib 没有它，加载器会在启动时直接报缺依赖。
+- 视觉表现与 1.0.4 一致，模型文件 `altar.geo.json` 未改动。
+
+### English
+
+For Forge 1.20.1.
+
+#### Changed
+
+- **The altar now uses the official SimpleBedrockModel library**: the bundled bedrock parser (19 classes, including a 296-line `AbstractBedrockModel` with zero callers) and `AltarBedrockModel` are gone. Parsing, coordinate conversion, the Sodium fast path and resource reloading are handled by the library that tcclib bundles; this mod only registers the model (`AltarBedrockModels`).
+- **Two latent bugs fixed**: the old loader had no failure marker, so every frame re-read the classpath stream, re-parsed it and logged another ERROR - both the log and the frame rate suffered. And when neither `format_version` branch matched, it silently produced a model with no bones: nothing rendered and nothing warned.
+- **Simpler render transform**: `translate(-6, 21, -6) + scale(16) + rotateZ(180)` became `translate(-6, -3, -6) + scale(16)`. The library already converts Bedrock's left-handed space to Minecraft's right-handed one and no longer applies the entity-style 24-unit pivot convention, so both workarounds are gone.
+
+#### Notes
+
+- **Requires tcclib 0.1.6 or newer.** The bedrock model library ships inside tcclib via jarJar; older tcclib builds lack it and the loader refuses to start.
+- Visuals are identical to 1.0.4; `altar.geo.json` is unchanged.
+
 ## v1.0.4-1.20.1
 
 ### 中文
