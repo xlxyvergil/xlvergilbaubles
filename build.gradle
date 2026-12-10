@@ -108,6 +108,15 @@ repositories {
         url = 'https://jitpack.io'
         content { includeGroup 'com.github.mcmodderanchor' }
     }
+    // FirstDark：Photon / LDLib 的官方发布仓（KilaBash）。只按 group 过滤。
+    maven {
+        name = 'FirstDark'
+        url = 'https://maven.firstdark.dev/snapshots'
+        content {
+            includeGroup 'com.lowdragmc.photon'
+            includeGroup 'com.lowdragmc.ldlib'
+        }
+    }
 }
 
 dependencies {
@@ -173,6 +182,14 @@ dependencies {
     // rhino 显式声明，避免传递解析漏掉（KubeJS 的 POM 里它是 compile 依赖）。
     compileOnly fg.deobf("dev.latvian.mods:kubejs-forge:2001.6.5-build.16")
     compileOnly fg.deobf("dev.latvian.mods:rhino-forge:2001.2.3-build.10")
+
+    // Photon + LDLib（硬依赖）：祭坛仪式的全部特效由 Photon 渲染。
+    // implementation：编译期 + dev 运行期都在 classpath；发布 jar 不内嵌，
+    // 玩家侧由 mods.toml 的 mandatory=true 强制要求安装。
+    // FirstDark 上是生产（SRG 名）jar，必须 fg.deobf；transitive=false：
+    // photon 的 POM 不带 ldlib（architectury 发布习惯），ldlib 显式声明。
+    implementation fg.deobf("com.lowdragmc.photon:photon-forge-${minecraft_version}:${photon_version}") { transitive = false }
+    implementation fg.deobf("com.lowdragmc.ldlib:ldlib-forge-${minecraft_version}:${ldlib_version}") { transitive = false }
 
     // MixinExtras：当前 mixin 未用，但保持与 tcclib 一致，避免下游扩展时缺类
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))

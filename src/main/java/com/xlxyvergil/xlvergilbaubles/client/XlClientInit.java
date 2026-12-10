@@ -2,6 +2,8 @@ package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.xlxyvergil.tcclib.client.TcclibClient;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.lowdragmc.lowdraglib.LDLib;
+import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxAssets;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
 import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
 import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
@@ -43,6 +45,9 @@ public final class XlClientInit {
         event.enqueueWork(() -> MenuScreens.register(XlMenus.COUNTING_BENCH.get(), XlCountingShopScreen::new));
         // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
         XlvbTooltipExtension.register();
+        // 祭坛特效 .fx 资源：首次启动生成默认参数到 ldlib/ 目录（已存在不覆盖，
+        // 玩家用 /photon_editor 调参导出的文件不会被冲掉）。
+        event.enqueueWork(() -> AltarFxAssets.ensureAll(LDLib.getLDLibDir()));
     }
 
     /**

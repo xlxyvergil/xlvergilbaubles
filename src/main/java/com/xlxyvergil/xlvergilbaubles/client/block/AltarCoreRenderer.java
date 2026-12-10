@@ -303,6 +303,12 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
         return true;
     }
 
+    /** 模型渲染范围提升到 128 格（默认 64），与法阵/常驻特效的可见范围一致。 */
+    @Override
+    public int getViewDistance() {
+        return 128;
+    }
+
 
 
 

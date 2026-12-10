@@ -100,3 +100,19 @@ side="BOTH"
     versionRange="[1.20.1-84,)"
     ordering="AFTER"
     side="BOTH"
+
+# ── 前置：Photon 特效引擎 + LDLib（硬依赖）──────────────────────────
+# 祭坛仪式的全部粒子/拖尾/光束特效由 Photon 渲染，没有回落路径。
+# side=BOTH：专用服务器也要装（Photon 双端发布，服务端只注册命令不渲染）。
+[[dependencies.xlvergilbaubles]]
+    modId="photon"
+    mandatory=true
+    versionRange="[1.1.17,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.xlvergilbaubles]]
+    modId="ldlib"
+    mandatory=true
+    versionRange="[1.0.42,)"
+    ordering="AFTER"
+    side="BOTH"
