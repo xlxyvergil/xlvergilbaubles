@@ -10,6 +10,68 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.7-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 新增
+
+- **伊甸·矿物牵引（默认 V）**：佩戴伊甸 / 璀耀之歌 / 黄金任一即可发动。以玩家为球心、半径 32 扫描 `#forge:ores`，把矿石沿「原位置→玩家」的方向径向牵引到身边 1~8 格；原地回填石头 / 深板岩 / 下界岩，落点直接替换（**基岩不破坏**）；每次 10 秒独立冷却，与光环技能（默认 B）互不影响。提示里显示的数量是**实际放下**的方块数。
+- 网络协议版本 8 → 9。
+
+#### 修复
+
+- **虚数侵染被放大**：删除「任何虚数伤害都施侵染」的全局观察者，恢复旧版「仅枪伤自动施加 + 近战饰品显式调用」；支配之键、羽渡尘、凡尘难渡不再凭空叠层。
+- **虚空万藏系列附加伤害**：改回魔法伤害入口，不再被目标虚数抗性缩放；原始统括不再双重缩放；T3 侵染补显式调用。
+- **真我结界 tooltip**：承伤百分比方向修正为「减伤」，与物品自带行一致。
+- **凯文系适应层**：三档改回独立 id、卸下时注销层数、补 `BYPASSES_INVULNERABILITY` / `BYPASSES_EFFECTS` 过滤。
+- **七雷蓄力**：曲线回归整秒阶梯（HUD 同步）。
+- **羽系门槛**：护甲/移速恢复为仅主手狙击枪生效。
+- **受击冷却**：改在 `LivingDamageEvent` 把伤害置 0（击退/动画照常；护甲损耗与旧版一致），完全免伤不再启动冷却。
+- **拉之眼**：崩解不再要求手持霰弹枪。
+- **黑渊白花**：枪击路径的侵染恢复无条件施加；近战路径补侵染。
+- **救世**：装备瞬间补发一次抗性提升（要求主手手枪）。
+- **文案**：与 1.21.1 同步修正方向/名词/百分号/数值口径约 25 处，删除约 70 条死键。
+- **移除 tooltip 的「服务端同步」配置回显行**（与物品自带描述重复）。
+
+#### 注意
+
+- **协议版本 9**：新旧包不能混连，客户端与服务端需同时更新。
+- **虚数抗性成长已按设计删除**：旧存档攒下的成长值不再生效。
+- 矿物牵引一次性遍历 65³ 方块，服务器上单次约数十毫秒；矿极密集时可能有轻微顿卡。
+
+### English
+
+For Forge 1.20.1.
+
+#### Added
+
+- **Eden: Attract Ores (default V)**: available while wearing Eden / Radiant Song / Gold. Scans a 32-block sphere for `#forge:ores`, pulls each ore radially toward the player (1–8 blocks out), replacing the target block directly (**bedrock is never broken**) and back-filling the source with stone / deepslate / netherrack. 10s independent cooldown, separate from the aura skill (default B). The count shown is the number of blocks actually placed.
+- Network protocol 8 → 9.
+
+#### Fixed
+
+- **Imaginary infection over-applied**: the global "any imaginary damage infects" observer was removed; infection is again gun-hit driven plus explicit per-item calls.
+- **Void Archive bonus damage** reverted to the magic-damage entry so it is no longer scaled by the target's imaginary resistance; the T3 form no longer double-scales; T3 infection is applied explicitly.
+- **True Self barrier tooltip**: the "damage taken" percentage now reads as damage reduction.
+- **Kalpas adaptation**: per-tier ids restored, stacks unregistered on unequip, bypass damage-type filter added.
+- **Seven Thunders charge curve** back to whole-second steps (HUD aligned).
+- **Raven line**: armour/speed bonuses require a sniper in the main hand again.
+- **Hurt cooldown** now zeroes the damage in `LivingDamageEvent` (knockback/animation still resolve; armour wear matches the old build); fully mitigated hits no longer start the cooldown.
+- **Eye of Ra**: collapse no longer requires a shotgun.
+- **Black Abyss White Flower**: gun-path infection unconditional again; melee path applies infection.
+- **Salvation**: re-applies the resistance buff on equip (requires a pistol in the main hand).
+- **Text**: ~25 direction/term/percent fixes synced with 1.21.1 and ~70 dead keys removed.
+- Removed the "server sync" tooltip echo lines.
+
+#### Notes
+
+- **Protocol 9**: old and new builds cannot be mixed; update client and server together.
+- **Imaginary resistance growth was deliberately removed**; stored growth values no longer apply.
+- Ore attraction walks 65³ blocks in one go (tens of ms on a server); very dense areas may hitch briefly.
+
 ## v1.0.6-1.20.1
 
 ### 中文
