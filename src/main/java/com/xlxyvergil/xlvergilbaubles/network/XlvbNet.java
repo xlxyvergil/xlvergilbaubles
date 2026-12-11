@@ -33,7 +33,7 @@ import java.util.List;
 public final class XlvbNet {
 
     /** 协议版本：任何载荷的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "7";
+    public static final String PROTOCOL_VERSION = "8";
 
     private XlvbNet() {
     }
@@ -72,6 +72,9 @@ public final class XlvbNet {
                 ActivateZhenWoBarrierC2SPacket.STREAM_CODEC, ActivateZhenWoBarrierC2SPacket::handle);
         registrar.playToServer(EdenSeriesSkillC2SPacket.TYPE,
                 EdenSeriesSkillC2SPacket.STREAM_CODEC, EdenSeriesSkillC2SPacket::handle);
+        registrar.playToServer(EdenMineralC2SPacket.TYPE,
+                EdenMineralC2SPacket.STREAM_CODEC, EdenMineralC2SPacket::handle);
+        // 伊甸·矿物牵引（本批把 PROTOCOL_VERSION 从 "7" 提到 "8"）
         registrar.playToServer(ActivateHighlightC2SPacket.TYPE,
                 ActivateHighlightC2SPacket.STREAM_CODEC, ActivateHighlightC2SPacket::handle);
         // 下单只有「意图」：价格与归属由服务端按自己的目录重算（见 XlShopPurchaseHandler）。
@@ -79,7 +82,7 @@ public final class XlvbNet {
                 ShopBuyC2SPacket.STREAM_CODEC, ShopBuyC2SPacket::handle);
 
         Xlvergilbaubles.LOGGER.debug("Registered {} network payloads (protocol {})",
-                12, PROTOCOL_VERSION);
+                13, PROTOCOL_VERSION);
     }
 
     // ================================================================== S2C 发送
@@ -207,6 +210,11 @@ public final class XlvbNet {
     /** 客户端按键：请求服务端执行伊甸系列光环（服务端会复核佩戴/枪械/冷却）。 */
     public static void requestEdenSkill() {
         PacketDistributor.sendToServer(new EdenSeriesSkillC2SPacket());
+    }
+
+    /** 客户端按键：请求服务端执行伊甸·矿物牵引（服务端会复核佩戴/冷却）。 */
+    public static void requestEdenMineral() {
+        PacketDistributor.sendToServer(new EdenMineralC2SPacket());
     }
 
     // ================================================================== 商店（阶段 3）

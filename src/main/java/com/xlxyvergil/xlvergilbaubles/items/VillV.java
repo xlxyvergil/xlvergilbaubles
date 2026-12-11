@@ -20,6 +20,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -108,9 +109,16 @@ public class VillV extends XlBoundCurioItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 声明虚数抗性。真正写入由父类 {@code applyDeclaredEffects} 统一完成。
+     * 声明虚数抗性与伤害吸收上限。真正写入由父类 {@code applyDeclaredEffects} 统一完成。
      *
-     * <p>三档都只有这一条属性，且不依赖武器类型，所以没有条件性属性需要补 0.0 兜底。</p>
+     * <p><b>为什么必须声明 {@code MAX_ABSORPTION}</b>：1.21.1 的
+     * {@code LivingEntity#setAbsorptionAmount} 会把吸收值 clamp 到
+     * {@code Attributes.MAX_ABSORPTION}（默认 0）。旧版为此显式加了这条修饰符，
+     * 否则 {@link #curioTick} 里的「补满黄心」永远写不进去（写多少都被夹成 0）。
+     * 上限取本档的吸收量，与旧 {@code VillV/YuxiZhixia/Luoxuan} 的
+     * {@code MAX_ABSORPTION = absorptionAmount} 一致。</p>
+     *
+     * <p>两条属性都不依赖武器类型，所以没有条件性属性需要补 0.0 兜底。</p>
      */
     @Override
     protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
@@ -119,20 +127,28 @@ public class VillV extends XlBoundCurioItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
+        // 成长系统已按设计决定删除，抗性恒为 1.0（保留 helper 调用是为与其它类保持同一种写法）
         double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
         AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
                 uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
                 nameOf(profile, "imaginary_resistance"),
                 AttributeModifier.Operation.ADD_VALUE);
+        // 伤害吸收上限：1.21.1 起 setAbsorptionAmount 会按此属性 clamp
+        AttributeHelper.applyModifier(entity, Attributes.MAX_ABSORPTION,
+                profile.absorptionAmount().getAsInt(),
+                uuidFor(profile.variantId(), Attributes.MAX_ABSORPTION),
+                nameOf(profile, "max_absorption"),
+                AttributeModifier.Operation.ADD_VALUE);
     }
 
-    /** 卸载：三个变体的虚数抗性 UUID 全摘；黄心按旧实现<b>不</b>主动扣减。 */
+    /** 卸载：三个变体的虚数抗性/吸收上限 UUID 全摘；黄心按旧实现<b>不</b>主动扣减。 */
     @Override
     protected void removeVariantModifiers(LivingEntity entity) {
         for (Profile profile : PROFILES) {
             AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(),
                     uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()));
+            AttributeHelper.removeModifier(entity, Attributes.MAX_ABSORPTION,
+                    uuidFor(profile.variantId(), Attributes.MAX_ABSORPTION));
         }
     }
 

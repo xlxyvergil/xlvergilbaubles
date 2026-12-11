@@ -113,6 +113,10 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         return uuidFor(VARIANT_ID, Attributes.KNOCKBACK_RESISTANCE);
     }
 
+    private static UUID maxAbsorptionUuid() {
+        return uuidFor(VARIANT_ID, Attributes.MAX_ABSORPTION);
+    }
+
     /**
      * 结界剩余 tick；{@code > 0} 表示结界正在展开，也是「技能键能否开启」的唯一判据。
      * <b>键名与旧工程一致，不得改动</b>（老存档兼容）。
@@ -155,6 +159,12 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         AttributeHelper.applyModifier(entity, Attributes.KNOCKBACK_RESISTANCE, 1.0D,
                 knockbackResistanceUuid(), "xlvergilbaubles.zhen_wo.knockback_resistance",
                 AttributeModifier.Operation.ADD_VALUE);
+        // 伤害吸收上限：1.21.1 的 setAbsorptionAmount 会 clamp 到该属性（默认 0），
+        // 不声明的话「每隔 5 秒补满 600 点」永远写不进去（旧 ZhenWo 显式加过这条）
+        AttributeHelper.applyModifier(entity, Attributes.MAX_ABSORPTION,
+                XlvbConfig.ZHEN_WO_ABSORPTION_AMOUNT.get(),
+                maxAbsorptionUuid(), "xlvergilbaubles.zhen_wo.max_absorption",
+                AttributeModifier.Operation.ADD_VALUE);
     }
 
     /**
@@ -171,6 +181,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         }
         AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(), imaginaryResistanceUuid());
         AttributeHelper.removeModifier(entity, Attributes.KNOCKBACK_RESISTANCE, knockbackResistanceUuid());
+        AttributeHelper.removeModifier(entity, Attributes.MAX_ABSORPTION, maxAbsorptionUuid());
         AttributeHelper.applyAllAttributesModifier(entity, allAttributesUuid(),
                 "xlvergilbaubles.zhen_wo.all_attributes", 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());

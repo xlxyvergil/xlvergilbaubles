@@ -118,24 +118,19 @@ public final class XlvbImaginaryHandler {
         // 就是二次结算——S3 曾有一份「旧 applyImaginary」的重实现，已删除。
     }
 
-    // ------------------------------------------------------------------ 3. 施感染（LOWEST 观察）
+    // ------------------------------------------------------------------ 3. 施感染（仅枪伤）
 
     /**
-     * 只读观察：命中后按攻击者阶位施加虚数侵染。<b>不改 amount</b>，所以放 LOWEST 合规；
-     * 同时它晚于抗性结算，目标血量判断用的是结算后的结果。
+     * 侵染<b>只由枪伤路径施加</b>（见 {@link #onGunHurtPost}），与旧
+     * {@code TccAttributeEvents#applyImaginaryInfection(EntityHurtByGunEvent.Post)}
+     * 的口径一致。
+     *
+     * <p><b>不再有"任何虚数伤害都施侵染"的全局观察者</b>：旧版只在枪械命中后加侵染，
+     * 近战饰品（御魂逝现 / 元形态 / 不识时务）各自显式调用 {@link #applyInfection}。
+     * 曾经有一个 {@code LivingIncomingDamageEvent} 观察者对一切带
+     * {@code imaginary_damage} 标签的伤害施侵染，结果是支配之键、羽渡尘、凡尘难渡这类
+     * <b>旧版根本不施侵染</b>的饰品凭空多出叠层收益，已删除。</p>
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLivingHurtObserve(LivingIncomingDamageEvent event) {
-        LivingEntity target = event.getEntity();
-        if (target.level().isClientSide || target.isDeadOrDying()) return;
-
-        DamageSource source = event.getSource();
-        if (!source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) return;
-        if (source.getEntity() == target) return;
-        if (!(source.getEntity() instanceof LivingEntity attacker)) return;
-
-        applyInfection(target, attacker, ImaginaryInfectionHelper.resolveMaxLevel(attacker));
-    }
 
     // ------------------------------------------------------------------ 4. 施加否决（LOWEST）
 
@@ -178,10 +173,9 @@ public final class XlvbImaginaryHandler {
     /**
      * 枪击后施感染（旧 {@code TccAttributeEvents.applyImaginaryInfection} 原样搬运）。
      *
-     * <p>与 {@link #onLivingHurtObserve} 的关系：本方法沿旧版语义，从
-     * {@code GunDamageSourcePart.NON_ARMOR_PIERCING} 的伤害源判定「这一发已被 Pre 转成虚数」；
-     * 观察者按伤害类型判定，两者必然对同一发子弹都成立，靠 {@link #INFECTION_TICK_KEY} 去重，
-     * 因此一发子弹只叠 1 层。</p>
+     * <p>与旧版 {@code TccAttributeEvents#applyImaginaryInfection} 同构：从
+     * {@code GunDamageSourcePart.NON_ARMOR_PIERCING} 的伤害源判定「这一发已被 Pre 转成虚数」。
+     * 这是侵染的<b>唯一自动入口</b>——近战路径由各饰品自己显式调用 {@link #applyInfection}。</p>
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onGunHurtPost(EntityHurtByGunEvent.Post event) {

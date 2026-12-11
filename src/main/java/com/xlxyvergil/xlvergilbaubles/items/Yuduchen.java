@@ -45,7 +45,9 @@ import net.minecraft.world.level.Level;
  *
  * <p>旧实现里定身走 {@code SpeedZeroHelper.apply(target)}：硬编码 UUID + 永久
  * {@code MOVEMENT_SPEED × -1} 修饰符，没有移除路径（战斗结束目标永久不能动）。
- * 新实现改为<b>限时缓速效果</b>，时长与等级来自配置 —— 见报告里的有意偏离清单。</p>
+ * 本实现的 {@code applyStop} 与旧版逐条一致 —— 同样是永久
+ * {@code ADD_MULTIPLIED_TOTAL × -1.0} 的 {@code addPermanentModifier}，重复命中不叠加；
+ * 配置里的限时缓速两项（{@code *_stop_slowness_*}）已不再读取。</p>
  */
 public class Yuduchen extends XlBoundCurioItem {
 

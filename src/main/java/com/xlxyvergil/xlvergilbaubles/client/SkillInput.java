@@ -47,6 +47,7 @@ public final class SkillInput {
         boolean highlightPressed = HighlightSkillKeys.drainClick();
         boolean zhenWoPressed = ZhenWoBarrierKeys.drainClick();
         boolean edenPressed = EdenSeriesSkillKeys.drainClick();
+        boolean edenMineralPressed = EdenMineralKey.drainClick();
 
         Player player = minecraft.player;
         if (minecraft.level == null || player == null) {
@@ -60,6 +61,9 @@ public final class SkillInput {
         }
         if (edenPressed && isWearingEden(player)) {
             XlvbNet.requestEdenSkill();
+        }
+        if (edenMineralPressed && isWearingEden(player)) {
+            XlvbNet.requestEdenMineral();
         }
     }
 

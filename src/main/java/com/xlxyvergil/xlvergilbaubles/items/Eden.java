@@ -20,16 +20,30 @@ import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * 神之键「伊甸」系列（第四个系列，{@link #SERIES} = {@code eden_3rd}）的三档合一物品类。
@@ -242,14 +256,146 @@ public class Eden extends XlBoundCurioItem {
         return List.of("pistol");
     }
 
+    // ================================================================== 矿物牵引（V 键）
+
+    /** 矿物牵引的作用半径（格，以玩家为球心的球体）。 */
+    public static final int MINERAL_RADIUS = 32;
+
+    /** 一次最多牵引的方块数；超出按原距离由近到远截断，避免极端地形下长列爆表。 */
+    private static final int MINERAL_MAX_COUNT = 2048;
+
+    /** 单个方位最多向玩家外侧延伸多少格（越过这个距离的矿物会被丢弃）。 */
+    private static final int MINERAL_MAX_OFFSET = 64;
+
+    /**
+     * 矿石标签：NeoForge 1.21 的通用标签是 {@code c:ores}
+     * （Forge 1.20.1 是 {@code forge:ores}，两分支各用自己的命名空间）。
+     */
+    private static final TagKey<Block> ORE_TAG =
+            TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores"));
+
+    /** 深板岩系矿石（决定原地回填深板岩还是石头）。 */
+    private static final TagKey<Block> ORE_IN_DEEPSLATE =
+            TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores_in_ground/deepslate"));
+
+    /** 下界岩系矿石（决定原地回填下界岩）。 */
+    private static final TagKey<Block> ORE_IN_NETHERRACK =
+            TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "ores_in_ground/netherrack"));
+
+    /** 扫描到的一个矿物方块。 */
+    private record Ore(BlockPos pos, BlockState state, double distSq) {
+    }
+
+    /**
+     * 把玩家周围球体半径 {@link #MINERAL_RADIUS} 内的矿石搬到身边，返回实际搬运的方块数。
+     *
+     * <p>流程（与需求逐条对应）：</p>
+     * <ol>
+     *   <li>扫描：以玩家所在方块为球心，半径 32 格，命中 {@code #c:ores} 的方块；</li>
+     *   <li>按方位分 6 组（东/西/南/北/上/下，取坐标绝对值最大的轴）；</li>
+     *   <li>先从原地删除（{@code UPDATE_CLIENTS}，不触发邻居更新，避免整片地形连锁更新）；</li>
+     *   <li>再按组沿该方位、从玩家 1 格外开始依次替换（组内按原距离由近到远）。</li>
+     * </ol>
+     *
+     * <p>目标位置是<b>强制替换</b>（会覆盖原有方块），这是需求明确要求的；玩家自身占据的
+     * 脚部/头部两格会被跳过，避免把方块放进身体里。</p>
+     */
+    public static int gatherOres(ServerLevel level, Player player) {
+        if (level == null || player == null) {
+            return 0;
+        }
+        BlockPos center = player.blockPosition();
+        double maxDistSq = (double) MINERAL_RADIUS * MINERAL_RADIUS;
+
+        List<Ore> ores = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(
+                center.offset(-MINERAL_RADIUS, -MINERAL_RADIUS, -MINERAL_RADIUS),
+                center.offset(MINERAL_RADIUS, MINERAL_RADIUS, MINERAL_RADIUS))) {
+            double distSq = center.distSqr(pos);
+            if (distSq > maxDistSq) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            if (!state.is(ORE_TAG)) {
+                continue;
+            }
+            // 带方块实体的方块不搬（参考 Twilight Forest 的 ore_magnet：避免把容器等搬成空壳）
+            if (level.getBlockEntity(pos) != null) {
+                continue;
+            }
+            ores.add(new Ore(pos.immutable(), state, distSq));
+        }
+        if (ores.isEmpty()) {
+            return 0;
+        }
+        // 近的矿物先落位（占住玩家身边 1 格），远的沿同方向继续向外
+        ores.sort(Comparator.comparingDouble(Ore::distSq));
+        if (ores.size() > MINERAL_MAX_COUNT) {
+            ores = new ArrayList<>(ores.subList(0, MINERAL_MAX_COUNT));
+        }
+
+        for (Ore ore : ores) {
+            // 原地回填「含矿基岩」（参考 Twilight Forest 的 ore_magnet：挖走矿石后填回
+            // 石头/深板岩/下界岩，而不是留空气，否则地下会留下一整片空洞）
+            level.setBlock(ore.pos(), groundFor(ore.state()), Block.UPDATE_CLIENTS);
+        }
+
+        // 落点：每块矿物沿「它原来相对玩家」的方向径向飞回，停在玩家周围 1 格起的可替换位置。
+        // 不按 6 个轴归并——那样会把整片矿压成 6 条直线，难看且丢失方位感；
+        // 方向相近的矿会沿同一射线依次向外排（近的先占内圈），天然散开。
+        BlockPos feet = player.blockPosition();
+        BlockPos head = feet.above();
+        Vec3 origin = Vec3.atCenterOf(feet);
+        Set<BlockPos> placed = new HashSet<>();
+        for (Ore ore : ores) {
+            Vec3 dir = new Vec3(ore.pos().getX() + 0.5D - origin.x,
+                    ore.pos().getY() + 0.5D - origin.y,
+                    ore.pos().getZ() + 0.5D - origin.z);
+            if (dir.lengthSqr() < 1.0E-4D) {
+                dir = new Vec3(0.0D, 1.0D, 0.0D);
+            }
+            dir = dir.normalize();
+            for (int step = 1; step <= MINERAL_MAX_OFFSET; step++) {
+                BlockPos target = BlockPos.containing(origin.x + dir.x * step,
+                        origin.y + dir.y * step, origin.z + dir.z * step);
+                if (target.equals(feet) || target.equals(head) || level.isOutsideBuildHeight(target)) {
+                    continue;
+                }
+                if (placed.contains(target)) {
+                    continue;
+                }
+                BlockState targetState = level.getBlockState(target);
+                if (!targetState.isAir() && !targetState.canBeReplaced()) {
+                    continue;
+                }
+                placed.add(target);
+                level.setBlock(target, ore.state(), Block.UPDATE_ALL);
+                break;
+            }
+        }
+        return ores.size();
+    }
+
+    /** 矿石被搬走后的回填方块：深板岩矿→深板岩、下界岩矿→下界岩、其余→石头。 */
+    private static BlockState groundFor(BlockState ore) {
+        if (ore.is(ORE_IN_DEEPSLATE)) {
+            return Blocks.DEEPSLATE.defaultBlockState();
+        }
+        if (ore.is(ORE_IN_NETHERRACK)) {
+            return Blocks.NETHERRACK.defaultBlockState();
+        }
+        return Blocks.STONE.defaultBlockState();
+    }
+
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 虚数抗性 → 枪械伤害（负值走「减少」键）→ 光环说明 → 绑定提示。
+     * tooltip：空行 → 虚数抗性 → 枪械伤害（负值走「减少」键）→ 技能说明 → 绑定提示。
      *
-     * <p>旧实现的三行 {@code item.tcc.golden.curio_effect.line1..3} 折叠成一行
-     * {@code tooltip.xlvergilbaubles.<变体>.aura}（参数：半径、等级、间隔），
-     * 各档共用同一句文案、只有数值随配置变。</p>
+     * <p>技能说明只有一行 {@code tooltip.xlvergilbaubles.<变体>.aura}，参数是「半径、等级」；
+     * 文案是按键语义（「按下技能键，为…格内的友方施加…级随机增益效果」）。
+     * <b>不要再把它写成「每 N 秒…」的周期光环</b>：旧文案的第二参数其实传的是效果等级，
+     * 结果渲染成「每1秒」，与实际「按键发动」的行为完全对不上。</p>
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,

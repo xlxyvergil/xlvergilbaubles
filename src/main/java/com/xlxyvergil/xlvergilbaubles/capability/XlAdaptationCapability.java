@@ -33,9 +33,11 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * 「最近在挨哪一类伤害、叠了几层、什么时候该忘了」，这份状态既不属于物品（同一个饰品 id
  * 可以有两件）、也不属于某个事件（事件没有生命周期），只能挂在<b>佩戴者</b>身上。</p>
  *
- * <p><b>数据形状</b>：{@code 饰品族 id → AdaptInstance}，一个实例管一整族饰品（苦痛三档
- * 共用 {@code kalpas} 这一个 id，与旧实现一致）。每个实例内部按 {@code DamageSource#getMsgId()}
- * 记层数，换伤害类型即重头算。</p>
+ * <p><b>数据形状</b>：{@code 饰品族 id → AdaptInstance}，一个实例管一族饰品。
+ * 「族」的粒度是<b>单个档位</b>，不是整个系列：苦痛三档各用本档 id
+ * （{@code kalpas} / {@code huajie_zhiyan} / {@code aomie}），与旧实现一致 ——
+ * 进化换档就是换族，上一档攒的层数留在旧族里不继承；卸下时逐族注销。
+ * 每个实例内部按 {@code DamageSource#getMsgId()} 记层数，换伤害类型即重头算。</p>
  *
  * <p><b>衰减</b>：{@code decayTicks} 内没再挨打就整族清零（旧实现 {@code checkDecay} 的语义，
  * 不是「掉一层」）。判定两处都会做 —— 受击时惰性判定（保证数值永远正确），
@@ -116,8 +118,18 @@ public final class XlAdaptationCapability {
         return handler == null ? 0 : handler.stacks(instanceId, hitKey);
     }
 
-    /** 卸下饰品 / 未佩戴时调用：丢掉这一族的全部记忆（旧 {@code unregister} 语义）。 */
-    public static void unregister(@Nullable LivingEntity entity, String instanceId) {
+    /**
+     * 卸下饰品 / 未佩戴时调用：丢掉这一族的全部记忆（旧 {@code unregister} 语义）。
+     *
+     * <p><b>注销不存在的族是空操作</b>（{@link Handler#unregister} 走 {@code Map#remove}），
+     * 所以调用方可以把同一系列所有档位的 id 一起注销，不必先判「有没有叠过层」；
+     * {@code null} / 空 id 同样直接忽略，不会抛异常。实体为 {@code null}
+     * （卸载钩子拿不到佩戴者）时同样是空操作。</p>
+     */
+    public static void unregister(@Nullable LivingEntity entity, @Nullable String instanceId) {
+        if (instanceId == null || instanceId.isEmpty()) {
+            return;
+        }
         Handler handler = get(entity);
         if (handler != null) {
             handler.unregister(instanceId);
@@ -296,6 +308,7 @@ public final class XlAdaptationCapability {
             return instances.get(id);
         }
 
+        /** 摘掉一族；该族不在册时是空操作（{@code Map#remove} 语义，重复注销无副作用）。 */
         public void unregister(String id) {
             instances.remove(id);
         }

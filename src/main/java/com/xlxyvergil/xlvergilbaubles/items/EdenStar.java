@@ -232,12 +232,13 @@ public class EdenStar extends XlBoundCurioItem {
     /**
      * T3 的枪伤转虚数判定 —— 旧 {@code QidianChonggou.onGunHurtPre}。
      *
-     * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
+     * <p><b>事件, 优先级, 触发条件</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
      * {@link ImaginaryConversionHelper} 的转伤门统一调用）—— 服务端、攻击者佩戴
-     * {@code qidian_chonggou} 档、手持手枪。</p>
+     * {@code qidian_chonggou} 档。</p>
      *
-     * <p><b>有意偏离</b>：旧实现只判「佩戴」不看武器类型（任意枪都会转伤）；
-     * 新实现要求手持手枪，与本系列 {@code getWeaponTypeRestriction()} 一致。</p>
+     * <p><b>不判枪种</b>：旧 {@code QidianChonggou.onGunHurtPre} 只判「佩戴」，本实现一致 ——
+     * 本方法里<b>没有</b>任何武器判定（{@code getWeaponTypeRestriction()} 只约束属性声明通道，
+     * 不参与转伤门）。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {

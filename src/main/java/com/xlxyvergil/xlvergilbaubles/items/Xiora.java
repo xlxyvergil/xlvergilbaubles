@@ -44,9 +44,11 @@ import top.theillusivec4.curios.api.SlotContext;
  * 换运行、换机器都一样。同一栏位只可能戴一个变体，因此三个变体的 UUID 互不重叠，
  * 卸载时按系列整体回收。</p>
  *
- * <p><b>行为要点</b>：护甲与移速只在「手持狙击枪」时生效（{@code matchesRestrictionEitherHand}，
- * 旧行为），虚数抗性常驻；气息遮蔽按配置间隔刷新，且同样要求手持狙击枪；
- * T3 额外每 200 tick 给一次再生，<b>再生同样在持枪门槛之后</b>（不持狙不回血，旧实现同）。
+ * <p><b>行为要点</b>：护甲与移速只在<b>主手</b>手持狙击枪时生效（{@code matchesRestriction}，
+ * 与旧 {@code Xiora/Raven/IslandBoomRaven.declareModifiers} 一致），虚数抗性常驻；
+ * 气息遮蔽按配置间隔刷新，门槛是<b>主手或副手任一</b>持狙击枪（{@code matchesRestrictionEitherHand}，
+ * 旧 {@code curioTick} 就是 EitherHand）；T3 额外每 200 tick 给一次再生，
+ * <b>再生同样在主副手门槛之后</b>（不持狙不回血，旧实现同）。
  * 周期逻辑写在 {@code curioTick} —— 库的
  * {@code applySideEffects} 只在装备/属性重建时跑一次，不是每 tick。</p>
  */
@@ -139,7 +141,13 @@ public class Xiora extends XlBoundCurioItem {
     /**
      * 声明三条属性修饰符。真正写入由父类 {@code applyDeclaredEffects} 统一完成。
      *
-     * <p>护甲/移速在「没拿狙击枪」时声明成 <b>0.0</b> 而不是干脆不声明：
+     * <p>护甲/移速的门槛是 {@link #matchesRestriction}（<b>仅主手</b>），与旧
+     * {@code Xiora.declareModifiers} / {@code Raven.declareModifiers} /
+     * {@code IslandBoomRaven.declareModifiers} 的 {@code matchesRestriction} 一致。
+     * 副手持有狙击枪<b>不</b>给护甲/移速（{@code curioTick} 的气息遮蔽仍用
+     * {@link #matchesRestrictionEitherHand}，那是旧 {@code curioTick} 的口径，两者本就不同）。</p>
+     *
+     * <p>护甲/移速在门槛不成立时声明成 <b>0.0</b> 而不是干脆不声明：
      * {@code applyDeclaredEffects} 只做「按 UUID 加/改」，从不删除本次没声明的 UUID，
      * 若切换武器后直接少声明一条，旧值会永远留在玩家身上。声明 0.0 对
      * {@code MULTIPLY_TOTAL}/{@code MULTIPLY_BASE} 都是中性元，效果等于「移除」。</p>
@@ -158,7 +166,7 @@ public class Xiora extends XlBoundCurioItem {
                 nameOf(profile, "imaginary_resistance"),
                 AttributeModifier.Operation.ADD_VALUE);
 
-        boolean sniper = matchesRestrictionEitherHand(entity);
+        boolean sniper = matchesRestriction(entity);
         AttributeHelper.applyModifier(entity, Attributes.ARMOR,
                 sniper ? profile.armorMultiplier().getAsDouble() : 0.0D,
                 uuidFor(profile.variantId(), Attributes.ARMOR), nameOf(profile, "armor"),

@@ -303,7 +303,9 @@ public class WanwuXiumian extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
-    /** tooltip：空行 → 溢疗 → 补弹说明 →（T3）转伤害 → 空行 → 绑定提示。 */
+    /**
+     * tooltip：空行 → 溢疗 → 补弹说明 →（T3）转伤害 + 抗性缩放 + 必定崩解 → 空行 → 绑定提示。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
@@ -321,6 +323,10 @@ public class WanwuXiumian extends XlBoundCurioItem {
                         "item.xlvergilbaubles." + profile.variantId() + ".gun_to_imaginary").withStyle(style));
                 builder.line(Component.translatable(
                         "item.xlvergilbaubles." + profile.variantId() + ".resistance_scaled").withStyle(style));
+                // 「攻击必定触发虚数崩解」：键早已存在但一直没人引用（旧 tooltip 的崩解行），这里接上。
+                // 与上面三行同属 T3，onGunHurtPost 里的 applyCollapse 是唯一施加点。
+                builder.line(Component.translatable(
+                        "tooltip.xlvergilbaubles.always_imaginary_collapse").withStyle(style));
             }
             builder.blank();
         }

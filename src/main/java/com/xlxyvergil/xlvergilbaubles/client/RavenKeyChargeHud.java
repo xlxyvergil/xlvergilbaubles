@@ -114,6 +114,9 @@ public final class RavenKeyChargeHud {
     /**
      * 连续开镜 tick 数 → 蓄力比例（0..1），与服务端 {@code computeAimAmp} 的除法口径一致。
      *
+     * <p><b>整数除法、按整秒跳档</b>（旧 {@code RavenKeyAimHandler} 就是 {@code ticks / 20}）：
+     * 不要改成 {@code / 20.0}，否则 HUD 会显示连续值而服务端仍按秒跳档，两者对不上。</p>
+     *
      * <p>{@code timeToMax <= 0} 时返回 1.0：配置成 0 秒即「一开镜就满」，旧实现同样如此。</p>
      */
     private static double chargeRatio(LocalPlayer player, int ticks) {
@@ -121,7 +124,8 @@ public final class RavenKeyChargeHud {
         if (timeToMax <= 0.0D) {
             return 1.0D;
         }
-        return Math.max(0.0D, Math.min(1.0D, (ticks / 20.0D) / timeToMax));
+        int elapsedSeconds = ticks / 20;
+        return Math.max(0.0D, Math.min(1.0D, elapsedSeconds / timeToMax));
     }
 
     /** 所戴档位的 {@code aimTimeToMax}：同步值优先，未同步时回落本地配置。 */
