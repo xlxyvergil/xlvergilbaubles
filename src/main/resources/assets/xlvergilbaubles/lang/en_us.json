@@ -610,10 +610,6 @@
   "block.xlvergilbaubles.altar": "Altar Core",
   "block.xlvergilbaubles.pedestal": "Engraving Pedestal",
   "block.xlvergilbaubles.altar_structure": "Flame-Chasing Altar",
-  "tooltip.xlvergilbaubles.sync.prefix": "Server sync: ",
-  "tooltip.xlvergilbaubles.sync.prefix_local": "Local default (unsynced): ",
-  "tooltip.xlvergilbaubles.zhen_wo.sync_line": "%1$sBarrier radius %2$.1f blocks · lasts %3$d s · damage reduction %4$.0f%%",
-  "tooltip.xlvergilbaubles.eden.sync_line": "%1$sSkill radius %2$.1f blocks · buff %3$d s",
   "key.xlvergilbaubles.eden_mineral": "Eden: Attract Ores (default V)",
   "message.xlvergilbaubles.mineral.none": "No ores within 32 blocks",
   "message.xlvergilbaubles.mineral.moved": "Attracted %1$s ore blocks"

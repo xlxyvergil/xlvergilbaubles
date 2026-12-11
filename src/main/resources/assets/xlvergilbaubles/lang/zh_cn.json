@@ -610,10 +610,6 @@
   "item.xlvergilbaubles.dream.fishing_speed": "佩戴后，等待鱼咬钩的时间减半",
   "message.xlvergilbaubles.altar.no_recipe": "逐火祭坛没有反应：刻印台上的材料不构成任何配方。",
   "block.xlvergilbaubles.altar_structure": "逐火祭坛",
-  "tooltip.xlvergilbaubles.sync.prefix": "服务端同步：",
-  "tooltip.xlvergilbaubles.sync.prefix_local": "本地默认（未同步）：",
-  "tooltip.xlvergilbaubles.zhen_wo.sync_line": "%1$s结界半径 %2$.1f 格 · 持续 %3$d 秒 · 减伤 %4$.0f%%",
-  "tooltip.xlvergilbaubles.eden.sync_line": "%1$s技能半径 %2$.1f 格 · 增益 %3$d 秒",
   "key.xlvergilbaubles.eden_mineral": "伊甸·矿物牵引（默认 V）",
   "message.xlvergilbaubles.mineral.none": "半径 32 格内没有可牵引的矿物",
   "message.xlvergilbaubles.mineral.moved": "已牵引 %1$s 个矿物"
