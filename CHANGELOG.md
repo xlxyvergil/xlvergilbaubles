@@ -35,6 +35,7 @@
 - **救世**：装备瞬间补发一次抗性提升（要求主手手枪）。
 - **文案**：与 1.21.1 同步修正方向/名词/百分号/数值口径约 25 处，删除约 70 条死键。
 - **移除 tooltip 的「服务端同步」配置回显行**（与物品自带描述重复）。
+- **祭坛法阵偶发贴图错乱**：法阵的自定义 RenderType 此前每次调用都新建一条，导致同一帧内 GL 纹理绑定被反复改写、收尾顺序随可见层数变化，偶尔出现材质显示错误。改为按贴图缓存（与 1.21.1 一致），渲染效果不变。
 
 #### 注意
 
@@ -65,6 +66,7 @@ For Forge 1.20.1.
 - **Salvation**: re-applies the resistance buff on equip (requires a pistol in the main hand).
 - **Text**: ~25 direction/term/percent fixes synced with 1.21.1 and ~70 dead keys removed.
 - Removed the "server sync" tooltip echo lines.
+- **Occasional altar sigil texture corruption**: the sigil's custom RenderTypes were rebuilt on every call, so GL texture bindings were rewritten repeatedly within a single frame and their teardown order varied with the number of visible layers, occasionally showing the wrong texture. They are now cached per texture (matching 1.21.1); visuals are unchanged.
 
 #### Notes
 
