@@ -43,9 +43,12 @@ import top.theillusivec4.curios.api.SlotContext;
  * 虚数抗性三档各一条；击退抗性只有 T3（救世）一条，其余变体不声明。</p>
  *
  * <p><b>行为要点</b>：虚数抗性常驻（{@code calculateTotalResistance(1, tag)}）；
- * T3 的击退抗性只在手持手枪时生效（条件不成立时声明 0.0）；T3 每 200 tick 续期抗性提升
- * （amp 读配置，<b>不要求持枪</b> —— 旧 Salvation.java:146 明写「移出枪械判定」）；减伤由 S5 的
- * mitigation 分派器调用 {@link #retainFactor} 现算。本类不加任何静态监听器。</p>
+ * T3 的击退抗性只在手持手枪时生效（条件不成立时声明 0.0）；T3 的抗性提升是「装备瞬间一次
+ * + 每 200 tick 续期」两条路径，<b>两者门槛不同</b>：装备瞬间那次 2400 tick / amp 2 且要求
+ * 主手手枪（{@link #onEquip}，旧 {@code Salvation.applySideEffects} 外层的
+ * {@code matchesRestriction}），续期那次每 200 tick / amp 读配置且<b>不要求持枪</b>
+ * （{@link #curioTick}，旧 {@code Salvation.onPlayerTick}，旧类:146 明写「移出枪械判定」）；
+ * 减伤由 S5 的 mitigation 分派器调用 {@link #retainFactor} 现算。本类不加任何静态监听器。</p>
  */
 public class SummerBeach extends XlBoundCurioItem {
 
@@ -179,10 +182,11 @@ public class SummerBeach extends XlBoundCurioItem {
         return "xlvergilbaubles." + profile.variantId() + "." + suffix;
     }
 
-    // ================================================================== 周期效果（tick 通道）
+    // ================================================================== 周期效果 / 装备钩子
 
     /**
-     * T3 的抗性提升续期：每 200 tick 给 2400 tick，amp 读 {@code salvation.resistanceLevel}。
+     * T3 的抗性提升续期：每 200 tick 给 2400 tick，amp 读 {@code salvation.resistanceLevel}
+     * （装备瞬间另有一次固定 amp 2 的发放，见 {@link #onEquip}）。
      *
      * <p>旧实现是 {@code PlayerTickEvent.END} 上的静态监听器，本轮折叠进 {@code curioTick}
      * 以遵守「不加静态监听器」的约束；条件同为「装备中 + 服务端」，行为等价。
@@ -204,15 +208,52 @@ public class SummerBeach extends XlBoundCurioItem {
         }
     }
 
-    /*
-     * 抗性提升的唯一入口就是上面的 curioTick（无条件、每 200 tick 续期）。
+    /**
+     * 装备瞬间补发一次抗性提升（旧 {@code Salvation.applySideEffects}：装备 / 属性重建时下发
+     * 2400 tick、amp <b>2</b>）。
      *
-     * 这里刻意不再覆盖 applySideEffects：旧 Salvation.java:146 的注释
-     * 「抗性提升：只要装备即生效，移出枪械判定」明确要求不含枪械条件，旧版也只有
-     * onPlayerTick（旧类:141-152）这一条续期路径。本类曾在这里加过一条
-     * 「持手枪时额外加抗性」的覆盖，属于无中生有（会让持枪玩家多拿一次瞬间 buff），已删除；
-     * 删掉后继承父类实现，父类照样按 VariantModifier 施加变体属性，装备/切枪行为不变，
-     * 不需要一个只调 super 的空壳。
+     * <p>为什么必须有这一条：{@link #curioTick} 只在 {@code tickCount % 200 == 0} 时续期，
+     * 装备瞬间到下一次续期之间最长有 10 秒完全没有抗性提升；旧实现用两条路径叠在一起
+     * （装备瞬间一次 + 每 200 tick 续期），这里补齐装备那一次。</p>
+     *
+     * <p>参数与旧的 {@code applySideEffects} 逐条一致：时长 {@code 2 * 60 * 20}（2400 tick）、
+     * amp 固定 {@code 2}（旧装备路径传的是字面量 2；续期路径才读配置），
+     * {@code false, false, true}（不显示粒子 / 不显示图标 / 显示在背包界面）。只对 T3 生效。</p>
+     *
+     * <p>与续期路径的关键区别：旧 {@code applySideEffects} 外面套了
+     * {@code if (matchesRestriction(livingEntity))}，也就是<b>装备瞬间这一发要求手持手枪</b>；
+     * 而 {@code onPlayerTick} 的续期不看枪种。两者不同，别合并。</p>
+     */
+    @Override
+    public void onEquip(SlotContext slotContext, ItemStack prevStack, ItemStack stack) {
+        super.onEquip(slotContext, prevStack, stack);
+        if (slotContext == null) {
+            return;
+        }
+        LivingEntity entity = slotContext.entity();
+        if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
+            return;
+        }
+        Profile profile = profileOf(stack);
+        if (profile == null || !profile.salvation()) {
+            return;
+        }
+        if (!matchesRestriction(entity)) {
+            return;
+        }
+        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2 * 60 * 20,
+                2, false, false, true));
+    }
+
+    /*
+     * 抗性提升有两条路径，缺一不可，且**触发条件不同**：
+     *   1. 装备瞬间（上面的 onEquip）：要求主手手枪、2400 tick、amp 2 —— 旧 Salvation.applySideEffects
+     *      （外层 if (matchesRestriction(livingEntity))）；
+     *   2. 续期（curioTick）：不看枪种、每 200 tick 给 2400 tick、amp 读配置 —— 旧 Salvation.onPlayerTick。
+     *
+     * 这里仍然不覆盖 applySideEffects：父类那套「按 VariantModifier 声明属性」的通道已经覆盖了
+     * 属性部分，本类曾在这里加过的「持手枪时额外加抗性」覆盖属于无中生有（会让持枪玩家多拿一次
+     * 瞬间 buff），已删除。
      */
 
     // ================================================================== 减伤（S5 分派用）

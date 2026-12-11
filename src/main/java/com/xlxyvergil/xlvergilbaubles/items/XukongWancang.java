@@ -1,6 +1,9 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
@@ -14,12 +17,12 @@ import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
-import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -37,8 +40,10 @@ import top.theillusivec4.curios.api.SlotContext;
  *     <li><b>热量</b>：{@code HEAT_MAX} / {@code HEAT_COOLING} 两条 {@code MULTIPLY_BASE}，
  *         手持重武器（火箭筒 / 机枪）时生效，三档分别 0.5/0.2、0.9/0.4、1.5/0.8。</li>
  *     <li><b>周期补弹</b>：每 20 tick 一次，三档 0.05 / 0.1 / 0.2。</li>
- *     <li><b>命中追加虚数伤害</b>：T1/T2 是固定值（10 / 20），T3 改成
- *         「枪械基础伤害 × 抗性 ÷ 100 × 倍数」，并且把枪械伤害本身转成虚数。</li>
+ *     <li><b>命中追加魔法伤害</b>：T1/T2 是配置固定值（10 / 20），T3 是
+ *         「枪械基础伤害 × 抗性 ÷ 100 × 倍数」。三档都走旧 {@code TccAttributeEvents.applyMagicDamage}
+ *         的语义（原版 {@code magic} 伤害、归属攻击者、hurt 前清无敌帧），<b>不</b>进入目标的
+ *         虚数抗性结算；T3 另外把本发枪械伤害转成虚数，并在命中后显式施加一次虚数侵染。</li>
  * </ul>
  *
  * <p><b>全档兜底声明</b>：{@code HEAT_MAX} 与 {@code HEAT_COOLING} 在三档都声明，
@@ -47,7 +52,7 @@ import top.theillusivec4.curios.api.SlotContext;
  *
  * <p><b>事件折叠</b>：T3 旧实现的 {@code EntityHurtByGunEvent.Pre}（重武器伤害转虚数）折叠成
  * {@link #shouldConvert(EntityHurtByGunEvent.Pre)} 并登记为转伤门；{@code Post}
- * （追加虚数伤害）折叠成 {@link #onGunHurtPost(LivingEntity, LivingEntity)} 交给 S5 分派器。</p>
+ * （追加魔法伤害 + T3 侵染）折叠成 {@link #onGunHurtPost(LivingEntity, LivingEntity)} 交给 S5 分派器。</p>
  */
 public class XukongWancang extends XlBoundCurioItem {
 
@@ -75,9 +80,10 @@ public class XukongWancang extends XlBoundCurioItem {
      * @param heatMax            热量上限乘数（MULTIPLY_BASE，0.5 = +50%）
      * @param heatCooling        散热速度乘数（MULTIPLY_BASE，0.2 = +20%）
      * @param ammoRegenPercent   每次补弹的比例（比例值）
-     * @param flatImaginaryDamage 命中追加的固定虚数伤害（T1/T2）；{@code null} = 走倍数公式
-     * @param imaginaryScale     命中追加虚数伤害的倍数（T3）；{@code null} = 走固定值
-     * @param convertsGunDamage  是否把枪械伤害转成虚数伤害（旧 T3 独有）
+     * @param flatImaginaryDamage 命中追加的固定魔法伤害（T1/T2）；{@code null} = 走倍数公式
+     *                           （配置键名沿用旧工程的 {@code *_IMAGINARY_DAMAGE}，伤害类型是魔法）
+     * @param imaginaryScale     命中追加魔法伤害的倍数（T3）；{@code null} = 走固定值
+     * @param convertsGunDamage  是否把枪械伤害转成虚数伤害，并在命中后施加侵染（旧 T3 独有）
      * @param tooltipStyle       tooltip 文本颜色，沿用旧三档的金 / 白 / 红
      */
     private record Profile(String variantId,
@@ -119,6 +125,17 @@ public class XukongWancang extends XlBoundCurioItem {
 
     private static final List<Profile> PROFILES =
             List.of(XUKONG_WANCANG_PROFILE, QISHI_ZHIJIAN_PROFILE, XUKONG_WANCANG_YZTH_PROFILE);
+
+    /**
+     * 附加伤害的重入防护：目标在 {@link #applyMagicBonus} 的 hurt 路径期间加入本集合，
+     * 避免别的饰品监听器在附加伤害结算过程中再发起附加伤害造成递归。
+     *
+     * <p>与 {@code XlvbImaginaryHandler} 里那份 {@code BONUS_HURT_GUARD} 用途相同，但本类
+     * 发的是<b>魔法</b>伤害，走不了 {@code applyImaginaryDamage}（那是虚数入口，会带抗性结算），
+     * 因此独立维护一份。</p>
+     */
+    private static final Set<LivingEntity> MAGIC_BONUS_GUARD =
+            Collections.newSetFromMap(new IdentityHashMap<>());
 
     public XukongWancang(Properties properties) {
         super(properties);
@@ -273,7 +290,7 @@ public class XukongWancang extends XlBoundCurioItem {
     }
 
     /**
-     * 重武器命中后的追加虚数伤害。对应旧三档各自的 {@code onGunHurtPost}
+     * 重武器命中后的追加伤害。对应旧三档各自的 {@code onGunHurtPost}
      * （{@code EventPriority.LOWEST}）。
      *
      * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者佩戴本系列
@@ -281,13 +298,16 @@ public class XukongWancang extends XlBoundCurioItem {
      *
      * <p>伤害口径：T1/T2 是配置的固定值（10 / 20）；T3 是
      * {@code 枪械基础伤害 × (虚数抗性 ÷ 100) × imaginaryDamageScale}，四舍五入到 4 位。
-     * 旧实现走 {@code TccAttributeEvents.applyMagicDamage}（魔法伤害，绕过虚数抗性）；
-     * 本工程统一走 {@link XlvbImaginaryHandler#applyImaginaryDamage} —— 它是唯一带重入保护、
-     * 且虚数伤害类型挂了 {@code bypasses_cooldown}（不会被上一发的无敌帧吃掉）的伤害入口，
-     * 因此 T1/T2 的固定值也会经过目标的虚数抗性结算，这是<b>有意偏离</b>，报告里有记录。</p>
+     * <b>三档都走魔法伤害入口</b> {@link #applyMagicBonus}（旧 {@code TccAttributeEvents.applyMagicDamage}）：
+     * 原版 {@code magic} 类型、归属攻击者、hurt 前清无敌帧。修复要点：<b>不能</b>改用
+     * {@code XlvbImaginaryHandler.applyImaginaryDamage}，那是虚数伤害入口，会被目标的虚数抗性
+     * 再乘一次 {@code (1 - resistance / 100)}，T3 的公式里抗性已经算过一遍，等于双重缩放。</p>
      *
-     * <p>旧 T3 在此之后还会调 {@code applyInfection}（用子弹 NBT 判定），本批<b>不再重复写</b>：
-     * 新管线里任何虚数伤害命中都会由 {@code XlvbImaginaryHandler} 自动施加侵染。</p>
+     * <p>T3 额外在伤害之后<b>显式</b>施加一次虚数侵染（旧 {@code XukongWancangYZTH:109-113}
+     * 在子弹带 {@code INFECTION_KEY} 时调 {@code applyInfection(target, attacker, 1, 时长)}）：
+     * 全局的「虚数伤害即施侵染」观察者已被删除，不补这一句就只剩枪伤转虚数后的那条
+     * 枪击路径兜着，层级/时长都不对。转伤门与本分支条件相同（佩戴 T3 + 持重武器），
+     * 所以「本分支成立」等价于旧版「子弹已标记」。</p>
      */
     public static void onGunHurtPost(LivingEntity attacker, LivingEntity target) {
         if (attacker == null || target == null) {
@@ -318,11 +338,47 @@ public class XukongWancang extends XlBoundCurioItem {
             double scale = profile.imaginaryScale() == null ? 0.0D : profile.imaginaryScale().getAsDouble();
             damage = Math.round(baseDamage * (resistance / 100.0D) * scale * 10000.0D) / 10000.0D;
         }
-        if (damage <= 0.0D) {
-            return;
+        applyMagicBonus(target, attacker, damage);
+
+        // T3：侵染与伤害量无关（旧版即使 magicBonus <= 0 也会施），但只在 T3 分支。
+        if (profile.convertsGunDamage()) {
+            ImaginaryConversionHelper.applyInfection(target, attacker, 1,
+                    XlvbConfig.XUKONG_WANCANG_YZTH_INFECTION_DURATION.get());
         }
-        XlvbImaginaryHandler.applyImaginaryDamage(target,
-                XlDamageSources.imaginaryDamage(attacker.level(), attacker), (float) damage);
+    }
+
+    /**
+     * 附加伤害入口 —— 旧 {@code TccAttributeEvents.applyMagicDamage} 的等价实现。
+     *
+     * <p>语义逐条对齐旧版：</p>
+     * <ul>
+     *   <li>伤害源 {@link XlDamageSources#magicDamage} —— 原版 {@code minecraft:magic} 类型、归属攻击者，
+     *       <b>不带</b> {@code xlvergilbaubles:imaginary_damage} 标签，因此
+     *       {@code XlvbImaginaryHandler} 的抗性结算不会碰它（虚数抗性<b>不</b>缩放这笔伤害）；</li>
+     *   <li>hurt 之前把 {@code invulnerableTime} 清零 —— 魔法类型没有
+     *       {@code minecraft:bypasses_cooldown}，不清帧的话这一笔会被本发子弹刚造成的无敌帧吃掉；</li>
+     *   <li>用独立的重入防护包住 hurt 过程，避免后效链自激。</li>
+     * </ul>
+     *
+     * @param amount 追加伤害；非正数直接跳过（与旧版 {@code intendedDamage <= 0} 早退一致）
+     * @return 是否真的走完了 hurt
+     */
+    private static boolean applyMagicBonus(LivingEntity target, LivingEntity attacker, double amount) {
+        if (amount <= 0.0D) {
+            return false;
+        }
+        if (MAGIC_BONUS_GUARD.contains(target)) {
+            return false;
+        }
+        DamageSource source = XlDamageSources.magicDamage(target.level(), attacker);
+        target.setLastHurtByMob(attacker);
+        MAGIC_BONUS_GUARD.add(target);
+        target.invulnerableTime = 0;
+        try {
+            return target.hurt(source, (float) amount);
+        } finally {
+            MAGIC_BONUS_GUARD.remove(target);
+        }
     }
 
     // ================================================================== tooltip

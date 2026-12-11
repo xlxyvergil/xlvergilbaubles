@@ -11,6 +11,7 @@ import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
+import com.xlxyvergil.xlvergilbaubles.util.ImaginaryInfectionHelper;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
@@ -29,13 +30,15 @@ import net.minecraft.world.level.Level;
  * 一次虚数伤害，伤害量 = {@code 攻击者最大生命 × 虚数抗性% × imaginaryDamageScale}
  * （旧默认倍率 1.0）。枪械路径还会追加虚数崩解。</p>
  *
- * <p><b>与旧实现的两处差异（有意）</b>：</p>
+ * <p><b>与旧实现的差异（有意）</b>：</p>
  * <ul>
- *   <li>旧实现自己调 {@code applyInfection(target, attacker, 9)}。本工程的
- *       {@code XlvbImaginaryHandler} 在 {@code LivingHurtEvent} 的 LOWEST 观察者里对<b>一切</b>
- *       虚数伤害自动施加侵染，层数由 {@code ImaginaryInfectionHelper.resolveMaxLevel} 按佩戴档位解析
- *       （special → {@code XlvbConfig.SPECIAL_MAX_LEVEL}，默认 9）。因此本类不再重复施加，
- *       也不会出现「一次命中挂两层」。</li>
+ *   <li><b>侵染由本类显式施加</b>：旧实现在近战与枪击两条路径上都调
+ *       {@code applyInfection(target, attacker, maxLevel)}（层数上限 = special 档的
+ *       {@code SPECIAL_MAX_LEVEL}，默认 9）。本工程曾有一个
+ *       {@code LivingHurtEvent} 全局观察者代劳，但它已被删除（它会连带让支配之键、
+ *       羽渡尘这类旧版根本不施侵染的饰品凭空叠层），所以<b>枪击路径恢复显式调用</b>
+ *       {@link XlvbImaginaryHandler#applyInfection}：崩解与侵染一样<b>不受</b>
+ *       {@code damage > 0} 门控 —— 虚数抗性为 0 时旧版照样上侵染，只有虚数伤害本身被跳过。</li>
  *   <li>旧实现同时订阅 {@code LivingHurtEvent}（LOWEST）与 {@code EntityHurtByGunEvent.Post}
  *       （LOWEST）。两条入口都保留，但都折叠成 {@code public static} 纯入口，由 S5 分派；
  *       旧实现的 {@code IMAGINARY_DAMAGE_TAG} 跳过（防自激）与
@@ -102,8 +105,13 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingHurtEvent}（{@code EventPriority.LOWEST}）——
      * 伤害<b>不是</b>虚数伤害（分派器需先跳过 {@code XlDamageSources.IMAGINARY_DAMAGE_TAG}，
-     * 否则会自激）、是生效中的攻击源、服务端、目标存活、
-     * 攻击者是玩家或非玩家佩戴者、攻击者佩戴本物品、目标不是攻击者自己。</p>
+     * 否则会自激）、是生效中的攻击源（旧 {@code isActiveAttackSource}）、服务端、目标存活、
+     * 攻击者是玩家或女仆、攻击者佩戴本物品、目标不是攻击者自己。</p>
+     *
+     * <p><b>侵染范围</b>：近战路径与旧实现一致 —— 只在 {@code damage > 0} 时补一次
+     * {@code applyInfection}（旧 {@code HeiyuanBaihua.onLivingHurt:87-88} 在 {@code damage <= 0}
+     * 就整体 return，侵染也在守卫内）；枪击路径的侵染则在守卫之外无条件施加，见
+     * {@link #onGunHurt}。</p>
      *
      * @param attacker 攻击者（佩戴者）
      * @param target   被命中的目标
@@ -127,17 +135,22 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
         }
         XlvbImaginaryHandler.applyImaginaryDamage(target,
                 XlDamageSources.imaginaryDamageMelee(target.level(), attacker), damage);
+        // 旧版：近战路径只施侵染（崩解仅枪械命中时施加）
+        XlvbImaginaryHandler.applyInfection(target, attacker,
+                ImaginaryInfectionHelper.resolveMaxLevel(attacker));
     }
 
     /**
-     * 枪械命中后追加一次虚数伤害，并必定施加虚数崩解（旧
+     * 枪械命中后追加一次虚数伤害，并必定施加虚数侵染与虚数崩解（旧
      * {@code HeiyuanBaihua.onGunHurtPost}）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}
      * （{@code EventPriority.LOWEST}）—— 逻辑端为服务端、被命中实体是未濒死的 {@code LivingEntity}、
-     * 攻击者非空且是玩家或非玩家佩戴者、佩戴本物品、目标不是攻击者自己。</p>
+     * 攻击者非空且是玩家或女仆、佩戴本物品、目标不是攻击者自己。</p>
      *
-     * <p>顺序：追加虚数伤害 → 崩解（侵染由全局观察者代劳，见类注释）。</p>
+     * <p>顺序与旧实现一致：追加虚数伤害 → 侵染 → 崩解。旧版的 {@code damage > 0}
+     * 只包住<b>虚数伤害</b>那一笔，侵染与崩解在守卫之外<b>无条件</b>施加；这里同构 ——
+     * 否则虚数抗性为 0 时目标既不吃伤害也不吃侵染，整整少一条效果。</p>
      */
     public static void onGunHurt(@Nullable LivingEntity attacker, @Nullable Entity hurtEntity) {
         if (attacker == null || attacker.level().isClientSide()) {
@@ -154,6 +167,8 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
             XlvbImaginaryHandler.applyImaginaryDamage(target,
                     XlDamageSources.imaginaryDamage(target.level(), attacker), damage);
         }
+        // 侵染与崩解一样无条件：先侵染、再崩解（崩解结算时目标已带侵染层）。
+        XlvbImaginaryHandler.applyInfection(target, attacker, ImaginaryInfectionHelper.resolveMaxLevel(attacker));
         XlvbImaginaryHandler.applyCollapse(target, attacker);
     }
 

@@ -26,11 +26,12 @@ import net.minecraft.world.level.Level;
  * 神之键「往事·幻梦」系列（{@link #SERIES} = {@code huanmeng_tdk}）的三档合一物品类。
  *
  * <p>旧工程里是三档三个类：{@code WangshiDeHuanmeng}（T1）、{@code YeZhiTong}（T2）、
- * {@code LaZhiYan}（T3）。三档<b>都没有佩戴者属性</b>，都是<b>霰弹枪</b>命中驱动：</p>
+ * {@code LaZhiYan}（T3）。三档<b>都没有佩戴者属性</b>，都是<b>枪械命中</b>驱动：</p>
  * <ul>
  *   <li>命中时按「虚数抗性概率」整次放大伤害（{@code amount × damageMultiplier}，
- *       旧 T1 1.5 / T2 1.8 / T3 2.0）。</li>
- *   <li>T3 额外：枪伤转虚数（转伤门）+ 命中施加虚数崩解。</li>
+ *       旧 T1 1.5 / T2 1.8 / T3 2.0）—— 这条要求主手霰弹枪（相当旧 {@code matchesRestriction}）。</li>
+ *   <li>T3 额外：枪伤转虚数（转伤门）+ 命中施加虚数崩解 —— 这两条<b>不判枪种</b>，
+ *       与旧 {@code LaZhiYan.onGunHurtPre}/{@code onGunHurtPost} 一致。</li>
  * </ul>
  *
  * <p><b>关于「梦境内外的状态切换」</b>：旧工程这三档<b>并没有</b>任何梦境维度/状态机逻辑，
@@ -153,10 +154,11 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
      * T3 的枪伤转虚数判定 —— 旧 {@code LaZhiYan.onGunHurtPre}（第 82–94 行）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
-     * {@link ImaginaryConversionHelper} 转伤门统一调用）—— 服务端、攻击者佩戴 {@code la_zhi_yan} 档、
-     * 手持霰弹枪。</p>
+     * {@link ImaginaryConversionHelper} 转伤门统一调用）—— 服务端、攻击者佩戴 {@code la_zhi_yan} 档。
+     * 与旧实现一致，<b>不判枪种</b>（任意枪命中都转伤）。</p>
      *
-     * <p><b>有意偏离</b>：旧实现只判「佩戴」不看武器类型（任意枪都会转伤）；新实现要求手持霰弹枪。</p>
+     * <p>注意：伤害倍率 {@link #amplifyDamage} 那条路径仍然要求手持霰弹枪
+     * （旧 {@code LaZhiYan.onLivingHurt} 的 {@code matchesRestriction}），与这里的转伤门槛不同。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {
@@ -225,10 +227,14 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} /
      * {@code EntityKillByGunEvent}（LOWEST）—— 服务端、攻击者佩戴 {@code la_zhi_yan} 档、
-     * 手持霰弹枪、目标是存活的 {@link LivingEntity} 且不是攻击者自己。</p>
+     * 目标是存活的 {@link LivingEntity} 且不是攻击者自己。</p>
      *
-     * <p>统一用 {@code level().isClientSide()} 过滤：{@code EntityKillByGunEvent} 上同样可用，
-     * 不必再区分逻辑端。</p>
+     * <p><b>不判枪种</b>：旧 {@code LaZhiYan.onGunHurtPost} 只判「佩戴 + 目标存活 + 非自己」，
+     * 没有任何 {@code isHoldingShotgun} 之类的武器判定，这里与之对齐
+     * （本方法原先多出的霰弹枪前置会让步枪 / 手枪 / 冲锋枪命中都不上崩解，属新增行为，已删除）。</p>
+     *
+     * <p>旧实现用 {@code event.getLogicalSide().isClient()} 过滤，这里统一用
+     * {@code level().isClientSide()}（服务端判定口径一致，且对 {@code EntityKillByGunEvent} 同样适用）。</p>
      */
     public static void onGunHurtPost(@Nullable LivingEntity attacker, @Nullable LivingEntity target) {
         if (attacker == null || target == null || target == attacker) {
@@ -237,7 +243,7 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
         if (attacker.level().isClientSide() || target.level().isClientSide()) {
             return;
         }
-        if (target.isDeadOrDying() || !GunTypeChecker.isHoldingShotgun(attacker)) {
+        if (target.isDeadOrDying()) {
             return;
         }
         Profile profile = profileOfWearer(attacker);

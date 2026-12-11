@@ -61,8 +61,12 @@ public final class XlvbTooltipExtension implements LibClientTooltip.TooltipExten
         int duration = syncedInt("zhen_wo.barrierDurationSeconds", XlvbConfig.ZHEN_WO_BARRIER_DURATION_SECONDS.get());
         double factor = synced("zhen_wo.damageTakenFactor", XlvbConfig.ZHEN_WO_DAMAGE_TAKEN_FACTOR.get());
         builder.blank();
-        builder.line(literal(String.format("%s结界半径 %.1f 格 · 持续 %d 秒 · 承伤 %.0f%%",
-                prefix(), radius, duration, factor * 100.0D)));
+        // ZHEN_WO_DAMAGE_TAKEN_FACTOR 名字叫"承伤"、实际语义是**减伤比例**：
+        // retainFactor = 1 - factor = 0.2 表示只承受 20% 伤害，也就是减伤 80%。
+        // 所以"减伤百分比"直接是 factor*100（与物品自带的 damage_reduction 行同一算法）。
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.zhen_wo.sync_line",
+                prefixText(), radius, duration, factor * 100.0D)
+                .withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static void appendEden(ItemStack stack, TooltipBuilder builder) {
@@ -71,8 +75,8 @@ public final class XlvbTooltipExtension implements LibClientTooltip.TooltipExten
         int duration = syncedInt(table + ".buffDurationSeconds", XlvbConfig.EDEN_BUFF_DURATION_SECONDS.get());
         builder.blank();
         // 冷却秒数不进 tooltip：它是按键节奏参数，不是玩家读 tooltip 时会用到的信息
-        builder.line(literal(String.format("%s光环半径 %.1f 格 · 效果 %d 秒",
-                prefix(), range, duration)));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.eden.sync_line",
+                prefixText(), range, duration).withStyle(ChatFormatting.DARK_GRAY));
         builder.line(Component.translatable("tooltip.xlvergilbaubles.eden.immunity_suffocation")
                 .withStyle(ChatFormatting.GRAY));
         builder.line(Component.translatable("tooltip.xlvergilbaubles.eden.immunity_drowning")
@@ -83,13 +87,11 @@ public final class XlvbTooltipExtension implements LibClientTooltip.TooltipExten
 
     // ============================================================== 内部工具
 
-    /** 已同步则读服务端值，未同步则标注「本地默认」并回落本地配置。 */
-    private static String prefix() {
-        return XlvbClientConfig.isSynced() ? "服务端同步：" : "本地默认（未同步）：";
-    }
-
-    private static Component literal(String text) {
-        return Component.literal(text).withStyle(ChatFormatting.DARK_GRAY);
+    /** 已同步则标「服务端同步」，未同步标「本地默认」——前缀文本走语言文件，en_us 玩家不会看到中文。 */
+    private static String prefixText() {
+        return Component.translatable(XlvbClientConfig.isSynced()
+                ? "tooltip.xlvergilbaubles.sync.prefix"
+                : "tooltip.xlvergilbaubles.sync.prefix_local").getString();
     }
 
     private static double synced(String path, double fallback) {

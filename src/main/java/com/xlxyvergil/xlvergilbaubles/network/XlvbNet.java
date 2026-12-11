@@ -30,7 +30,7 @@ import java.util.Optional;
 public final class XlvbNet {
 
     /** 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "8";
+    public static final String PROTOCOL_VERSION = "9";
 
     /** 通道名（{@code xlvergilbaubles:main}）。 */
     private static final String CHANNEL_PATH = "main";
@@ -122,6 +122,12 @@ public final class XlvbNet {
         CHANNEL.registerMessage(nextMessageId++, SyncShopCatalogS2CPacket.class,
                 SyncShopCatalogS2CPacket::encode, SyncShopCatalogS2CPacket::decode,
                 SyncShopCatalogS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        // 伊甸·矿物牵引（追加 id 14，本包把 PROTOCOL_VERSION 提到 9）：空载荷 C2S 意图，
+        // 服务端复核佩戴/冷却后搬运矿石。
+        CHANNEL.registerMessage(nextMessageId++, EdenMineralC2SPacket.class,
+                EdenMineralC2SPacket::encode, EdenMineralC2SPacket::decode,
+                EdenMineralC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
         Xlvergilbaubles.LOGGER.debug("Registered {} network packets on channel {}", nextMessageId, CHANNEL_PATH);
     }
@@ -266,6 +272,11 @@ public final class XlvbNet {
     /** 客户端按键：请求服务端执行伊甸系列光环（服务端会复核佩戴/枪械/冷却）。 */
     public static void requestEdenSkill() {
         CHANNEL.sendToServer(new EdenSeriesSkillC2SPacket());
+    }
+
+    /** 客户端按键：请求服务端执行伊甸·矿物牵引（服务端会复核佩戴/冷却）。 */
+    public static void requestEdenMineral() {
+        CHANNEL.sendToServer(new EdenMineralC2SPacket());
     }
 
     /** 客户端点击商品：请求购买目录第 {@code index} 件的 {@code count} 件。 */

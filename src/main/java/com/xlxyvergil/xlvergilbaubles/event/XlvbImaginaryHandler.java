@@ -48,7 +48,9 @@ import java.util.Set;
  *   <li>{@code EntityHurtByGunEvent.Pre} → {@code HIGH}：伤害构造成型前转虚数；</li>
  *   <li>{@code LivingHurtEvent} → {@code LOW}：抗性结算（改写 {@code amount}，<b>禁用 LOWEST</b>，
  *       且必须早于 tcclib 的 LOWEST 只读层）；</li>
- *   <li>{@code LivingHurtEvent} → {@code LOWEST}：只读观察，施感染，不改数值；</li>
+ *   <li>{@code LivingHurtEvent} → {@code LOWEST}：<b>该观察者已删除</b>——它曾对一切带
+ *       {@code imaginary_damage} 标签的伤害施侵染，属旧版没有的行为。侵染现在只由枪伤路径
+ *       （{@link #onGunHurtPost}）与各饰品显式调用 {@link #applyInfection} 施加；</li>
  *   <li>{@code LivingHealEvent} → {@code LOWEST}：观察类，感染 / 崩解期间否决自然回血；</li>
  *   <li>{@code MobEffectEvent.Applicable} → {@code LOWEST}：不涉数值，只要最终发言权；</li>
  *   <li>{@code EntityHurtByGunEvent.Post} → {@code NORMAL}：<b>不是 LOWEST</b>——xlv 的蓄力清零类
@@ -63,8 +65,9 @@ public final class XlvbImaginaryHandler {
 
     /**
      * 同一 tick 内已施加过侵染的标记（值是 {@code gameTime + 1}，用 0 表示"没有记录"）。
-     * 存在的理由：侵染有两个入口——{@code LivingHurtEvent} 的 LOWEST 观察者（覆盖全部虚数伤害）
-     * 与 {@code EntityHurtByGunEvent.Post}（旧版的子弹标记入口）。两者都会对同一发子弹生效，
+     *
+     * <p>存在的理由：同一发子弹会同时经过枪伤入口 {@code EntityHurtByGunEvent.Post} 与饰品自己
+     * 的命中入口（例如黑渊白花的枪击路径显式调 {@link #applyInfection}），
      * 没有这个闸门一发子弹会叠 2 层。
      */
     private static final String INFECTION_TICK_KEY = "xlvb_imaginary_infection_tick";
@@ -115,24 +118,19 @@ public final class XlvbImaginaryHandler {
         // 就是二次结算——S3 曾有一份「旧 applyImaginary」的重实现，已删除。
     }
 
-    // ------------------------------------------------------------------ 3. 施感染（LOWEST 观察）
+    // ------------------------------------------------------------------ 3. 施感染（仅枪伤）
 
     /**
-     * 只读观察：命中后按攻击者阶位施加虚数侵染。<b>不改 amount</b>，所以放 LOWEST 合规；
-     * 同时它晚于抗性结算，目标血量判断用的是结算后的结果。
+     * 侵染<b>只由枪伤路径施加</b>（见 {@link #onGunHurtPost}），与旧
+     * {@code TccAttributeEvents#applyImaginaryInfection(EntityHurtByGunEvent.Post)}
+     * 的口径一致。
+     *
+     * <p><b>不再有"任何虚数伤害都施侵染"的全局观察者</b>：旧版只在枪械命中后加侵染，
+     * 近战饰品（御魂逝现 / 元形态 / 不识时务）各自显式调用 {@link #applyInfection}。
+     * 曾经有一个 {@code LivingHurtEvent} 观察者对一切带
+     * {@code imaginary_damage} 标签的伤害施侵染，结果是支配之键、羽渡尘、凡尘难渡这类
+     * <b>旧版根本不施侵染</b>的饰品凭空多出叠层收益，已删除。</p>
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLivingHurtObserve(LivingHurtEvent event) {
-        LivingEntity target = event.getEntity();
-        if (target.level().isClientSide || target.isDeadOrDying()) return;
-
-        DamageSource source = event.getSource();
-        if (!source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) return;
-        if (source.getEntity() == target) return;
-        if (!(source.getEntity() instanceof LivingEntity attacker)) return;
-
-        applyInfection(target, attacker, ImaginaryInfectionHelper.resolveMaxLevel(attacker));
-    }
 
     // ------------------------------------------------------------------ 4. 施加否决（LOWEST）
 
@@ -175,10 +173,9 @@ public final class XlvbImaginaryHandler {
     /**
      * 枪击后施感染（旧 {@code TccAttributeEvents.applyImaginaryInfection} 原样搬运）。
      *
-     * <p>与 {@link #onLivingHurtObserve} 的关系：本方法沿旧版语义，从
-     * {@code GunDamageSourcePart.NON_ARMOR_PIERCING} 的伤害源判定「这一发已被 Pre 转成虚数」；
-     * 观察者按伤害类型判定，两者必然对同一发子弹都成立，靠 {@link #INFECTION_TICK_KEY} 去重，
-     * 因此一发子弹只叠 1 层。</p>
+     * <p>与旧版 {@code TccAttributeEvents#applyImaginaryInfection} 同构：从
+     * {@code GunDamageSourcePart.NON_ARMOR_PIERCING} 的伤害源判定「这一发已被 Pre 转成虚数」。
+     * 这是侵染的<b>唯一自动入口</b>——近战路径由各饰品自己显式调用 {@link #applyInfection}。</p>
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onGunHurtPost(EntityHurtByGunEvent.Post event) {

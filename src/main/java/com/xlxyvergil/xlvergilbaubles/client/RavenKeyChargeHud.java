@@ -21,8 +21,8 @@ import net.minecraftforge.fml.common.Mod;
  * 渡鸦神之键「开镜蓄力」进度条（旧工程 {@code tcc/client/RavenKeyChargeHud.java} 的迁移）。
  *
  * <p>只在「戴七雷系列 + 手持狙击枪 + 开镜」时显示于准心正下方；比例按与服务端
- * {@code SevenThunders#computeAimAmp} 完全相同的公式换算（{@code 连续开镜秒数 / timeToMax}，
- * 连续取值而非旧实现的整秒阶梯），因此条满 = 结算增幅满。</p>
+ * {@code SevenThunders#computeAimAmp} 完全相同的公式换算（{@code 整秒开镜时长 / timeToMax}，
+ * 秒数与服务端一样走<b>整数除法</b>，即旧实现的整秒阶梯），因此条满 = 结算增幅满。</p>
  *
  * <p><b>与 {@code AimChargeTracker} 的关系</b>：服务端那份是权威计数（命中清零、断线清理），
  * 但它是服务端状态、不发逐 tick 包。HUD 在本地按同一条件数 tick，只在「服务端清零」时
@@ -108,7 +108,9 @@ public final class RavenKeyChargeHud implements IGuiOverlay {
     }
 
     /**
-     * 连续开镜 tick 数 → 蓄力比例（0..1），算法与 {@code computeAimAmp} 同源。
+     * 连续开镜 tick 数 → 蓄力比例（0..1），与服务端 {@code computeAimAmp} 的除法口径一致：
+     * 秒数用<b>整数除法</b> {@code ticks / 20}（每满 20 tick 才升一档），与服务端实际的
+     * 增幅保持同一阶梯，HUD 的条满时刻才等于增幅满的时刻。
      *
      * <p>{@code timeToMax <= 0} 时返回 1.0：配置成 0 秒即「一开镜就满」，旧实现同样如此。</p>
      */
@@ -117,7 +119,9 @@ public final class RavenKeyChargeHud implements IGuiOverlay {
         if (timeToMax <= 0.0D) {
             return 1.0D;
         }
-        return Math.max(0.0D, Math.min(1.0D, (ticks / 20.0D) / timeToMax));
+        // 按整秒跳档：与 SevenThunders#computeAimAmp 同源，不要写成连续取值
+        int elapsedSeconds = ticks / 20;
+        return Math.max(0.0D, Math.min(1.0D, elapsedSeconds / timeToMax));
     }
 
     /** 所戴档位的 {@code aimTimeToMax}：同步值优先，未同步时回落本地配置。 */

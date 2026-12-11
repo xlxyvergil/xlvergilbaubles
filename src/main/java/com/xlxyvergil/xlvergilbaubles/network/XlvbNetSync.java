@@ -110,6 +110,7 @@ public final class XlvbNetSync {
         LAST_LINKS_TICK.remove(id);
         ActivateZhenWoBarrierC2SPacket.forget(id);
         EdenSeriesSkillC2SPacket.forget(id);
+        EdenMineralC2SPacket.forget(id);
     }
 
     /**

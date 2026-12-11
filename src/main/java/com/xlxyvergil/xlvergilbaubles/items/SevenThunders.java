@@ -413,14 +413,16 @@ public class SevenThunders extends XlBoundCurioItem {
     }
 
     /**
-     * 开镜蓄力增幅的纯函数：{@code maxAmp × clamp(连续开镜秒数 ÷ timeToMax, 0, 1)}。
+     * 开镜蓄力增幅的纯函数：{@code maxAmp × clamp(整秒开镜时长 ÷ timeToMax, 0, 1)}。
      *
      * <p><b>tick 数的来源</b>：{@code com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker}
      * （服务端权威，每 tick 读 TACZ 的 {@code IGunOperator#getSynIsAiming()} 累加，松镜/命中即清零）。
      * 本方法保持纯函数，不自行计时。</p>
      *
-     * <p>与旧实现的差异：旧代码 {@code elapsedSeconds = ticks / 20} 是整数除法（阶梯式跳变），
-     * 这里改成 {@code ticks / 20.0} 连续取值。</p>
+     * <p><b>按整秒跳档</b>：与旧 {@code RavenKeyAimHandler}:105-110 一致，秒数是<b>整数除法</b>
+     * {@code ticks / 20}（不足 1 秒按 0 秒算，每满 20 tick 才升一档），再除以 {@code timeToMax}。
+     * 不要改成 {@code ticks / 20.0} —— 连续取值会让 0~满蓄之间全程偏高
+     * （8 秒档 159 tick：阶梯 0.875 / 连续 0.994）。</p>
      *
      * @param continuousAimTicks 连续开镜的 tick 数（未开镜传 0）
      */
@@ -440,7 +442,8 @@ public class SevenThunders extends XlBoundCurioItem {
         if (timeToMax <= 0.0D || maxAmp <= 0.0D) {
             return 0.0D;
         }
-        double elapsedSeconds = continuousAimTicks / 20.0D;
+        // 按整秒跳档：整数除法，与旧实现一致
+        int elapsedSeconds = continuousAimTicks / 20;
         double ratio = Math.max(0.0D, Math.min(1.0D, elapsedSeconds / timeToMax));
         return maxAmp * ratio;
     }
