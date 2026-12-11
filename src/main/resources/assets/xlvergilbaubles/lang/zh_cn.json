@@ -616,5 +616,5 @@
   "tooltip.xlvergilbaubles.eden.sync_line": "%1$s技能半径 %2$.1f 格 · 增益 %3$d 秒",
   "key.xlvergilbaubles.eden_mineral": "伊甸·矿物牵引（默认 V）",
   "message.xlvergilbaubles.mineral.none": "半径 32 格内没有可牵引的矿物",
-  "message.xlvergilbaubles.mineral.moved": "已牵引 %1\\ 个矿物"
+  "message.xlvergilbaubles.mineral.moved": "已牵引 %1$s 个矿物"
 }
