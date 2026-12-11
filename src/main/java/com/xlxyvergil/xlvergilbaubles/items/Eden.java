@@ -265,7 +265,7 @@ public class Eden extends XlBoundCurioItem {
     private static final int MINERAL_MAX_COUNT = 2048;
 
     /** 单个方位最多向玩家外侧延伸多少格（越过这个距离的矿物会被丢弃）。 */
-    private static final int MINERAL_MAX_OFFSET = 64;
+    private static final int MINERAL_MAX_OFFSET = 8;
 
     /**
      * 矿石标签：NeoForge 1.21 的通用标签是 {@code c:ores}
@@ -340,40 +340,55 @@ public class Eden extends XlBoundCurioItem {
             level.setBlock(ore.pos(), groundFor(ore.state()), Block.UPDATE_CLIENTS);
         }
 
-        // 落点：每块矿物沿「它原来相对玩家」的方向径向飞回，停在玩家周围 1 格起的可替换位置。
-        // 不按 6 个轴归并——那样会把整片矿压成 6 条直线，难看且丢失方位感；
-        // 方向相近的矿会沿同一射线依次向外排（近的先占内圈），天然散开。
+        // 落点：每块矿物沿「它原来相对玩家」的方向径向飞回，停在玩家周围 1 格起的位置。
+        // 直接替换落点方块（不要求空气），只有基岩不破坏——需求要「必定落地」，
+        // 所以不做 TF 那种「找不到可替换位就丢弃」的判定，计数也只算真正放下的。
         BlockPos feet = player.blockPosition();
         BlockPos head = feet.above();
         Vec3 origin = Vec3.atCenterOf(feet);
         Set<BlockPos> placed = new HashSet<>();
+        int placedCount = 0;
         for (Ore ore : ores) {
-            Vec3 dir = new Vec3(ore.pos().getX() + 0.5D - origin.x,
-                    ore.pos().getY() + 0.5D - origin.y,
-                    ore.pos().getZ() + 0.5D - origin.z);
-            if (dir.lengthSqr() < 1.0E-4D) {
-                dir = new Vec3(0.0D, 1.0D, 0.0D);
-            }
-            dir = dir.normalize();
-            for (int step = 1; step <= MINERAL_MAX_OFFSET; step++) {
-                BlockPos target = BlockPos.containing(origin.x + dir.x * step,
-                        origin.y + dir.y * step, origin.z + dir.z * step);
-                if (target.equals(feet) || target.equals(head) || level.isOutsideBuildHeight(target)) {
-                    continue;
-                }
-                if (placed.contains(target)) {
-                    continue;
-                }
-                BlockState targetState = level.getBlockState(target);
-                if (!targetState.isAir() && !targetState.canBeReplaced()) {
-                    continue;
-                }
-                placed.add(target);
-                level.setBlock(target, ore.state(), Block.UPDATE_ALL);
-                break;
+            if (placeOre(level, origin, ore, feet, head, placed)) {
+                placedCount++;
             }
         }
-        return ores.size();
+        return placedCount;
+    }
+
+    /**
+     * 把一块矿沿「它原来相对玩家」的方向放到玩家附近（1~{@link #MINERAL_MAX_OFFSET} 格）。
+     *
+     * <p>直接替换落点方块；<b>基岩不破坏</b>（遇到基岩就继续往同方向外找）。
+     * 玩家自身占据的脚部/头部两格、世界外、本次已占用的位置都跳过。
+     * 返回是否真的放下——计数只统计成功放置的，避免「提示搬了 N 个但周围找不到」。</p>
+     */
+    private static boolean placeOre(ServerLevel level, Vec3 origin, Ore ore,
+                                    BlockPos feet, BlockPos head, Set<BlockPos> placed) {
+        Vec3 dir = new Vec3(ore.pos().getX() + 0.5D - origin.x,
+                ore.pos().getY() + 0.5D - origin.y,
+                ore.pos().getZ() + 0.5D - origin.z);
+        if (dir.lengthSqr() < 1.0E-4D) {
+            dir = new Vec3(0.0D, 1.0D, 0.0D);
+        }
+        dir = dir.normalize();
+        for (int step = 1; step <= MINERAL_MAX_OFFSET; step++) {
+            BlockPos target = BlockPos.containing(origin.x + dir.x * step,
+                    origin.y + dir.y * step, origin.z + dir.z * step);
+            if (target.equals(feet) || target.equals(head) || level.isOutsideBuildHeight(target)) {
+                continue;
+            }
+            if (placed.contains(target)) {
+                continue;
+            }
+            if (level.getBlockState(target).is(Blocks.BEDROCK)) {
+                continue;
+            }
+            placed.add(target);
+            level.setBlock(target, ore.state(), Block.UPDATE_ALL);
+            return true;
+        }
+        return false;
     }
 
     /** 矿石被搬走后的回填方块：深板岩矿→深板岩、下界岩矿→下界岩、其余→石头。 */
