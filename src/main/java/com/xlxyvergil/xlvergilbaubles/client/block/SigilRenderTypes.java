@@ -6,6 +6,10 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 法阵专用渲染类型。
@@ -15,8 +19,25 @@ import net.minecraft.client.renderer.RenderType;
  *
  * <p>{@code RenderType} 没有把父类 {@code RenderStateShard} 的静态字段暴露成 public，
  * 所以这里用公开构造器自己造 shard，不用 {@code RenderType.TRANSLUCENT_TRANSPARENCY} 那一套。</p>
+ *
+ * <p><b>为什么必须自己拿 Map 缓存</b>：{@code RenderType.create} 每次都 new 一条新的
+ * （它内部的 {@code Util.memoize} 只作用于原版那些静态工厂，自定义 create 不走缓存）。
+ * 不缓存的后果不只是「每帧几十次对象分配」：{@code MultiBufferSource.BufferSource.getBuffer}
+ * 靠 {@code lastState} 判断要不要 flush 上一条，新对象恒不相等 → 每画一个四边形就强制
+ * endBatch 一次，这些临时 RenderType 还会全部堆进 {@code startedBuffers}，到整帧
+ * {@code endBatch()} 才逐个 {@code end()}。每个 end() 都跑一遍
+ * setupRenderState/clearRenderState，其中 TextureStateShard 会
+ * {@code getTexture(...).setFilter(false,false)} + {@code setShaderTexture(0, ...)} ——
+ * 同一帧内 GL 纹理绑定与 filter 被反复改写几十次，收尾顺序取决于当帧哪些层可见
+ * （仪式阶段、距离、基座数量），表现为偶发的贴图错乱。</p>
  */
 public final class SigilRenderTypes {
+
+    /** 一张贴图一条 RenderType。只在渲染线程访问，无需并发容器。 */
+    private static final Map<ResourceLocation, RenderType> CACHE = new HashMap<>();
+
+    /** 辉光层单独一套缓存：同贴图的主层与辉光层是两条不同的 RenderType。 */
+    private static final Map<ResourceLocation, RenderType> GLOW_CACHE = new HashMap<>();
 
     private static final VertexFormat FORMAT_TEX = new VertexFormat(
             ImmutableMap.<String, VertexFormatElement>builder()
@@ -70,10 +91,14 @@ public final class SigilRenderTypes {
             new RenderStateShard.LightmapStateShard(false);
 
     /**
-     * 加法混合的法阵层。每个贴图一条 RenderType（MC 的 RenderType 缓存以贴图为键）。
+     * 取某个法阵贴图的 RenderType（按贴图缓存，见类注释）。
      */
-    public static RenderType sigil(net.minecraft.resources.ResourceLocation texture) {
-        return RenderType.create(
+    public static RenderType sigil(ResourceLocation texture) {
+        RenderType cached = CACHE.get(texture);
+        if (cached != null) {
+            return cached;
+        }
+        RenderType created = RenderType.create(
                 "xlvb_sigil/" + texture.getPath(),
                 FORMAT_TEX,
                 VertexFormat.Mode.QUADS,
@@ -88,14 +113,20 @@ public final class SigilRenderTypes {
                         .setLightmapState(NO_LIGHTMAP)
                         .setCullState(new RenderStateShard.CullStateShard(false))
                         .createCompositeState(false));
+        CACHE.put(texture, created);
+        return created;
     }
 
     /**
      * 加法辉光层：画在主纹样之上的一圈「光」，不写深度、不受光照。
      * 与 {@link #sigil} 分开两条 RenderType，主层保持普通混合保住 tint 本色。
      */
-    public static RenderType sigilGlow(net.minecraft.resources.ResourceLocation texture) {
-        return RenderType.create(
+    public static RenderType sigilGlow(ResourceLocation texture) {
+        RenderType cached = GLOW_CACHE.get(texture);
+        if (cached != null) {
+            return cached;
+        }
+        RenderType created = RenderType.create(
                 "xlvb_sigil_glow/" + texture.getPath(),
                 FORMAT_TEX,
                 VertexFormat.Mode.QUADS,
@@ -110,6 +141,8 @@ public final class SigilRenderTypes {
                         .setLightmapState(NO_LIGHTMAP)
                         .setCullState(new RenderStateShard.CullStateShard(false))
                         .createCompositeState(false));
+        GLOW_CACHE.put(texture, created);
+        return created;
     }
 
     private SigilRenderTypes() {
