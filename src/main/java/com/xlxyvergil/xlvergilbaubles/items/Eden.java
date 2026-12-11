@@ -432,6 +432,9 @@ public class Eden extends XlBoundCurioItem {
             builder.line(Component.translatable(prefix + ".aura",
                     profile.auraRange().getAsDouble(),
                     profile.buffAmplifier().getAsInt() + 1).withStyle(style));
+            // 矿物牵引是独立的按键技能（默认 V），必须单独说明，否则玩家不知道有这条效果
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.eden_mineral_skill",
+                    MINERAL_RADIUS).withStyle(style));
             // 不显示「技能冷却：N 秒」——冷却只影响按键节奏，战斗中没人会开背包看静态数字；
             // 真的按早了由 EdenSeriesSkillC2SPacket 在动作栏提示还剩多少秒。
         }

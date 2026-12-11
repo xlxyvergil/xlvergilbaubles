@@ -259,6 +259,7 @@
   "tooltip.xlvergilbaubles.cooked_drops": "击杀实体时，其掉落的可食用掉落物会被熔炉烤过（需存在熔炉配方）",
   "tooltip.xlvergilbaubles.cuiyao_zhi_ge.aura": "按下技能键，为%1$.0f格内的玩家或女仆施加%2$s级随机增益效果",
   "tooltip.xlvergilbaubles.eden.aura": "按下技能键，为%1$.0f格内的玩家或女仆施加%2$s级随机增益效果",
+  "tooltip.xlvergilbaubles.eden_mineral_skill": "按下矿物牵引键（默认 V），将 %1$s 格内的矿物牵引至身边",
   "tooltip.xlvergilbaubles.eden.immunity_suffocation": "免疫窒息",
   "tooltip.xlvergilbaubles.eden.immunity_drowning": "免疫溺水",
   "tooltip.xlvergilbaubles.eden.immunity_cramming": "免疫挤压",

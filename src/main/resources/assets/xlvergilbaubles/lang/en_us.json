@@ -259,6 +259,7 @@
   "tooltip.xlvergilbaubles.cooked_drops": "Cookable drops from killed entities are smelted (a furnace recipe is required)",
   "tooltip.xlvergilbaubles.cuiyao_zhi_ge.aura": "Press the skill key to grant players and maids within %1$.0f blocks a level %2$s random buff",
   "tooltip.xlvergilbaubles.eden.aura": "Press the skill key to grant players and maids within %1$.0f blocks a level %2$s random buff",
+  "tooltip.xlvergilbaubles.eden_mineral_skill": "Press the ore attract key (default V) to pull ores within %1$s blocks to you",
   "tooltip.xlvergilbaubles.eden.immunity_suffocation": "Immune to suffocation",
   "tooltip.xlvergilbaubles.eden.immunity_drowning": "Immune to drowning",
   "tooltip.xlvergilbaubles.eden.immunity_cramming": "Immune to cramming",
