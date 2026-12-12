@@ -22,6 +22,18 @@
 
 - **祭坛指南书可合成**：祭坛设计图 + 书 → Patchouli《祭坛指南》。条件走 NeoForge 1.21 的 `neoforge:conditions` + `neoforge:mod_loaded`，书 id 用 Patchouli 1.21 的数据组件 `patchouli:book`（不再是旧 NBT 写法）；未装 Patchouli 时配方自动跳过。
 
+#### 变更
+
+- **事件饰品限定改为「商店出厂定型」（对齐 1.20.1）**：旧机制是首次计数时把那次击杀的上下文（枪型/目标/维度/距离…）快照写进饰品自身 `eventCond`，之后只按快照计数——买到手之前无法预知限定。现在商店造货时直接把变体的 `eventCond` 写进物品 NBT，**买到的那一刻限定就确定**；计数只判定、不再写任何快照。想要别的限定就买对应的那一枚。
+- **枪械类型细分为 8 种**：手枪 / 步枪 / 射手步枪（dmr）/ 冲锋枪 / 重型武器 / 机枪 / 狙击枪 / 霰弹枪。事件计数保留 TACZ 原始类型，不再把 dmr 归一成 rifle（tcclib「手持生效」口径不变）。
+- **商店上架 43 个限定变体**：gunkill / headshot 各 8 枪型、维度×枪型 5 组、目标/数值特化（凋灵、手枪屠龙、高空屠龙、远距屠龙、隐匿屠龙、重火力屠龙/凋灵、步枪亡灵等）、kill 维度/目标、界域行者下界/末地、健硕讨伐凋灵、残血终结末影龙。43 条祭坛配方全部改指向对应变体，每条进化链都有可买的材料；通用版保留为「不限定」。
+- **界域行者限定版只在目标维度记录到访**；创造页 62 个事件变体清单补齐，拿到的饰品同样带出厂限定。
+- **tooltip 补齐限定行**：距离 / 高度 / 双方生命 / 效果门槛现在都会显示；lang 补 dmr / smg，rpg 文案对齐 tcclib「重型武器」。
+
+#### 注意
+
+- **旧存档里已「首杀定型」的饰品不再被祭坛认作限定材料**：它们的 `eventCond` 是旧事件快照、变体 id 也是通用版，与新限定变体不匹配。这是机制切换的预期代价，重新购买对应变体即可。
+
 #### 修复
 
 - **祭坛未匹配时没有任何说明**：`AltarDiagnostics` 实现完整但零调用点。现已接回失败分支：聊天栏输出最接近的那条配方、缺少的材料（形如「缺少：虫豸讨伐｛计数≥20｝」）、数据不符的基座（带坐标与「需要 X，现有 Y」）与多余的材料。
@@ -38,6 +50,18 @@ Supported version: NeoForge 1.21.1.
 #### Added
 
 - **The altar guide book is craftable again**: Altar Blueprint + Book → Patchouli "Altar Guide", gated by `neoforge:conditions` + `neoforge:mod_loaded`; the book id uses Patchouli 1.21's `patchouli:book` data component instead of the old NBT form. Skipped when Patchouli is absent.
+
+#### Changed
+
+- **Event charm restrictions are now factory-set at purchase (parity with 1.20.1)**: the old mechanic snapshotted the first counted kill's context (gun type / target / dimension / distance…) into the charm's own `eventCond` and only counted within that snapshot — you could never know the restriction before buying. The shop now writes the variant's `eventCond` into the item NBT when building the goods, so **the restriction is fixed the moment you buy it**; counting only checks conditions and never writes snapshots. Want a different restriction? Buy that variant.
+- **Gun types split into 8**: Pistol / Rifle / DMR / SMG / Heavy Weapon / Machine Gun / Sniper / Shotgun. Event counting keeps TACZ's raw types and no longer folds dmr into rifle (tcclib's "held-item" semantics unchanged).
+- **43 restricted variants on sale**: gunkill / headshot × 8 gun types each, 5 dimension×gun combos, target/numeric specials (Wither, pistol dragon kills, high-altitude / long-range / hidden dragon kills, heavy dragon/Wither, rifle undead…), kill dimension/target variants, Nether/End Realm Walkers, healthy Wither hunt, weakened Ender Dragon. All 43 altar recipes now point at the matching variant, so every evolution chain has purchasable materials; generic versions remain "unrestricted".
+- **Restricted Realm Walkers only record visits in their target dimension**; the creative tab lists all 62 event variants and they carry the same factory restrictions as shop goods.
+- **Tooltip shows all restriction lines**: distance / height / both sides' health / effects; lang adds dmr / smg, rpg wording aligned with tcclib "Heavy Weapon".
+
+#### Note
+
+- **Charms already "locked by first kill" in old saves no longer count as restricted altar materials**: their `eventCond` is an old event snapshot on a generic variant id, which does not match the new restricted variants. This is the expected cost of the mechanic switch — just buy the matching variant again.
 
 #### Fixed
 
