@@ -10,55 +10,30 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
-## v1.0.10-1.20.1
-
-### 中文
-
-适用于 Forge 1.20.1。
-
-与 1.21.1 的 v1.0.10 同版本批次，本分支无功能改动：崩坏结晶在这里早已不含「记录 x/12」旧机制（tooltip 只有「放在背包中…消耗一个」一行），祭坛指南书（设计图 + 书）的合成配方也一直存在。
-
-### English
-
-Supported version: Forge 1.20.1.
-
-Same release batch as v1.0.10 on 1.21.1, with no functional changes on this branch: the collapse crystal here already dropped the old "record x/12" mechanic (its tooltip only shows the "keep in inventory … consumed on unequip" line), and the altar guide book (blueprint + book) recipe has always been present.
-
-## v1.0.9-1.20.1
-
-### 中文
-
-适用于 Forge 1.20.1。
-
-#### 修复
-
-- **事件饰品 tooltip 的怪物类别回退成英文原文**：`mob_type:` 只译了 `undead`，节肢 / 水生 / 灾厄三类在「限定目标」行显示为 `arthropod` / `water` / `illager`。补齐 `tooltip.xlvergilbaubles.mob_type.arthropod` = 节肢动物、`mob_type.water` = 水生生物、`mob_type.illager` = 灾厄村民。
-
-### English
-
-Supported version: Forge 1.20.1.
-
-#### Fixed
-
-- **Monster categories fell back to raw English in the event charm tooltip**: only `mob_type:undead` had a translation, so the arthropod / water / illager categories appeared as `arthropod` / `water` / `illager` on the "Target" line. Added `tooltip.xlvergilbaubles.mob_type.arthropod` = 节肢动物, `mob_type.water` = 水生生物, `mob_type.illager` = 灾厄村民.
-
 ## v1.0.8-1.20.1
 
 ### 中文
 
 适用于 Forge 1.20.1。
 
+**版本号固定为 1.0.8**：本项目不再单独发 1.0.9 / 1.0.10，构建产物统一为 `xlvergilbaubles-<mod_version>.jar`。
+
 #### 修复
 
-- **祭坛未匹配只报一句笼统提示**：核心物放上祭坛、基座材料对不上任何配方时，此前只发「逐火祭坛没有反应：刻印台上的材料不构成任何配方。」，玩家看不出是计数差一次还是拿错了变体。恢复 v1.0.0 起本日志承诺的多行诊断：最接近的那条配方、缺少的材料（形如「缺少：虫豸讨伐｛计数≥20｝」）、数据不符的基座（带坐标与「需要 X，现有 Y」）、多余的材料。诊断类在移植时丢失，本次按 1.21.1 的同一实现补回。
+- **祭坛未匹配只报一句笼统提示**：核心物放上祭坛、基座材料对不上任何配方时，此前只发「逐火祭坛没有反应：刻印台上的材料不构成任何配方。」，玩家看不出是计数差一次还是拿错了变体。现已恢复多行诊断：最接近的那条配方、缺少的材料（形如「缺少：虫豸讨伐｛计数≥20｝」）、数据不符的基座（带坐标与「需要 X，现有 Y」）、多余的材料。
+- **事件饰品 tooltip 的怪物类别回退成英文原文**：`mob_type:` 只译了 `undead`，补齐 `mob_type.arthropod` = 节肢动物、`mob_type.water` = 水生生物、`mob_type.illager` = 灾厄村民。
 
 ### English
 
 Supported version: Forge 1.20.1.
 
+**Version is pinned to 1.0.8**: there are no separate 1.0.9 / 1.0.10 releases.
+
 #### Fixed
 
-- **A mismatched altar reported only one generic line**: placing the core item on the altar with pedestal materials that match no recipe printed "does not match any recipe" and nothing else, so players could not tell a missing count from a wrong variant. Restored the multi-line diagnostics promised since v1.0.0: the closest recipe, the missing materials (`Missing: …{count ≥ 20}`), pedestals whose data does not match (with coordinates and "needs X, has Y"), and surplus materials. The diagnostics class had been lost during the port and is now restored from the same implementation used on 1.21.1.
+- **A mismatched altar reported only one generic line**: restored the multi-line diagnostics (closest recipe, missing materials such as `Missing: …{count ≥ 20}`, pedestals with mismatched data including coordinates and "needs X, has Y", surplus materials).
+- **Monster categories fell back to raw English** in the event charm tooltip; added `mob_type.arthropod` = 节肢动物, `mob_type.water` = 水生生物, `mob_type.illager` = 灾厄村民.
+
 
 ## v1.0.7-1.20.1
 
