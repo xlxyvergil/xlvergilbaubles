@@ -10,6 +10,24 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.8-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+#### 修复
+
+- **祭坛未匹配只报一句笼统提示**：核心物放上祭坛、基座材料对不上任何配方时，此前只发「逐火祭坛没有反应：刻印台上的材料不构成任何配方。」，玩家看不出是计数差一次还是拿错了变体。恢复 v1.0.0 起本日志承诺的多行诊断：最接近的那条配方、缺少的材料（形如「缺少：虫豸讨伐｛计数≥20｝」）、数据不符的基座（带坐标与「需要 X，现有 Y」）、多余的材料。诊断类在移植时丢失，本次按 1.21.1 的同一实现补回。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+#### Fixed
+
+- **A mismatched altar reported only one generic line**: placing the core item on the altar with pedestal materials that match no recipe printed "does not match any recipe" and nothing else, so players could not tell a missing count from a wrong variant. Restored the multi-line diagnostics promised since v1.0.0: the closest recipe, the missing materials (`Missing: …{count ≥ 20}`), pedestals whose data does not match (with coordinates and "needs X, has Y"), and surplus materials. The diagnostics class had been lost during the port and is now restored from the same implementation used on 1.21.1.
+
 ## v1.0.7-1.20.1
 
 ### 中文

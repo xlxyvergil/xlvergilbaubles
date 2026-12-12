@@ -1,5 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.block;
 
+import com.xlxyvergil.xlvergilbaubles.altar.AltarDiagnostics;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
@@ -167,8 +168,10 @@ public class AltarStructureBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
 
-        player.displayClientMessage(Component.translatable(
-                "message.xlvergilbaubles.altar.no_recipe").withStyle(ChatFormatting.RED), false);
+        // 对不上任何配方：走逐条诊断 —— 最接近的那条配方、缺哪些材料、哪几座基座数据不符
+        // （带坐标与「需要 X，现有 Y」）、哪些是多放的。原来只有一句「不构成任何配方」，
+        // 玩家看不出是计数差一次还是拿错了变体。
+        player.displayClientMessage(AltarDiagnostics.explain(held, filled, recipes, player), false);
         return InteractionResult.CONSUME;
     }
 
