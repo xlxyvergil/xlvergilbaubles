@@ -10,6 +10,32 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.10-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。
+
+#### 新增
+
+- **祭坛指南书可合成**：补齐 1.20.1 有、1.21.1 缺的配方 —— 祭坛设计图 + 书 → Patchouli《祭坛指南》。条件走 NeoForge 1.21 的 `neoforge:conditions` + `neoforge:mod_loaded`（1.20.1 那边是 `forge:conditional`），书 id 用 Patchouli 1.21 的数据组件 `patchouli:book`（不再是旧 NBT 写法）。未装 Patchouli 时这条配方自动跳过。
+
+#### 修复
+
+- **崩坏结晶 tooltip 残留旧机制**：1.21.1 仍在显示「逐火之蛾「真我」记录：0/12」「黑渊白花记录：0/12」与「首次合成后锁定为该组收集」，而祭坛取代旧机制后这两行永远是 0/12（没有任何记录入口）。已与 1.20.1 对齐：只保留「放在背包中…消耗一个」一行；同时删除只服务这段显示的 `CollapseCrystalData`（死代码）与对应的 3 条语言键。
+
+### English
+
+Supported version: NeoForge 1.21.1.
+
+#### Added
+
+- **The altar guide book is craftable again**: restored the recipe that only 1.20.1 had — Altar Blueprint + Book → Patchouli "Altar Guide". Conditions use NeoForge 1.21's `neoforge:conditions` + `neoforge:mod_loaded` (1.20.1 uses `forge:conditional`), and the book id uses Patchouli 1.21's `patchouli:book` data component instead of the old NBT form. The recipe is skipped automatically when Patchouli is absent.
+
+#### Fixed
+
+- **Collapse crystal tooltip still showed the retired mechanic**: 1.21.1 kept printing "True Self record: 0/12", "Heiyuan Baihua record: 0/12" and the group-locking line, but with the altar replacing the old mechanic those counters can never advance (no recording entry point). Aligned with 1.20.1: only the "keep in inventory … consumed on unequip" line remains, and the `CollapseCrystalData` class (dead code) plus its 3 language keys were removed.
+
 ## v1.0.9-1.21.1
 
 ### 中文
