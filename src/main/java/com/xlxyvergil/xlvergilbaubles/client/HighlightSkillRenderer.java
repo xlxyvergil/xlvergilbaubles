@@ -1,13 +1,11 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 
 /**
  * 探索高亮的落地视觉（仅客户端）：把服务端下发的三组目标画成描边盒。

@@ -1,8 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -23,7 +21,6 @@ import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;

@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
-import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
@@ -9,7 +8,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.loading.FMLEnvironment;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -24,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
 
 /**
  * 「按下伊甸系列技能键」的客户端意图（C2S，空载荷）。

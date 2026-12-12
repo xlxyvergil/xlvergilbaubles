@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;

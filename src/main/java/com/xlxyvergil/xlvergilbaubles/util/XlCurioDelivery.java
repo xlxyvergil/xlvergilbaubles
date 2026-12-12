@@ -1,18 +1,12 @@
 package com.xlxyvergil.xlvergilbaubles.util;
 
-import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
-import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
-import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;

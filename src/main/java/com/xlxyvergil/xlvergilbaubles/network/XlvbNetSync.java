@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
-import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
@@ -17,7 +16,6 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
-import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;

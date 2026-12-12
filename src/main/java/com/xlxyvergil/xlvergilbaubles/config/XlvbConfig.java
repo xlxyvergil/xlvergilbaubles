@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.config;
 
-import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;

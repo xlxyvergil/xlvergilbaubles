@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
-import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.xlxyvergil.xlvergilbaubles.items.KongbaiZhijian;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;

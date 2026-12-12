@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
-import net.neoforged.neoforge.common.NeoForge;
 import java.util.EnumSet;
 import java.util.Set;
 

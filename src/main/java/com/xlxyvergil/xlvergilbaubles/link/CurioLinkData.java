@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.link;
 
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;

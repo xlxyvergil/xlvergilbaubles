@@ -1,8 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.common.NeoForge;
-import java.util.function.Supplier;
 
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.codec.StreamCodec;

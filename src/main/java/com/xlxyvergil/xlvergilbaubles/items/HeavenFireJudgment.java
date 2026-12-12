@@ -1,8 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import java.util.List;
 import java.util.Locale;

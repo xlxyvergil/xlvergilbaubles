@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.effect.MobEffect;
 import com.xlxyvergil.tcclib.registry.LibMobEffects;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
@@ -11,7 +9,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 
 /**
  * 气息遮蔽的客户端表现（旧工程 {@code tcc/client/QiXiZheBiRenderHandler.java} 的迁移）。

@@ -1,19 +1,15 @@
 package com.xlxyvergil.xlvergilbaubles.effect;
 
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import java.util.Set;
 import net.neoforged.neoforge.common.EffectCure;
-import java.util.List;
 import java.util.UUID;
 
 /**

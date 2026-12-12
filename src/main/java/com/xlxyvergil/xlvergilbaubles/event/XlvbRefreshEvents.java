@@ -1,9 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
-import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.CurioEffectRefresher;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;

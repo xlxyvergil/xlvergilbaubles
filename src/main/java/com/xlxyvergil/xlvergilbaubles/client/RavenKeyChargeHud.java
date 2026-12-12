@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import net.neoforged.neoforge.common.NeoForge;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
@@ -16,7 +15,6 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 
 /**
  * 渡鸦神之键「开镜蓄力」进度条（旧工程 {@code tcc/client/RavenKeyChargeHud.java} 的迁移）。

@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
-import net.minecraft.core.Holder;
-import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
 import com.xlxyvergil.tcclib.variant.VariantTabExpander;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;

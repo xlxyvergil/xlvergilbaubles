@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.mixin;
 
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;

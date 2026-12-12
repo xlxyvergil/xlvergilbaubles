@@ -1,13 +1,11 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 
 /**
  * 蓄力条的服务端无关节拍器（旧工程由 {@code tcc/client/ClientEventHandler} 承担同样职责）。

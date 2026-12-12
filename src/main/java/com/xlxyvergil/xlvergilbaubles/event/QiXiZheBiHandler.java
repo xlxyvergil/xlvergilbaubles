@@ -2,7 +2,6 @@ package com.xlxyvergil.xlvergilbaubles.event;
 
 import net.minecraft.server.level.ServerLevel;
 
-import net.neoforged.neoforge.common.NeoForge;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.registry.LibMobEffects;

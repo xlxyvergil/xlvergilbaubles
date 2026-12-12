@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import net.minecraft.world.effect.MobEffect;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;

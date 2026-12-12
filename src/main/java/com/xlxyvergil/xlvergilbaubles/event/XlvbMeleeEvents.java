@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
-import net.neoforged.neoforge.common.NeoForge;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.HurtCooldownTracker;

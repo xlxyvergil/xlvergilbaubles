@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
-import net.minecraft.core.Holder;
-import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.effect.ImaginaryCollapseEffect;
 import com.xlxyvergil.xlvergilbaubles.effect.ImaginaryInfectionEffect;

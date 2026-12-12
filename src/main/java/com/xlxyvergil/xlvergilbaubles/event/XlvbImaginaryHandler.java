@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
-import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.GunDamageSourcePart;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
@@ -27,7 +25,6 @@ import net.minecraft.core.Holder;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Collections;

@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import net.neoforged.neoforge.common.NeoForge;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import net.minecraft.client.KeyMapping;
@@ -13,7 +12,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 
 import javax.annotation.Nullable;
 import java.util.Collection;

@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.util;
 
-import net.minecraft.world.effect.MobEffect;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.GunDamageSourcePart;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;

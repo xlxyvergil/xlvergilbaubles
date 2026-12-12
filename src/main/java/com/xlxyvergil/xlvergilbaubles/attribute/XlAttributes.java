@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.attribute;
 
-import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;

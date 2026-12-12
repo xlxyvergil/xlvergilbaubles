@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.link;
 
-import net.neoforged.neoforge.common.NeoForge;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;

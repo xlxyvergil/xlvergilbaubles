@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
-import net.minecraft.core.Holder;
-import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
 import com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem;

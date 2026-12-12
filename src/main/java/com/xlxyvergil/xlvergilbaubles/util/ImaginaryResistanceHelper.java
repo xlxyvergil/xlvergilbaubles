@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.util;
 
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;

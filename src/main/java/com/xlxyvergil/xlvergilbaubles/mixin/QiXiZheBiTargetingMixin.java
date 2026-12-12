@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.mixin;
 
-import net.minecraft.world.effect.MobEffect;
 import com.xlxyvergil.tcclib.registry.LibMobEffects;
 
 import net.minecraft.world.entity.LivingEntity;

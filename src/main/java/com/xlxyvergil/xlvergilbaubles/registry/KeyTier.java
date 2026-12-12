@@ -1,7 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
 import com.xlxyvergil.tcclib.variant.CurioVariantItem;
-import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
 import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition;

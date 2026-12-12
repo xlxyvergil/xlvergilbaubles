@@ -1,5 +1,4 @@
 package com.xlxyvergil.xlvergilbaubles.client;
-import net.neoforged.neoforge.common.NeoForge;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -19,7 +18,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 import org.joml.Matrix4f;
 import java.io.IOException;
 import java.util.ArrayList;

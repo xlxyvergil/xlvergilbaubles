@@ -10,73 +10,42 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
-## v1.0.10-1.21.1
-
-### 中文
-
-适用于 NeoForge 1.21.1。
-
-#### 新增
-
-- **祭坛指南书可合成**：补齐 1.20.1 有、1.21.1 缺的配方 —— 祭坛设计图 + 书 → Patchouli《祭坛指南》。条件走 NeoForge 1.21 的 `neoforge:conditions` + `neoforge:mod_loaded`（1.20.1 那边是 `forge:conditional`），书 id 用 Patchouli 1.21 的数据组件 `patchouli:book`（不再是旧 NBT 写法）。未装 Patchouli 时这条配方自动跳过。
-
-#### 修复
-
-- **崩坏结晶 tooltip 残留旧机制**：1.21.1 仍在显示「逐火之蛾「真我」记录：0/12」「黑渊白花记录：0/12」与「首次合成后锁定为该组收集」，而祭坛取代旧机制后这两行永远是 0/12（没有任何记录入口）。已与 1.20.1 对齐：只保留「放在背包中…消耗一个」一行；同时删除只服务这段显示的 `CollapseCrystalData`（死代码）与对应的 3 条语言键。
-
-### English
-
-Supported version: NeoForge 1.21.1.
-
-#### Added
-
-- **The altar guide book is craftable again**: restored the recipe that only 1.20.1 had — Altar Blueprint + Book → Patchouli "Altar Guide". Conditions use NeoForge 1.21's `neoforge:conditions` + `neoforge:mod_loaded` (1.20.1 uses `forge:conditional`), and the book id uses Patchouli 1.21's `patchouli:book` data component instead of the old NBT form. The recipe is skipped automatically when Patchouli is absent.
-
-#### Fixed
-
-- **Collapse crystal tooltip still showed the retired mechanic**: 1.21.1 kept printing "True Self record: 0/12", "Heiyuan Baihua record: 0/12" and the group-locking line, but with the altar replacing the old mechanic those counters can never advance (no recording entry point). Aligned with 1.20.1: only the "keep in inventory … consumed on unequip" line remains, and the `CollapseCrystalData` class (dead code) plus its 3 language keys were removed.
-
-## v1.0.9-1.21.1
-
-### 中文
-
-适用于 NeoForge 1.21.1。
-
-与 1.20.1 的 v1.0.9 对齐（同版本号 = 同发布批次）。
-
-#### 修复
-
-- **事件饰品 tooltip 的怪物类别回退成英文原文**：`mob_type:` 只译了 `undead`，节肢 / 水生 / 灾厄三类在「限定目标」行显示为 `arthropod` / `water` / `illager`。补齐 `tooltip.xlvergilbaubles.mob_type.arthropod` = 节肢动物、`mob_type.water` = 水生生物、`mob_type.illager` = 灾厄村民。
-- 祭坛未匹配诊断的接线随 v1.0.8 一并发布（`AltarDiagnostics` 此前实现完整但无调用点）。
-
-### English
-
-Supported version: NeoForge 1.21.1.
-
-Aligned with v1.0.9 on 1.20.1 (same version number = same release batch).
-
-#### Fixed
-
-- **Monster categories fell back to raw English in the event charm tooltip**: only `mob_type:undead` had a translation, so the arthropod / water / illager categories appeared as `arthropod` / `water` / `illager` on the "Target" line. Added `tooltip.xlvergilbaubles.mob_type.arthropod` = 节肢动物, `mob_type.water` = 水生生物, `mob_type.illager` = 灾厄村民.
-- The altar no-match diagnostics wiring shipped in v1.0.8 is included here as well (`AltarDiagnostics` was fully implemented but had no call site).
-
 ## v1.0.8-1.21.1
 
 ### 中文
 
 适用于 NeoForge 1.21.1。
 
+**版本号固定为 1.0.8**：本项目不再单独发 1.0.9 / 1.0.10，构建产物统一为 `xlvergilbaubles-<mod_version>.jar`。
+
+#### 新增
+
+- **祭坛指南书可合成**：祭坛设计图 + 书 → Patchouli《祭坛指南》。条件走 NeoForge 1.21 的 `neoforge:conditions` + `neoforge:mod_loaded`，书 id 用 Patchouli 1.21 的数据组件 `patchouli:book`（不再是旧 NBT 写法）；未装 Patchouli 时配方自动跳过。
+
 #### 修复
 
-- **祭坛未匹配诊断没有接线**：`AltarDiagnostics` 实现完整，但全项目没有任何调用点，核心物放上祭坛、基座材料对不上时仍只发「逐火祭坛没有反应：刻印台上的材料不构成任何配方。」一句。现在接回失败分支，聊天栏输出最接近的那条配方、缺少的材料（形如「缺少：虫豸讨伐｛计数≥20｝」）、数据不符的基座（带坐标与「需要 X，现有 Y」）与多余的材料。
+- **祭坛未匹配时没有任何说明**：`AltarDiagnostics` 实现完整但零调用点。现已接回失败分支：聊天栏输出最接近的那条配方、缺少的材料（形如「缺少：虫豸讨伐｛计数≥20｝」）、数据不符的基座（带坐标与「需要 X，现有 Y」）与多余的材料。
+- **事件饰品 tooltip 的怪物类别回退成英文原文**：`mob_type:` 只译了 `undead`，节肢 / 水生 / 灾厄三类显示为 `arthropod` / `water` / `illager`。已补齐中文与英文字面。
+- **崩坏结晶 tooltip 残留旧机制**：不再显示「逐火之蛾「真我」记录：0/12」「黑渊白花记录：0/12」与组锁定提示 —— 祭坛取代旧机制后这两行永远是 0/12（没有任何记录入口）。只保留「放在背包中…消耗一个」一行。
+- **清理遗留**：删除只服务旧 tooltip 的 `CollapseCrystalData`（死类）、9 条零引用语言键（旧祭坛提示 / 旧统计 / 旧商店余额行）、76 个文件里的 139 条未使用 import。
 
 ### English
 
 Supported version: NeoForge 1.21.1.
 
+**Version is pinned to 1.0.8**: there are no separate 1.0.9 / 1.0.10 releases; build artifacts are always `xlvergilbaubles-<mod_version>.jar`.
+
+#### Added
+
+- **The altar guide book is craftable again**: Altar Blueprint + Book → Patchouli "Altar Guide", gated by `neoforge:conditions` + `neoforge:mod_loaded`; the book id uses Patchouli 1.21's `patchouli:book` data component instead of the old NBT form. Skipped when Patchouli is absent.
+
 #### Fixed
 
-- **The altar mismatch diagnostics were never wired up**: `AltarDiagnostics` was fully implemented but had no call site, so a core item whose pedestal materials match no recipe still printed only "does not match any recipe". The failure branch now calls it, printing the closest recipe, the missing materials (`Missing: …{count ≥ 20}`), pedestals whose data does not match (with coordinates and "needs X, has Y"), and surplus materials.
+- **A mismatched altar explained nothing**: `AltarDiagnostics` had no call site. The failure branch now calls it, printing the closest recipe, missing materials (`Missing: …{count ≥ 20}`), pedestals with mismatched data (with coordinates and "needs X, has Y") and surplus materials.
+- **Monster categories fell back to raw English** in the event charm tooltip (`arthropod` / `water` / `illager`); Chinese and English entries added.
+- **Collapse crystal tooltip kept the retired mechanic**: the "True Self record: 0/12" / "Heiyuan Baihua record: 0/12" lines and the group-locking hint are gone (they could never advance after the altar replaced the old mechanic); only the inventory hint remains.
+- **Dead code and dead keys removed**: `CollapseCrystalData` (dead class), 9 unreferenced language keys (old altar prompts, old stats, old shop balance line) and 139 unused imports across 76 files.
+
 
 ## v1.0.7-1.21.1
 

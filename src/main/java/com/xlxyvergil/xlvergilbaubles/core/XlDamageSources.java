@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.core;
 
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
