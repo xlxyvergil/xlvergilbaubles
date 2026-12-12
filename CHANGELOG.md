@@ -18,10 +18,22 @@
 
 **版本号固定为 1.0.8**：本项目不再单独发 1.0.9 / 1.0.10，构建产物统一为 `xlvergilbaubles-<mod_version>.jar`。
 
+#### 变更
+
+- **事件饰品限定改为「商店出厂定型」**：旧机制是首次计数时把那次击杀的上下文（枪型/目标/维度/距离…）快照写进饰品自身 `eventCond`，之后只按快照计数——买到手之前无法预知限定。现在商店造货时直接把变体的 `eventCond` 写进物品 NBT，**买到的那一刻限定就确定**；计数只判定、不再写任何快照。想要别的限定就买对应的那一枚。
+- **枪械类型细分为 8 种**：手枪 / 步枪 / 射手步枪（dmr）/ 冲锋枪 / 重型武器 / 机枪 / 狙击枪 / 霰弹枪。事件计数保留 TACZ 原始类型，不再把 dmr 归一成 rifle（tcclib「手持生效」口径不变）。
+- **商店上架 43 个限定变体**：gunkill / headshot 各 8 枪型、维度×枪型 5 组、目标/数值特化（凋灵、手枪屠龙、高空屠龙、远距屠龙、隐匿屠龙、重火力屠龙/凋灵、步枪亡灵等）、kill 维度/目标、界域行者下界/末地、健硕讨伐凋灵、残血终结末影龙。43 条祭坛配方全部改指向对应变体，每条进化链都有可买的材料；通用版保留为「不限定」。
+- **界域行者限定版只在目标维度记录到访**；创造页拿到的事件饰品同样带出厂限定，与商店货一致。
+- **tooltip 补齐限定行**：距离 / 高度 / 双方生命 / 效果门槛现在都会显示；lang 补 dmr / smg，rpg 文案对齐 tcclib「重型武器」。
+
 #### 修复
 
 - **祭坛未匹配只报一句笼统提示**：核心物放上祭坛、基座材料对不上任何配方时，此前只发「逐火祭坛没有反应：刻印台上的材料不构成任何配方。」，玩家看不出是计数差一次还是拿错了变体。现已恢复多行诊断：最接近的那条配方、缺少的材料（形如「缺少：虫豸讨伐｛计数≥20｝」）、数据不符的基座（带坐标与「需要 X，现有 Y」）、多余的材料。
 - **事件饰品 tooltip 的怪物类别回退成英文原文**：`mob_type:` 只译了 `undead`，补齐 `mob_type.arthropod` = 节肢动物、`mob_type.water` = 水生生物、`mob_type.illager` = 灾厄村民。
+
+#### 注意
+
+- **旧存档里已「首杀定型」的饰品不再被祭坛认作限定材料**：它们的 `eventCond` 是旧事件快照、变体 id 也是通用版，与新限定变体不匹配。这是机制切换的预期代价，重新购买对应变体即可。
 
 ### English
 
@@ -29,10 +41,22 @@ Supported version: Forge 1.20.1.
 
 **Version is pinned to 1.0.8**: there are no separate 1.0.9 / 1.0.10 releases.
 
+#### Changed
+
+- **Event charm restrictions are now factory-set at purchase**: the old mechanic snapshotted the first counted kill's context (gun type / target / dimension / distance…) into the charm's own `eventCond` and only counted within that snapshot — you could never know the restriction before buying. The shop now writes the variant's `eventCond` into the item NBT when building the goods, so **the restriction is fixed the moment you buy it**; counting only checks conditions and never writes snapshots. Want a different restriction? Buy that variant.
+- **Gun types split into 8**: Pistol / Rifle / DMR / SMG / Heavy Weapon / Machine Gun / Sniper / Shotgun. Event counting keeps TACZ's raw types and no longer folds dmr into rifle (tcclib's "held-item" semantics unchanged).
+- **43 restricted variants on sale**: gunkill / headshot × 8 gun types each, 5 dimension×gun combos, target/numeric specials (Wither, pistol dragon kills, high-altitude / long-range / hidden dragon kills, heavy dragon/Wither, rifle undead…), kill dimension/target variants, Nether/End Realm Walkers, healthy Wither hunt, weakened Ender Dragon. All 43 altar recipes now point at the matching variant, so every evolution chain has purchasable materials; generic versions remain "unrestricted".
+- **Restricted Realm Walkers only record visits in their target dimension**; creative-tab event charms carry the same factory restrictions as shop goods.
+- **Tooltip shows all restriction lines**: distance / height / both sides' health / effects; lang adds dmr / smg, rpg wording aligned with tcclib "Heavy Weapon".
+
 #### Fixed
 
 - **A mismatched altar reported only one generic line**: restored the multi-line diagnostics (closest recipe, missing materials such as `Missing: …{count ≥ 20}`, pedestals with mismatched data including coordinates and "needs X, has Y", surplus materials).
 - **Monster categories fell back to raw English** in the event charm tooltip; added `mob_type.arthropod` = 节肢动物, `mob_type.water` = 水生生物, `mob_type.illager` = 灾厄村民.
+
+#### Note
+
+- **Charms already "locked by first kill" in old saves no longer count as restricted altar materials**: their `eventCond` is an old event snapshot on a generic variant id, which does not match the new restricted variants. This is the expected cost of the mechanic switch — just buy the matching variant again.
 
 
 ## v1.0.7-1.20.1
