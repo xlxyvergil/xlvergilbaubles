@@ -24,7 +24,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_wither\",eventCond:{attacker:{healthMin:10.0}}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_wither_healthy\"}",
       "nbt_min": {
         "event_count": 1
       }

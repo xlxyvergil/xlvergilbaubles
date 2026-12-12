@@ -71,17 +71,18 @@ public final class XlvbGunKillHandler {
         }
 
         String gunType = gunTypeOf(gunId);
+        // 限定（枪械类型等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
         XlvbEventCounter.addFiltered(attacker, XlvbEventCurioEvents.EVENT_GUNKILL, 1,
                 (def, tag) -> XlvbEventCurioEvents.matchesTarget(def.effectiveTarget(tag), victim)
-                        && def.effectiveCondition(tag).matches(attacker, victim, gunType),
-                XlEventWitness.ofKill(attacker, victim, gunType));
+                        && def.effectiveCondition(tag).matches(attacker, victim, gunType));
     }
 
     /**
-     * 把枪械注册 id 归一到类型字符串（{@code sniper} / {@code rifle} / {@code pistol} …）。
+     * 读枪械注册 id 的类型字符串，保留 TACZ 原始类型（8 种，见
+     * {@link XlvbEventCurioEvents#EVENT_GUN_TYPES}）。
      *
-     * <p>TACZ 的 {@code CommonGunIndex#getType} 返回 {@code dmr} 这类原始类型，本模组统一按
-     * {@code rifle} 处理（别名表见 {@code GunTypeChecker}）。</p>
+     * <p><b>不做 dmr → rifle 归一</b>：那是 tcclib「手持生效」的口径；事件饰品的出厂限定
+     * 要能单独限定「射手步枪」，所以这里原样返回 {@code CommonGunIndex#getType}。</p>
      *
      * @param gunId 枪械注册 id；为 {@code null} 或索引里查不到时返回 {@code null}
      */
@@ -92,7 +93,6 @@ public final class XlvbGunKillHandler {
         }
         return com.tacz.guns.api.TimelessAPI.getCommonGunIndex(gunId)
                 .map(com.tacz.guns.resource.index.CommonGunIndex::getType)
-                .map(type -> XlvbEventCurioEvents.GUN_TYPE_ALIASES.getOrDefault(type, type))
                 .orElse(null);
     }
 

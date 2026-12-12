@@ -124,7 +124,7 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
     /**
      * NBT 匹配，{@code eventCond} 单独走「满足关系」而不是逐键相等。
      *
-     * <p>事件饰品的 {@code eventCond} 是它首杀时记下的条件快照，配方里的
+     * <p>事件饰品的 {@code eventCond} 是商店造货时写入的出厂限定，配方里的
      * {@code eventCond} 是门槛（可能是 minima、可能是 mob_type 而不是 entity）。
      * 其余键仍按子集比对。</p>
      */
@@ -335,7 +335,7 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
         return wrap(title, details);
     }
 
-    /** 同一个 stack 实际带的东西（变体名、记录下来的条件、当前计数）。 */
+    /** 同一个 stack 实际带的东西（变体名、出厂限定、当前计数）。 */
     public Component actualComponent(ItemStack stack) {
         CompoundTag actual = stack.getTag();
         CompoundTag tag = actual == null ? new CompoundTag() : actual;

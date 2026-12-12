@@ -1,0 +1,15 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_kill_overworld",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 54,
+  "eventType": "kill",
+  "shopPrice": 8,
+  "eventCond": {
+    "dimension": "minecraft:overworld"
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.kill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill"
+}

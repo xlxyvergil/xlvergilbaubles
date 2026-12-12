@@ -186,6 +186,16 @@ public final class XlCreativeTab {
         for (VariantDefinition def : defs) {
             ItemStack stack = VariantStacks.of(item, def.id());
             if (!stack.isEmpty()) {
+                // 事件饰品：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
+                // 没有 eventCond，祭坛门槛匹配会判不满足）。
+                if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm) {
+                    net.minecraft.nbt.CompoundTag cond =
+                            com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition.factoryCondNbt(def.id());
+                    if (!cond.isEmpty()) {
+                        com.xlxyvergil.tcclib.util.ItemNbtHelper.updateTag(stack, tag ->
+                                tag.put(com.xlxyvergil.xlvergilbaubles.event.XlEventWitness.TAG_EVENT_COND, cond.copy()));
+                    }
+                }
                 stacks.add(stack);
             }
         }

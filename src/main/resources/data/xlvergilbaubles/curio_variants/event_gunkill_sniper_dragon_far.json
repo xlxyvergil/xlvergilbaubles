@@ -1,0 +1,22 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_gunkill_sniper_dragon_far",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 51,
+  "eventType": "gunkill",
+  "shopPrice": 40,
+  "eventCond": {
+    "distance": {
+      "min": 100.0
+    },
+    "gunTypes": [
+      "sniper"
+    ],
+    "target": "entity:minecraft:ender_dragon"
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.gunkill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_gunkill",
+  "eventTarget": "entity:minecraft:ender_dragon"
+}

@@ -61,10 +61,10 @@ public final class XlvbLivingDeathHandler {
 
         // 通用击杀：由每个变体自己的 eventTarget 决定收不收这一记。
         // eventTarget 为空的变体（"任意击杀"）在这里恒为 true。
+        // 限定（维度等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
         XlvbEventCounter.addFiltered(killer, XlvbEventCurioEvents.EVENT_KILL, 1,
                 (def, tag) -> XlvbEventCurioEvents.matchesTarget(def.effectiveTarget(tag), victim)
-                        && def.effectiveCondition(tag).matches(killer, victim),
-                XlEventWitness.ofKill(killer, victim, null));
+                        && def.effectiveCondition(tag).matches(killer, victim));
 
         // 旧类型保留为兼容别名：这些变体的 eventType 本身就带着筛选语义，不再看 eventTarget。
         MobType mobType = victim.getMobType();

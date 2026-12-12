@@ -1,0 +1,18 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_gunkill_overworld_shotgun",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 37,
+  "eventType": "gunkill",
+  "shopPrice": 10,
+  "eventCond": {
+    "dimension": "minecraft:overworld",
+    "gunTypes": [
+      "shotgun"
+    ]
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.gunkill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_gunkill"
+}

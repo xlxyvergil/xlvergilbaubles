@@ -1,0 +1,17 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_headshot_smg",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 27,
+  "eventType": "headshot",
+  "shopPrice": 12,
+  "eventCond": {
+    "gunTypes": [
+      "smg"
+    ]
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.headshot",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_headshot"
+}

@@ -1,0 +1,23 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_headshot_sniper_hidden",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 53,
+  "eventType": "headshot",
+  "shopPrice": 20,
+  "eventCond": {
+    "attacker": {
+      "effects": [
+        "tcclib:qi_xi_zhe_bi",
+        "minecraft:invisibility"
+      ]
+    },
+    "gunTypes": [
+      "sniper"
+    ]
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.headshot",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_headshot"
+}

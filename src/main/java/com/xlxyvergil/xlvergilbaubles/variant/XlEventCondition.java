@@ -242,6 +242,43 @@ public record XlEventCondition(double minDistance,
                     bool(json, "fullHealth"));
         }
 
+        /** 序列化本侧条件；只写存在的约束（与 {@link #fromNbt} 互逆）。 */
+        CompoundTag toNbt() {
+            CompoundTag tag = new CompoundTag();
+            if (!effects.isEmpty()) {
+                ListTag list = new ListTag();
+                for (ResourceLocation id : effects) {
+                    list.add(net.minecraft.nbt.StringTag.valueOf(id.toString()));
+                }
+                tag.put("effects", list);
+            }
+            if (positiveMin > 0) {
+                tag.putDouble("positiveMin", positiveMin);
+            }
+            if (negativeMin > 0) {
+                tag.putDouble("negativeMin", negativeMin);
+            }
+            if (healthMax > 0.0D) {
+                tag.putDouble("healthMax", healthMax);
+            }
+            if (healthMin > 0.0D) {
+                tag.putDouble("healthMin", healthMin);
+            }
+            putFlag(tag, "sneaking", sneaking);
+            putFlag(tag, "mounted", mounted);
+            putFlag(tag, "airborne", airborne);
+            putFlag(tag, "inWater", inWater);
+            putFlag(tag, "inRain", inRain);
+            putFlag(tag, "fullHealth", fullHealth);
+            return tag;
+        }
+
+        private static void putFlag(CompoundTag tag, String key, @Nullable Boolean value) {
+            if (value != null) {
+                tag.putBoolean(key, value);
+            }
+        }
+
         static Side fromNbt(CompoundTag tag) {
             return new Side(
                     nbtIds(tag, "effects"),
@@ -360,6 +397,60 @@ public record XlEventCondition(double minDistance,
                 str(json, "target"),
                 side(json, "attacker"),
                 side(json, "victim"));
+    }
+
+    /**
+     * 把条件序列化成 NBT（与 {@link #fromNbt} 互逆），用于商店造货时把变体的出厂限定
+     * 写进饰品自身的 {@code eventCond}。
+     *
+     * <p>只写真正存在的约束：没写的键不出现，{@link #isEmpty()} 时返回空 compound。
+     * 数值一律 double、布尔一律 byte，保证 {@code fromNbt} 读回来的语义与本对象一致。</p>
+     */
+    public CompoundTag toNbt() {
+        CompoundTag tag = new CompoundTag();
+        if (isEmpty()) {
+            return tag;
+        }
+        if (minDistance > 0.0D || maxDistance > 0.0D) {
+            CompoundTag distance = new CompoundTag();
+            if (minDistance > 0.0D) {
+                distance.putDouble("min", minDistance);
+            }
+            if (maxDistance > 0.0D) {
+                distance.putDouble("max", maxDistance);
+            }
+            tag.put("distance", distance);
+        }
+        if (dimension != null) {
+            tag.putString("dimension", dimension.toString());
+        }
+        if (minHeight > 0.0D || maxHeight > 0.0D) {
+            CompoundTag height = new CompoundTag();
+            if (minHeight > 0.0D) {
+                height.putDouble("min", minHeight);
+            }
+            if (maxHeight > 0.0D) {
+                height.putDouble("max", maxHeight);
+            }
+            tag.put("height", height);
+        }
+        if (!gunTypes.isEmpty()) {
+            ListTag guns = new ListTag();
+            for (String gun : gunTypes) {
+                guns.add(net.minecraft.nbt.StringTag.valueOf(gun));
+            }
+            tag.put("gunTypes", guns);
+        }
+        if (target != null) {
+            tag.putString("target", target);
+        }
+        if (attacker != null && !attacker.isEmpty()) {
+            tag.put("attacker", attacker.toNbt());
+        }
+        if (victim != null && !victim.isEmpty()) {
+            tag.put("victim", victim.toNbt());
+        }
+        return tag;
     }
 
     /**

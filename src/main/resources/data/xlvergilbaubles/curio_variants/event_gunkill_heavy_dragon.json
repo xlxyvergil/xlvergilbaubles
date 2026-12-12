@@ -1,0 +1,20 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_gunkill_heavy_dragon",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 47,
+  "eventType": "gunkill",
+  "shopPrice": 32,
+  "eventCond": {
+    "gunTypes": [
+      "rpg",
+      "mg"
+    ],
+    "target": "entity:minecraft:ender_dragon"
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.gunkill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_gunkill",
+  "eventTarget": "entity:minecraft:ender_dragon"
+}

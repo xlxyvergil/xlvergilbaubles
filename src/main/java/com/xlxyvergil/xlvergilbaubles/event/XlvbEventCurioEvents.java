@@ -89,8 +89,18 @@ public final class XlvbEventCurioEvents {
     /** 高度比较容差：浮点尺寸差 1e-3 以内算同高，避免 1.8 vs 1.8 被判成「更高」。 */
     private static final double HEIGHT_EPSILON = 1.0E-3;
 
-    /** TACZ 的枪械原始类型 → 本模组统一类型（别名表取自 {@code GunTypeChecker}）。 */
-    static final Map<String, String> GUN_TYPE_ALIASES = Map.of("dmr", "rifle");
+    /**
+     * 事件计数用的枪械类型：8 种独立类型，不做别名归一。
+     *
+     * <p>手枪 pistol / 步枪 rifle / 射手步枪 dmr / 冲锋枪 smg / 重型武器 rpg /
+     * 机枪 mg / 狙击枪 sniper / 霰弹枪 shotgun。</p>
+     *
+     * <p><b>与 tcclib 的口径差异是刻意的</b>：{@code GunTypeChecker.normalizeGunType}
+     * 把 dmr 归一成 rifle，那是「饰品手持生效」的判定口径；事件饰品的出厂限定要能
+     * 单独卖「射手步枪」这一种，所以这里保留 TACZ 原始类型串，不归一。</p>
+     */
+    static final java.util.Set<String> EVENT_GUN_TYPES = java.util.Set.of(
+            "pistol", "rifle", "dmr", "smg", "rpg", "mg", "sniper", "shotgun");
     public static final String EVENT_KILL_TALLER = "kill_taller";
     public static final String EVENT_KILL_SHORTER = "kill_shorter";
     /** 佩戴时长（1 秒 = 1 点）。 */
@@ -177,22 +187,6 @@ public final class XlvbEventCurioEvents {
     }
 
     /**
-     * 这条实体的 {@code mob_type:} 归类（与配方里 {@code mob_type:} 用的是同一张表）。
-     *
-     * <p>供「首杀记录」把归类一并写进饰品：配方可能写 {@code entity:} 也可能写
-     * {@code mob_type:}，两个都记下来才能两种写法都比得对。</p>
-     */
-    @Nullable
-    public static String mobTypeOf(LivingEntity entity) {
-        for (Map.Entry<String, Predicate<LivingEntity>> entry : MOB_TYPES.entrySet()) {
-            if (entry.getValue().test(entity)) {
-                return entry.getKey();
-            }
-        }
-        return null;
-    }
-
-    /**
      * 把 {@code "#minecraft:undead"} 解析成实体标签。
      *
      * <p>裸路径（{@code "#undead"}）由 {@link ResourceLocation#tryParse} 补上 {@code minecraft:}，
@@ -256,10 +250,10 @@ public final class XlvbEventCurioEvents {
     public static void onGunHeadshot(ServerPlayer attacker, LivingEntity victim,
                                      @Nullable ResourceLocation gunId) {
         String gunType = XlvbGunKillHandler.gunTypeOf(gunId);
+        // 限定（枪械类型等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
         XlvbEventCounter.addFiltered(attacker, EVENT_HEADSHOT, 1,
                 (def, tag) -> matchesTarget(def.effectiveTarget(tag), victim)
-                        && def.effectiveCondition(tag).matches(attacker, victim, gunType),
-                XlEventWitness.ofKill(attacker, victim, gunType));
+                        && def.effectiveCondition(tag).matches(attacker, victim, gunType));
     }
 
     // ------------------------------------------------------------------

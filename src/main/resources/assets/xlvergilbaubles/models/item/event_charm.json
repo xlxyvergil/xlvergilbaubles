@@ -117,6 +117,264 @@
         "tcclib:variant": 19
       },
       "model": "xlvergilbaubles:item/event_charm_v19"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 20
+      },
+      "model": "xlvergilbaubles:item/event_charm_v20"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 21
+      },
+      "model": "xlvergilbaubles:item/event_charm_v21"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 22
+      },
+      "model": "xlvergilbaubles:item/event_charm_v22"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 23
+      },
+      "model": "xlvergilbaubles:item/event_charm_v23"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 24
+      },
+      "model": "xlvergilbaubles:item/event_charm_v24"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 25
+      },
+      "model": "xlvergilbaubles:item/event_charm_v25"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 26
+      },
+      "model": "xlvergilbaubles:item/event_charm_v26"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 27
+      },
+      "model": "xlvergilbaubles:item/event_charm_v27"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 28
+      },
+      "model": "xlvergilbaubles:item/event_charm_v28"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 29
+      },
+      "model": "xlvergilbaubles:item/event_charm_v29"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 30
+      },
+      "model": "xlvergilbaubles:item/event_charm_v30"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 31
+      },
+      "model": "xlvergilbaubles:item/event_charm_v31"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 32
+      },
+      "model": "xlvergilbaubles:item/event_charm_v32"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 33
+      },
+      "model": "xlvergilbaubles:item/event_charm_v33"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 34
+      },
+      "model": "xlvergilbaubles:item/event_charm_v34"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 35
+      },
+      "model": "xlvergilbaubles:item/event_charm_v35"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 36
+      },
+      "model": "xlvergilbaubles:item/event_charm_v36"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 37
+      },
+      "model": "xlvergilbaubles:item/event_charm_v37"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 38
+      },
+      "model": "xlvergilbaubles:item/event_charm_v38"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 39
+      },
+      "model": "xlvergilbaubles:item/event_charm_v39"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 40
+      },
+      "model": "xlvergilbaubles:item/event_charm_v40"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 41
+      },
+      "model": "xlvergilbaubles:item/event_charm_v41"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 42
+      },
+      "model": "xlvergilbaubles:item/event_charm_v42"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 43
+      },
+      "model": "xlvergilbaubles:item/event_charm_v43"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 44
+      },
+      "model": "xlvergilbaubles:item/event_charm_v44"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 45
+      },
+      "model": "xlvergilbaubles:item/event_charm_v45"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 46
+      },
+      "model": "xlvergilbaubles:item/event_charm_v46"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 47
+      },
+      "model": "xlvergilbaubles:item/event_charm_v47"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 48
+      },
+      "model": "xlvergilbaubles:item/event_charm_v48"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 49
+      },
+      "model": "xlvergilbaubles:item/event_charm_v49"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 50
+      },
+      "model": "xlvergilbaubles:item/event_charm_v50"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 51
+      },
+      "model": "xlvergilbaubles:item/event_charm_v51"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 52
+      },
+      "model": "xlvergilbaubles:item/event_charm_v52"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 53
+      },
+      "model": "xlvergilbaubles:item/event_charm_v53"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 54
+      },
+      "model": "xlvergilbaubles:item/event_charm_v54"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 55
+      },
+      "model": "xlvergilbaubles:item/event_charm_v55"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 56
+      },
+      "model": "xlvergilbaubles:item/event_charm_v56"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 57
+      },
+      "model": "xlvergilbaubles:item/event_charm_v57"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 58
+      },
+      "model": "xlvergilbaubles:item/event_charm_v58"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 59
+      },
+      "model": "xlvergilbaubles:item/event_charm_v59"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 60
+      },
+      "model": "xlvergilbaubles:item/event_charm_v60"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 61
+      },
+      "model": "xlvergilbaubles:item/event_charm_v61"
+    },
+    {
+      "predicate": {
+        "tcclib:variant": 62
+      },
+      "model": "xlvergilbaubles:item/event_charm_v62"
     }
   ]
 }

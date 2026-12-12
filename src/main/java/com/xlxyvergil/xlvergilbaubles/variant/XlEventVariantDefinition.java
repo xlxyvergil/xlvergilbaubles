@@ -211,6 +211,15 @@ public final class XlEventVariantDefinition {
         return def == null ? XlEventCondition.EMPTY : def.eventCondition;
     }
 
+    /**
+     * 变体的出厂限定 NBT：{@code eventCond} 序列化结果，供商店造货 / JEI 示例栈写入物品。
+     *
+     * <p>没写 {@code eventCond} 的变体返回空 compound（= 不限定）。</p>
+     */
+    public static CompoundTag factoryCondNbt(@Nullable ResourceLocation variantId) {
+        return eventConditionOf(variantId).toNbt();
+    }
+
     @Nullable
     public static String eventDescOf(@Nullable ResourceLocation variantId) {
         XlEventVariantDefinition def = of(variantId);

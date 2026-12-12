@@ -24,7 +24,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{target:\"entity:minecraft:zombie\"}}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_zombie\"}",
       "nbt_min": {
         "event_count": 200
       }

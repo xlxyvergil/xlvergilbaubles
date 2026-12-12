@@ -2,8 +2,11 @@ package com.xlxyvergil.xlvergilbaubles.shop;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
+import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +36,10 @@ public record XlShopEntry(Item host, String variantId, int cost) {
      *
      * <p>{@code event_count} 必须写成 {@code 0}：商店卖的是「还没打过任何事件」的初始形态。</p>
      *
+     * <p><b>出厂限定</b>：变体 JSON 写了 {@code eventCond} 的，造货时把它序列化写进物品自身的
+     * {@code eventCond} —— 这枚饰品从买到的那一刻就只按这套限定计数（例如「限狙击枪」），
+     * 不再依赖首次击杀的事件快照来定型。没写 {@code eventCond} 的变体不写该键（= 不限定）。</p>
+     *
      * <p><b>绝不退化</b>：{@link VariantStacks#of} 返回空栈时原样返回 {@link ItemStack#EMPTY}。
      * 退回 {@code new ItemStack(host)} 发出去的是紫黑格空壳 —— 宁可整单失败也不能发那种东西。</p>
      */
@@ -51,7 +58,13 @@ public record XlShopEntry(Item host, String variantId, int cost) {
         }
         // event_charm 是 stacksTo(1)，多件由调用方展开成多个栈；这里仍按物品上限夹一次。
         stack.setCount(Math.min(count, stack.getMaxStackSize()));
-        ItemNbtHelper.updateTag(stack, tag -> tag.putInt(EventCharm.TAG_EVENT_COUNT, 0));
+        CompoundTag factoryCond = XlEventVariantDefinition.factoryCondNbt(id);
+        ItemNbtHelper.updateTag(stack, tag -> {
+            tag.putInt(EventCharm.TAG_EVENT_COUNT, 0);
+            if (!factoryCond.isEmpty()) {
+                tag.put(XlEventWitness.TAG_EVENT_COND, factoryCond.copy());
+            }
+        });
         return stack;
     }
 }
