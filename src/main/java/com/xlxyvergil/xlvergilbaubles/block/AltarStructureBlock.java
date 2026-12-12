@@ -1,5 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.block;
 
+import com.xlxyvergil.xlvergilbaubles.altar.AltarDiagnostics;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
@@ -15,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -198,8 +200,10 @@ public class AltarStructureBlock extends Block implements EntityBlock {
             return ItemInteractionResult.SUCCESS;
         }
 
-        player.displayClientMessage(Component.translatable(
-                "message.xlvergilbaubles.altar.no_recipe").withStyle(ChatFormatting.RED), false);
+        // 对不上任何配方：走逐条诊断 —— 最接近的那条配方、缺哪些材料、哪几座基座数据不符
+        // （带坐标与「需要 X，现有 Y」）、哪些是多放的。原来只有一句「不构成任何配方」
+        player.displayClientMessage(AltarDiagnostics.explain(held, filled,
+                recipes.stream().map(RecipeHolder::value).toList(), player), false);
         return ItemInteractionResult.CONSUME;
     }
 

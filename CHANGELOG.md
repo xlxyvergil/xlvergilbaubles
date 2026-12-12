@@ -10,6 +10,24 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.8-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。
+
+#### 修复
+
+- **祭坛未匹配诊断没有接线**：`AltarDiagnostics` 实现完整，但全项目没有任何调用点，核心物放上祭坛、基座材料对不上时仍只发「逐火祭坛没有反应：刻印台上的材料不构成任何配方。」一句。现在接回失败分支，聊天栏输出最接近的那条配方、缺少的材料（形如「缺少：虫豸讨伐｛计数≥20｝」）、数据不符的基座（带坐标与「需要 X，现有 Y」）与多余的材料。
+
+### English
+
+Supported version: NeoForge 1.21.1.
+
+#### Fixed
+
+- **The altar mismatch diagnostics were never wired up**: `AltarDiagnostics` was fully implemented but had no call site, so a core item whose pedestal materials match no recipe still printed only "does not match any recipe". The failure branch now calls it, printing the closest recipe, the missing materials (`Missing: …{count ≥ 20}`), pedestals whose data does not match (with coordinates and "needs X, has Y"), and surplus materials.
+
 ## v1.0.7-1.21.1
 
 ### 中文
