@@ -10,6 +10,20 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.10-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。
+
+与 1.21.1 的 v1.0.10 同版本批次，本分支无功能改动：崩坏结晶在这里早已不含「记录 x/12」旧机制（tooltip 只有「放在背包中…消耗一个」一行），祭坛指南书（设计图 + 书）的合成配方也一直存在。
+
+### English
+
+Supported version: Forge 1.20.1.
+
+Same release batch as v1.0.10 on 1.21.1, with no functional changes on this branch: the collapse crystal here already dropped the old "record x/12" mechanic (its tooltip only shows the "keep in inventory … consumed on unequip" line), and the altar guide book (blueprint + book) recipe has always been present.
+
 ## v1.0.9-1.20.1
 
 ### 中文
