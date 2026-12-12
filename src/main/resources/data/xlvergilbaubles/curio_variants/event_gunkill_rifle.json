@@ -1,0 +1,17 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_gunkill_rifle",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 22,
+  "eventType": "gunkill",
+  "shopPrice": 8,
+  "eventCond": {
+    "gunTypes": [
+      "rifle"
+    ]
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.gunkill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_gunkill"
+}

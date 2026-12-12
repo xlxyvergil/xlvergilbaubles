@@ -212,6 +212,15 @@ public final class XlEventVariantDefinition {
     }
 
     /**
+     * 变体的出厂限定 NBT：{@code eventCond} 序列化结果，供商店造货 / JEI 示例栈写入物品。
+     *
+     * <p>没写 {@code eventCond} 的变体返回空 compound（= 不限定）。</p>
+     */
+    public static net.minecraft.nbt.CompoundTag factoryCondNbt(@Nullable ResourceLocation variantId) {
+        return eventConditionOf(variantId).toNbt();
+    }
+
+    /**
      * 变体的计数方式说明键（数据包 {@code eventDesc} 字段）。
      *
      * <p>只影响 tooltip 里「方式：xxx」那一行，不参与任何计数或匹配逻辑。</p>

@@ -1,0 +1,25 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_gunkill_sniper_dragon_hidden",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 52,
+  "eventType": "gunkill",
+  "shopPrice": 40,
+  "eventCond": {
+    "attacker": {
+      "effects": [
+        "tcclib:qi_xi_zhe_bi",
+        "minecraft:invisibility"
+      ]
+    },
+    "gunTypes": [
+      "sniper"
+    ],
+    "target": "entity:minecraft:ender_dragon"
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.gunkill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_gunkill",
+  "eventTarget": "entity:minecraft:ender_dragon"
+}

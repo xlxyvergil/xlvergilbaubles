@@ -130,10 +130,10 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
     }
 
     /**
-     * {@code nbt} 的整体匹配：{@code eventCond} 按「记录是否满足门槛」判定，其余键仍是子集。
+     * {@code nbt} 的整体匹配：{@code eventCond} 按「出厂限定是否满足门槛」判定，其余键仍是子集。
      *
-     * <p>{@code eventCond} 是饰品首杀时记录下来的实测条件（距离 137.2、高度 63.0、目标僵尸），
-     * 配方写的是门槛（距离 ≥100、高度 ≥200、目标亡灵类），所以不能按等值比；
+     * <p>{@code eventCond} 是商店造货时写入的出厂限定，配方写的是门槛
+     * （距离 ≥100、高度 ≥200、目标亡灵类），所以不能按等值比；
      * 判定交给 {@link XlEventWitness#satisfies}。配方没写 {@code eventCond} 时照旧子集匹配。</p>
      */
     public static boolean nbtMatches(@Nullable CompoundTag actual, CompoundTag required) {
@@ -346,7 +346,7 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
         return wrap(title, details);
     }
 
-    /** 同一个 stack 实际带的东西（变体名、记录下来的条件、当前计数）。 */
+    /** 同一个 stack 实际带的东西（变体名、出厂限定、当前计数）。 */
     public Component actualComponent(ItemStack stack) {
         CompoundTag actual = ItemNbtHelper.getTag(stack);
         MutableComponent title = titleComponent(actual.getString("tcc_variant"));

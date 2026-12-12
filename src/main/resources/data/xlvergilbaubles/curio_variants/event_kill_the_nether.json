@@ -1,0 +1,15 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_kill_the_nether",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 55,
+  "eventType": "kill",
+  "shopPrice": 8,
+  "eventCond": {
+    "dimension": "minecraft:the_nether"
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.kill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill"
+}

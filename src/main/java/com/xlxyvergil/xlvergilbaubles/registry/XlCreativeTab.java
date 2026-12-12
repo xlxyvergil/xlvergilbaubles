@@ -144,8 +144,19 @@ public final class XlCreativeTab {
         Item item = fill.item().get();
         List<ItemStack> stacks = new ArrayList<>(fill.variantIds().size());
         for (String variantId : fill.variantIds()) {
-            ItemStack stack = VariantStacks.of(item, fullVariantId(variantId));
+            ResourceLocation fullId = fullVariantId(variantId);
+            ItemStack stack = VariantStacks.of(item, fullId);
             if (!stack.isEmpty()) {
+                // 事件饰品：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
+                // 没有 eventCond，祭坛门槛匹配会判不满足）。
+                if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm) {
+                    net.minecraft.nbt.CompoundTag cond =
+                            com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition.factoryCondNbt(fullId);
+                    if (!cond.isEmpty()) {
+                        com.xlxyvergil.tcclib.util.ItemNbtHelper.updateTag(stack, tag ->
+                                tag.put(com.xlxyvergil.xlvergilbaubles.event.XlEventWitness.TAG_EVENT_COND, cond.copy()));
+                    }
+                }
                 stacks.add(stack);
             }
         }
@@ -217,7 +228,8 @@ public final class XlCreativeTab {
                     List.of("wangshi_de_huanmeng", "ye_zhi_tong", "la_zhi_yan")),
             new SeriesFill(XlItems.HEIYUAN_BAIHUA, HeiyuanBaihua.SERIES,
                     List.of("heiyuan_baihua")),
-            // ---------------------------------------------------------- event（19 个变体共用一件物品）
+            // ---------------------------------------------------------- event（62 个变体共用一件物品）
+            // 19 个通用 + 43 个出厂限定（8 枪型 gunkill/headshot、维度×枪型、目标/数值特化）。
             new SeriesFill(XlItems.EVENT_CHARM, "event",
                     List.of("event_gunkill", "event_kill", "event_kill_undead",
                             "event_kill_arthropod", "event_kill_illager", "event_headshot",
@@ -225,5 +237,31 @@ public final class XlCreativeTab {
                             "event_kill_ender_dragon", "event_survival_time",
                             "event_fish_eaten", "event_mine", "event_craft", "event_trade",
                             "event_breed", "event_kill_taller", "event_kill_shorter",
-                            "event_dimension_visit")));
+                            "event_dimension_visit",
+                            // 枪型限定：gunkill / headshot 各 8 种
+                            "event_gunkill_pistol", "event_gunkill_rifle", "event_gunkill_dmr",
+                            "event_gunkill_smg", "event_gunkill_rpg", "event_gunkill_mg",
+                            "event_gunkill_sniper", "event_gunkill_shotgun",
+                            "event_headshot_pistol", "event_headshot_rifle", "event_headshot_dmr",
+                            "event_headshot_smg", "event_headshot_rpg", "event_headshot_mg",
+                            "event_headshot_sniper", "event_headshot_shotgun",
+                            // 维度×枪型
+                            "event_gunkill_overworld_pistol", "event_gunkill_overworld_shotgun",
+                            "event_gunkill_overworld_sniper", "event_gunkill_the_nether_pistol",
+                            "event_gunkill_the_nether_sniper",
+                            // 目标/数值特化
+                            "event_gunkill_wither", "event_gunkill_pistol_dragon",
+                            "event_gunkill_pistol_dragon_high", "event_gunkill_pistol_wither_skeleton",
+                            "event_gunkill_rifle_wither", "event_gunkill_rifle_undead",
+                            "event_gunkill_heavy_dragon", "event_gunkill_heavy_wither",
+                            "event_gunkill_shotgun_dragon", "event_gunkill_sniper_dragon",
+                            "event_gunkill_sniper_dragon_far", "event_gunkill_sniper_dragon_hidden",
+                            "event_headshot_sniper_hidden",
+                            // kill 维度/目标
+                            "event_kill_overworld", "event_kill_the_nether", "event_kill_the_end",
+                            "event_kill_zombie", "event_kill_zombie_villager",
+                            // 维度到访限定
+                            "event_dimension_visit_the_nether", "event_dimension_visit_the_end",
+                            // 数值条件特化
+                            "event_kill_wither_healthy", "event_kill_ender_dragon_weak")));
 }

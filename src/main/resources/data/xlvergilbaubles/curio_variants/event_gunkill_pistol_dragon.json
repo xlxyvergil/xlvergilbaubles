@@ -1,0 +1,19 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_gunkill_pistol_dragon",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 42,
+  "eventType": "gunkill",
+  "shopPrice": 24,
+  "eventCond": {
+    "gunTypes": [
+      "pistol"
+    ],
+    "target": "entity:minecraft:ender_dragon"
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.gunkill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_gunkill",
+  "eventTarget": "entity:minecraft:ender_dragon"
+}

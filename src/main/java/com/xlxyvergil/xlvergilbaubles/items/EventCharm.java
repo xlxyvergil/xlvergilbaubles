@@ -124,6 +124,18 @@ public class EventCharm extends CurioVariantItem {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.dimension", dimensionName(cond.dimension()))
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
+        // 数值/状态类限定：距离、高度、双方生命与效果。出厂限定可能带这些门槛，
+        // 不显示的话玩家不知道「远距屠龙」「残血终结」这类变体要怎么刷。
+        if (cond.minDistance() > 0.0D) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.distance",
+                    plainNumber(cond.minDistance())).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (cond.minHeight() > 0.0D) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.height",
+                    plainNumber(cond.minHeight())).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        appendSide(tooltip, cond.attacker(), "attacker");
+        appendSide(tooltip, cond.victim(), "victim");
 
         // 彩蛋文本：纯装饰，数据包写了才显示。用斜体暗灰，跟进度行区分开。
         String flavor = XlEventVariantDefinition.flavorOf(definition.id());
@@ -131,6 +143,39 @@ public class EventCharm extends CurioVariantItem {
             tooltip.add(Component.translatable(flavor)
                     .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         }
+    }
+
+    /** 单侧（击杀者/被击杀者）的数值与效果限定 → tooltip 行。 */
+    private static void appendSide(List<Component> tooltip, @Nullable XlEventCondition.Side side, String who) {
+        if (side == null || side.isEmpty()) {
+            return;
+        }
+        if (side.healthMin() > 0.0D) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond." + who + "_health_min",
+                    plainNumber(side.healthMin())).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (side.healthMax() > 0.0D) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond." + who + "_health_max",
+                    plainNumber(side.healthMax())).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (!side.effects().isEmpty()) {
+            MutableComponent effects = Component.empty();
+            for (int i = 0; i < side.effects().size(); i++) {
+                if (i > 0) {
+                    effects.append(Component.literal(" / "));
+                }
+                ResourceLocation id = side.effects().get(i);
+                effects.append(Component.translatable("effect." + id.getNamespace() + "." + id.getPath()));
+            }
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond." + who + "_effects", effects)
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+    }
+
+    /** 整数就不带小数点，避免「距离≥100.0」这种生硬显示。 */
+    private static Component plainNumber(double value) {
+        return Component.literal(value == Math.rint(value)
+                ? String.valueOf((long) value) : String.valueOf(value));
     }
 
     /** 秒数 → {@code 12:34} / {@code 1:02:03}。 */

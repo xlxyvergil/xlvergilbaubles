@@ -1,0 +1,20 @@
+{
+  "series": "event",
+  "slot": "tcc_event",
+  "translationKey": "item.xlvergilbaubles.event_gunkill_heavy_wither",
+  "rarity": "minecraft:rare",
+  "icon": "xlvergilbaubles:event_charm",
+  "modelPredicateValue": 48,
+  "eventType": "gunkill",
+  "shopPrice": 24,
+  "eventCond": {
+    "gunTypes": [
+      "rpg",
+      "mg"
+    ],
+    "target": "entity:minecraft:wither"
+  },
+  "flavor": "tooltip.xlvergilbaubles.flavor.gunkill",
+  "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_gunkill",
+  "eventTarget": "entity:minecraft:wither"
+}

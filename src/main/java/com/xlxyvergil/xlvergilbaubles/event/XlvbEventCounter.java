@@ -9,7 +9,6 @@ import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -52,33 +51,25 @@ public final class XlvbEventCounter {
      * @param delta     增量，非正数直接返回
      */
     public static void add(@Nullable ServerPlayer player, @Nullable String eventType, int delta) {
-        addFiltered(player, eventType, delta, null, null);
+        addFiltered(player, eventType, delta, null);
     }
 
     /**
      * 给玩家身上所有匹配 {@code eventType} <b>且目标符合</b>的事件饰品加计数。
      *
+     * <p><b>限定来自出厂 NBT，不来自事件</b>：商店造货时已把变体的 {@code eventCond}
+     * 写进物品自身（见 {@code XlShopEntry#stack}），这里只按 {@code effectiveCondition}
+     * 判定本次事件是否计入 —— 计数过程<b>不再写任何条件快照</b>。想要别的限定就买对应
+     * 限定的那一枚，而不是靠第一次击杀来「定型」。</p>
+     *
      * @param acceptor 变体侧判定，入参是「变体定义」与「这件物品自己的 NBT」（1.21.1 上是
      *                 {@code custom_data} 组件的副本）；{@code null} 表示不筛（用于
      *                 {@code raid} / {@code fishing} 这类没有击杀对象的类型）。物品 NBT 传进来
-     *                 是为了让配方写在材料上的 {@code eventCond} 能覆盖变体默认条件
+     *                 是为了让出厂写入的 {@code eventCond} 能覆盖变体默认条件
      */
     public static void addFiltered(@Nullable ServerPlayer player, @Nullable String eventType,
                                    int delta,
                                    @Nullable java.util.function.BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor) {
-        addFiltered(player, eventType, delta, acceptor, null);
-    }
-
-    /**
-     * 带「首杀记录」的版本：饰品第一次真正计数时，把这个事件的条件快照写进它自己的
-     * {@code eventCond}，之后 {@code effectiveCondition} 优先读该键，计数从此只认这套限定。
-     *
-     * @param witness 本次事件的条件快照；{@code null} 表示这类事件不记录
-     */
-    public static void addFiltered(@Nullable ServerPlayer player, @Nullable String eventType,
-                                   int delta,
-                                   @Nullable java.util.function.BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor,
-                                   @Nullable CompoundTag witness) {
         if (player == null || eventType == null || eventType.isEmpty() || delta <= 0) {
             return;
         }
@@ -103,9 +94,6 @@ public final class XlvbEventCounter {
                     && !acceptor.test(XlEventVariantDefinition.of(variantId), ItemNbtHelper.getTag(stack))) {
                 continue;
             }
-            if (witness != null) {
-                recordWitness(stack, witness);
-            }
             if (addToStack(stack, delta)) {
                 changed = true;
             }
@@ -114,18 +102,6 @@ public final class XlvbEventCounter {
         if (changed) {
             CurioSearchHelper.invalidate(player);
         }
-    }
-
-    /**
-     * 首次计数时把事件快照写进饰品；已经有 {@code eventCond} 的不再覆盖（首杀限定）。
-     */
-    private static void recordWitness(ItemStack stack, CompoundTag witness) {
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        if (tag.contains(XlEventWitness.TAG_EVENT_COND, Tag.TAG_COMPOUND)) {
-            return;
-        }
-        ItemNbtHelper.updateTag(stack,
-                mutable -> mutable.put(XlEventWitness.TAG_EVENT_COND, witness.copy()));
     }
 
     /**
@@ -159,6 +135,10 @@ public final class XlvbEventCounter {
      *
      * <p>存在 {@code dimension} 这一个键上，值是完整维度 id（例如 {@code minecraft:the_end}），
      * 每次佩戴直接覆盖 —— 语义就是「最后戴着它的那个维度」。配方用 {@code nbt} 子集匹配即可指定维度。</p>
+     *
+     * <p><b>出厂限定的维度过滤</b>：变体写了 {@code eventCond.dimension} 的（商店卖的
+     * 「下界行者」「末地行者」），只在玩家身处该维度时才记录 —— 否则通用版会被任意维度
+     * 覆盖，限定版就失去意义。没写维度限定的通用版照旧任意维度覆盖。</p>
      */
     public static void recordDimension(@Nullable ServerPlayer player) {
         if (player == null || player.level().isClientSide) {
@@ -174,20 +154,22 @@ public final class XlvbEventCounter {
             if (variantId == null) {
                 continue;
             }
-            if (!XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(
+            XlEventVariantDefinition def = XlEventVariantDefinition.of(variantId);
+            if (def == null || !XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(
                     XlEventVariantDefinition.eventTypeOf(variantId))) {
+                continue;
+            }
+            // 出厂限定维度：不在目标维度就不记录（限定版只认自己的维度）。
+            ResourceLocation required = def.effectiveCondition(ItemNbtHelper.getTag(stack)).dimension();
+            if (required != null && !required.toString().equals(dimension)) {
                 continue;
             }
             if (dimension.equals(ItemNbtHelper.getTag(stack).getString(EventCharm.TAG_DIMENSION))) {
                 continue;
             }
-            ItemNbtHelper.updateTag(stack, tag -> {
-                tag.putString(EventCharm.TAG_DIMENSION, dimension);
-                // 首次访问即定型：把维度快照写进 eventCond，之后配方按 eventCond 判定
-                if (!tag.contains(XlEventWitness.TAG_EVENT_COND, Tag.TAG_COMPOUND)) {
-                    tag.put(XlEventWitness.TAG_EVENT_COND, XlEventWitness.ofDimension(dimension));
-                }
-            });
+            // 只记「最后到访的维度」供 tooltip / nbt 子集匹配；不再写 eventCond 快照 ——
+            // 限定一律来自商店出厂 NBT（见 XlShopEntry#stack）。
+            ItemNbtHelper.updateTag(stack, tag -> tag.putString(EventCharm.TAG_DIMENSION, dimension));
             changed = true;
         }
         if (changed) {
