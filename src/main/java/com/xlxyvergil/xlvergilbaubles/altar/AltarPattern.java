@@ -2,7 +2,6 @@ package com.xlxyvergil.xlvergilbaubles.altar;
 
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -139,32 +138,9 @@ public final class AltarPattern {
     }
 
     /**
-     * 把校验结果翻成一句给玩家看的话。
+     * 结构校验结果只供内部判定使用。
      *
-     * <p>放在这里而不是 {@code AltarDiagnostics}：那边管的是配方匹配，这边管的是结构完整性，
-     * 两个提示体系互不依赖。{@link Status#OK} 时给的是「可以成型了」的引导语。</p>
+     * <p>1.20.1 没有「把校验结果翻成一句给玩家看的话」这套提示，按双版本一致原则，
+     * 原先的 {@code describe(Result)} 与 {@code coords(BlockPos)} 已随对应的 7 条语言键一起删除。</p>
      */
-    public static Component describe(Result result) {
-        return switch (result.status()) {
-            case OK -> Component.translatable("message.xlvergilbaubles.altar.form.ready");
-            case UNLOADED -> Component.translatable("message.xlvergilbaubles.altar.form.unloaded");
-            case CORE_WRONG -> Component.translatable("message.xlvergilbaubles.altar.form.core_wrong");
-            case BEACON_MISSING -> Component.translatable(
-                    "message.xlvergilbaubles.altar.form.need_beacon", coords(result.pos()));
-            case PYRAMID_INVALID -> Component.translatable(
-                    "message.xlvergilbaubles.altar.form.bad_pyramid",
-                    result.index(), coords(result.pos()));
-            case PEDESTAL_MISSING -> Component.translatable(
-                    "message.xlvergilbaubles.altar.form.need_pedestal",
-                    result.index() + 1, coords(result.pos()));
-        };
-    }
-
-    /** 坐标串。null 安全：{@link Status#OK} 之类的场合没有坐标。 */
-    private static String coords(@Nullable BlockPos pos) {
-        if (pos == null) {
-            return "?";
-        }
-        return pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
-    }
 }
