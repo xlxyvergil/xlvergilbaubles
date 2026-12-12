@@ -10,6 +10,30 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.9-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。
+
+与 1.20.1 的 v1.0.9 对齐（同版本号 = 同发布批次）。
+
+#### 修复
+
+- **事件饰品 tooltip 的怪物类别回退成英文原文**：`mob_type:` 只译了 `undead`，节肢 / 水生 / 灾厄三类在「限定目标」行显示为 `arthropod` / `water` / `illager`。补齐 `tooltip.xlvergilbaubles.mob_type.arthropod` = 节肢动物、`mob_type.water` = 水生生物、`mob_type.illager` = 灾厄村民。
+- 祭坛未匹配诊断的接线随 v1.0.8 一并发布（`AltarDiagnostics` 此前实现完整但无调用点）。
+
+### English
+
+Supported version: NeoForge 1.21.1.
+
+Aligned with v1.0.9 on 1.20.1 (same version number = same release batch).
+
+#### Fixed
+
+- **Monster categories fell back to raw English in the event charm tooltip**: only `mob_type:undead` had a translation, so the arthropod / water / illager categories appeared as `arthropod` / `water` / `illager` on the "Target" line. Added `tooltip.xlvergilbaubles.mob_type.arthropod` = 节肢动物, `mob_type.water` = 水生生物, `mob_type.illager` = 灾厄村民.
+- The altar no-match diagnostics wiring shipped in v1.0.8 is included here as well (`AltarDiagnostics` was fully implemented but had no call site).
+
 ## v1.0.8-1.21.1
 
 ### 中文
