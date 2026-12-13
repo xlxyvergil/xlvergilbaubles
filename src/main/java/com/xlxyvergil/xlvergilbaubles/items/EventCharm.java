@@ -36,6 +36,15 @@ public class EventCharm extends CurioVariantItem {
     /** 栈根 tag 上的事件计数键。 */
     public static final String TAG_EVENT_COUNT = "event_count";
 
+    /**
+     * 「限定…」这几行的颜色：红色。
+     *
+     * <p>原来用 {@code DARK_GRAY}，在暗色 tooltip 背景上几乎看不清，玩家反馈「太暗」。
+     * 条件行是这枚饰品最重要的信息（它决定计数在什么条件下才涨），单独用一个常量
+     * 便于以后统一调整。</p>
+     */
+    private static final ChatFormatting COND_STYLE = ChatFormatting.RED;
+
     /** 维度到访类变体专用：最后一次佩戴时所在的维度 id。 */
     public static final String TAG_DIMENSION = "dimension";
 
@@ -108,26 +117,26 @@ public class EventCharm extends CurioVariantItem {
                 guns.append(Component.translatableWithFallback("tooltip.xlvergilbaubles.gun_type." + type, type));
             }
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.guns", guns)
-                    .withStyle(ChatFormatting.DARK_GRAY));
+                    .withStyle(COND_STYLE));
         }
         String target = cond.target() != null ? cond.target() : XlEventVariantDefinition.eventTargetOf(definition.id());
         if (target != null) {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.target", targetName(target))
-                    .withStyle(ChatFormatting.DARK_GRAY));
+                    .withStyle(COND_STYLE));
         }
         if (cond.dimension() != null) {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.dimension", dimensionName(cond.dimension()))
-                    .withStyle(ChatFormatting.DARK_GRAY));
+                    .withStyle(COND_STYLE));
         }
         // 数值/状态类限定：距离、高度、双方生命与效果。出厂限定可能带这些门槛，
         // 不显示的话玩家不知道「远距屠龙」「残血终结」这类变体要怎么刷。
         if (cond.minDistance() > 0.0D) {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.distance",
-                    plainNumber(cond.minDistance())).withStyle(ChatFormatting.DARK_GRAY));
+                    plainNumber(cond.minDistance())).withStyle(COND_STYLE));
         }
         if (cond.minHeight() > 0.0D) {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond.height",
-                    plainNumber(cond.minHeight())).withStyle(ChatFormatting.DARK_GRAY));
+                    plainNumber(cond.minHeight())).withStyle(COND_STYLE));
         }
         appendSide(tooltip, cond.attacker(), "attacker");
         appendSide(tooltip, cond.victim(), "victim");
@@ -147,11 +156,11 @@ public class EventCharm extends CurioVariantItem {
         }
         if (side.healthMin() > 0.0D) {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond." + who + "_health_min",
-                    plainNumber(side.healthMin())).withStyle(ChatFormatting.DARK_GRAY));
+                    plainNumber(side.healthMin())).withStyle(COND_STYLE));
         }
         if (side.healthMax() > 0.0D) {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond." + who + "_health_max",
-                    plainNumber(side.healthMax())).withStyle(ChatFormatting.DARK_GRAY));
+                    plainNumber(side.healthMax())).withStyle(COND_STYLE));
         }
         if (!side.effects().isEmpty()) {
             MutableComponent effects = Component.empty();
@@ -159,11 +168,11 @@ public class EventCharm extends CurioVariantItem {
                 if (i > 0) {
                     effects.append(Component.literal(" / "));
                 }
-                ResourceLocation id = side.effects().get(i);
-                effects.append(Component.translatable("effect." + id.getNamespace() + "." + id.getPath()));
+                // 与本类 effectName 同一套解析：自建词条优先，避免被整合包改写后显示空白。
+                effects.append(effectName(side.effects().get(i)));
             }
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.cond." + who + "_effects", effects)
-                    .withStyle(ChatFormatting.DARK_GRAY));
+                    .withStyle(COND_STYLE));
         }
     }
 
@@ -196,11 +205,22 @@ public class EventCharm extends CurioVariantItem {
         };
     }
 
-    /** 目标限定 → 可读名。{@code entity:ns:path} 走实体名，{@code mob_type:xxx} 走 mob_type 词条。 */
+    /**
+     * 目标限定 → 可读名。{@code entity:ns:path} 走实体名，{@code mob_type:xxx} 走 mob_type 词条。
+     *
+     * <p><b>为什么不全走原版键</b>：原版 {@code entity.minecraft.*} 与 {@code effect.minecraft.*}
+     * 会被整合包的语言修正包 / 其它模组改写，改坏时 tooltip 直接显示空白。
+     * 所以本模组用到的对象都在自己语言文件里另存一份（{@code tooltip.xlvergilbaubles.entity.*}），
+     * 优先读自己的键；没收录的 id 才退回原版键，保底不出现空白。</p>
+     */
     public static Component targetName(String raw) {
         if (raw.startsWith("entity:")) {
             ResourceLocation id = ResourceLocation.tryParse(raw.substring("entity:".length()));
             if (id != null) {
+                if (KNOWN_ENTITIES.contains(id.toString())) {
+                    return Component.translatable(
+                            "tooltip.xlvergilbaubles.entity." + id.getNamespace() + "." + id.getPath());
+                }
                 return Component.translatable("entity." + id.getNamespace() + "." + id.getPath());
             }
         } else if (raw.startsWith("mob_type:")) {
@@ -209,6 +229,75 @@ public class EventCharm extends CurioVariantItem {
         }
         return Component.literal(raw);
     }
+
+    /**
+     * 药水效果 → 可读名；本模组用到的效果优先读自己的键，其余走原版 {@code effect.*}。
+     *
+     * @param id 效果 id；为 {@code null} 时返回问号
+     */
+    public static Component effectName(@Nullable ResourceLocation id) {
+        if (id == null) {
+            return Component.literal("?");
+        }
+        if (KNOWN_EFFECTS.contains(id.toString())) {
+            return Component.translatable(
+                    "tooltip.xlvergilbaubles.effect." + id.getNamespace() + "." + id.getPath());
+        }
+        return Component.translatable("effect." + id.getNamespace() + "." + id.getPath());
+    }
+
+    /** 自建词条覆盖的实体（事件条件与配方门槛里会用到的那些）。 */
+    private static final java.util.Set<String> KNOWN_ENTITIES = java.util.Set.of(
+            "minecraft:wither",
+            "minecraft:ender_dragon",
+            "minecraft:wither_skeleton",
+            "minecraft:zombie",
+            "minecraft:zombie_villager",
+            "minecraft:spider",
+            "minecraft:cave_spider",
+            "minecraft:silverfish",
+            "minecraft:endermite",
+            "minecraft:bee",
+            "minecraft:skeleton",
+            "minecraft:creeper",
+            "minecraft:warden");
+
+    /** 自建词条覆盖的药水效果（事件条件里会用到的那些）。 */
+    private static final java.util.Set<String> KNOWN_EFFECTS = java.util.Set.of(
+            "minecraft:speed",
+            "minecraft:slowness",
+            "minecraft:haste",
+            "minecraft:mining_fatigue",
+            "minecraft:strength",
+            "minecraft:instant_health",
+            "minecraft:instant_damage",
+            "minecraft:jump_boost",
+            "minecraft:nausea",
+            "minecraft:regeneration",
+            "minecraft:resistance",
+            "minecraft:fire_resistance",
+            "minecraft:water_breathing",
+            "minecraft:invisibility",
+            "minecraft:blindness",
+            "minecraft:night_vision",
+            "minecraft:hunger",
+            "minecraft:weakness",
+            "minecraft:poison",
+            "minecraft:wither",
+            "minecraft:health_boost",
+            "minecraft:absorption",
+            "minecraft:saturation",
+            "minecraft:glowing",
+            "minecraft:levitation",
+            "minecraft:luck",
+            "minecraft:unluck",
+            "minecraft:slow_falling",
+            "minecraft:conduit_power",
+            "minecraft:dolphins_grace",
+            "minecraft:bad_omen",
+            "minecraft:hero_of_the_village",
+            "minecraft:darkness",
+            "tcclib:qi_xi_zhe_bi");
 
     /** 枪械类型 → 可读名；没有词条时退回原始类型字符串。 */
     public static Component gunTypeName(String type) {

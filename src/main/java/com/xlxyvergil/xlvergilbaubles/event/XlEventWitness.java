@@ -221,7 +221,9 @@ public final class XlEventWitness {
             if (out.getString().length() > 0) {
                 out.append("/");
             }
-            out.append(Component.translatable("effect." + id.getNamespace() + "." + id.getPath()));
+            // 走 EventCharm 的统一解析：本模组用到的效果优先读自建词条，
+            // 避免整合包改写原版 effect.minecraft.* 后这里显示空白。
+            out.append(com.xlxyvergil.xlvergilbaubles.items.EventCharm.effectName(id));
         }
     }
 }

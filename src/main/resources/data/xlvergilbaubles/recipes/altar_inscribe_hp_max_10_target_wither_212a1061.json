@@ -1,0 +1,21 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:event_charm"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"hp_max_10\"}"
+    },
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"target_wither\"}"
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:event_charm",
+    "count": 1,
+    "nbt": "{eventCond:{attacker:{healthMax:10},target:\"entity:minecraft:wither\"}}"
+  }
+}

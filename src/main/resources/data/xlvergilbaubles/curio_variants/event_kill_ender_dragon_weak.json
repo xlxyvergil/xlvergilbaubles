@@ -6,12 +6,13 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 62,
   "eventType": "kill",
-  "shopPrice": 72,
+  "shopPrice": 0,
   "eventCond": {
-    "victim": {
+    "attacker": {
       "healthMax": 8.0
     }
   },
+  "eventTarget": "entity:minecraft:ender_dragon",
   "flavor": "tooltip.xlvergilbaubles.flavor.kill_ender_dragon",
   "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill_ender_dragon"
 }

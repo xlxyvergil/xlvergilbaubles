@@ -121,6 +121,11 @@ public class Xlvergilbaubles {
         // 规则表只依赖物品注册表，与进化链解析互不影响，顺序上放在后面便于日志排查。
         MinecraftForge.EVENT_BUS.addListener(CurioLinkRegistry::onAddReloadListener);
 
+        // 记录残片表：同样是 AddReloadListenerEvent（game bus）。残片条件是数据包定义的，
+        // 增删残片只改 data/<ns>/record_fragments/*.json，不用动代码。
+        MinecraftForge.EVENT_BUS.addListener(
+                com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry::onAddReloadListener);
+
         // S8 网络层：通道与包注册（幂等，重复调用无副作用）。必须早于下面的同步触发点接线，
         // 否则 PlayChannelHandler 还没注册，登录事件里发第一个包就会抛「missing channel」。
         XlvbNet.register();

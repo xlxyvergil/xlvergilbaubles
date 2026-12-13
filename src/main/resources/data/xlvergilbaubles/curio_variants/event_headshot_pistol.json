@@ -6,7 +6,7 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 21,
   "eventType": "headshot",
-  "shopPrice": 12,
+  "shopPrice": 0,
   "eventCond": {
     "gunTypes": [
       "pistol"

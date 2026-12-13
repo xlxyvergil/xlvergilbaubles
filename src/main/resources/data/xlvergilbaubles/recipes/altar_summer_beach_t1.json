@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_wither_healthy\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{attacker:{healthMax:10},target:\"entity:minecraft:wither\"}}",
       "nbt_min": {
         "event_count": 1
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_illager\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{target:\"mob_type:illager\"}}",
       "nbt_min": {
         "event_count": 5
       }

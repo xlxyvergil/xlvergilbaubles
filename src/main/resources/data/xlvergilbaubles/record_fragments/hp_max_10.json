@@ -1,0 +1,7 @@
+{
+  "eventCond": {
+    "attacker": {
+      "healthMax": 10
+    }
+  }
+}

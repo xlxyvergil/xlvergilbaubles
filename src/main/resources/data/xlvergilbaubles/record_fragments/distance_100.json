@@ -1,0 +1,7 @@
+{
+  "eventCond": {
+    "distance": {
+      "min": 100
+    }
+  }
+}

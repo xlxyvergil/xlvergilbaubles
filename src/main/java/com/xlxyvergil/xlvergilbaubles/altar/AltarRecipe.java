@@ -230,7 +230,13 @@ public class AltarRecipe implements Recipe<Container> {
 
     @Override
     public ItemStack getResultItem(RegistryAccess access) {
-        return result;
+        // 展示用：产物常常只写 item + eventCond（变体由祭坛槽里那件饰品继承），
+        // 裸栈在 JEI / 界面上会显示「数据缺失，此物品无效」，这里补一个合法变体再返回。
+        // 真实合成走 assembleWithTarget，不受影响。
+        ItemStack display = com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay
+                .displayStack(result.getItem(), result.hasTag() ? result.getTag() : null);
+        display.setCount(result.getCount());
+        return display;
     }
 
     @Override

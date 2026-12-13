@@ -8,22 +8,14 @@ import net.minecraftforge.eventbus.api.IEventBus;
 /**
  * S5 事件分派层的总入口。
  *
- * <p>本类只做一件事：把六个按事件域拆开的分派类挂到 Forge 游戏总线上，
- * 外加 S13 的能力挂载监听（{@link XlCapabilityEvents#onAttachCapabilities}）。
- * 不使用 {@code @Mod.EventBusSubscriber}，由 {@link com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles}
- * 的构造器显式调用 {@link #register(IEventBus)}，便于控制注册顺序。</p>
+ * <p>本类只做一件事：把按事件域拆开的各个分派类挂到 Forge 游戏总线上。
+ * 本工程不使用 {@code @Mod.EventBusSubscriber} 注解（便于在构造器里显式控制注册顺序），
+ * 所以由 {@link com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles} 的构造器显式调用
+ * {@link #register(IEventBus)}。</p>
  *
  * <p><b>分派层的职责边界</b>：只做「守卫 → 取出佩戴者 → 转调」。所有数值
  * （伤害倍率、抗性换算、层数上限）都由 {@code items} 包内各饰品的 public static
  * 入口自己算，分派层不复制、不重算、不二次结算。</p>
- *
- * <p><b>优先级契约</b>见 {@code WORKBREAKDOWN.md} §2.0。与
- * {@link XlvbImaginaryHandler} 已占用的组合（Pre/HIGH、LivingHurt/LOW、
- * LivingHurt/LOWEST、Applicable/LOWEST、LivingHeal/LOWEST、GunPost/NORMAL）
- * 全部错开，各分派类的订阅方法均显式标注优先级，不使用默认值。
- * 免疫分派类（{@link XlvbImmunityEvents}）新增的是
- * LivingAttack/HIGHEST、ProjectileImpact/LOWEST、LivingTick/NORMAL 三个组合，
- * 同样不与上面任何一条重叠。</p>
  */
 public final class XlvbEvents {
 
@@ -34,7 +26,7 @@ public final class XlvbEvents {
     }
 
     /**
-     * 把 S5 的四个分派类与 S6 的铁砧分派类注册到 Forge 游戏总线。
+     * 把各分派类注册到 Forge 游戏总线。
      *
      * <p>必须在 curios 槽位注册（IMC）之后调用：分派器里用
      * {@code CurioSearchHelper} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
@@ -68,6 +60,8 @@ public final class XlvbEvents {
         gameBus.register(XlvbEventCurioEvents.class);
         gameBus.register(XlvbLivingDeathHandler.class);
         gameBus.register(XlvbGunKillHandler.class);
+        // 记录残片：AnvilUpdateEvent，把残片上的 eventCond 铭刻进事件饰品。
+        gameBus.register(RecordFragmentAnvilHandler.class);
         // 气息遮蔽域：MobEffectEvent.Added（三档渡鸦的脱战）+ LivingHurtEvent（出手即压时长）。
         // 由 mixin 承担「隐身可见度 / 索敌拦截」，事件层只做一次性的范围脱战。
         gameBus.register(QiXiZheBiHandler.class);

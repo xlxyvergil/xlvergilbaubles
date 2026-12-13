@@ -6,7 +6,7 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 4,
   "eventType": "kill",
-  "shopPrice": 6,
+  "shopPrice": 0,
   "eventTarget": "mob_type:arthropod",
   "flavor": "tooltip.xlvergilbaubles.flavor.kill_arthropod",
   "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill_arthropod"

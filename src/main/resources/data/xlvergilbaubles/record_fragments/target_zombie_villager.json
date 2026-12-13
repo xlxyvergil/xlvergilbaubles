@@ -1,0 +1,5 @@
+{
+  "eventCond": {
+    "target": "entity:minecraft:zombie_villager"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:event_charm"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"dim_overworld\"}"
+    },
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"gun_sniper\"}"
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:event_charm",
+    "count": 1,
+    "nbt": "{eventCond:{dimension:\"minecraft:overworld\",gunTypes:[\"sniper\"]}}"
+  }
+}

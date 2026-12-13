@@ -27,7 +27,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_dimension_visit_the_end\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_dimension_visit\",eventCond:{dimension:\"minecraft:the_end\"}}",
       "nbt_min": {
         "event_count": 1
       }

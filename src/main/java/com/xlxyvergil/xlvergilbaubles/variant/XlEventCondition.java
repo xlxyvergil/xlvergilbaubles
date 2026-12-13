@@ -57,6 +57,12 @@ import java.util.List;
  * {@code victimSneaking} 这种一长串前缀，还要给每个字段各写一遍解析。
  * 分组之后两边共用同一套 {@link Side} 逻辑。</p>
  *
+ * <p><b>生命字段的基准按侧区分</b>：{@code attacker} 侧比的是事件发生那一刻的<b>当前血量</b>
+ * （{@code getHealth()}），例如 {@code attacker.healthMax = 8} 表示「击杀这个实体时，佩戴者自己的血量 ≤ 8」；
+ * {@code victim} 侧比的是目标的<b>最大生命</b>（{@code getMaxHealth()}），例如
+ * {@code victim.healthMin = 100} 表示「只对最大生命 ≥ 100 的目标计数」——死亡事件里目标血量已归零，
+ * 只有最大生命还有意义。两边的 {@code max} 都是上限、{@code min} 都是下限。</p>
+ *
  * <p><b>布尔项为什么用三态</b>：{@code null} = 不限，{@code true} = 必须满足，
  * {@code false} = 必须不满足。「必须是空中击杀」和「必须不是空中击杀」都要能表达。</p>
  *
@@ -112,8 +118,8 @@ public record XlEventCondition(double minDistance,
      * @param effects      身上<b>任意一个</b>即算满足的药水效果 id；空列表表示不限
      * @param positiveMin  正面效果数量的下限；{@code 0} 表示不限
      * @param negativeMin  负面效果数量的下限；{@code 0} 表示不限
-     * @param healthMax    最大生命值上限（{@code getMaxHealth()}）；{@code 0} 表示不限
-     * @param healthMin    当前生命值下限（{@code getHealth()}）；{@code 0} 表示不限
+     * @param healthMax    生命上限（击杀者侧比 {@code getHealth()}、被击杀者侧比 {@code getMaxHealth()}）；{@code 0} 表示不限
+     * @param healthMin    生命下限（同上，两侧基准不同）；{@code 0} 表示不限
      * @param sneaking     是否必须潜行
      * @param mounted      是否必须处于骑乘状态
      * @param airborne     是否必须离地（跳跃中 / 下落中 / 飞行中）
@@ -159,9 +165,11 @@ public record XlEventCondition(double minDistance,
         /**
          * 判定实体是否满足本侧条件。
          *
-         * @param entity 被测实体；为 {@code null} 时，凡是要求「必须为真」的都判失败
+         * @param entity      被测实体；为 {@code null} 时，凡是要求「必须为真」的都判失败
+         * @param byMaxHealth 生命门槛的基准：{@code false} 比当前血量（击杀者侧），
+         *                    {@code true} 比最大生命（被击杀者侧，此时当前血量已归零、没有意义）
          */
-        public boolean matches(@Nullable LivingEntity entity) {
+        public boolean matches(@Nullable LivingEntity entity, boolean byMaxHealth) {
             if (isEmpty()) {
                 return true;
             }
@@ -179,10 +187,11 @@ public record XlEventCondition(double minDistance,
             if (negativeMin > 0 && countEffects(entity, false) < negativeMin) {
                 return false;
             }
-            if (healthMax > 0.0D && entity.getMaxHealth() > healthMax) {
+            double health = byMaxHealth ? entity.getMaxHealth() : entity.getHealth();
+            if (healthMax > 0.0D && health > healthMax) {
                 return false;
             }
-            if (healthMin > 0.0D && entity.getHealth() < healthMin) {
+            if (healthMin > 0.0D && health < healthMin) {
                 return false;
             }
             if (!flag(sneaking, entity.isShiftKeyDown())) {
@@ -363,10 +372,12 @@ public record XlEventCondition(double minDistance,
                 return false;
             }
         }
-        if (attacker != null && !attacker.matches(performer)) {
+        // 击杀者侧比「击杀那一刻的当前血量」；被击杀者侧比「最大生命」——
+        // 死亡事件里目标当前血量已经是 0，拿它做门槛没有信息量。
+        if (attacker != null && !attacker.matches(performer, false)) {
             return false;
         }
-        if (victim != null && !victim.matches(target)) {
+        if (victim != null && !victim.matches(target, true)) {
             return false;
         }
         return true;

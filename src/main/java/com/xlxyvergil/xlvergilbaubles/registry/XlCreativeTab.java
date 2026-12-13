@@ -130,6 +130,13 @@ public final class XlCreativeTab {
         // 泰辛工作台：方块类物品，同样给干净栈（放在基座之后）。
         VariantTabExpander.registerStacks(key(),
                 () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
+        // 记录残片：一件物品 + NBT 区分种类，逐片列一格，排在祭坛设计图之前。
+        // 清单来自数据包（record_fragments/），加一片就多一格。
+        VariantTabExpander.registerStacks(key(),
+                () -> com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry.all().stream()
+                        .map(fragment -> com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry
+                                .stack(fragment.id()))
+                        .toList());
         // 祭坛设计图：工具类物品，排在所有方块之后。
         VariantTabExpander.registerStacks(key(),
                 (() -> {
@@ -174,9 +181,18 @@ public final class XlCreativeTab {
 
         List<VariantDefinition> defs = new ArrayList<>();
         for (VariantDefinition def : VariantDatapackSource.bySeries(fill.series())) {
-            if (hostId.equals(def.icon())) {
-                defs.add(def);
+            if (!hostId.equals(def.icon())) {
+                continue;
             }
+            // 事件饰品：创造页只列「商店在售」的底货（shopPrice > 0）。
+            // 具体条件（目标 / 枪械 / 维度 / 距离 / 高度 / 生命 / 效果）改用记录残片在祭坛上铭刻，
+            // 不再为每一种条件各占创造页一格；下架变体仍留在数据包里供旧存档与配方门槛引用。
+            if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm
+                    && com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition
+                            .shopPriceOf(def.id()) <= 0) {
+                continue;
+            }
+            defs.add(def);
         }
         defs.sort(Comparator
                 .comparingDouble(VariantDefinition::modelPredicateValue)
