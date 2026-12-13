@@ -1,5 +1,6 @@
 {
   "eventCond": {
     "target": "mob_type:undead"
-  }
+  },
+  "shopPrice": 6
 }

@@ -58,11 +58,18 @@ public class RecordFragmentRegistry extends SimpleJsonResourceReloadListener {
      * @param id             残片 id（= 数据包文件名，写进栈 NBT 的 {@code xlvb_fragment}）
      * @param condition      这一片会写进饰品的条件
      * @param translationKey 可选的显示名键；为 {@code null} 时用 {@code fragment.xlvergilbaubles.<id>}
+     * @param shopPrice      泰辛商店售价（下界合金碎片）；{@code 0} 表示不上架，与变体的口径一致
      */
-    public record Fragment(String id, XlEventCondition condition, @Nullable String translationKey) {
+    public record Fragment(String id, XlEventCondition condition, @Nullable String translationKey,
+                           int shopPrice) {
         /** 实际使用的显示名键。 */
         public String nameKey() {
             return translationKey != null ? translationKey : "fragment.xlvergilbaubles." + id;
+        }
+
+        /** 是否上架售卖。 */
+        public boolean forSale() {
+            return shopPrice > 0;
         }
     }
 
@@ -101,7 +108,12 @@ public class RecordFragmentRegistry extends SimpleJsonResourceReloadListener {
                     String translationKey = json.has("translationKey")
                             ? GsonHelper.getAsString(json, "translationKey")
                             : null;
-                    parsed.put(id, new Fragment(id, condition, translationKey));
+                    // 售价：与变体同一口径，缺省 0 = 不上架。
+                    int shopPrice = json.has("shopPrice") ? GsonHelper.getAsInt(json, "shopPrice", 0) : 0;
+                    if (shopPrice < 0) {
+                        shopPrice = 0;
+                    }
+                    parsed.put(id, new Fragment(id, condition, translationKey, shopPrice));
                 });
         table = java.util.Collections.unmodifiableMap(parsed);
         Xlvergilbaubles.LOGGER.info("Loaded {} record fragment(s) from {} file(s)",

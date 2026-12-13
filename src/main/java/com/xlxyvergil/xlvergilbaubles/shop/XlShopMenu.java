@@ -15,9 +15,9 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 泰辛商店菜单。
  *
- * <p>只带一个方块坐标，不带目录。目录走 {@code SyncShopCatalogS2CPacket} 单独下发、存在客户端
- * {@link XlShopClientCatalog} 里；服务端结算时直接读 {@link XlShopCatalog#snapshot()} 这份权威快照，
- * 菜单不是目录的第二份拷贝，两端不会出现目录分歧。</p>
+ * <p>只带一个方块坐标，不带目录。商店条目本身就是原版配方（{@code recipes/shop/*.json}），
+ * 客户端 {@link XlShopClientCatalog} 直接读本端配方表，服务端结算读
+ * {@link XlShopCatalog#snapshot()}，两端同源、没有目录同步包。</p>
  *
  * <p><b>为什么玩家背包槽全放在 {@code (-10000, -10000)}</b>：这些槽只为让原版的背包同步
  * （拖拽、丢弃、物品变化）照常工作，屏幕上不画它们 —— 界面由 {@code XlCountingShopScreen}

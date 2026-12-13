@@ -1,0 +1,7 @@
+{
+  "type": "xlvergilbaubles:shop_entry",
+  "item": "xlvergilbaubles:record_fragment",
+  "variant": "distance_100",
+  "currency": "minecraft:netherite_scrap",
+  "price": 10
+}

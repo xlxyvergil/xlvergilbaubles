@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -324,7 +325,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         this.refreshFilterIfNeeded();
         this.hoveredRow = this.rowAt(mouseX, mouseY);
         if (this.buyButton != null) {
-            this.buyButton.active = !this.cart.isEmpty() && this.currencyCount() >= this.totalCost();
+            this.buyButton.active = !this.cart.isEmpty() && this.canAffordCart();
         }
 
         guiGraphics.flush();
@@ -372,24 +373,39 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
     }
 
     /**
-     * 面板底部条：左下角是货币图标与持有量，右下角是这单需要支付的总价。
+     * 面板底部条：左下角按条目货币分别显示持有量，右下角是这单需要支付的总价。
      * 没有独立底色，直接露出面板本身的颜色。
+     *
+     * <p><b>多货币</b>（与 TaczCurios 同口径）：货币是逐条目的，购物车里可能混用多种；
+     * 这里按「购物车实际用到的货币」逐个画图标 + 持有/需要，最多三个，超出只提示总类数。</p>
      */
     private void renderFooter(GuiGraphics guiGraphics) {
         int bandTop = this.topPos + this.panelH - CART_FOOTER_H;
         guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ROW_LINE);
 
         int iconY = bandTop + (CART_FOOTER_H - 16) / 2;
-        guiGraphics.renderItem(new ItemStack(Items.NETHERITE_SCRAP), this.leftPos + 8, iconY);
-        guiGraphics.drawString(this.font, Integer.toString(this.currencyCount()), this.leftPos + 28,
-                iconY + 4, COLOR_TEXT, true);
-
-        int totalCost = this.totalCost();
-        Component pay = Component.translatable("xlvb.shop.pay", totalCost,
-                Component.translatable("item.minecraft.netherite_scrap"));
-        boolean enough = this.currencyCount() >= totalCost;
-        guiGraphics.drawString(this.font, pay, this.leftPos + this.panelW - 8 - this.font.width(pay),
-                iconY + 4, enough ? COLOR_PRICE : COLOR_BAD, true);
+        java.util.Map<Item, Integer> totals = this.cartTotalsByCurrency();
+        int x = this.leftPos + 8;
+        int shown = 0;
+        for (java.util.Map.Entry<Item, Integer> line : totals.entrySet()) {
+            if (shown >= 3) {
+                break;
+            }
+            int held = this.heldOf(line.getKey());
+            guiGraphics.renderItem(new ItemStack(line.getKey()), x, iconY);
+            String text = held + "/" + line.getValue();
+            guiGraphics.drawString(this.font, text, x + 18, iconY + 4,
+                    held >= line.getValue() ? COLOR_TEXT : COLOR_BAD, true);
+            x += 18 + this.font.width(text) + 10;
+            shown++;
+        }
+        if (totals.isEmpty()) {
+            guiGraphics.drawString(this.font, Component.translatable("xlvb.shop.cart_empty"),
+                    this.leftPos + 8, iconY + 4, COLOR_TEXT_DIM, true);
+        } else if (totals.size() > 3) {
+            guiGraphics.drawString(this.font, Component.literal("+" + (totals.size() - 3)),
+                    x, iconY + 4, COLOR_TEXT_DIM, true);
+        }
     }
 
     private void renderRows(GuiGraphics guiGraphics) {
@@ -897,9 +913,17 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         if (this.cart.isEmpty()) {
             return;
         }
+        // 发商品配方 id（不是下标）：两端目录排序即使有差异也不会买错货。
         List<ShopBuyC2SPacket.Line> lines = new ArrayList<>(this.cart.size());
         for (Map.Entry<Integer, Integer> entry : this.cart.entrySet()) {
-            lines.add(new ShopBuyC2SPacket.Line(entry.getKey(), entry.getValue()));
+            XlShopEntry shopEntry = XlShopClientCatalog.entries().get(entry.getKey());
+            if (shopEntry == null) {
+                continue;
+            }
+            lines.add(new ShopBuyC2SPacket.Line(shopEntry.id(), entry.getValue()));
+        }
+        if (lines.isEmpty()) {
+            return;
         }
         XlvbNet.sendShopBuy(lines);
     }
@@ -979,15 +1003,21 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         this.scroll = 0;
     }
 
-    private int totalCost() {
-        int total = 0;
-        for (Map.Entry<Integer, Integer> entry : this.cart.entrySet()) {
-            total += XlShopClientCatalog.entries().get(entry.getKey()).cost() * entry.getValue();
+    /** 购物车按货币汇总：货币 → 需要支付的数量（多货币，与目录口径一致）。 */
+    private java.util.Map<Item, Integer> cartTotalsByCurrency() {
+        java.util.Map<Item, Integer> totals = new java.util.LinkedHashMap<>();
+        for (java.util.Map.Entry<Integer, Integer> line : this.cart.entrySet()) {
+            XlShopEntry entry = XlShopClientCatalog.entries().get(line.getKey());
+            if (entry == null || entry.currency() == null) {
+                continue;
+            }
+            totals.merge(entry.currency(), entry.cost() * line.getValue(), Integer::sum);
         }
-        return total;
+        return totals;
     }
 
-    private int currencyCount() {
+    /** 背包里某种货币的数量。 */
+    private int heldOf(Item currency) {
         if (this.minecraft == null || this.minecraft.player == null) {
             return 0;
         }
@@ -995,11 +1025,21 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         int total = 0;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (stack.is(Items.NETHERITE_SCRAP)) {
+            if (stack.is(currency)) {
                 total += stack.getCount();
             }
         }
         return total;
+    }
+
+    /** 购物车是否付得起：每种货币分别够。 */
+    private boolean canAffordCart() {
+        for (java.util.Map.Entry<Item, Integer> line : this.cartTotalsByCurrency().entrySet()) {
+            if (this.heldOf(line.getKey()) < line.getValue()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private String trim(String text, int maxWidth) {

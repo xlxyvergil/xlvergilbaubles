@@ -1,5 +1,6 @@
 {
   "eventCond": {
     "dimension": "minecraft:the_nether"
-  }
+  },
+  "shopPrice": 4
 }

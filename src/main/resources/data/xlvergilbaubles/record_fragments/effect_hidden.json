@@ -6,5 +6,6 @@
         "minecraft:invisibility"
       ]
     }
-  }
+  },
+  "shopPrice": 16
 }

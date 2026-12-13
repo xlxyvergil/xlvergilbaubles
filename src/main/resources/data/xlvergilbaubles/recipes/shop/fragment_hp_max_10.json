@@ -1,0 +1,7 @@
+{
+  "type": "xlvergilbaubles:shop_entry",
+  "item": "xlvergilbaubles:record_fragment",
+  "variant": "hp_max_10",
+  "currency": "minecraft:netherite_scrap",
+  "price": 10
+}

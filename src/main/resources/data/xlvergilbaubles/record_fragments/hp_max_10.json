@@ -3,5 +3,6 @@
     "attacker": {
       "healthMax": 10
     }
-  }
+  },
+  "shopPrice": 10
 }

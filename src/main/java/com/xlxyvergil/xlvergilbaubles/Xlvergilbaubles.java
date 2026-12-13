@@ -95,6 +95,13 @@ public class Xlvergilbaubles {
         // 祭坛配方类型（12 基座集合匹配）。和上面的崩坏结晶配方是两套并行类型，
         // 各自独立注册，互不影响。
         com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes.register(modBus);
+        // 商店商品条目：同样是「借配方系统做数据包」的一条 RecipeType（data/<ns>/recipes/shop/*.json）。
+        com.xlxyvergil.xlvergilbaubles.shop.XlShopRecipes.register(modBus);
+        // 服务器起来就把商店目录算热：首包不用等玩家开界面才惰性构建，
+        // 启动日志里也能直接看到「上架几条」。
+        MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.server.ServerStartedEvent event)
+                        -> com.xlxyvergil.xlvergilbaubles.shop.XlShopCatalog.rebuild());
 
         // 多方块结构注册表：只填静态列表，不碰注册表。漏了这一步设计图右键会静默无反应
         // （列表为空 → 循环不进入 → 落到「已成型」分支，日志一句都没有）。必须早于任何交互，

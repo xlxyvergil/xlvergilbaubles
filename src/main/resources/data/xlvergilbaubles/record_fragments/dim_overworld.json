@@ -1,5 +1,6 @@
 {
   "eventCond": {
     "dimension": "minecraft:overworld"
-  }
+  },
+  "shopPrice": 4
 }

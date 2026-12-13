@@ -1,5 +1,6 @@
 {
   "eventCond": {
     "target": "mob_type:illager"
-  }
+  },
+  "shopPrice": 6
 }

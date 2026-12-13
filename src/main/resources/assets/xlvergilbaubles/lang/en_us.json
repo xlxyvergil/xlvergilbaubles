@@ -495,6 +495,7 @@
   "xlvb.shop.col_price": "Price",
   "xlvb.shop.col_qty": "Qty",
   "xlvb.shop.col_total": "Total",
+  "xlvb.shop.cart_empty": "Cart is empty",
   "xlvb.shop.pay": "Total: %1$s %2$s",
   "item.xlvergilbaubles.event_survival_time": "Proof of Endurance",
   "tooltip.xlvergilbaubles.event.survive": "Continuous survival: %s",

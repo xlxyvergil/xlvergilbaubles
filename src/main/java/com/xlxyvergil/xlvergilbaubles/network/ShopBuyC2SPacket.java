@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 import com.xlxyvergil.xlvergilbaubles.shop.XlShopPurchaseHandler;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraftforge.network.NetworkEvent;
@@ -17,9 +18,8 @@ import net.minecraftforge.network.NetworkEvent;
  * <p>只带「下标 + 件数」：价格、宿主物品、变体 id 全部由服务端用自己的目录重算，
  * 客户端说什么都不算数，否则改包就能白拿。</p>
  *
- * <p>注册由 {@code XlvbNet} 负责（追加 id 11）。本包与 {@link ShopResultS2CPacket}（id 12）
- * 都属于既有 {@code PROTOCOL_VERSION = "7"} 的追加区；目录同步包
- * {@link SyncShopCatalogS2CPacket}（id 13）才把版本号提到 {@code "8"}。</p>
+ * <p>注册由 {@code XlvbNet} 负责。商店条目本身就是原版配方（{@code recipes/shop/*.json}），
+ * 客户端直接读本端配方表，因此<b>没有目录同步包</b>（与 TaczCurios 同口径）。</p>
  */
 public record ShopBuyC2SPacket(List<Line> lines) {
 
@@ -56,10 +56,10 @@ public record ShopBuyC2SPacket(List<Line> lines) {
         }
         List<Line> decoded = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            int index = buf.readVarInt();
+            ResourceLocation entryId = buf.readResourceLocation();
             // 数量先夹进合法区间：坏端发 0 或负数也不会让服务端进入奇怪分支。
             int count = Mth.clamp(buf.readVarInt(), 1, MAX_COUNT_PER_LINE);
-            decoded.add(new Line(index, count));
+            decoded.add(new Line(entryId, count));
         }
         return new ShopBuyC2SPacket(decoded);
     }
@@ -75,16 +75,21 @@ public record ShopBuyC2SPacket(List<Line> lines) {
         ctx.setPacketHandled(true);
     }
 
-    /** 一行购买请求：目录下标 + 件数。 */
-    public record Line(int index, int count) {
+    /**
+     * 一行购买请求：商品配方 id + 件数。
+     *
+     * <p>发 id 而不是下标（与 TaczCurios 同口径）：两端目录排序即使有差异也不会买错货；
+     * 价格、货币、出货物一律由服务端按 id 重新查，客户端说什么都不算数。</p>
+     */
+    public record Line(ResourceLocation entryId, int count) {
 
         public void encode(FriendlyByteBuf buf) {
-            buf.writeVarInt(this.index);
+            buf.writeResourceLocation(this.entryId);
             buf.writeVarInt(this.count);
         }
 
         public static Line decode(FriendlyByteBuf buf) {
-            return new Line(buf.readVarInt(), buf.readVarInt());
+            return new Line(buf.readResourceLocation(), buf.readVarInt());
         }
     }
 }

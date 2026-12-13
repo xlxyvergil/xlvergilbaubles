@@ -107,8 +107,8 @@ public final class XlvbNet {
                 SyncSpawnerHighlightsS2CPacket::encode, SyncSpawnerHighlightsS2CPacket::decode,
                 SyncSpawnerHighlightsS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
-        // 泰辛商店（追加 id 11/12）：C2S 只传「目录下标 + 件数」，价格与货品由服务端重算；
-        // S2C 回执带失败码与结算后余额。
+        // 泰辛商店（追加 id 11/12）：C2S 只传「商品配方 id + 件数」，价格、货币与货品
+        // 一律由服务端按 id 重查；S2C 只回结果码。
         CHANNEL.registerMessage(nextMessageId++, ShopBuyC2SPacket.class,
                 ShopBuyC2SPacket::encode, ShopBuyC2SPacket::decode,
                 ShopBuyC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
@@ -116,12 +116,8 @@ public final class XlvbNet {
                 ShopResultS2CPacket::encode, ShopResultS2CPacket::decode,
                 ShopResultS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
-        // 商店目录整份下发（追加 id 13，本包把 PROTOCOL_VERSION 提到 8）。
-        // 菜单只带坐标，目录不再是菜单状态，必须自己走一趟：
-        // 由 XlShopMenuProvider#createMenu 在开屏包构造期间先发（见该方法注释）。
-        CHANNEL.registerMessage(nextMessageId++, SyncShopCatalogS2CPacket.class,
-                SyncShopCatalogS2CPacket::encode, SyncShopCatalogS2CPacket::decode,
-                SyncShopCatalogS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        // 商店目录不再单独下发：条目本身就是原版配方，随 RecipeManager 自动同步到客户端
+        // （与 TaczCurios 同口径）。原先的 SyncShopCatalogS2CPacket 已删除。
 
         // 伊甸·矿物牵引（追加 id 14，本包把 PROTOCOL_VERSION 提到 9）：空载荷 C2S 意图，
         // 服务端复核佩戴/冷却后搬运矿石。
@@ -244,20 +240,6 @@ public final class XlvbNet {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncSpawnerHighlightsS2CPacket(positions));
     }
 
-    /**
-     * 下发整份泰辛商店目录（客户端存在 {@code XlShopClientCatalog} 里）。
-     *
-     * <p>空表照发：{@code /reload} 后所有 {@code shopPrice} 都被删掉时，必须能把客户端旧目录
-     * 覆盖成空，否则玩家还能点开一个已经下架的商品。由 {@code XlShopMenuProvider#createMenu}
-     * 在开屏包构造期间调用。</p>
-     */
-    public static void sendShopCatalog(@Nullable ServerPlayer player, @Nullable List<XlShopEntry> entries) {
-        if (player == null) {
-            return;
-        }
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncShopCatalogS2CPacket(entries));
-    }
-
     // ================================================================== C2S 发送
 
     /** 客户端按键：请求服务端执行探索高亮（服务端会复核变体佩戴与扫描半径）。 */
@@ -279,15 +261,15 @@ public final class XlvbNet {
         CHANNEL.sendToServer(new EdenMineralC2SPacket());
     }
 
-    /** 客户端点击商品：请求购买目录第 {@code index} 件的 {@code count} 件。 */
-    public static void requestShopBuy(int index, int count) {
-        CHANNEL.sendToServer(new ShopBuyC2SPacket(List.of(new ShopBuyC2SPacket.Line(index, count))));
+    /** 客户端点击商品：按商品配方 id 请求购买 {@code count} 件。 */
+    public static void requestShopBuy(net.minecraft.resources.ResourceLocation entryId, int count) {
+        CHANNEL.sendToServer(new ShopBuyC2SPacket(List.of(new ShopBuyC2SPacket.Line(entryId, count))));
     }
 
     /**
      * 客户端下单：整张购物车一次发出。
      *
-     * <p>一行一个下标，同下标由服务端合并；空列表不发 —— 服务端对空单只会回
+     * <p>一行一个商品配方 id，同 id 由服务端合并；空列表不发 —— 服务端对空单只会回
      * {@code CODE_INVALID}，没必要浪费一趟往返。</p>
      */
     public static void sendShopBuy(@Nullable List<ShopBuyC2SPacket.Line> lines) {
@@ -297,12 +279,12 @@ public final class XlvbNet {
         CHANNEL.sendToServer(new ShopBuyC2SPacket(List.copyOf(lines)));
     }
 
-    /** 下单回执：成功与否、失败码、结算后玩家背包里的下界合金碎片数。 */
-    public static void sendShopResult(@Nullable ServerPlayer player, boolean success, int code, int newBalance) {
+    /** 下单回执：成功与否 + 失败码（余额由客户端按自己背包现数，不随包传）。 */
+    public static void sendShopResult(@Nullable ServerPlayer player, boolean success, int code) {
         if (player == null) {
             return;
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new ShopResultS2CPacket(success, code, newBalance));
+                new ShopResultS2CPacket(success, code));
     }
 }

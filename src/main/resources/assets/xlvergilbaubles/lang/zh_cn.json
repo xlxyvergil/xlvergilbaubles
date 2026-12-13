@@ -499,6 +499,7 @@
   "xlvb.shop.col_price": "单价",
   "xlvb.shop.col_qty": "数量",
   "xlvb.shop.col_total": "总计",
+  "xlvb.shop.cart_empty": "购物车是空的",
   "xlvb.shop.pay": "需要支付：%1$s %2$s",
   "item.xlvergilbaubles.event_survival_time": "久存之证",
   "tooltip.xlvergilbaubles.event.survive": "连续存活：%s",
