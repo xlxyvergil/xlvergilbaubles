@@ -1,0 +1,8 @@
+{
+  "eventCond": {
+    "distance": {
+      "min": 100
+    }
+  },
+  "shopPrice": 10
+}

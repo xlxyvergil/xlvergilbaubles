@@ -10,6 +10,34 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.9fix2-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。把 1.20.1 的 v1.0.9 → v1.0.9fix2 全量移植到 1.21.1，两版数据包配方一致。
+
+#### 新增
+
+- **事件饰品改为「基础变体 + 记录残片铭刻」**：商店只按事件大类上架 14 个底货（击杀 / 枪杀 / 爆头 / 维度到访 / 连续存活 / 钓鱼 / 吃鱼 / 挖掘 / 合成 / 交易 / 繁殖 / 袭击 / 巨人杀手 / 矮人之敌），其余 48 个限定变体的 `shopPrice` 置 0 下架；具体条件改由**记录残片**在祭坛上铭刻得到。
+- **记录残片**：新增物品 `xlvergilbaubles:record_fragment`（单道具 + NBT 区分种类，1.21.1 下 NBT 落在 `minecraft:custom_data` 组件），条件定义在数据包 `data/<ns>/record_fragments/*.json`，`/reload` 生效；内置 21 片（8 目标 / 5 枪械 / 3 维度 / 距离 / 高度 / 2 生命 / 隐匿）。
+- **祭坛铭刻链路**：21 条单残片铭刻配方 + 30 条组合铭刻配方（合计 125 条祭坛配方全量同步），另提供铁砧铭刻作为快捷路径。
+- **数据包商店**：新增配方类型 `xlvergilbaubles:shop_entry`，每个商品一个文件 `data/xlvergilbaubles/recipe/shop/*.json`，字段与 TaczCurios 的 `tcc:shop_entry` 一致（`item` / `variant` / `currency` / `price`，出货 1 件）；上架 14 底货 + 21 残片共 35 条。
+
+#### 变更
+
+- **购买按商品配方 id**：请求包里发的是配方 id 而非目录下标，两端排序有差异也不会买错货；价格、货币、货品一律由服务端按 id 重查。
+- **取消目录同步包**：客户端直接读本端 `RecipeManager`（条目本身就是原版配方），少一个包、少一处会过期的状态；`PROTOCOL_VERSION` 提到 9。
+- **货币逐条目生效**：服务端按货币分别校验余额、逐种扣款、失败逐种退回，同一购物车可混用多种货币；商店界面按条目货币显示价格与持有量。
+
+#### 修复
+
+- **祭坛常驻特效在切世界后消失**：`ACTIVE` 按 `BlockPos` 索引、跨世界不会归零，旧 `FXRuntime` 仍绑在已卸载的 `Level` 上，导致「返回标题 → 重新进入世界」后常驻法阵光效不再出现（`F3+T` 也救不回来）。现在在 `ClientPlayerNetworkEvent.LoggingOut` 与客户端 `LevelEvent.Unload` 时整体复位，并在 `ensureAmbient` 里加了 `Level` 身份校验兜底。
+- **JEI 预览不再「数据缺失，此物品无效」**：产物/材料只写了 `item` 而无变体 NBT 时，预览栈自动补上 `event_kill` 变体显示。
+
+#### 工程
+
+- 全树文本文件统一为 UTF-8 无 BOM + LF（159 个文件）。
+
 ## v1.0.8-1.21.1
 
 ### 中文

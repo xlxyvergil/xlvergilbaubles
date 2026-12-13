@@ -1,0 +1,8 @@
+{
+  "eventCond": {
+    "attacker": {
+      "healthMax": 8
+    }
+  },
+  "shopPrice": 10
+}

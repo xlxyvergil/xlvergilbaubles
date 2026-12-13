@@ -44,10 +44,10 @@ public class XlCountingBenchBlock extends Block implements EntityBlock {
      *
      * <p>潜行右键保持 {@link ItemInteractionResult#PASS_TO_DEFAULT_BLOCK_INTERACTION}，方便叠方块。</p>
      *
-     * <p><b>目录同步</b>：只用 {@code openMenu(player, provider, pos)} 把方块坐标写进开屏包；
-     * 目录由 {@code XlShopMenuProvider#createMenu} 在菜单构造期间通过
-     * {@code SyncShopCatalogS2CPacket} 先发一趟。菜单因此不持有目录，客户端读的是
-     * {@code XlShopClientCatalog}。</p>
+     * <p><b>目录来源</b>：只用 {@code openMenu(player, provider, pos)} 把方块坐标写进开屏包。
+     * 商店目录不再单独下发 —— 条目本身就是原版配方（{@code recipe/shop/*.json}），
+     * 随 {@code RecipeManager} 同步；菜单不持有目录，客户端读本端配方表
+     * （{@code XlShopClientCatalog}），服务端读 {@code XlShopCatalog}。</p>
      */
     @Override
     public ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,

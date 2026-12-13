@@ -15,9 +15,9 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 泰辛商店菜单。
  *
- * <p>只带一个方块坐标，不带目录。目录走 {@code SyncShopCatalogS2CPacket} 单独下发、存在客户端
- * {@link XlShopClientCatalog} 里；服务端结算时直接读 {@link XlShopCatalog#snapshot()}
- * 这份权威快照。菜单不再是「目录的第二份拷贝」，两端也就不可能出现目录不一致。</p>
+ * <p>只带一个方块坐标，不带目录。商店条目本身就是原版配方（{@code recipe/shop/*.json}），
+ * 客户端 {@link XlShopClientCatalog} 直接读本端配方表，服务端结算读
+ * {@link XlShopCatalog#snapshot()}，两端同源、<b>没有目录同步包</b>。</p>
  *
  * <p><b>1.21.1 迁移点</b>：{@code IForgeMenuType.create} → {@code IMenuTypeExtension.create}，
  * 其 {@code IContainerFactory} 第三参自 1.20.5 起是 {@link RegistryFriendlyByteBuf}

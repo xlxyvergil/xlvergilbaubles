@@ -1,0 +1,24 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:event_charm"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"height_200\"}"
+    }
+  ],
+  "result": {
+    "id": "xlvergilbaubles:event_charm",
+    "components": {
+      "minecraft:custom_data": {
+        "eventCond": {
+          "height": {
+            "min": 200
+          }
+        }
+      }
+    }
+  }
+}

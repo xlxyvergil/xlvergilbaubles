@@ -9,6 +9,7 @@ import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
+import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
@@ -93,6 +94,14 @@ public class Xlvergilbaubles {
         // "type": "xlvergilbaubles:<serializer>" 在 ReloadableResourceManager 同步
         // 加载时就要求序列化器已注册，晚一步整个数据包会以「Unknown recipe serializer」失败。
         XlAltarRecipes.register(modBus);
+        // 商店商品条目：同样是「借配方系统做数据包」的一条 RecipeType
+        // （data/<ns>/recipe/shop/*.json），随原版配方加载并同步客户端。
+        com.xlxyvergil.xlvergilbaubles.shop.XlShopRecipes.register(modBus);
+        // 服务器起来就把商店目录算热：首屏不用等玩家开界面才惰性构建，
+        // 启动日志里也能直接看到「上架几条」。
+        NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.event.server.ServerStartedEvent event)
+                        -> com.xlxyvergil.xlvergilbaubles.shop.XlShopCatalog.rebuild());
 
         // 多方块结构注册表：只填静态列表，不碰注册表。漏了这一步设计图右键会静默无反应
         // （列表为空 → 循环不进入 → 落到「已成型」分支，日志一句都没有）。必须早于任何交互。
@@ -127,6 +136,10 @@ public class Xlvergilbaubles {
         // 空白之键联动规则：同样是 AddReloadListenerEvent（game bus），挂在上面那条之后 ——
         // 规则表只依赖物品注册表，与进化链解析互不影响，顺序上放在后面便于日志排查。
         NeoForge.EVENT_BUS.addListener(CurioLinkRegistry::onAddReloadListener);
+
+        // 记录残片表：同样是 AddReloadListenerEvent（game bus）。残片条件是数据包定义的，
+        // 增删残片只改 data/<ns>/record_fragments/*.json，不用动代码。
+        NeoForge.EVENT_BUS.addListener(RecordFragmentRegistry::onAddReloadListener);
 
         // 开发期调试命令（/xlvbdebug）在独立 debug 源码集（src/debug/java，独立 'debug' source set）：
         // 只进 runClient / runServer 的 dev 类路径，不进发布 jar。注册入口是 debug 源码集里的

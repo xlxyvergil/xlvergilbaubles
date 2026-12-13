@@ -5,7 +5,6 @@ import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.shop.XlShopClientCatalog;
 import com.xlxyvergil.xlvergilbaubles.shop.XlShopEntry;
 import com.xlxyvergil.xlvergilbaubles.shop.XlShopMenu;
-
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -16,8 +15,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -30,8 +29,10 @@ import java.util.Optional;
  * 泰辛商店界面：340×240，全部用 fill / renderItem / drawString 画出来，不依赖任何贴图。
  * 列表 + 搜索 + 购物车 + 购买按钮与全部布局常量都在本类内。
  *
- * <p>目录由 {@link XlShopClientCatalog} 提供（网络包填充，不读硬编码静态表）；货币固定为
- * 下界合金碎片（没有可配的货币项）；下单走 {@link XlvbNet}。</p>
+ * <p><b>目录与货币</b>：目录来自 {@link XlShopClientCatalog}（本端配方表，随
+ * {@code RecipeManager} 同步，没有自定义目录包）；货币是<b>逐条目</b>的，同一个购物车里
+ * 可以混用多种 —— 页脚按「购物车实际用到的货币」逐个画图标 + 持有/需要，
+ * 购买按钮按「每种货币是否都够」决定是否可点，商品行的单价前也画一枚半尺寸货币图标。</p>
  *
  * <p>本类只允许在物理客户端加载：由 {@code client.XlClientInit} 在
  * {@code RegisterMenuScreensEvent} 里通过 {@code event.register(...)} 引用，
@@ -45,8 +46,7 @@ import java.util.Optional;
  *       （{@code mouseX, mouseY, scrollDeltaX, scrollDeltaY}），滚轮量取第 4 个参数。</li>
  *   <li>{@code AbstractContainerScreen#renderBg} 仍是 4 参
  *       （{@code GuiGraphics, float partialTick, int mouseX, int mouseY}）。</li>
- *   <li>物品 tooltip 仍走 {@code getTooltipFromItem(minecraft, stack)} +
- *       {@code guiGraphics.renderTooltip(font, list, Optional<ItemStack>, x, y)}。</li>
+ *   <li>{@code PoseStack#translate} 只收 {@code float} 重载，{@code scale} 同理。</li>
  * </ul>
  */
 public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
@@ -92,6 +92,13 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
     private static final int ROW_SIDE_PAD = 8;
     private static final int MIN_BODY_H = 96;
 
+    /** 半尺寸货币图标的边长（16px 图标按 0.5 缩放）。 */
+    private static final int HALF_ICON = 8;
+    /** 半尺寸货币图标与其右侧数字之间的间隙。 */
+    private static final int HALF_ICON_GAP = 2;
+    /** 货币图标在行内空出的整段宽度（图标 + 间隙）。 */
+    private static final int UNIT_ICON_W = HALF_ICON + HALF_ICON_GAP;
+
     private static final int COLOR_FRAME = 0xFF3A3A3A;
     private static final int COLOR_PANEL = 0xF0181818;
     private static final int COLOR_ROW = 0xFF2A2A2A;
@@ -114,6 +121,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
     /** 滚动条的可点宽度：画出来 4px，实际给光标留 12px 的容错。 */
     private static final int SCROLL_HIT_W = 12;
 
+    /** 购物车：目录下标 → 件数。 */
     private final Map<Integer, Integer> cart = new LinkedHashMap<>();
     /** 每行记住的数量（与是否勾选无关），只有重新打开界面时才回到 1。 */
     private final Map<Integer, Integer> quantities = new LinkedHashMap<>();
@@ -152,9 +160,9 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
 
     // 绘制层级：z 越大越靠前。界面内容统一抬到 600，原版控件再高一档，
     // 这样画在 z=0 的其它界面元素不会盖到商店界面上。
-    private static final double CONTENT_Z = 600.0D;
-    private static final double WIDGET_Z = 610.0D;
-    private static final double TOOLTIP_Z = 700.0D;
+    private static final float CONTENT_Z = 600.0F;
+    private static final float WIDGET_Z = 610.0F;
+    private static final float TOOLTIP_Z = 700.0F;
 
     public XlCountingShopScreen(XlShopMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -169,7 +177,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
     }
 
     private void createWidgets() {
-        // 顶部一行：货币图标 + 搜索框 + 购买按钮，宽度不够时按钮和搜索框一起收
+        // 顶部一行：搜索框 + 购买按钮，宽度不够时按钮和搜索框一起收
         int searchX = this.leftPos + PAD;
         int buyW = Mth.clamp(this.panelW / 4, 60, 96);
         int buyX = this.leftPos + this.panelW - PAD - buyW;
@@ -187,7 +195,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         this.addRenderableWidget(this.buyButton);
 
         // 数量输入框：平时藏着，点某行的数量格子时才盖到那一格上。
-        // 上限与协议一致（9999），正常交易到不了这个数。
+        // 上限与协议相同（9999），正常交易到不了这个数。
         this.editingRow = -1;
         this.qtyEdit = new LayeredEditBox(this.font, this.leftPos, this.topPos, QTY_W, 12,
                 Component.empty(), WIDGET_Z);
@@ -338,12 +346,13 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         this.refreshFilterIfNeeded();
         this.hoveredRow = this.rowAt(mouseX, mouseY);
         if (this.buyButton != null) {
-            this.buyButton.active = !this.cart.isEmpty() && this.currencyCount() >= this.totalCost();
+            // 多货币：每种货币分别够才可点（与结算端逐种校验同口径）。
+            this.buyButton.active = !this.cart.isEmpty() && this.canAffordCart();
         }
 
         guiGraphics.flush();
         guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, (float) CONTENT_Z);
+        guiGraphics.pose().translate(0.0F, 0.0F, CONTENT_Z);
         this.renderPanel(guiGraphics);
         this.renderRows(guiGraphics);
         this.renderScrollbar(guiGraphics);
@@ -390,24 +399,39 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
     }
 
     /**
-     * 面板底部条：左下角是货币图标与持有量，右下角是这单需要支付的总价。
+     * 面板底部条：左下角按条目货币分别显示持有量，右下角是这单需要支付的总价。
      * 没有独立底色，直接露出面板本身的颜色。
+     *
+     * <p><b>多货币</b>（与 TaczCurios 同口径）：货币是逐条目的，购物车里可能混用多种；
+     * 这里按「购物车实际用到的货币」逐个画图标 + 持有/需要，最多三个，超出只提示总类数。</p>
      */
     private void renderFooter(GuiGraphics guiGraphics) {
         int bandTop = this.topPos + this.panelH - CART_FOOTER_H;
         guiGraphics.fill(this.leftPos, bandTop, this.leftPos + this.panelW, bandTop + 1, COLOR_ROW_LINE);
 
         int iconY = bandTop + (CART_FOOTER_H - 16) / 2;
-        guiGraphics.renderItem(new ItemStack(Items.NETHERITE_SCRAP), this.leftPos + 8, iconY);
-        guiGraphics.drawString(this.font, Integer.toString(this.currencyCount()), this.leftPos + 28,
-                iconY + 4, COLOR_TEXT, true);
-
-        int totalCost = this.totalCost();
-        Component pay = Component.translatable("xlvb.shop.pay", totalCost,
-                Component.translatable("item.minecraft.netherite_scrap"));
-        boolean enough = this.currencyCount() >= totalCost;
-        guiGraphics.drawString(this.font, pay, this.leftPos + this.panelW - 8 - this.font.width(pay),
-                iconY + 4, enough ? COLOR_PRICE : COLOR_BAD, true);
+        Map<Item, Integer> totals = this.cartTotalsByCurrency();
+        int x = this.leftPos + 8;
+        int shown = 0;
+        for (Map.Entry<Item, Integer> line : totals.entrySet()) {
+            if (shown >= 3) {
+                break;
+            }
+            int held = this.heldOf(line.getKey());
+            guiGraphics.renderItem(new ItemStack(line.getKey()), x, iconY);
+            String text = held + "/" + line.getValue();
+            guiGraphics.drawString(this.font, text, x + 18, iconY + 4,
+                    held >= line.getValue() ? COLOR_TEXT : COLOR_BAD, true);
+            x += 18 + this.font.width(text) + 10;
+            shown++;
+        }
+        if (totals.isEmpty()) {
+            guiGraphics.drawString(this.font, Component.translatable("xlvb.shop.cart_empty"),
+                    this.leftPos + 8, iconY + 4, COLOR_TEXT_DIM, true);
+        } else if (totals.size() > 3) {
+            guiGraphics.drawString(this.font, Component.literal("+" + (totals.size() - 3)),
+                    x, iconY + 4, COLOR_TEXT_DIM, true);
+        }
     }
 
     private void renderRows(GuiGraphics guiGraphics) {
@@ -416,7 +440,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         int content = this.contentLeft();
         int nameWidth = this.nameColW();
 
-        // 商品区自己的表头，列轴与购物车完全一致
+        // 商品区自己的表头，列轴与购物车完全相同
         int headerY = this.topPos + this.listY + 1;
         guiGraphics.drawString(this.font, Component.translatable("xlvb.shop.col_name"), x0 + this.nameX(), headerY,
                 COLOR_TEXT_DIM, false);
@@ -451,8 +475,14 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
             int count = this.quantityOf(index);
             this.renderStepper(guiGraphics, x0, rowY, count, selected);
 
-            // 单价列：这个商品本身的单价，与数量无关
-            this.drawCentered(guiGraphics, Component.literal(Integer.toString(entry.cost())),
+            // 单价列：这个商品本身的单价，与数量无关。数字左侧挂一枚半尺寸货币图标 ——
+            // 货币是逐条目的（可能不是下界合金碎片），只写数字玩家看不出在付什么。
+            // 图标只占「名称列与单价列之间的间隙」，数字的中心轴因此与表头 / 购物车完全对齐。
+            String unit = Integer.toString(entry.cost());
+            int unitTextW = this.font.width(unit);
+            int unitIconX = x0 + this.unitCenterX() - unitTextW / 2 - UNIT_ICON_W;
+            this.renderHalfItem(guiGraphics, entry.currency(), unitIconX, rowY + (this.rowH - HALF_ICON) / 2);
+            this.drawCentered(guiGraphics, Component.literal(unit),
                     x0 + this.unitCenterX(), rowY + (this.rowH - 8) / 2,
                     selected ? COLOR_PRICE : COLOR_TEXT_DIM, true);
 
@@ -461,6 +491,23 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
             this.drawCentered(guiGraphics, Component.literal(subtotal), x0 + this.totalCenterX(),
                     rowY + (this.rowH - 8) / 2, selected ? COLOR_PRICE : COLOR_TEXT_DIM, true);
         }
+    }
+
+    /**
+     * 在 {@code (x, y)} 处按 0.5 缩放画一枚物品图标（8×8）。
+     *
+     * <p>行内四列已经排满，货币图标只能占「单价数字左侧一点点」的位置；原尺寸 16px 会把
+     * 单价列挤成两行。缩放走 {@code PoseStack#scale}，画完立刻 pop 恢复。</p>
+     */
+    private void renderHalfItem(GuiGraphics guiGraphics, Item item, int x, int y) {
+        if (item == null) {
+            return;
+        }
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(x, y, 0.0F);
+        guiGraphics.pose().scale(0.5F, 0.5F, 1.0F);
+        guiGraphics.renderItem(new ItemStack(item), 0, 0);
+        guiGraphics.pose().popPose();
     }
 
     private void renderStepper(GuiGraphics guiGraphics, int x0, int rowY, int count, boolean active) {
@@ -639,12 +686,6 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         return this.cartY + CART_TITLE_H + CART_HEADER_H;
     }
 
-    /** 购物车数量列 / 总计列的宽度（表头文字比数字宽，按表头给）。 */
-    private static final int CART_QTY_COL_W = 26;
-    private static final int CART_TOTAL_COL_W = 34;
-    /** 名称列与数量列之间的固定间隔。 */
-    private static final int CART_COL_GAP = 8;
-
     private void renderCart(GuiGraphics guiGraphics) {
         int x0 = this.leftPos + this.cartX;
         int y0 = this.topPos + this.cartY;
@@ -726,7 +767,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         // 饰品栏位/等级/效果这些由前置模组补的行才会有）
         guiGraphics.flush();
         guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, (float) TOOLTIP_Z);
+        guiGraphics.pose().translate(0.0F, 0.0F, TOOLTIP_Z);
         guiGraphics.renderTooltip(this.font, getTooltipFromItem(this.minecraft, entry.stack()),
                 Optional.empty(), mouseX, mouseY);
         guiGraphics.flush();
@@ -917,27 +958,21 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         this.cartScroll = 0;
     }
 
-    /**
-     * 服务端推来一份新目录后刷新列表（{@code XlShopClientHandler#accept} 调用）。
-     *
-     * <p>购物车里的下标会随新目录失效，所以一并清空 —— 宁可让玩家重新勾选，
-     * 也不要拿着旧下标买到别的商品。</p>
-     */
-    public void refreshFromCatalog() {
-        this.cart.clear();
-        this.cartScroll = 0;
-        this.scroll = 0;
-        this.layout();
-        this.refreshFilter();
-    }
-
     private void sendPurchase() {
         if (this.cart.isEmpty()) {
             return;
         }
+        // 发商品配方 id（不是下标）：两端目录排序即使有差异也不会买错货。
         List<ShopBuyC2SPacket.Line> lines = new ArrayList<>(this.cart.size());
         for (Map.Entry<Integer, Integer> entry : this.cart.entrySet()) {
-            lines.add(new ShopBuyC2SPacket.Line(entry.getKey(), entry.getValue()));
+            XlShopEntry shopEntry = XlShopClientCatalog.entries().get(entry.getKey());
+            if (shopEntry == null) {
+                continue;
+            }
+            lines.add(new ShopBuyC2SPacket.Line(shopEntry.id(), entry.getValue()));
+        }
+        if (lines.isEmpty()) {
+            return;
         }
         XlvbNet.sendShopBuy(lines);
     }
@@ -1017,28 +1052,43 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         this.scroll = 0;
     }
 
-    private int totalCost() {
-        int total = 0;
-        for (Map.Entry<Integer, Integer> entry : this.cart.entrySet()) {
-            total += XlShopClientCatalog.entries().get(entry.getKey()).cost() * entry.getValue();
+    /** 购物车按货币汇总：货币 → 需要支付的数量（多货币，与目录口径一致）。 */
+    private Map<Item, Integer> cartTotalsByCurrency() {
+        Map<Item, Integer> totals = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Integer> line : this.cart.entrySet()) {
+            XlShopEntry entry = XlShopClientCatalog.entries().get(line.getKey());
+            if (entry == null || entry.currency() == null) {
+                continue;
+            }
+            totals.merge(entry.currency(), entry.cost() * line.getValue(), Integer::sum);
         }
-        return total;
+        return totals;
     }
 
-    private int currencyCount() {
-        if (this.minecraft == null || this.minecraft.player == null) {
+    /** 背包里某种货币的数量。 */
+    private int heldOf(Item currency) {
+        if (this.minecraft == null || this.minecraft.player == null || currency == null) {
             return 0;
         }
         Inventory inventory = this.minecraft.player.getInventory();
         int total = 0;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (stack.is(Items.NETHERITE_SCRAP)) {
+            if (stack.is(currency)) {
                 total += stack.getCount();
             }
         }
-        // 服务端回执比本地扫描更权威（本地可能还没收到物品同步），两者取一个
-        return com.xlxyvergil.xlvergilbaubles.client.XlShopClientHandler.resolveBalance(total);
+        return total;
+    }
+
+    /** 购物车是否付得起：每种货币分别够。 */
+    private boolean canAffordCart() {
+        for (Map.Entry<Item, Integer> line : this.cartTotalsByCurrency().entrySet()) {
+            if (this.heldOf(line.getKey()) < line.getValue()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private String trim(String text, int maxWidth) {
@@ -1062,9 +1112,9 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
      */
     private static final class LayeredEditBox extends EditBox {
 
-        private final double layerZ;
+        private final float layerZ;
 
-        private LayeredEditBox(Font font, int x, int y, int width, int height, Component message, double layerZ) {
+        private LayeredEditBox(Font font, int x, int y, int width, int height, Component message, float layerZ) {
             super(font, x, y, width, height, message);
             this.layerZ = layerZ;
         }
@@ -1072,7 +1122,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         @Override
         public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0.0F, 0.0F, (float) this.layerZ);
+            guiGraphics.pose().translate(0.0F, 0.0F, this.layerZ);
             super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
             guiGraphics.pose().popPose();
         }
@@ -1081,9 +1131,9 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
     /** 自带绘制层级的按钮，原理同 LayeredEditBox。 */
     private static final class LayeredButton extends Button {
 
-        private final double layerZ;
+        private final float layerZ;
 
-        private LayeredButton(int x, int y, int width, int height, Component message, OnPress onPress, double layerZ) {
+        private LayeredButton(int x, int y, int width, int height, Component message, OnPress onPress, float layerZ) {
             super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
             this.layerZ = layerZ;
         }
@@ -1091,7 +1141,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         @Override
         protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0.0F, 0.0F, (float) this.layerZ);
+            guiGraphics.pose().translate(0.0F, 0.0F, this.layerZ);
             super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
             guiGraphics.pose().popPose();
         }

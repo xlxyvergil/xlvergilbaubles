@@ -27,14 +27,13 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill_rifle_wither\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{gunTypes:[\"rifle\"],target:\"entity:minecraft:wither\"}}",
       "nbt_min": {
         "event_count": 1
       }
     }
   ],
   "result": {
-    "count": 1,
     "id": "xlvergilbaubles:wanwu_xiumian",
     "components": {
       "minecraft:custom_data": {

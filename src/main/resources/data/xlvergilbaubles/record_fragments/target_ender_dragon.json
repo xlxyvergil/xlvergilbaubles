@@ -1,0 +1,6 @@
+{
+  "eventCond": {
+    "target": "entity:minecraft:ender_dragon"
+  },
+  "shopPrice": 8
+}

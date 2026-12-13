@@ -127,6 +127,15 @@ public final class XlCreativeTab {
         // 单独一格干净栈。
         VariantTabExpander.registerStacks(key(),
                 () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
+        // 记录残片：一件物品 + NBT 区分种类，逐片列一格，排在祭坛设计图之前。
+        // 清单来自数据包（record_fragments/），加一片就多一格 —— 因此走供应商而不是静态列表，
+        // /reload 后新增的残片立刻出现在创造页。
+        VariantTabExpander.registerStacks(key(),
+                () -> com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry.all().stream()
+                        .map(fragment -> com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry
+                                .stack(fragment.id()))
+                        .filter(stack -> !stack.isEmpty())
+                        .toList());
         // 祭坛设计图与手册：工具类物品，排在所有方块之后（与 1.20.1 的排版一致）。
         // 手册用 Patchouli 的通用物品，书 id 走数据组件；软检测：没装 Patchouli 时整条都不执行，
         // 也就不会触发那个类的加载。干净栈（无状态）：开关记在祭坛上，设计图本身不带状态。
@@ -145,6 +154,13 @@ public final class XlCreativeTab {
         List<ItemStack> stacks = new ArrayList<>(fill.variantIds().size());
         for (String variantId : fill.variantIds()) {
             ResourceLocation fullId = fullVariantId(variantId);
+            // 事件饰品：创造页只列「商店在售」的底货（shopPrice > 0）。
+            // 具体条件（目标 / 枪械 / 维度 / 距离 / 高度 / 生命 / 效果）改用记录残片在祭坛上铭刻，
+            // 不再为每一种条件各占创造页一格；下架变体仍留在数据包里供旧存档与配方门槛引用。
+            if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm
+                    && com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition.shopPriceOf(fullId) <= 0) {
+                continue;
+            }
             ItemStack stack = VariantStacks.of(item, fullId);
             if (!stack.isEmpty()) {
                 // 事件饰品：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
@@ -230,6 +246,8 @@ public final class XlCreativeTab {
                     List.of("heiyuan_baihua")),
             // ---------------------------------------------------------- event（62 个变体共用一件物品）
             // 19 个通用 + 43 个出厂限定（8 枪型 gunkill/headshot、维度×枪型、目标/数值特化）。
+            // 这里只是「候选清单」：真正进创造页的只有 shopPrice > 0 的底货（见 buildSeriesStacks），
+            // 下架变体仍留在清单里，数据包把价格改回正数时无需改代码就能重新上架。
             new SeriesFill(XlItems.EVENT_CHARM, "event",
                     List.of("event_gunkill", "event_kill", "event_kill_undead",
                             "event_kill_arthropod", "event_kill_illager", "event_headshot",

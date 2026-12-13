@@ -1,0 +1,22 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:event_charm"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"dim_nether\"}"
+    }
+  ],
+  "result": {
+    "id": "xlvergilbaubles:event_charm",
+    "components": {
+      "minecraft:custom_data": {
+        "eventCond": {
+          "dimension": "minecraft:the_nether"
+        }
+      }
+    }
+  }
+}

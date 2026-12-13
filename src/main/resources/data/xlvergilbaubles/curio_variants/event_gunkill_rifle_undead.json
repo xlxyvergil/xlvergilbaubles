@@ -6,7 +6,7 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 46,
   "eventType": "gunkill",
-  "shopPrice": 12,
+  "shopPrice": 0,
   "eventCond": {
     "gunTypes": [
       "rifle"

@@ -84,8 +84,8 @@ public final class XlvbNetSync {
             return;
         }
         ServerPlayer single = event.getPlayer();
-        // 泰辛商店目录随数据包重算：必须在 Apply 之后（本事件），此时 shopPrice 已是新值。
-        // 放在 AddReloadListenerEvent 里会读到上一版数据。
+        // 泰辛商店目录随数据包重算：条目就是配方（recipe/shop/*.json），必须在配方表换好之后
+        // （本事件）再算，否则读到的是上一版条目。目录不再下发 —— 客户端自己读本端配方表。
         XlShopCatalog.rebuild();
         if (single != null) {
             pushLinks(single);

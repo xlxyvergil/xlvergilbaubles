@@ -6,7 +6,7 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 5,
   "eventType": "kill",
-  "shopPrice": 10,
+  "shopPrice": 0,
   "eventTarget": "mob_type:illager",
   "flavor": "tooltip.xlvergilbaubles.flavor.kill_illager",
   "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill_illager"

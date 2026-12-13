@@ -6,7 +6,7 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 51,
   "eventType": "gunkill",
-  "shopPrice": 40,
+  "shopPrice": 0,
   "eventCond": {
     "distance": {
       "min": 100.0

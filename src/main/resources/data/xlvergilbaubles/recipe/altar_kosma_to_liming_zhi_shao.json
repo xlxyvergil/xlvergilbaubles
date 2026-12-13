@@ -27,14 +27,13 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_the_end\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{dimension:\"minecraft:the_end\"}}",
       "nbt_min": {
         "event_count": 100
       }
     }
   ],
   "result": {
-    "count": 1,
     "id": "xlvergilbaubles:kosma",
     "components": {
       "minecraft:custom_data": {

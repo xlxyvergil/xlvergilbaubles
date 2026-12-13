@@ -1,10 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.shop;
 
-import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -13,14 +10,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 /**
  * 商店开屏提供者：只带一个方块坐标，别的什么都不存。
  *
- * <p>{@code createMenu} 先把「界面要用到的共享状态」发给玩家，再返回菜单：发的是整份在售
- * 目录（{@code SyncShopCatalogS2CPacket}），不是货币物品。</p>
+ * <p><b>不再单独下发目录</b>：商店条目本身就是原版配方（{@code recipe/shop/*.json}），
+ * 登录 / 换维度时由 {@code RecipeManager} 自动同步，客户端 {@link XlShopClientCatalog}
+ * 直接读本端配方表即可。与 TaczCurios 同口径，少一个包、少一处过期状态。</p>
  *
- * <p><b>1.21.1 迁移点</b>：开屏不再用 1.20 的网络钩子，改为
- * {@code ServerPlayer#openMenu(provider, pos)}（NeoForge 的 {@code IPlayerExtension} 便捷重载，
- * 内部就是 {@code buf -> buf.writeBlockPos(pos)}）。{@code createMenu} 在开屏包构造期间同步调用，
- * 所以目录包一定排在开屏包之前到达客户端 —— 界面 {@code init()} 第一次读
- * {@link XlShopClientCatalog} 时目录已经在手上，不会出现「界面已开、列表还是空」的一帧。</p>
+ * <p><b>1.21.1 迁移点</b>：开屏用 {@code ServerPlayer#openMenu(provider, pos)}（NeoForge 的
+ * {@code IPlayerExtension} 便捷重载），菜单的第三参是 {@code RegistryFriendlyByteBuf}，
+ * 由 {@link XlShopMenu} 自己读那个坐标 —— 本类只负责给菜单。</p>
  */
 public record XlShopMenuProvider(BlockPos pos) implements MenuProvider {
 
@@ -31,10 +27,6 @@ public record XlShopMenuProvider(BlockPos pos) implements MenuProvider {
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        // 目录先同步：必须发生在开屏包的菜单构造之前（本方法正是它的一部分）。
-        if (player instanceof ServerPlayer serverPlayer) {
-            XlvbNet.sendShopCatalog(serverPlayer, XlShopCatalog.snapshot());
-        }
         return new XlShopMenu(containerId, playerInventory, this.pos);
     }
 }

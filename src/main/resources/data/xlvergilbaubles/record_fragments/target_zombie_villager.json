@@ -1,0 +1,6 @@
+{
+  "eventCond": {
+    "target": "entity:minecraft:zombie_villager"
+  },
+  "shopPrice": 6
+}

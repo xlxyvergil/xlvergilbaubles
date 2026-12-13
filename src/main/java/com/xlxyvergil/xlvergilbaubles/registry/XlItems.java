@@ -19,6 +19,7 @@ import com.xlxyvergil.xlvergilbaubles.items.Kosma;
 import com.xlxyvergil.xlvergilbaubles.items.Mebius;
 import com.xlxyvergil.xlvergilbaubles.items.PadoPhilipis;
 import com.xlxyvergil.xlvergilbaubles.items.QianjieYicheng;
+import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
 import com.xlxyvergil.xlvergilbaubles.items.SevenThunders;
 import com.xlxyvergil.xlvergilbaubles.items.Su;
 import com.xlxyvergil.xlvergilbaubles.items.SummerBeach;
@@ -175,6 +176,23 @@ public final class XlItems {
     public static final DeferredHolder<Item, Item> ALTAR_BLUEPRINT =
             ITEMS.register("altar_blueprint",
                     () -> new AltarBlueprintItem(new Item.Properties().stacksTo(1)));
+
+    // ---------------------------------------------------------------- 记录残片（消耗品，不是变体宿主）
+
+    /**
+     * 记录残片：一件物品承载全部残片，具体是哪一片写在自定义 NBT 的 {@code xlvb_fragment} 上。
+     *
+     * <p><b>stack 上限 16：</b>残片与变体宿主不同 —— 它们没有逐件进度，同一种残片本质上是
+     * 可叠加的消耗品；上限取 16 而不是 64，是为了让商店按「单片 6 碎片」卖货时仍显得稀有，
+     * 同时不会因为玩家一次买 8 片就散成 8 个格子。</p>
+     *
+     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code curio_variants}
+     * 定义），混进去会让创造页填充与客户端变体谓词去查不存在的变体。创造页由
+     * {@link XlCreativeTab} 按数据包里的残片表逐片追加。</p>
+     */
+    public static final DeferredHolder<Item, Item> RECORD_FRAGMENT =
+            ITEMS.register("record_fragment",
+                    () -> new RecordFragment(new Item.Properties().stacksTo(16)));
 
     private XlItems() {
     }

@@ -1,0 +1,6 @@
+{
+  "eventCond": {
+    "target": "entity:minecraft:wither"
+  },
+  "shopPrice": 8
+}

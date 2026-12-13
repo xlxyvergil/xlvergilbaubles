@@ -24,21 +24,20 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_overworld\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{dimension:\"minecraft:overworld\"}}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_illager\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{target:\"mob_type:illager\"}}",
       "nbt_min": {
         "event_count": 5
       }
     }
   ],
   "result": {
-    "count": 1,
     "id": "xlvergilbaubles:kosma",
     "components": {
       "minecraft:custom_data": {

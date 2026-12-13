@@ -241,7 +241,13 @@ public class AltarRecipe implements Recipe<RecipeInput> {
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider registries) {
-        return result;
+        // 展示用：产物常常只写 item + eventCond（变体由祭坛槽里那件饰品继承），
+        // 裸栈在 JEI / 界面上会显示「数据缺失，此物品无效」，这里补一个合法变体再返回。
+        // 真实合成走 assembleWithTarget，不受影响。
+        ItemStack display = com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay
+                .displayStack(result.getItem(), ItemNbtHelper.getTag(result));
+        display.setCount(result.getCount());
+        return display;
     }
 
     @Override
@@ -290,9 +296,13 @@ public class AltarRecipe implements Recipe<RecipeInput> {
                 StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
 
         /**
-         * JSON → 配方。字段与 1.20.1 完全一致（ingredients / result / advancement / target /
-         * require_owner），只是 {@code result} 改用 {@link ItemStack#CODEC}（1.21 的
-         * {@code {"id":..,"count":..}} 写法）。
+         * JSON → 配方。字段与本模组 1.20.1 版一致（ingredients / result / advancement /
+         * target / require_owner），仅 {@code result} 走 1.21 的原生写法
+         * {@code {"id":..,"count":..,"components":..}}（{@link ItemStack#CODEC}）。
+         *
+         * <p>数据包里的自定义 NBT 一律落在 {@code minecraft:custom_data} 组件下 ——
+         * 与 {@link ItemNbtHelper} 同一条路径，所以 {@code tag.getInt(...)} 这类读取代码
+         * 在 1.20.1 / 1.21.1 两边写法一致。</p>
          */
         public static AltarRecipe fromJson(JsonObject json) {
             JsonArray arr = GsonHelper.getAsJsonArray(json, "ingredients");
@@ -307,7 +317,11 @@ public class AltarRecipe implements Recipe<RecipeInput> {
                 throw new IllegalArgumentException("祭坛配方材料数 "
                         + ingredients.size() + " 超过 " + AltarLayout.SLOT_COUNT + " 个基座");
             }
-            ItemStack result = parseResult(json);
+            JsonObject resultJson = GsonHelper.getAsJsonObject(json, "result");
+            ItemStack result = ItemStack.CODEC.parse(JsonOps.INSTANCE, resultJson)
+                    .result()
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "祭坛配方的 result 无法解析: " + resultJson));
             ResourceLocation adv = json.has("advancement")
                     ? ResourceLocation.tryParse(GsonHelper.getAsString(json, "advancement"))
                     : null;
@@ -321,20 +335,6 @@ public class AltarRecipe implements Recipe<RecipeInput> {
             boolean requireOwner = GsonHelper.getAsBoolean(json, "require_owner", false);
 
             return new AltarRecipe(ingredients, result, adv, target, requireOwner);
-        }
-
-        private static ItemStack parseResult(JsonObject json) {
-            JsonObject resultJson = GsonHelper.getAsJsonObject(json, "result");
-            // 1.20.1 的数据包写 "item"，1.21 的 ItemStack 码表读 "id"；两种都收。
-            if (!resultJson.has("id") && resultJson.has("item")) {
-                JsonObject fixed = resultJson.deepCopy();
-                fixed.add("id", fixed.remove("item"));
-                resultJson = fixed;
-            }
-            JsonElement element = resultJson;
-            return ItemStack.CODEC.parse(JsonOps.INSTANCE, element)
-                    .result()
-                    .orElseThrow(() -> new IllegalArgumentException("祭坛配方的 result 无法解析: " + element));
         }
 
         public static AltarRecipe fromNetwork(RegistryFriendlyByteBuf buf) {

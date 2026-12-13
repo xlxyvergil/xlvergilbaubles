@@ -6,7 +6,7 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 58,
   "eventType": "kill",
-  "shopPrice": 10,
+  "shopPrice": 0,
   "eventCond": {
     "target": "entity:minecraft:zombie_villager"
   },

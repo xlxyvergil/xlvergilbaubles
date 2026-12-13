@@ -1,0 +1,7 @@
+{
+  "type": "xlvergilbaubles:shop_entry",
+  "item": "xlvergilbaubles:record_fragment",
+  "variant": "target_wither_skeleton",
+  "currency": "minecraft:netherite_scrap",
+  "price": 8
+}

@@ -6,12 +6,13 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 61,
   "eventType": "kill",
-  "shopPrice": 56,
+  "shopPrice": 0,
   "eventCond": {
     "attacker": {
-      "healthMin": 10.0
+      "healthMax": 10.0
     }
   },
+  "eventTarget": "entity:minecraft:wither",
   "flavor": "tooltip.xlvergilbaubles.flavor.kill_wither",
   "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill_wither"
 }

@@ -101,7 +101,6 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
      * 的键按「刚好达标」写成 int，拖出来的示例栈同样能直接用。</p>
      */
     public ItemStack exampleStack() {
-        ItemStack stack = new ItemStack(item);
         CompoundTag tag = nbt == null ? null : nbt.copy();
         if (nbtMin != null && !nbtMin.isEmpty()) {
             if (tag == null) {
@@ -111,11 +110,8 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
                 tag.putInt(entry.getKey(), entry.getValue());
             }
         }
-        if (tag != null && !tag.isEmpty()) {
-            CompoundTag written = tag;
-            ItemNbtHelper.updateTag(stack, custom -> custom.merge(written));
-        }
-        return stack;
+        // 变体宿主缺 tcc_variant 时补一个合法变体，否则 JEI 预览会显示「数据缺失，此物品无效」。
+        return com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay.displayStack(item, tag);
     }
 
     public boolean test(ItemStack stack) {

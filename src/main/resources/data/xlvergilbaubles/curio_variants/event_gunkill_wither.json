@@ -6,7 +6,7 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 41,
   "eventType": "gunkill",
-  "shopPrice": 16,
+  "shopPrice": 0,
   "eventCond": {
     "target": "entity:minecraft:wither"
   },

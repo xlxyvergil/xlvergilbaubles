@@ -24,7 +24,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_the_nether\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",eventCond:{dimension:\"minecraft:the_nether\"}}",
       "nbt_min": {
         "event_count": 30
       }
@@ -38,7 +38,6 @@
     }
   ],
   "result": {
-    "count": 1,
     "id": "xlvergilbaubles:imer",
     "components": {
       "minecraft:custom_data": {

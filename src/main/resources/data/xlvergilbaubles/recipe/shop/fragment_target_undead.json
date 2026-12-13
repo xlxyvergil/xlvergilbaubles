@@ -1,0 +1,7 @@
+{
+  "type": "xlvergilbaubles:shop_entry",
+  "item": "xlvergilbaubles:record_fragment",
+  "variant": "target_undead",
+  "currency": "minecraft:netherite_scrap",
+  "price": 6
+}

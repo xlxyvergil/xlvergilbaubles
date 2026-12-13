@@ -27,14 +27,13 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill_pistol_dragon\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",eventCond:{gunTypes:[\"pistol\"],target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
     }
   ],
   "result": {
-    "count": 1,
     "id": "xlvergilbaubles:summer_beach",
     "components": {
       "minecraft:custom_data": {

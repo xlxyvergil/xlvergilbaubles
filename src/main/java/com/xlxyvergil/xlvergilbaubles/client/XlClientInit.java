@@ -5,6 +5,7 @@ import com.xlxyvergil.tcclib.client.TcclibClient;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
 import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxAssets;
+import com.xlxyvergil.xlvergilbaubles.client.fx.AltarPhotonEffects;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
 import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
 import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
@@ -16,9 +17,11 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
@@ -68,6 +71,18 @@ public final class XlClientInit {
         // 祭坛特效 .fx 资源：首次启动生成默认参数到 ldlib2/ 目录（已存在不覆盖，
         // 玩家用 /photon_editor 调参导出的文件不会被冲掉）。
         event.enqueueWork(() -> AltarFxAssets.ensureAll(LDLib2.getAssetsDir()));
+
+        // 祭坛特效的跨世界复位。ACTIVE 按 BlockPos 索引、跨世界不会自己归零，
+        // 旧 FXRuntime 又绑在已卸载的 Level 上；不显式清，下次进入世界时
+        // ensureAmbient 会因「ambient 非空」直接返回，常驻法阵光效就再也不出现。
+        // 两个入口各管一半：LoggingOut 覆盖「返回标题 / 退服」，Level 卸载覆盖「跨维度 / 换存档」。
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) ->
+                AltarPhotonEffects.clearAll());
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Unload e) -> {
+            if (e.getLevel().isClientSide()) {
+                AltarPhotonEffects.clearAll();
+            }
+        });
     }
 
     /** 祭坛吸收碎屑的粒子工厂。 */

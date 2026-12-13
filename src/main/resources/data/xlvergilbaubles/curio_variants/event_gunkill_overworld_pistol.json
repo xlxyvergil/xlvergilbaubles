@@ -6,7 +6,7 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 36,
   "eventType": "gunkill",
-  "shopPrice": 10,
+  "shopPrice": 0,
   "eventCond": {
     "dimension": "minecraft:overworld",
     "gunTypes": [

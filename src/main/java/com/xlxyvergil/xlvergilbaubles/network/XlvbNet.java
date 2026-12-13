@@ -2,8 +2,8 @@ package com.xlxyvergil.xlvergilbaubles.network;
 
 import net.neoforged.neoforge.common.NeoForge;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.shop.XlShopEntry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -26,14 +26,16 @@ import java.util.List;
  * <b>载荷格式版本</b>（见 {@link SyncXlvbConfigS2CPacket#FORMAT_VERSION}），用于让客户端
  * 在新旧服务端混搭时丢弃看不懂的配置文本，而不是解析出半套值。</p>
  *
- * <p>方向划分：{@code S2C} 只有真我结界状态与整份 TOML 配置；{@code C2S} 只有
- * 「按下技能键」这类<b>意图</b>，真正的效果一律由服务端复核后执行（见
- * {@link ActivateZhenWoBarrierC2SPacket} / {@link EdenSeriesSkillC2SPacket}）。</p>
+ * <p>方向划分：{@code S2C} 是结界状态 / 配置 / 高亮坐标 / 购买回执；{@code C2S} 只有
+ * 「按下技能键」与「下单」这类<b>意图</b>，真正的效果一律由服务端复核后执行（见
+ * {@link ActivateZhenWoBarrierC2SPacket} / {@link EdenSeriesSkillC2SPacket} /
+ * {@code ShopBuyC2SPacket}）。商店目录本身不在这里 —— 它就是原版配方，随 {@code RecipeManager}
+ * 同步，服务端与客户端读的是同一份数据。</p>
  */
 public final class XlvbNet {
 
     /** 协议版本：任何载荷的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "8";
+    public static final String PROTOCOL_VERSION = "9";
 
     private XlvbNet() {
     }
@@ -60,10 +62,8 @@ public final class XlvbNet {
                 SyncLootrHighlightsS2CPacket.STREAM_CODEC, SyncLootrHighlightsS2CPacket::handle);
         registrar.playToClient(SyncSpawnerHighlightsS2CPacket.TYPE,
                 SyncSpawnerHighlightsS2CPacket.STREAM_CODEC, SyncSpawnerHighlightsS2CPacket::handle);
-        // 阶段 3 追加：整份商店目录（开屏包之前先发，见 XlShopMenuProvider#createMenu）
-        // 与购买回执。本批把 PROTOCOL_VERSION 从 "6" 提到 "7"。
-        registrar.playToClient(SyncShopCatalogS2CPacket.TYPE,
-                SyncShopCatalogS2CPacket.STREAM_CODEC, SyncShopCatalogS2CPacket::handle);
+        // 购买回执。商店目录不再单独下发：条目本身就是原版配方，随 RecipeManager 同步
+        // （本批删掉 SyncShopCatalogS2CPacket，PROTOCOL_VERSION 从 "8" 提到 "9"）。
         registrar.playToClient(ShopResultS2CPacket.TYPE,
                 ShopResultS2CPacket.STREAM_CODEC, ShopResultS2CPacket::handle);
 
@@ -82,7 +82,7 @@ public final class XlvbNet {
                 ShopBuyC2SPacket.STREAM_CODEC, ShopBuyC2SPacket::handle);
 
         Xlvergilbaubles.LOGGER.debug("Registered {} network payloads (protocol {})",
-                13, PROTOCOL_VERSION);
+                12, PROTOCOL_VERSION);
     }
 
     // ================================================================== S2C 发送
@@ -217,27 +217,17 @@ public final class XlvbNet {
         PacketDistributor.sendToServer(new EdenMineralC2SPacket());
     }
 
-    // ================================================================== 商店（阶段 3）
+    // ================================================================== 商店
 
-    /**
-     * 下发整份泰辛商店目录（客户端存在 {@code XlShopClientCatalog} 里）。
-     *
-     * <p>空表照发：商品全部下架时必须把客户端的旧目录覆盖成空，否则玩家还能点开一个
-     * 已经下架的商品。由 {@code XlShopMenuProvider#createMenu} 在开屏包构造期间先发。</p>
-     */
-    public static void sendShopCatalog(@Nullable ServerPlayer player, @Nullable List<XlShopEntry> entries) {
-        if (player == null) {
+    /** 客户端下单一行（商品配方 id + 件数）；服务端按自己的目录重算价格与归属。 */
+    public static void requestShopBuy(ResourceLocation entryId, int count) {
+        if (entryId == null) {
             return;
         }
-        PacketDistributor.sendToPlayer(player, new SyncShopCatalogS2CPacket(entries));
+        PacketDistributor.sendToServer(new ShopBuyC2SPacket(List.of(new ShopBuyC2SPacket.Line(entryId, count))));
     }
 
-    /** 客户端下单一行（下标 + 件数）；服务端按自己的目录重算价格与归属。 */
-    public static void requestShopBuy(int index, int count) {
-        PacketDistributor.sendToServer(new ShopBuyC2SPacket(List.of(new ShopBuyC2SPacket.Line(index, count))));
-    }
-
-    /** 客户端下单：整张购物车一次发出（下标与数量都只是「意图」，服务端会逐条复核）。 */
+    /** 客户端下单：整张购物车一次发出（id 与数量都只是「意图」，服务端会逐条复核）。 */
     public static void sendShopBuy(@Nullable List<ShopBuyC2SPacket.Line> lines) {
         if (lines == null || lines.isEmpty()) {
             return;
@@ -245,11 +235,11 @@ public final class XlvbNet {
         PacketDistributor.sendToServer(new ShopBuyC2SPacket(List.copyOf(lines)));
     }
 
-    /** 回执一次购买结果，并顺带带上结算后的权威余额。 */
-    public static void sendShopResult(@Nullable ServerPlayer player, boolean success, int code, int newBalance) {
+    /** 回执一次购买结果（只带成功标志与结果码；余额由客户端自己数背包）。 */
+    public static void sendShopResult(@Nullable ServerPlayer player, boolean success, int code) {
         if (player == null) {
             return;
         }
-        PacketDistributor.sendToPlayer(player, new ShopResultS2CPacket(success, code, newBalance));
+        PacketDistributor.sendToPlayer(player, new ShopResultS2CPacket(success, code));
     }
 }

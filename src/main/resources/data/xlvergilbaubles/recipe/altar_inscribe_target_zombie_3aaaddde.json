@@ -1,0 +1,22 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:event_charm"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"target_zombie\"}"
+    }
+  ],
+  "result": {
+    "id": "xlvergilbaubles:event_charm",
+    "components": {
+      "minecraft:custom_data": {
+        "eventCond": {
+          "target": "entity:minecraft:zombie"
+        }
+      }
+    }
+  }
+}

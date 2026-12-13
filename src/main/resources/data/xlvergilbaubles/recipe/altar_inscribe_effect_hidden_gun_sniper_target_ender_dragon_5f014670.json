@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:event_charm"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"effect_hidden\"}"
+    },
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"gun_sniper\"}"
+    },
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"target_ender_dragon\"}"
+    }
+  ],
+  "result": {
+    "id": "xlvergilbaubles:event_charm",
+    "components": {
+      "minecraft:custom_data": {
+        "eventCond": {
+          "attacker": {
+            "effects": [
+              "tcclib:qi_xi_zhe_bi",
+              "minecraft:invisibility"
+            ]
+          },
+          "gunTypes": [
+            "sniper"
+          ],
+          "target": "entity:minecraft:ender_dragon"
+        }
+      }
+    }
+  }
+}

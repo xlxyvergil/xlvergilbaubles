@@ -4,55 +4,46 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
-import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
+import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
- * 泰辛商店目录。
+ * 泰辛商店目录（服务端权威）。
  *
- * <p>数据源就是变体数据包本身：扫 {@code VariantDatapackSource} 里命名空间为本模组、
- * 路径以 {@code event_} 开头、且 {@code shopPrice > 0} 的变体，按价格升序（同价按
- * variantId 字典序）排好。没有静态商品表，改价格只需改变体 JSON。</p>
+ * <p><b>数据源是数据包</b>：{@code data/<ns>/recipe/shop/*.json}，每个文件一条商品
+ * （{@link ShopEntryRecipe}）。条目随原版配方一起加载、一起同步客户端 ——
+ * 客户端直接读自己那份配方表（见 {@link XlShopClientCatalog}），
+ * 所以<b>没有自定义目录同步包</b>，界面与结算天然同源。与 TaczCurios 的口径一致。</p>
  *
- * <p><b>1.21.1 迁移点</b>：{@code ForgeRegistries.ITEMS#getKey/getValue} →
- * {@code BuiltInRegistries.ITEM#getKey/get}；{@code new ResourceLocation(ns, path)} →
- * {@link ResourceLocation#fromNamespaceAndPath}。</p>
+ * <p><b>排序</b>：价格升序 → 物品注册名的 path 字典序 → 配方 id 兜底。数据包里不写排序号。</p>
  *
- * <p><b>阶段 4 已回接的两处</b>（阶段 3 留的临时口径）：</p>
- * <ul>
- *   <li>售价：改为委托 {@link XlEventVariantDefinition#shopPriceOf(ResourceLocation)}，
- *       与源工程同一实现（严格整数、非负，非法即 0 = 不上架）。</li>
- *   <li>兜底宿主：改为 {@code XlItems.EVENT_CHARM.get()}（源工程的写法）。
- *       事件饰品已在 {@code registry.XlItems} 注册，因此目录现在能真正非空。</li>
- * </ul>
+ * <p><b>1.21.1 迁移点</b>：{@code RecipeManager#getAllRecipesFor} 返回
+ * {@code List<RecipeHolder<ShopEntryRecipe>>} —— 配方 id 由 holder 提供（配方本体不再持有 id）；
+ * 物品注册表查询换成 {@code BuiltInRegistries.ITEM}；服务器实例改用 NeoForge 的
+ * {@link ServerLifecycleHooks}。</p>
  */
 public final class XlShopCatalog {
 
-    /** 目录条数上限：开屏包是单包载荷，超过这个数说明数据包有问题，直接截断。 */
+    /** 目录条数上限：防止数据包异常时把整份清单撑爆。 */
     public static final int MAX_ENTRIES = 256;
 
-    /** 变体 id 的最大长度（与 {@code FriendlyByteBuf#readUtf} 的校验一致）。 */
-    private static final int MAX_VARIANT_ID_LENGTH = 128;
-
-    /** 事件饰品的注册名（取自已注册的 {@code XlItems.EVENT_CHARM}，不再手抄字符串）。 */
-    private static final ResourceLocation EVENT_CHARM_ID = XlItems.EVENT_CHARM.getId();
-
-    /** 只读快照；{@code volatile} 保证 reload 线程与游戏线程的可见性。 */
+    /** 服务端快照；{@code volatile} 保证 reload 线程与游戏线程的可见性。 */
     private static volatile List<XlShopEntry> snapshot = List.of();
 
     private XlShopCatalog() {
     }
 
-    /** 当前在售清单（只读快照，调用方不得改）。空表时惰性重建一次。 */
+    /** 服务端当前在售清单（只读快照）。空表时惰性重建一次。 */
     public static List<XlShopEntry> snapshot() {
         List<XlShopEntry> current = snapshot;
         if (current.isEmpty()) {
@@ -62,128 +53,90 @@ public final class XlShopCatalog {
         return current;
     }
 
-    /**
-     * 把目录写进开屏包。
-     *
-     * <p>签名刻意只带 {@code buf}：{@code Player#openMenu(provider, writer)} 的 writer
-     * 只接受一个 {@code RegistryFriendlyByteBuf} 参数，而它是 {@link FriendlyByteBuf} 的子类。</p>
-     */
-    public static void writeTo(FriendlyByteBuf buf) {
-        writeEntries(buf, snapshot());
+    /** 按配方 id 查条目；查不到返回 {@code null}。购买请求就按这个找货。 */
+    public static XlShopEntry byId(ResourceLocation id) {
+        if (id == null) {
+            return null;
+        }
+        for (XlShopEntry entry : snapshot()) {
+            if (id.equals(entry.id())) {
+                return entry;
+            }
+        }
+        return null;
     }
 
-    /**
-     * 把任意一份清单写进缓冲区（{@code SyncShopCatalogS2CPacket} 复用同一套字段格式）。
-     *
-     * <p>字段只有三样：宿主物品注册名、变体全 id、价格。客户端靠「宿主 + 变体 id」重建栈，
-     * 不传整份 NBT —— 变体定义本来就随数据包同步，重复传 NBT 只会让包变大且可能过期。</p>
-     */
-    public static void writeEntries(FriendlyByteBuf buf, List<XlShopEntry> entries) {
-        List<XlShopEntry> list = entries == null ? List.of() : entries;
-        buf.writeVarInt(list.size());
-        for (XlShopEntry entry : list) {
-            if (entry == null) {
-                // 理论上不会出现；占位成兜底宿主，保证读写条数对齐。
-                buf.writeResourceLocation(EVENT_CHARM_ID);
-                buf.writeUtf("", MAX_VARIANT_ID_LENGTH);
-                buf.writeVarInt(0);
-                continue;
-            }
-            ResourceLocation hostId = BuiltInRegistries.ITEM.getKey(entry.host());
-            if (hostId == null) {
-                // snapshot() 已保证 host 非空；注册表被整体替换时才可能走到这里。
-                hostId = EVENT_CHARM_ID;
-            }
-            buf.writeResourceLocation(hostId);
-            buf.writeUtf(entry.variantId(), MAX_VARIANT_ID_LENGTH);
-            buf.writeVarInt(entry.cost());
-        }
-    }
-
-    /** 从开屏包读目录；由 {@code SyncShopCatalogS2CPacket} 的客户端分支使用。 */
-    public static List<XlShopEntry> readFrom(FriendlyByteBuf buf) {
-        int size = buf.readVarInt();
-        if (size <= 0) {
-            return List.of();
-        }
-        // 恶意/损坏的服务端可能声明一个荒唐的条数：此时整个目录作废，而不是继续读越界。
-        if (size > MAX_ENTRIES) {
-            Xlvergilbaubles.LOGGER.warn("Shop catalog packet declares {} entries (max {}), ignoring catalog",
-                    size, MAX_ENTRIES);
-            return List.of();
-        }
-        List<XlShopEntry> decoded = new ArrayList<>(size);
-        for (int i = 0; i < size; i++) {
-            ResourceLocation hostId = buf.readResourceLocation();
-            String variantId = buf.readUtf(MAX_VARIANT_ID_LENGTH);
-            int cost = buf.readVarInt();
-            Item host = BuiltInRegistries.ITEM.get(hostId);
-            // 未知物品 / 非法价格：跳过该条，绝不能让一次开屏因为一条坏数据炸掉。
-            if (host == null || host == Items.AIR || cost <= 0 || variantId.isBlank()) {
-                continue;
-            }
-            decoded.add(new XlShopEntry(host, variantId, cost));
-        }
-        return List.copyOf(decoded);
-    }
-
-    /** 重算目录；由 reload / datapack sync 触发。 */
+    /** 重算目录；由 reload / datapack sync / 首次访问触发。 */
     public static void rebuild() {
-        List<XlShopEntry> built = new ArrayList<>();
-        for (VariantDefinition definition : VariantDatapackSource.bySeries("event")) {
-            if (definition == null) {
-                continue;
-            }
-            ResourceLocation id = definition.id();
-            if (id == null
-                    || !Xlvergilbaubles.MODID.equals(id.getNamespace())
-                    || !id.getPath().startsWith("event_")) {
-                continue;
-            }
-            int price = shopPriceOf(id);
-            if (price <= 0) {
-                // 缺 shopPrice / 价格为 0：不上架。这里不能造一条 cost=0 的项，
-                // 否则客户端会画出一件「免费」的饰品。
-                continue;
-            }
-            Item host = resolveHost(definition);
-            if (host == null) {
-                continue;
-            }
-            built.add(new XlShopEntry(host, id.toString(), price));
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            // 世界还没起来：保留上一份快照（启动期由 ServerStartedEvent 负责第一次构建）。
+            return;
         }
-        built.sort(Comparator.comparingInt(XlShopEntry::cost)
-                .thenComparing(XlShopEntry::variantId));
-        if (built.size() > MAX_ENTRIES) {
-            built = new ArrayList<>(built.subList(0, MAX_ENTRIES));
+        List<XlShopEntry> built = entriesOf(server.getRecipeManager());
+        snapshot = built;
+        int charms = 0;
+        int fragments = 0;
+        for (XlShopEntry entry : built) {
+            if (entry.host() instanceof RecordFragment) {
+                fragments++;
+            } else if (entry.host() instanceof EventCharm) {
+                charms++;
+            }
         }
-        snapshot = List.copyOf(built);
-        Xlvergilbaubles.LOGGER.debug("Rebuilt Teshin shop catalog: {} entries", snapshot.size());
+        Xlvergilbaubles.LOGGER.info("Rebuilt Teshin shop catalog: {} entries ({} charms + {} record fragments)",
+                built.size(), charms, fragments);
     }
 
     /**
-     * 读某个变体的售价。
+     * 从配方表构建目录（服务端与客户端共用，保证两边顺序完全一致）。
      *
-     * <p>阶段 4 起委托给 {@link XlEventVariantDefinition#shopPriceOf(ResourceLocation)}：
-     * 语义完全一致（缺字段 / 非严格整数 / 负数 → 0 = 不上架），但解析规则只写一份 ——
-     * 商店目录与物品 tooltip / 交付校验共用同一个实现，避免两处漂移。</p>
+     * <p>用 path 而不是完整注册名比较物品：同 modid 的物品前缀一样，只比 path 才符合直觉。</p>
      *
-     * @return 价格（下界合金碎片）；缺字段 / 非严格整数 / 负数时返回 0（= 不上架）
+     * @param manager 配方表；{@code null} 时返回空表
      */
-    private static int shopPriceOf(ResourceLocation variantId) {
-        return XlEventVariantDefinition.shopPriceOf(variantId);
-    }
+    public static List<XlShopEntry> entriesOf(RecipeManager manager) {
+        if (manager == null) {
+            return List.of();
+        }
+        List<RecipeHolder<ShopEntryRecipe>> holders =
+                new ArrayList<>(manager.getAllRecipesFor(XlShopRecipes.SHOP_TYPE.get()));
+        holders.sort(ORDER);
 
-    /** 变体 JSON 的 {@code icon} 是宿主物品；取不到就退回事件饰品本体。 */
-    private static Item resolveHost(VariantDefinition definition) {
-        ResourceLocation icon = definition.icon();
-        if (icon != null) {
-            Item item = BuiltInRegistries.ITEM.get(icon);
-            if (item != null && item != Items.AIR) {
-                return item;
+        List<XlShopEntry> built = new ArrayList<>(holders.size());
+        for (RecipeHolder<ShopEntryRecipe> holder : holders) {
+            ShopEntryRecipe recipe = holder.value();
+            Item host = recipe.item();
+            if (host == null || host == Items.AIR || recipe.currency() == null || recipe.currency() == Items.AIR
+                    || recipe.price() <= 0) {
+                continue;
+            }
+            String key = recipe.variantId() == null ? "" : recipe.variantId();
+            built.add(new XlShopEntry(holder.id(), host, key, recipe.currency(), recipe.price()));
+            if (built.size() >= MAX_ENTRIES) {
+                break;
             }
         }
-        Item fallback = XlItems.EVENT_CHARM.get();
-        return fallback == null || fallback == Items.AIR ? null : fallback;
+        return List.copyOf(built);
     }
+
+    /**
+     * 价格升序 → 物品 path 字典序 → 配方 id 兜底。
+     *
+     * <p>两端都走这一个比较器，客户端与服务端的列表顺序因此逐条相同；
+     * 即便不同，购买请求带的也是配方 id 而不是下标，不会买错货。</p>
+     */
+    private static final Comparator<RecipeHolder<ShopEntryRecipe>> ORDER = (a, b) -> {
+        int byPrice = Integer.compare(a.value().price(), b.value().price());
+        if (byPrice != 0) {
+            return byPrice;
+        }
+        ResourceLocation keyA = BuiltInRegistries.ITEM.getKey(a.value().item());
+        ResourceLocation keyB = BuiltInRegistries.ITEM.getKey(b.value().item());
+        int byItem = (keyA == null ? "" : keyA.getPath()).compareTo(keyB == null ? "" : keyB.getPath());
+        if (byItem != 0) {
+            return byItem;
+        }
+        return a.id().compareTo(b.id());
+    };
 }

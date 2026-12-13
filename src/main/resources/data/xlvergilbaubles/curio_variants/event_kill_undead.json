@@ -6,7 +6,7 @@
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 3,
   "eventType": "kill",
-  "shopPrice": 6,
+  "shopPrice": 0,
   "eventTarget": "mob_type:undead",
   "flavor": "tooltip.xlvergilbaubles.flavor.kill_undead",
   "eventDesc": "tooltip.xlvergilbaubles.event.desc.event_kill_undead"

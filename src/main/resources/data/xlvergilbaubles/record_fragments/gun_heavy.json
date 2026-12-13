@@ -1,0 +1,9 @@
+{
+  "eventCond": {
+    "gunTypes": [
+      "rpg",
+      "mg"
+    ]
+  },
+  "shopPrice": 8
+}
