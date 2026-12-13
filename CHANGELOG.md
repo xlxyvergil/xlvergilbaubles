@@ -10,6 +10,32 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.9fix2-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。v1.0.9fix 的修补版：商店字段面完全对齐 TaczCurios，并修掉祭坛常驻特效跨世界丢失。
+
+#### 变更
+
+- **商店字段面与 TaczCurios 完全一致**：只保留 `item` / `variant` / `currency` / `price` 四个字段，
+  撤掉 `count` / `nbt` / `fragment` 三个扩展字段，出货固定 1 件；记录残片用 `variant` 写残片 id，
+  语义由宿主物品类型决定。
+- **购买按商品配方 id**：请求包里发的是配方 id 而非目录下标（`Line(ResourceLocation, int)`），
+  两端排序有差异也不会买错货；价格、货币、货品一律由服务端按 id 重查。
+- **货币逐条目生效**：服务端按货币分别校验余额、逐种扣款、失败逐种退回，同一购物车可混用多种货币；
+  商品行的价格按条目货币显示。
+
+#### 修复
+
+- **祭坛常驻特效在切世界后消失**：`ACTIVE` 按 `BlockPos` 索引、跨世界不会归零，旧 `FXRuntime`
+  仍绑在已卸载的 `Level` 上，导致「返回标题 → 重新进入世界」后 `ensureAmbient` 因
+  `ambient` 非空直接返回，法阵光效再也不出现（F3+T 也救不回来，只有 `/xlvb fx reload` 能）。
+  现在在 `ClientPlayerNetworkEvent.LoggingOut`（返回标题 / 退服）与客户端 `LevelEvent.Unload`
+  （跨维度 / 换存档）时整体复位，并在 `ensureAmbient` 里加了 `Level` 身份校验兜底。
+- **资源重载收尾**：`/xlvb fx reload` 保留；`.fx` 仍由启动期生成到 `ldlib/` 并注册为内置包，
+  本版没有把特效资源打进 jar。
+
 ## v1.0.9fix-1.20.1
 
 ### 中文

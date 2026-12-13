@@ -72,6 +72,8 @@ public final class AltarPhotonEffects {
         FXRuntime targetBeam;
         FXRuntime outflow;      // 核心 → 祭坛的成品凝聚流光（ABSORB_END ~ OUTFLOW_END）
         int lastTick = -1;
+        /** 建这套特效时用的 Level；换世界后与当前 Level 不一致即视为失效。 */
+        Level level;
     }
 
     // ------------------------------------------------------------------
@@ -95,6 +97,11 @@ public final class AltarPhotonEffects {
      */
     public static void ensureAmbient(Level level, BlockPos hostPos) {
         AltarFx fx = ACTIVE.get(hostPos);
+        // 换世界兜底：旧的 runtime 绑在已卸载的 Level 上，必须丢掉重建。
+        if (fx != null && fx.level != level) {
+            stopAll(hostPos);
+            fx = null;
+        }
         if (fx != null && fx.ambient != null) {
             return;
         }
@@ -102,6 +109,7 @@ public final class AltarPhotonEffects {
             fx = new AltarFx();
             ACTIVE.put(hostPos, fx);
         }
+        fx.level = level;
         FX def = new FX();
         addIfPresent(def, AltarFxAssets.RING);
         addIfPresent(def, AltarFxAssets.RING_INNER);
@@ -332,6 +340,27 @@ public final class AltarPhotonEffects {
             fx.ambient.destroy(false);
         }
         stopRitualInner(fx);
+    }
+
+    /**
+     * 跨世界 / 退服时的整体重置。
+     *
+     * <p><b>为什么必须显式清</b>：{@link #ACTIVE} 是按 BlockPos 索引的，跨世界不会自己归零。
+     * 玩家「返回标题 → 重新进入世界」（或跨维度、换存档）后，旧 {@code FXRuntime} 还挂在表里、
+     * 且绑在已卸载的 {@code Level} 上；{@link #ensureAmbient} 看到 {@code fx.ambient != null}
+     * 就直接返回，新世界的祭坛因此永远不重建特效 —— {@code F3+T} 也救不回来，
+     * 只有 {@code /xlvb fx reload} 里的 {@code stopAll} 顺手清了它。</p>
+     *
+     * <p>调用点：{@code XlClientInit} 把 {@code ClientPlayerNetworkEvent.LoggingOut}
+     * （返回标题 / 退服）与客户端 {@code LevelEvent.Unload}（跨维度 / 换存档）都接到这里；
+     * {@link #ensureAmbient} 里的 level 校验是最后一道兜底。</p>
+     */
+    public static void clearAll() {
+        for (BlockPos pos : ACTIVE.keySet().toArray(new BlockPos[0])) {
+            stopAll(pos);
+        }
+        ACTIVE.clear();
+        FXHelper.clearCache();
     }
 
     /** 仅停仪式特效（能量流/光束/反向流/脉冲），保留常驻法阵 ambient。仪式结束时用。 */

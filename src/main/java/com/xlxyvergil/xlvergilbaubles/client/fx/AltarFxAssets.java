@@ -38,7 +38,7 @@ import java.io.IOException;
  * <ul>
  *   <li>{@code ldlib/assets/xlvergilbaubles/fx/<name>.fx}：压缩 NBT，
  *       {@code FXHelper.getFX(xlvergilbaubles:<name>)} 直接读它（走资源管理器，
- *       dev 下 ldlib 目录在 classpath 上，发布后玩家也可用资源包覆盖）。</li>
+ *       由 {@code XlvbFxPack} 把该目录注册成内置包；玩家也可用自己的资源包覆盖）。</li>
  *   <li>{@code ldlib/projects/fxproj/<name>.fxproj}：未压缩 NBT 工程文件，
  *       {@code /photon_editor} → File → Open Project 打开后可视化调参，
  *       改完 File → Export → FX 导出回同名 .fx 即生效（{@code /xlvb fx reload} 清缓存）。</li>

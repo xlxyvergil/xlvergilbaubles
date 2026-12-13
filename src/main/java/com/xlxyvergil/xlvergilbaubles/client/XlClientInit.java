@@ -4,6 +4,7 @@ import com.xlxyvergil.tcclib.client.TcclibClient;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.lowdragmc.lowdraglib.LDLib;
 import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxAssets;
+import com.xlxyvergil.xlvergilbaubles.client.fx.AltarPhotonEffects;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
 import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
 import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
@@ -19,14 +20,23 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
- * 客户端初始化：给 26 个宿主物品挂上 tcclib 的变体模型谓词（{@code tcclib:variant}）。
+ * 客户端初始化入口：所有「只在客户端需要、且要在固定时机接线一次」的东西都收在这里。
  *
- * <p>谓词值读变体定义的 {@code modelPredicateValue}，因此同一物品的 T1/T2/T3 能各自指向不同贴图。
- * 注册必须发生在模型烘焙之前，走 {@link FMLClientSetupEvent#enqueueWork} 由 tcclib 代劳。</p>
+ * <p>当前接线四条：</p>
+ * <ol>
+ *   <li>{@linkplain TcclibClient#registerVariantModels 变体模型谓词}：26 个宿主物品的
+ *       {@code tcclib:variant} 谓词，值读变体定义的 {@code modelPredicateValue}，
+ *       让同一物品的 T1/T2/T3 各自指向不同贴图；必须在模型烘焙之前注册。</li>
+ *   <li>泰辛商店界面：1.20.1 没有 {@code RegisterMenuScreensEvent}，只能自己在
+ *       {@link FMLClientSetupEvent#enqueueWork} 里注册 {@link MenuScreens}。</li>
+ *   <li>tooltip 扩展：把「服务端同步数值」行挂到 tcclib 的扩展点（幂等）。</li>
+ *   <li>祭坛 Photon 特效：首次生成 {@code .fx}/{@code .fxproj} 到 {@code ldlib/}，
+ *       并把「切世界/退服时复位特效状态」挂到游戏总线。</li>
+ * </ol>
  *
- * <p><b>为什么放在 {@code Dist.CLIENT} 的独立类里：</b>{@code ItemProperties} 属于
- * {@code net.minecraft.client} 包，专用服务器加载即崩；用 {@code @EventBusSubscriber(value = Dist.CLIENT)}
- * 让整类只在客户端加载。</p>
+ * <p><b>为什么放在 {@code Dist.CLIENT} 的独立类里：</b>{@code ItemProperties}、
+ * {@code MenuScreens}、{@code ClientPlayerNetworkEvent} 都属于客户端包，
+ * 专用服务器加载即崩；用 {@code @EventBusSubscriber(value = Dist.CLIENT)} 让整类只在客户端加载。</p>
  */
 @Mod.EventBusSubscriber(modid = Xlvergilbaubles.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class XlClientInit {
@@ -48,6 +58,21 @@ public final class XlClientInit {
         // 祭坛特效 .fx 资源：首次启动生成默认参数到 ldlib/ 目录（已存在不覆盖，
         // 玩家用 /photon_editor 调参导出的文件不会被冲掉）。
         event.enqueueWork(() -> AltarFxAssets.ensureAll(LDLib.getLDLibDir()));
+        // 祭坛特效的跨世界复位。ACTIVE 按 BlockPos 索引、跨世界不会自己归零，
+        // 旧 FXRuntime 又绑在已卸载的 Level 上；不显式清，下次进入世界时
+        // ensureAmbient 会因「ambient 非空」直接返回，常驻法阵光效就再也不出现。
+        // 两个入口各管一半：LoggingOut 覆盖「返回标题 / 退服」，Level 卸载覆盖「跨维度 / 换存档」。
+        event.enqueueWork(() -> {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                    (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e)
+                            -> AltarPhotonEffects.clearAll());
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                    (net.minecraftforge.event.level.LevelEvent.Unload e) -> {
+                        if (e.getLevel().isClientSide()) {
+                            AltarPhotonEffects.clearAll();
+                        }
+                    });
+        });
     }
 
     /**
