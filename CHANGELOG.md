@@ -10,6 +10,29 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.0.9fix-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。v1.0.9 的修补版：商店整体换成数据包，玩家可见的玩法不变。
+
+#### 变更
+
+- **商店彻底改为数据包**：新增配方类型 `xlvergilbaubles:shop_entry`，每个商品一个文件
+  {@code data/xlvergilbaubles/recipes/shop/*.json}，字段与 TaczCurios 的 `tcc:shop_entry` 一致
+  （`item` / `variant` / `currency` / `price`，出货 1 件）。条目随原版配方同步，`/reload` 生效。
+- **购买按商品 id**：请求包里发的是配方 id 而非下标，两端目录排序有差异也不会买错货；
+  价格、货币、货品一律由服务端按 id 重查。
+- **不再有目录同步包**：客户端直接读本端配方表（`XlShopClientCatalog`），删掉
+  `SyncShopCatalogS2CPacket` 与相关快照链路，少一个包、少一处会过期的状态。
+- **货币改为逐条目**：同一个购物车可以混用多种货币，服务端按货币分别校验余额、逐种扣款、
+  失败逐种退回；结算回执只带结果码，余额由客户端按背包现数。
+- **上架 35 件商品**：14 个事件大类底货 + 21 片记录残片，价格写在各自条目的 `price` 里。
+
+#### 修复
+
+- **记录残片换贴图**：改为撕页 + 墨迹行 + 青色符文 + 金色封印，不再复用计数素材的贴图。
+
 ## v1.0.9-1.20.1
 
 ### 中文
