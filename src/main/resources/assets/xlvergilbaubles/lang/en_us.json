@@ -695,6 +695,7 @@
   "message.xlvergilbaubles.altar.no_match.target_unknown": "The altar does nothing: no recipe uses %s as a core item.",
   "message.xlvergilbaubles.altar.no_match.wrong_data": "Pedestal (%s) has %s with wrong data: needs %s, has %s",
   "message.xlvergilbaubles.altar.slot_full": "The Altar Core already holds an item",
+  "message.xlvergilbaubles.altar.running": "An altar ritual is already in progress.",
   "message.xlvergilbaubles.altar.locked": "The Flame-Chasing Altar's power is not unlocked yet.",
   "block.xlvergilbaubles.altar": "Altar Core",
   "block.xlvergilbaubles.pedestal": "Engraving Pedestal",

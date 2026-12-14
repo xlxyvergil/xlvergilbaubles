@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import com.xlxyvergil.xlvergilbaubles.altar.AltarPattern;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import net.minecraft.core.BlockPos;

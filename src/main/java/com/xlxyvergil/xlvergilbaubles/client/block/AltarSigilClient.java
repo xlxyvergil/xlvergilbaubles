@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
-import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 
 import net.minecraft.Util;
@@ -25,7 +24,6 @@ import net.minecraftforge.fml.common.Mod;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -87,10 +85,6 @@ public final class AltarSigilClient {
 
     /** 基座材料在被吃掉前多少拍开始缩小（1 秒）。 */
     private static final int PEDESTAL_SHRINK_TICKS = 20;
-
-    /** 最后一次材料消耗的 tick（{@code RUNE_START + RUNE_STEP × (RUNE_COUNT - 1)} = 480）。 */
-    private static final int LAST_CONSUME_TICK =
-            AltarStructureBlockEntity.RUNE_START + AltarStructureBlockEntity.RUNE_STEP * (AltarStructureBlockEntity.RUNE_COUNT - 1);
 
     /** 中心花与符文同色。 */
     private static final int C_GOLD_CORE = 0xFFD27A;
@@ -198,14 +192,18 @@ public final class AltarSigilClient {
         double iy = be.getBlockPos().getY() + AltarStructureBlockEntity.ALTAR_ITEM_HEIGHT;
         double iz = be.getBlockPos().getZ() + 0.5;
         float spin = t * 45.0F;
+        int timer = be.getTimer();
 
         // 祭坛本体上的目标物：起始悬在祭坛方块上方。
         // 基座材料吸完之后（absorbStart 起）它自己飞进金色自旋方块的中心，边飞边缩，
         // 到 ABSORB_END 缩到 0 —— 读作「被吞进核心」。这一段不发碎屑。
-        ItemStack target = be.getTarget();
-        float targetScale = targetScale(be.getTimer(), be.getAbsorbStartTick(), partialTick);
+        // 合成在 start 那一拍就结算完毕：ABSORB_END 之前画的是被真实取走的目标物幽灵，
+        // 之后核心槽里要么是空、要么是落盘的成品。
+        ItemStack target = (timer >= 0 && timer < AltarStructureBlockEntity.ABSORB_END)
+                ? be.getAbsorbedTarget() : be.getTarget();
+        float targetScale = targetScale(timer, be.getAbsorbStartTick(), partialTick);
         if (!target.isEmpty() && targetScale > 0.01F) {
-            float tp = targetProgress(be.getTimer(), be.getAbsorbStartTick(), partialTick);
+            float tp = targetProgress(timer, be.getAbsorbStartTick(), partialTick);
             // 悬浮呼吸：飞进核心的过程中浮动幅度逐渐收掉，避免轨迹发抖
             double bob = 0.05D * Math.sin(t * 2.0F) * (1.0F - tp);
             double targetY = iy + (AltarStructureBlockEntity.CORE_HEIGHT
@@ -217,7 +215,7 @@ public final class AltarSigilClient {
         // 612 ~ 662：产物从核心落下、由 0 长到满，读作「在粒子里凝聚成形」。
         // 662 起服务端把真正的成品写进目标物槽，pending 清空，这里自然不再画。
         ItemStack pending = be.getPendingResult();
-        float pendingScale = pendingScale(be.getTimer(), partialTick);
+        float pendingScale = pendingScale(timer, partialTick);
         if (!pending.isEmpty() && pendingScale > 0.01F) {
             double bob = 0.05D * Math.sin(t * 2.0F);
             drawGroundGlow(pose, buffer, ix, be.getBlockPos().getY() + 2.06D, iz, 0.42F, C_GOLD_CORE, 0.16F * pendingScale);
@@ -225,24 +223,26 @@ public final class AltarSigilClient {
         }
 
         // 12 个基座上的材料。
-        // 服务端 consumeAt 吃的是 filled 列表的第 0 个，而 filled 按钟位索引升序扫出来 ——
-        // 顺序确定，所以客户端自己扫一遍就能知道下一个被吃的是哪一个，不必额外同步。
+        // 材料在 start 那一拍已被真实取走，这里画的是宿主 BE 同步过来的幽灵快照；
+        // 服务端 consumeAt 第 k 拍清第 k 座，所以索引最小的非空幽灵就是下一个要缩小的。
         BlockPos altarPos = be.getBlockPos().above();
         int shrinking = -1;
-        if (be.getTimer() >= 0) {
-            List<AltarPedestals.Slot> filled = AltarPedestals.filled(mc.level, altarPos);
-            if (!filled.isEmpty()) {
-                shrinking = filled.get(0).index();
+        if (timer >= 0) {
+            for (int k = 0; k < AltarLayout.SLOT_COUNT; k++) {
+                if (!be.getRitualGhost(k).isEmpty()) {
+                    shrinking = k;
+                    break;
+                }
             }
         }
-        float shrinkScale = pedestalShrinkScale(be.getTimer(), partialTick);
+        float shrinkScale = pedestalShrinkScale(timer, partialTick, shrinking);
 
         for (int k = 0; k < AltarLayout.SLOT_COUNT; k++) {
             BlockPos p = AltarLayout.at(altarPos, k);
             if (!(mc.level.getBlockEntity(p) instanceof AltarStructureBlockEntity pedestal)) {
                 continue;
             }
-            ItemStack stack = pedestal.getStored();
+            ItemStack stack = timer >= 0 ? be.getRitualGhost(k) : pedestal.getStored();
             if (stack.isEmpty()) {
                 continue;
             }
@@ -388,28 +388,17 @@ public final class AltarSigilClient {
      * 基座材料的缩放：下一个要被吃掉的那个在最后 {@link #PEDESTAL_SHRINK_TICKS} 拍内缩到 0，
      * 其余保持满尺寸。
      *
-     * <p>「下一个被吃」由调用方扫 {@code filled} 得出（索引最小者），本方法只负责按时间算比例。</p>
+     * <p>「下一个被吃」由调用方扫幽灵快照得出（索引最小的非空幽灵），本方法按该幽灵的节拍
+     * （{@code RUNE_START + ghostIndex × RUNE_STEP}）算剩余时间比例。</p>
      */
-    private static float pedestalShrinkScale(int timer, float partialTick) {
-        int next = nextConsumeTick(timer);
-        if (next < 0 || next > LAST_CONSUME_TICK) {
-            return 1.0F;   // 12 份材料已经吃完，后面不会再缩
+    private static float pedestalShrinkScale(int timer, float partialTick, int ghostIndex) {
+        if (timer < 0 || ghostIndex < 0) {
+            return 1.0F;
         }
-        float remain = next - (timer + partialTick);
+        float beat = AltarStructureBlockEntity.RUNE_START
+                + ghostIndex * AltarStructureBlockEntity.RUNE_STEP;
+        float remain = beat - (timer + partialTick);
         return Mth.clamp(remain / (float) PEDESTAL_SHRINK_TICKS, 0.0F, 1.0F);
-    }
-
-    /** 下一拍消耗发生在哪个 tick；返回 -1 表示仪式没在跑。 */
-    private static int nextConsumeTick(int timer) {
-        if (timer < 0) {
-            return -1;
-        }
-        int rel = timer - AltarStructureBlockEntity.RUNE_START;
-        if (rel <= 0) {
-            return AltarStructureBlockEntity.RUNE_START;
-        }
-        int steps = (rel + AltarStructureBlockEntity.RUNE_STEP - 1) / AltarStructureBlockEntity.RUNE_STEP;
-        return AltarStructureBlockEntity.RUNE_START + AltarStructureBlockEntity.RUNE_STEP * steps;
     }
 
     private static void renderSigil(PoseStack pose, MultiBufferSource buffer, AltarStructureBlockEntity be) {

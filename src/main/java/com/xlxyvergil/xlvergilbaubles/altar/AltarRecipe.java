@@ -195,7 +195,6 @@ public class AltarRecipe implements Recipe<Container> {
      */
     public ItemStack assembleWithTarget(ItemStack targetStack, RegistryAccess access) {
         ItemStack shell = result.copy();
-        shell.setCount(1);
 
         if (targetStack.isEmpty()) {
             return shell;
@@ -215,7 +214,7 @@ public class AltarRecipe implements Recipe<Container> {
         // 写进了 capNBT（capability 容器），而 ItemStack#getTag() 读的是 tag 字段，
         // 两者不是同一个字段 —— 结果就是产物明明有 NBT，getTag() 却返回 null。
         // 必须先构造空栈再 setTag。
-        ItemStack out = new ItemStack(shell.getItem(), 1);
+        ItemStack out = new ItemStack(shell.getItem(), shell.getCount());
         out.setTag(merged);
         return out;
     }

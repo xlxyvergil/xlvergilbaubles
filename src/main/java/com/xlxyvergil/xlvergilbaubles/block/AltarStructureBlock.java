@@ -8,6 +8,7 @@ import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -85,15 +86,42 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         }
         // 仪式状态（timer / charge / pendingResult）在渲染宿主那一格，玩家点得到的只有宿主上方那格，
         // 所以点核心格要转去宿主操作；祭坛原点取核心格本身，用宿主当原点会让基座环整体下移一层。
-        if (level.getBlockEntity(be.getHostPos()) instanceof AltarStructureBlockEntity host
-                && host.isRenderModel() && pos.equals(host.getBlockPos().above())) {
+        AltarStructureBlockEntity host = hostOf(level, be);
+        if (host != null && pos.equals(host.getBlockPos().above())) {
             return useCore(level, host, player, hand);
         }
-        return usePedestal(level, pos, player, hand, be);
+        return usePedestal(level, pos, player, hand, be, host);
+    }
+
+    /**
+     * 取这一格的渲染宿主；只有宿主 BE 存在且标记为渲染宿主时才算（否则返回 null）。
+     */
+    @Nullable
+    private static AltarStructureBlockEntity hostOf(Level level, AltarStructureBlockEntity be) {
+        BlockPos hostPos = be.getHostPos();
+        if (hostPos == null) {
+            return null;
+        }
+        if (level.getBlockEntity(hostPos) instanceof AltarStructureBlockEntity h && h.isRenderModel()) {
+            return h;
+        }
+        return null;
+    }
+
+    /** 仪式进行中：给玩家一条 actionbar 提示并拒绝本次交互。 */
+    private static InteractionResult rejectWhileRunning(Player player) {
+        player.displayClientMessage(Component.translatable(
+                "message.xlvergilbaubles.altar.running").withStyle(ChatFormatting.RED), true);
+        return InteractionResult.CONSUME;
     }
 
     private static InteractionResult usePedestal(Level level, BlockPos pos, Player player,
-                                                 InteractionHand hand, AltarStructureBlockEntity be) {
+                                                 InteractionHand hand, AltarStructureBlockEntity be,
+                                                 @Nullable AltarStructureBlockEntity host) {
+        // 仪式进行中基座只许祭坛自己按节拍取料：玩家取放一律拒绝，否则材料被抽走还能白拿成品
+        if (host != null && host.isRunning()) {
+            return rejectWhileRunning(player);
+        }
         ItemStack held = player.getItemInHand(hand);
         if (held.isEmpty()) {
             if (be.getStored().isEmpty()) {
@@ -124,6 +152,12 @@ public class AltarStructureBlock extends Block implements EntityBlock {
                                              InteractionHand hand) {
         BlockPos altarPos = host.getBlockPos().above();
         ItemStack held = player.getItemInHand(hand);
+
+        // 仪式进行中核心槽归祭坛：既不能取走目标物（含 617~667 槽已空的那段窗口），
+        // 也不能用新目标物重开仪式（start() 会清掉 absorbedTarget / pendingResult）
+        if (host.isRunning()) {
+            return rejectWhileRunning(player);
+        }
 
         if (held.isEmpty()) {
             if (!host.hasTarget()) {
@@ -158,11 +192,22 @@ public class AltarStructureBlock extends Block implements EntityBlock {
                         .withStyle(ChatFormatting.YELLOW), true);
                 return InteractionResult.CONSUME;
             }
-            host.setTarget(held.copyWithCount(1));
+            if (recipe.requireOwner() && !AltarDiagnostics.ownerMatches(held, player)) {
+                player.displayClientMessage(Component.translatable(
+                        "message.xlvergilbaubles.altar.no_match.need_owner", held.getHoverName())
+                        .withStyle(ChatFormatting.RED), true);
+                return InteractionResult.CONSUME;
+            }
+            if (!(level instanceof ServerLevel server)) {
+                return InteractionResult.CONSUME;
+            }
+            // 合成在启动这一刻就结算完毕：成品算好、材料/目标物只在原位作为动画幽灵
+            if (!host.start(server, recipe.getId(), recipe, held.copyWithCount(1))) {
+                return InteractionResult.CONSUME;
+            }
             if (!player.isCreative()) {
                 held.shrink(1);
             }
-            host.start(recipe.getId());
             level.playSound(null, altarPos, SoundEvents.BEACON_ACTIVATE,
                     SoundSource.BLOCKS, 2.0F, 1.2F);
             return InteractionResult.SUCCESS;

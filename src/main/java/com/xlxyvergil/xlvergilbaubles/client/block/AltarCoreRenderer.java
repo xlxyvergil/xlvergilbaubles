@@ -124,11 +124,11 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
     @Override
     public void render(AltarStructureBlockEntity altar, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
-        // 环境音跟着渲染帧同步：音量曲线在 AltarAmbientSound 内部推，这里只报状态
-        AltarAmbientSound.update(altar);
-
         // 成型后整座结构由这里一次画完：方块自己全是 ENTITYBLOCK_ANIMATED，不渲染。
         if (altar.isRenderModel()) {
+            // 环境音跟着渲染帧同步：音量曲线在 AltarAmbientSound 内部推，这里只报状态。
+            // 只由宿主格驱动 —— 其余 268 格的渲染器不再每帧重复调它。
+            AltarAmbientSound.update(altar);
             renderStructure(altar, pose, buffers, light, overlay);
         }
 

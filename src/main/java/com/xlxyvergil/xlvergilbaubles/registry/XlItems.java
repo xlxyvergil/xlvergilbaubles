@@ -167,7 +167,7 @@ public final class XlItems {
      * 祭坛设计图：祭坛多方块结构的扳机道具。
      *
      * <p>右键祭坛或它的任意一个基座：结构完整就<b>成型</b>（信标 + 4 层金字塔 + 12 座基座 +
-     * 核心，见 {@link com.xlxyvergil.xlvergilbaubles.altar.AltarPattern}），已成型则解散。
+     * 核心，成型判定见 {@link com.xlxyvergil.xlvergilbaubles.altar.multiblock.AltarMultiBlock}），已成型则解散。
      * 潜行右键单独开关 12 格基座虚影，方便摆结构时反复看。不消耗、可堆叠 1 张。</p>
      *
      * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主，混进去会让变体工具链

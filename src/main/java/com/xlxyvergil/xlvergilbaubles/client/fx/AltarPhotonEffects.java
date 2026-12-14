@@ -260,7 +260,11 @@ public final class AltarPhotonEffects {
         }
 
         Vector3f core = center(hostPos, CORE_HEIGHT);
-        var filled = AltarPedestals.filled(level, hostPos.above());
+        // 材料在 start 那一拍已被真实取走，流光只读宿主 BE 同步过来的幽灵快照
+        AltarStructureBlockEntity fxHost = level.getBlockEntity(hostPos) instanceof AltarStructureBlockEntity h ? h : null;
+        var filled = fxHost != null && fxHost.isRunning()
+                ? AltarPedestals.ghostFilled(level, hostPos.above(), fxHost)
+                : java.util.List.<AltarPedestals.Slot>of();
 
         // ── 能量流：整个符文期 ─────────────────────────────────
         Iterator<Map.Entry<BlockPos, FXRuntime>> it = fx.streams.entrySet().iterator();

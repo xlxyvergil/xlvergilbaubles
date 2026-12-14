@@ -1,7 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.block;
 
-import com.xlxyvergil.xlvergilbaubles.altar.AltarPattern;
-import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
+import com.xlxyvergil.xlvergilbaubles.altar.AltarItemHolder;
+import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
 import com.xlxyvergil.xlvergilbaubles.altar.multiblock.AltarMultiBlock;
@@ -22,7 +22,6 @@ import net.minecraft.world.Containers;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,12 +44,14 @@ import java.util.List;
  * <b>合成仪式状态机</b>。客户端只读 {@link #getTimer()} 推算动画，不需要额外网络包。</p>
  *
  * <h3>仪式怎么开始</h3>
- * <p>由玩家把目标物放进祭坛触发（见 {@code AltarBlock#tryInsert}），前提是这座祭坛已成型
- * （见 {@link AltarPattern}）。服务端 tick 只推进已在运行的仪式，外加每 20 tick 巡检一次结构。</p>
+ * <p>由玩家把目标物放进祭坛触发（见 {@code AltarStructureBlock#useCore}），前提是这座祭坛已成型
+ * （成型判定见 {@code AltarMultiBlock}）。服务端 tick 只推进已在运行的仪式。</p>
  *
  * <h3>材料怎么消耗</h3>
- * <p>渐进消耗：每到一个节拍吃掉一个基座上的材料，副本记进 {@link #consumedItems} 并随存档
- * 保存。仪式中断时已吃掉的<b>不退</b>，仍留在基座上的部分是玩家自己拿得回的。</p>
+ * <p><b>启动即消耗</b>：{@link #start} 那一拍就把 12 座基座和核心槽真实取空，材料与目标物
+ * 快照成 {@link #ritualGhosts} / {@link #absorbedTarget} 只作动画用（随存档与数据包同步）。
+ * 之后的节拍（{@link #consumeAt}）只清幽灵，不再碰任何物品槽。仪式中断时已经被消耗的
+ * 材料与目标物<b>不返还</b>；已算好的成品（{@link #pendingResult}，或落盘后的槽内成品）还回玩家。</p>
  *
  * <h3>时序（tick，20/s）</h3>
  * <pre>
@@ -58,11 +59,11 @@ import java.util.List;
  *   20 ~  40   中心花淡入
  *   40 ~ 520   12 个符文每隔 40 tick 亮起一个（各自 80 tick 淡入），每 40 tick 吃掉一个材料
  *  520 ~ 600   吸收期：祭坛上的目标物碎成粒子，和基座材料一起被吸进金色核心
- *  600 ~ 612   最后一批吸收碎屑还在飞，台上那件东西仍处于「正在被吸」的状态
- *  612         吸收碎屑全部落定：目标物被吸净、从台上消失，法阵与核心开始淡出
- *  612 ~ 662   反向输出：金色核心向祭坛喷出成品的碎屑，渐渐汇聚成实物
- *  662         成品落到祭坛上（最后一批输出碎屑落定那一拍）
- *  672         淡出结束：末影龙吼
+ *  600 ~ 617   最后一批吸收流光还在飞，台上那件东西仍处于「正在被吸」的状态
+ *  617         吸收流光全部落定：目标物被吸净、从台上消失，法阵与核心开始淡出
+ *  617 ~ 667   反向输出：金色核心向祭坛喷出成品的碎屑，渐渐汇聚成实物
+ *  667         成品落到祭坛上（最后一批输出碎屑落定那一拍）
+ *  677         淡出结束（{@link #TOTAL_TICKS}，收场音效）
  * </pre>
  */
 public class AltarStructureBlockEntity extends BlockEntity
@@ -165,7 +166,7 @@ public class AltarStructureBlockEntity extends BlockEntity
     private static final String TAG_TIMER = "Timer";
     private static final String TAG_RECIPE = "Recipe";
     private static final String TAG_TARGET = "Target";
-    private static final String TAG_CONSUMED = "Consumed";
+    private static final String TAG_GHOSTS = "RitualGhosts";
     private static final String TAG_SHOW_BLUEPRINT = "ShowBlueprint";
     private static final String TAG_ABSORBED = "Absorbed";
     private static final String TAG_PENDING = "Pending";
@@ -190,27 +191,54 @@ public class AltarStructureBlockEntity extends BlockEntity
         protected void onContentsChanged(int slot) {
             setChanged();
         }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            // 自动化接口：仪式进行中不允许往核心物槽塞东西（含 617~667 的空窗）
+            if (isRunning()) {
+                return stack;
+            }
+            return super.insertItem(slot, stack, simulate);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            // 自动化接口：仪式进行中不允许把核心物槽里的东西抽走
+            if (isRunning()) {
+                return ItemStack.EMPTY;
+            }
+            return super.extractItem(slot, amount, simulate);
+        }
     };
 
     private LazyOptional<IItemHandler> targetCap = LazyOptional.empty();
-
-    /** 已经被吃掉的基座材料副本，中断时原样吐回去。 */
-    private final List<ItemStack> consumedItems = new ArrayList<>();
+    private LazyOptional<IItemHandler> pedestalCap = LazyOptional.empty();
 
     /**
-     * 在 {@link #ABSORB_END} 被吸净的目标物。
+     * 启动时被真实取走的 12 座基座材料快照（第 k 座对应第 k 个基座位）。
      *
-     * <p>槽在同一拍就清空了 —— 玩家看到的是「东西被吸没了」。但产物的 NBT 继承要靠它，
-     * 所以副本留到 {@link #OUTPUT_TICK} 算完成品才丢，并且随存档保存：否则在这 50 tick
-     * 里退出游戏，玩家的东西会连 NBT 一起被吞掉。</p>
+     * <p>它们只是动画幽灵：{@link #consumeAt} 按节拍逐个清空，客户端渲染器与 Photon 流光
+     * 都读这份快照（见 {@code AltarPedestals#ghostFilled}），不再读基座槽里的真实物品。
+     * 随存档与数据包同步，否则动画会整段消失。</p>
+     */
+    private final List<ItemStack> ritualGhosts =
+            new ArrayList<>(java.util.Collections.nCopies(AltarLayout.SLOT_COUNT, ItemStack.EMPTY));
+
+    /**
+     * {@link #start} 时被真实取走的目标物快照。
+     *
+     * <p>核心槽在启动那一拍就清空了（东西已被真正消耗），这份副本只作动画用：
+     * 客户端在 {@link #ABSORB_END} 之前画它（飞进核心、边飞边缩），中断时也不再返还。
+     * 随存档与数据包同步 —— 客户端渲染目标物幽灵要读它。</p>
      */
     private ItemStack absorbedTarget = ItemStack.EMPTY;
 
     /**
-     * 在 {@link #ABSORB_END} 就算好的成品，等 {@link #OUTPUT_TICK} 落盘。
+     * {@link #start} 就结算好的成品，等 {@link #OUTPUT_TICK} 落盘。
      *
-     * <p>提前到 612 算，是因为反向输出那 50 tick 的碎屑贴图要取样自产物本身 ——
-     * 先有产物才画得出「成品正在汇聚」。顺带避免 662 那一拍再查一次配方。</p>
+     * <p>启动即算好是「真正立即消耗」的核心：材料与目标物在 {@link #start} 那一拍就被取走，
+     * 剩下的全程只是特效动画；反向输出那 50 tick 的碎屑贴图也要取样自产物本身 ——
+     * 先有产物才画得出「成品正在汇聚」。</p>
      */
     private ItemStack pendingResult = ItemStack.EMPTY;
 
@@ -232,7 +260,7 @@ public class AltarStructureBlockEntity extends BlockEntity
     private boolean showBlueprint;
 
     /**
-     * 这座祭坛的多方块结构是否已成型（见 {@link AltarPattern}）。
+     * 这座祭坛的多方块结构是否已成型（成型由 {@code AltarMultiBlock} 按模板判定）。
      *
      * <p>成型是<b>逻辑状态</b>：不改任何方块、不吞玩家摆的金字塔和基座。它只决定两件事 ——
      * 核心物能不能放进来开始仪式、以及结构被破坏时要不要自动解散。</p>
@@ -240,14 +268,6 @@ public class AltarStructureBlockEntity extends BlockEntity
      * <p>随方块实体存档并同步给客户端（客户端要用它决定粒子和虚影）。</p>
      */
     private boolean formed;
-
-    /**
-     * 成型时被占位方块覆盖的 269 格原始方块，顺序与 {@link AltarPattern#forEachMember} 一致。
-     * 解散时按同样顺序写回 —— 玩家搭的黑曜石柱子不能变回石英。
-     */
-    private final java.util.List<net.minecraft.world.level.block.state.BlockState> storageStates =
-            new java.util.ArrayList<>();
-
 
 
     public AltarStructureBlockEntity(BlockPos pos, BlockState state) {
@@ -282,7 +302,7 @@ public class AltarStructureBlockEntity extends BlockEntity
     /**
      * 整座结构的 269 格世界坐标。
      *
-     * <p>拆除时按这份列表逐格还原，不能用 {@code AltarPattern.forEachMember} 重新推算：
+     * <p>拆除时按这份列表逐格还原，不能按模板重新推算：
      * 模型宿主是「祭坛方块下方一格」，推算会整体偏移一层。</p>
      */
     private java.util.List<BlockPos> posList = java.util.List.of();
@@ -364,15 +384,6 @@ public class AltarStructureBlockEntity extends BlockEntity
         setChanged();
     }
 
-    @Override
-    public void setLevel(Level level) {
-        super.setLevel(level);
-        // 法阵只在宿主格画（整座一份）
-        if (level.isClientSide && isRenderModel()) {
-            AltarSigilClient.track(this);
-        }
-    }
-
     /** 这一格能不能放物品（12 个基座 + 核心格）。 */
     protected boolean canPlaceItem;
 
@@ -391,11 +402,24 @@ public class AltarStructureBlockEntity extends BlockEntity
         return target.getStackInSlot(0);
     }
 
+    /** 启动时被真实取走的目标物快照（动画幽灵）；没在跑仪式时为空。 */
+    public ItemStack getAbsorbedTarget() {
+        return absorbedTarget;
+    }
+
+    /** 第 {@code index} 个基座位的材料幽灵；越界或空槽返回 {@link ItemStack#EMPTY}。 */
+    public ItemStack getRitualGhost(int index) {
+        if (index < 0 || index >= ritualGhosts.size()) {
+            return ItemStack.EMPTY;
+        }
+        return ritualGhosts.get(index);
+    }
+
     /**
-     * 612~662 之间给客户端看的「预告产物」。
+     * {@link #ABSORB_END}~{@link #OUTPUT_TICK} 之间给客户端看的「预告产物」。
      *
-     * <p>客户端拿它画正在汇聚成形的成品（缩放由 0 长到 1）；662 落盘后这个值清空，
-     * 目标物槽接管渲染。随 block entity 数据包同步，否则客户端在 662 之前根本不知道要画什么。</p>
+     * <p>客户端拿它画正在汇聚成形的成品（缩放由 0 长到 1）；{@link #OUTPUT_TICK} 落盘后这个值清空，
+     * 目标物槽接管渲染。随 block entity 数据包同步，否则客户端在 {@link #OUTPUT_TICK} 之前根本不知道要画什么。</p>
      */
     public ItemStack getPendingResult() {
         return pendingResult;
@@ -500,7 +524,6 @@ public class AltarStructureBlockEntity extends BlockEntity
         }
         this.formed = false;
         this.renderModel = false;
-        this.storageStates.clear();
         AltarMultiBlock.removeLight(level, hostPos.above());
         level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE,
                 SoundSource.BLOCKS, 2.0F, 1.1F);
@@ -534,7 +557,6 @@ public class AltarStructureBlockEntity extends BlockEntity
         }
         this.formed = false;
         this.renderModel = false;
-        this.storageStates.clear();
         AltarMultiBlock.removeLight(level, hostPos.above());
         level.playSound(null, worldPosition, SoundEvents.BEACON_DEACTIVATE,
                 SoundSource.BLOCKS, 2.0F, 1.1F);
@@ -545,24 +567,6 @@ public class AltarStructureBlockEntity extends BlockEntity
         }
     }
 
-    /**
-     * 成型巡检间隔（tick）。
-     *
-     * <p>结构有 {@value com.xlxyvergil.xlvergilbaubles.altar.AltarPattern#MEMBER_COUNT} 格，
-     * 每 tick 全量扫一遍是白烧 CPU；玩家拆方块到祭坛察觉之间隔半秒完全够。真正需要
-     * <b>立刻</b>知道有没有坏的场合（放核心物）走的是 {@code AltarBlock#tryInsert} 里的显式校验。</p>
-     */
-
-    /**
-     * 成型巡检：结构掉了一格就自动解散。
-     *
-     * <p>用轮询而不是监听方块破坏事件，是因为破坏的途径太多 —— 玩家挖、TNT、活塞推、
-     * 水冲、其它模组替换方块。轮询对它们一视同仁，也不会漏掉任何一条路径。</p>
-     *
-     * <p>{@link AltarPattern.Status#UNLOADED} 时<b>不判</b>：远处区块没加载会读到空气，
-     * 照直判会让玩家走远一点祭坛就散了。</p>
-     */
-
     private void refreshCap() {
         if (targetCap.isPresent()) {
             return;
@@ -570,12 +574,105 @@ public class AltarStructureBlockEntity extends BlockEntity
         targetCap = LazyOptional.of(() -> target);
     }
 
+    /**
+     * 基座格的物品能力：读写这一格的 {@code storedItem}。
+     *
+     * <p>成型后只有 12 个基座格与核心格能放东西；基座槽一次只放一件，仪式进行中学 {@code usePedestal}
+     * 一样拒绝取放（基座格自己的 timer 恒为 -1，运行状态要去问宿主）。</p>
+     */
+    private final IItemHandler pedestalHandler = new IItemHandler() {
+        @Override
+        public int getSlots() {
+            return 1;
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return getStored();
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (stack.isEmpty() || isHostRunning() || !getStored().isEmpty()) {
+                return stack;
+            }
+            if (!simulate) {
+                setStoredItem(stack.copyWithCount(1));
+            }
+            return stack.getCount() > 1 ? stack.copyWithCount(stack.getCount() - 1) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (amount <= 0 || isHostRunning()) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack stored = getStored();
+            if (stored.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack out = stored.copyWithCount(1);
+            if (!simulate) {
+                setStoredItem(ItemStack.EMPTY);
+            }
+            return out;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return !stack.isEmpty() && !isHostRunning() && getStored().isEmpty();
+        }
+    };
+
+    /** 这一格所属的渲染宿主 BE；hostPos 指向的不是宿主时返回 null。 */
+    @Nullable
+    private AltarStructureBlockEntity hostEntity() {
+        if (level == null || hostPos == null) {
+            return null;
+        }
+        return level.getBlockEntity(hostPos) instanceof AltarStructureBlockEntity host && host.isRenderModel()
+                ? host : null;
+    }
+
+    /** 这座结构的仪式是否正在运行（基座格自己的 timer 恒为 -1，得问宿主）。 */
+    private boolean isHostRunning() {
+        AltarStructureBlockEntity host = hostEntity();
+        return host != null && host.isRunning();
+    }
+
+    /** 这一格是不是核心格（渲染宿主正上方那一格）；核心物槽记在宿主 BE 上。 */
+    public boolean isCoreSlot() {
+        AltarStructureBlockEntity host = hostEntity();
+        return host != null && worldPosition.equals(hostPos.above());
+    }
+
+    /** 宿主 BE 的核心物槽能力（核心格委托时用）。 */
+    private <T> LazyOptional<T> targetCapability() {
+        refreshCap();
+        return targetCap.cast();
+    }
+
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap,
                                                       @Nullable net.minecraft.core.Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            refreshCap();
-            return targetCap.cast();
+            // 成型后只有 12 个基座格与核心格可以放东西，其余 256 格（塔/柱/底盘/宿主格）不暴露物品能力
+            if (!canPlaceItem) {
+                return super.getCapability(cap, side);
+            }
+            if (isCoreSlot()) {
+                AltarStructureBlockEntity host = hostEntity();
+                return host != null ? host.targetCapability() : super.getCapability(cap, side);
+            }
+            if (!pedestalCap.isPresent()) {
+                pedestalCap = LazyOptional.of(() -> pedestalHandler);
+            }
+            return pedestalCap.cast();
         }
         return super.getCapability(cap, side);
     }
@@ -585,6 +682,8 @@ public class AltarStructureBlockEntity extends BlockEntity
         super.invalidateCaps();
         targetCap.invalidate();
         targetCap = LazyOptional.empty();
+        pedestalCap.invalidate();
+        pedestalCap = LazyOptional.empty();
     }
 
     // ---------------------------------------------------------------- 充能
@@ -626,37 +725,72 @@ public class AltarStructureBlockEntity extends BlockEntity
         return recipeId;
     }
 
-    public void start(ResourceLocation recipe) {
+    /**
+     * 开始仪式。**物品在启动这一刻就真实消耗完毕**：成品当场算好放进 {@link #pendingResult}，
+     * 核心槽清空、12 座基座逐格取空，取走的原始目标物与基座材料分别快照进
+     * {@link #absorbedTarget} 与 {@link #ritualGhosts} 只作动画用（{@link #consumeAt} 按节拍清幽灵）。
+     * 期间交互被 {@code AltarStructureBlock} 的 {@code isRunning()} 守卫锁死，所以整场仪式等同于
+     * 「已经合成好，剩下的只是特效动画」。
+     *
+     * @return 成品算不出来（配方被数据包撤掉等）时返回 false：仪式不开始、什么都不消耗
+     */
+    public boolean start(ServerLevel server, ResourceLocation id, AltarRecipe recipe, ItemStack targetStack) {
+        ItemStack result = recipe.assembleWithTarget(targetStack, server.registryAccess());
+        if (result.isEmpty()) {
+            return false;
+        }
         this.timer = 0;
-        this.recipeId = recipe == null ? "" : recipe.toString();
-        this.consumedItems.clear();
-        this.absorbedTarget = ItemStack.EMPTY;
-        this.pendingResult = ItemStack.EMPTY;
+        this.recipeId = id == null ? "" : id.toString();
         this.absorbStartTick = -1;
+        this.absorbedTarget = targetStack.copy();   // 已消耗的目标物：供动画/中断展示
+        this.pendingResult = result;                // 启动即算好的成品
+        // 立即消耗：核心槽清空
+        setTarget(ItemStack.EMPTY);
+        // 立即消耗：12 座基座清空，材料进幽灵快照（第 k 座对应第 k 座基座）
+        for (int k = 0; k < AltarLayout.SLOT_COUNT; k++) {
+            BlockPos p = AltarLayout.at(altarPos(), k);
+            if (level != null && level.getBlockEntity(p) instanceof AltarItemHolder holder) {
+                ItemStack stored = holder.getStored();
+                if (!stored.isEmpty()) {
+                    ritualGhosts.set(k, stored.copy());
+                    holder.extractAll();
+                    continue;
+                }
+            }
+            ritualGhosts.set(k, ItemStack.EMPTY);
+        }
         setChanged();
+        syncToClients();
+        return true;
     }
 
     /**
-     * 中断仪式。
+     * 中断仪式（结构缺格 / 玩家解散等）。
      *
-     * <p>已经吃掉的材料<b>不退</b>：仪式是一笔已付出去的代价，中途拆结构 / 抽走材料就该白花；
-     * 仍留在基座上的那部分不会丢，玩家随时能拿回。</p>
-     *
-     * <p>目标物会掉在祭坛边上 —— 它是「要处理的东西」，不是代价。</p>
+     * <p>材料与目标物在 {@link #start} 就已经真实消耗，所以这里只把<b>成品</b>交还给玩家：
+     * {@link #pendingResult} 还没落盘就放进目标槽，然后交给 {@link #dropTarget()} 统一掉落
+     * （{@link #OUTPUT_TICK} 之后槽里本来就是成品）。幽灵与 absorbedTarget 直接清掉 ——
+     * 它们已被真正消耗，不返还。</p>
      */
     public void abort() {
-        if (timer < 0 && consumedItems.isEmpty()) {
+        if (timer < 0 && pendingResult.isEmpty()) {
             return;
         }
         this.timer = -1;
         this.recipeId = "";
-        this.consumedItems.clear();   // 吃掉的不退
-        dropTarget();
-        dropAbsorbedTarget();         // 已经吸进核心的那份也得吐出来
+        this.absorbStartTick = -1;
+        // 材料与目标物在 start 时已真正消耗：中断不再返还任何东西，成品也直接作废（没了就没了）
+        this.pendingResult = ItemStack.EMPTY;
+        this.absorbedTarget = ItemStack.EMPTY;
+        setTarget(ItemStack.EMPTY);
+        for (int i = 0; i < ritualGhosts.size(); i++) {
+            ritualGhosts.set(i, ItemStack.EMPTY);
+        }
         setChanged();
+        syncToClients();
     }
 
-    /** 目标物还回去：仪式没做完，玩家的东西不该消失。 */
+    /** 空闲时把槽里的东西（核心物 / 成品）还给玩家。 */
     private void dropTarget() {
         ItemStack stack = getTarget();
         if (stack.isEmpty() || level == null) {
@@ -668,40 +802,17 @@ public class AltarStructureBlockEntity extends BlockEntity
                 stack.copy());
     }
 
-    /**
-     * 已被吸进核心的目标物还回去。
-     *
-     * <p>{@link #ABSORB_END} 之后槽里已经是空的，{@link #dropTarget()} 抓不到东西，
-     * 所以中断 / 拆方块时必须单独处理这一份，否则在 612~662 之间断一次就会把玩家的
-     * 东西吃干抹净。未落盘的成品直接丢弃 —— 那是没做完的仪式，不该白送。</p>
-     */
-    private void dropAbsorbedTarget() {
-        this.pendingResult = ItemStack.EMPTY;
-        this.absorbStartTick = -1;
-        if (absorbedTarget.isEmpty()) {
-            return;
-        }
-        ItemStack stack = absorbedTarget;
-        this.absorbedTarget = ItemStack.EMPTY;
-        if (level == null) {
-            return;
-        }
-        Containers.dropItemStack(level,
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
-                stack.copy());
-    }
-
     public void serverTick() {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-
-
-        // 仪式只由「玩家把目标物放进祭坛」触发（见 AltarBlock#tryInsert），
-        // 这里不再自动轮询 —— 否则会绕过放过物品时的全部条件检测。
-        if (timer < 0) {
+        // 非宿主格不推进仪式状态机（timer 只记在宿主格上）；没在跑仪式也直接返回
+        if (!isRenderModel() || timer < 0) {
             return;
         }
+
+        // 仪式只由「玩家把目标物放进祭坛」触发（见 AltarStructureBlock#useCore），
+        // 这里不再自动轮询 —— 否则会绕过放过物品时的全部条件检测。
 
         // 中断检查：成型被解散（结构缺格 / 玩家手动解散）时立刻中止
         if (!formed) {
@@ -711,10 +822,6 @@ public class AltarStructureBlockEntity extends BlockEntity
 
         consumeAt(timer);
         auraTick(timer);
-        if (timer == ABSORB_END) {
-            // 吸收收尾：目标物被吸净、从台上消失；成品同时先算好，反向碎屑要拿它当贴图
-            absorbTarget(server);
-        }
         if (timer == OUTPUT_TICK) {
             // 反向输出走完：成品落盘
             placeResult();
@@ -748,8 +855,8 @@ public class AltarStructureBlockEntity extends BlockEntity
      */
     public void clientTick() {
         if (level == null || !renderModel) {
-            // 祭坛解散 / 方块拆除 / 区块卸载：全停（含常驻法阵）
-            AltarPhotonEffects.stopAll(worldPosition);
+            // 非宿主格不画任何东西（268 格 × 20 tick/s 的白工不做）。
+            // 宿主被拆除 / 卸载时 setRemoved() 里已经 stopAll，不会留下孤儿粒子。
             prevClientTimer = timer;
             return;
         }
@@ -826,32 +933,33 @@ public class AltarStructureBlockEntity extends BlockEntity
     }
 
     /**
-     * 仪式期间每 tick 的观感与保护：锁基座、发碎片、维持环境音。
+     * 仪式期间每 tick 的状态记录：记吸收起点。
      *
-     * <p><b>为什么要锁</b>：材料是按节拍逐个吃掉的，玩家如果在被吃掉之前把基座上的东西
-     * 伸手拿走，配方就永远凑不齐，祭坛会卡在半途。基座锁只拦外部取放，
-     * 祭坛自己的 {@link AltarPedestalBlockEntity#extractForRitual()} 照样能拿。</p>
+     * <p><b>材料已在 {@link #start} 真实消耗</b>：这里只读幽灵快照判断「基座材料是否已清空」。
+     * 仪式期间基座的取放已由 {@code AltarStructureBlock} 的 {@code isRunning()} 守卫拒绝。</p>
      *
      * <p><b>视觉全部交给 Photon</b>：基座→核心的多彩流光拖尾（altar_stream.fx）、
      * 核心→祭坛的成品凝聚流光（altar_outflow.fx）都在客户端 {@link #clientTick()} 里
-     * 由 {@link AltarPhotonEffects} 驱动。服务端这里只管锁基座、记吸收起点 ——
+     * 由 {@link AltarPhotonEffects} 驱动。服务端这里只管记吸收起点 ——
      * 不再发任何碎屑粒子包（旧的 AltarShardParticleOption 路径已废弃）。</p>
      *
      * <p>时序常量（{@link #SHARD_END} / {@link #ABSORB_END} / {@link #OUTFLOW_END}）
      * 保持不变：它们现在约束的是 Photon 流光的发射窗口与成品落盘节拍。</p>
      */
     private void auraTick(int tick) {
-        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, altarPos());
-
-        for (AltarPedestals.Slot slot : filled) {
-            slot.holder().lock();
+        boolean ghostsEmpty = true;
+        for (ItemStack ghost : ritualGhosts) {
+            if (!ghost.isEmpty()) {
+                ghostsEmpty = false;
+                break;
+            }
         }
 
         // 吸收期起点：基座材料吃空（或进入吸收期）时记下第一拍，
         // 客户端据此算目标物的缩小/飞入进度。纯状态记录，不发粒子。
         if (tick >= RUNE_START && tick <= SHARD_END) {
-            if (tick >= ABSORB_START || filled.isEmpty()) {
-                if (absorbStartTick < 0 && !getTarget().isEmpty()) {
+            if (tick >= ABSORB_START || ghostsEmpty) {
+                if (absorbStartTick < 0 && !absorbedTarget.isEmpty()) {
                     absorbStartTick = tick;
                 }
             }
@@ -859,10 +967,12 @@ public class AltarStructureBlockEntity extends BlockEntity
     }
 
     /**
-     * 在 {@code tick} 这一拍吃掉一个基座材料。
+     * 在 {@code tick} 这一拍清掉一座基座上的「幽灵」材料。
      *
-     * <p>节拍与符文出现同步（{@link #RUNE_START} + k × {@link #RUNE_STEP}），
-     * 所以看起来是"符文亮一个、材料少一个"。</p>
+     * <p>合成与材料结算在 {@link #start} 已经完成；这里只管视觉：节拍与基座光柱同步
+     * （{@link #RUNE_START} + k × {@link #RUNE_STEP}），光柱 {@code rune_beam_k} 立在第 k 座基座上
+     * （{@code AltarFxAssets#buildRuneBeams}），所以第 k 拍清掉第 k 座基座上的那件材料 ——
+     * 光柱亮哪一座，就少哪一座。空基座跳过，不中断。</p>
      */
     private void consumeAt(int tick) {
         if (tick < RUNE_START) {
@@ -876,56 +986,10 @@ public class AltarStructureBlockEntity extends BlockEntity
         if (index >= RUNE_COUNT) {
             return;
         }
-        List<AltarPedestals.Slot> filled = AltarPedestals.filled(level, altarPos());
-        if (filled.isEmpty()) {
-            return;
+        if (!ritualGhosts.get(index).isEmpty()) {
+            ritualGhosts.set(index, ItemStack.EMPTY);
+            setChanged();
         }
-        AltarPedestals.Slot slot = filled.get(0);
-        consumedItems.add(slot.stack().copy());
-        // 仪式期间基座是锁的，必须走 extractForRitual 才拿得出来
-        slot.holder().extractForRitual();
-        setChanged();
-    }
-
-    /**
-     * 吸收收尾：把台上那件东西「吸进核心」。
-     *
-     * <p>槽在这一拍清空 —— 玩家看到的是碎屑落定、台上空了。副本留在 {@link #absorbedTarget}
-     * 里，因为产物的 NBT 继承要靠它；成品也在这里先算出来（{@link #pendingResult}），
-     * 反向输出那 50 tick 的碎屑要拿它当贴图。</p>
-     *
-     * <p>算不出成品（配方被数据包撤掉等）就原样留在槽里不吸，交给中断逻辑正常还回去 ——
-     * 不能让玩家的东西凭空消失。</p>
-     */
-    private void absorbTarget(ServerLevel server) {
-        ItemStack onAltar = getTarget();
-        if (onAltar.isEmpty()) {
-            return;
-        }
-        ItemStack source = onAltar.copy();
-        ItemStack result = computeResult(server, source);
-        if (result.isEmpty()) {
-            return;
-        }
-        this.absorbedTarget = source;
-        this.pendingResult = result;
-        setTarget(ItemStack.EMPTY);
-    }
-
-    /** 按当前配方把 {@code source} 加工成产物；配方缺失或类型不符时返回空。 */
-    private ItemStack computeResult(ServerLevel server, ItemStack source) {
-        if (recipeId.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        AltarRecipe recipe = server.getRecipeManager()
-                .byKey(new ResourceLocation(recipeId))
-                .filter(r -> r instanceof AltarRecipe)
-                .map(r -> (AltarRecipe) r)
-                .orElse(null);
-        if (recipe == null) {
-            return ItemStack.EMPTY;
-        }
-        return recipe.assembleWithTarget(source, server.registryAccess());
     }
 
     /**
@@ -944,6 +1008,9 @@ public class AltarStructureBlockEntity extends BlockEntity
         setTarget(pendingResult);
         this.pendingResult = ItemStack.EMPTY;
         this.absorbedTarget = ItemStack.EMPTY;
+        for (int i = 0; i < ritualGhosts.size(); i++) {
+            ritualGhosts.set(i, ItemStack.EMPTY);
+        }
 
         // 这里**不发成就**。成就的判定标准是"玩家身上出现这件物品"，
         // 由 XlItemAchievements 在拾取 / 扫背包时统一处理。
@@ -961,11 +1028,7 @@ public class AltarStructureBlockEntity extends BlockEntity
 
         tag.put(TAG_TARGET, target.serializeNBT());
 
-        ListTag list = new ListTag();
-        for (ItemStack stack : consumedItems) {
-            list.add(stack.save(new CompoundTag()));
-        }
-        tag.put(TAG_CONSUMED, list);
+        tag.put(TAG_GHOSTS, writeGhosts());
         tag.putBoolean(TAG_SHOW_BLUEPRINT, showBlueprint);
         tag.put(TAG_ABSORBED, absorbedTarget.save(new CompoundTag()));
         tag.put(TAG_PENDING, pendingResult.save(new CompoundTag()));
@@ -998,13 +1061,14 @@ public class AltarStructureBlockEntity extends BlockEntity
         // 走 setShowBlueprint 会在客户端回写并再次发包
         this.showBlueprint = tag.getBoolean(TAG_SHOW_BLUEPRINT);
 
-        consumedItems.clear();
-        ListTag list = tag.getList(TAG_CONSUMED, Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) {
-            consumedItems.add(ItemStack.of(list.getCompound(i)));
+        // 幽灵快照：恰好 12 项，空槽是空 compound
+        ritualGhosts.clear();
+        ListTag ghosts = tag.getList(TAG_GHOSTS, Tag.TAG_COMPOUND);
+        for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
+            ritualGhosts.add(i < ghosts.size() ? ItemStack.of(ghosts.getCompound(i)) : ItemStack.EMPTY);
         }
 
-        // 612~662 之间存档 / 换维度：这两份是玩家的东西和已经算好的成品，丢一份都是凭空吞物品
+        // 617~667 之间存档 / 换维度：这两份是玩家的东西和已经算好的成品，丢一份都是凭空吞物品
         this.absorbedTarget = tag.contains(TAG_ABSORBED)
                 ? ItemStack.of(tag.getCompound(TAG_ABSORBED)) : ItemStack.EMPTY;
         this.pendingResult = tag.contains(TAG_PENDING)
@@ -1027,8 +1091,7 @@ public class AltarStructureBlockEntity extends BlockEntity
         this.renderModel = tag.getBoolean("RenderModel");
         // 法阵走的是 RenderLevelStageEvent 那条路（见 AltarSigilClient 里为什么不用 BER），
         // 靠一份静态 ACTIVE 集合驱动。客户端这条链路是「先 setLevel 再 load」，
-        // setLevel 的时候 renderModel 还是 false，所以**只能**在读完 NBT 之后登记，
-        // 写在 setLevel 里等于永远登记不上。
+        // renderModel 要到读完 NBT 才知道，所以**只能**在这里登记。
         if (level != null && level.isClientSide) {
             if (this.renderModel) {
                 AltarSigilClient.track(this);
@@ -1045,27 +1108,34 @@ public class AltarStructureBlockEntity extends BlockEntity
         tag.putInt(TAG_TIMER, timer);
         tag.putInt(TAG_CHARGE, charge);
         tag.put(TAG_TARGET, target.serializeNBT());
+        tag.put(TAG_GHOSTS, writeGhosts());
+        // 客户端渲染「目标物飞进核心」的幽灵要用
+        tag.put(TAG_ABSORBED, absorbedTarget.save(new CompoundTag()));
         tag.putBoolean(TAG_SHOW_BLUEPRINT, showBlueprint);
         // 客户端要画「正在汇聚成形」的产物，PENDING 必须同步；
-        // 已被吸走的目标物副本只有服务端算 NBT 继承时用得上。
+        // 被真实取走的目标物副本（ABSORBED）也同步，客户端在 ABSORB_END 之前画它。
         tag.put(TAG_PENDING, pendingResult.save(new CompoundTag()));
         // 缩小动画的起点也要给客户端，否则碎屑已经在飞、个头还是满的
         tag.putInt(TAG_ABSORB_START, absorbStartTick);
         // 客户端要靠它决定成型粒子、以及设计图虚影要不要出现
         tag.putBoolean(TAG_FORMED, formed);
-        tag.put(TAG_STORED, NbtUtils.writeBlockState(storedState));
-        tag.putLong("HostPos", hostPos.asLong());
-    long[] posArray = new long[posList.size()];
-    for (int i = 0; i < posList.size(); i++) {
-        posArray[i] = posList.get(i).asLong();
-    }
-    tag.putLongArray("PosList", posArray);
+        // PosList / StoredState / HostPos 仅服务端使用，只写进 saveAdditional，不进同步包
         tag.putBoolean("CanPlaceItem", canPlaceItem);
         tag.putBoolean("RenderModel", renderModel);
         if (!storedItem.isEmpty()) {
             tag.put(TAG_ITEM, storedItem.save(new CompoundTag()));
         }
         return tag;
+    }
+
+    /** 12 项幽灵快照的 NBT 列表：空槽写空 compound，非空写物品。存档与同步包共用。 */
+    private ListTag writeGhosts() {
+        ListTag list = new ListTag();
+        for (int i = 0; i < AltarLayout.SLOT_COUNT; i++) {
+            ItemStack stack = ritualGhosts.get(i);
+            list.add(stack.isEmpty() ? new CompoundTag() : stack.save(new CompoundTag()));
+        }
+        return list;
     }
 
     @Override
@@ -1092,32 +1162,33 @@ public class AltarStructureBlockEntity extends BlockEntity
             AltarPhotonEffects.stopAll(worldPosition);
         }
         if (level != null && !level.isClientSide) {
-            // 方块被拆：目标物还给玩家，已消耗的材料不退；已经吸进核心的那份同样要还
-            dropTarget();
-            dropAbsorbedTarget();
-            consumedItems.clear();
+            if (timer < 0) {
+                // 空闲时被拆：槽里的目标物 / 成品还给玩家（原有行为）
+                dropTarget();
+            }
+            // 仪式进行中被拆：材料与目标物已在 start 真正消耗，成品也不返还 —— 没了就没了
+            this.pendingResult = ItemStack.EMPTY;
+            this.absorbedTarget = ItemStack.EMPTY;
+            for (int i = 0; i < ritualGhosts.size(); i++) {
+                ritualGhosts.set(i, ItemStack.EMPTY);
+            }
         }
     }
 
     /**
-     * 渲染包围盒，按 {@link #renderModel} 分两种。
+     * 渲染包围盒：整座结构的 269 格都报同一个大盒子（与女仆祭坛的做法一致）。
      *
-     * <p><b>模型宿主格</b>要给大盒子：{@code LevelRenderer#setupRender} 会用
-     * {@link net.minecraftforge.common.extensions.IForgeBlockEntity#getRenderBoundingBox()}
-     * 过一遍视锥，默认只覆盖方块自己那一格。整座结构跨 13×5×13，视线一偏那一格就被剔掉，
-     * 整块模型消失而选中框还在。</p>
-     *
-     * <p><b>其余 268 格</b>保持 1×1×1：它们不画东西，正常剔除即可，省掉每帧空渲染调用。</p>
+     * <p>整座 13×5×13 的大模型由渲染宿主格的 BER 一次画完，{@code LevelRenderer#setupRender} 会用
+     * {@link net.minecraftforge.common.extensions.IForgeBlockEntity#getRenderBoundingBox()} 过视锥；
+     * 默认只覆盖方块自己那一格，视线一偏整块模型就会被剔掉。这里对每一格都返回同一个
+     * 18×11×18 的大盒子，不再逐格判断角色 —— 基线实现（女仆祭坛）也是所有格统一大盒子 + 关剔除。</p>
      *
      * <p>纵向要盖住悬在 {@link #CORE_HEIGHT} 格高处的金色核心。</p>
      */
     @Override
     public AABB getRenderBoundingBox() {
-        if (this.renderModel) {
-            return new AABB(
-                    worldPosition.offset(-9, -5, -9),
-                    worldPosition.offset(9, (int) Math.ceil(CORE_HEIGHT) + 1, 9));
-        }
-        return new AABB(worldPosition).inflate(0.0D, CORE_HEIGHT + 1.0D, 0.0D);
+        return new AABB(
+                worldPosition.offset(-9, -5, -9),
+                worldPosition.offset(9, (int) Math.ceil(CORE_HEIGHT) + 1, 9));
     }
 }

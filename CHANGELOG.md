@@ -10,6 +10,31 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.1.0-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1。祭坛仪式改为「启动即结算」，并补上指南图标 / 崩坏结晶 3D 渲染。
+
+#### 新增
+
+- **祭坛指南自定义图标**：新增 `altar_guide` 物品模型与 16×16 自绘贴图（紫黑封面 + 金色徽记 + 红书签），`book.json` 增加 `"model": "xlvergilbaubles:altar_guide"`，不再使用 Patchouli 默认书图标；指南文本的物品名同步为「祭坛核心 / 刻印台 / 祭坛设计图 / 逐火祭坛」。
+- **崩坏结晶 3D 渲染**：新增 bedrock 模型 `models/bedrock/collapse_crystal.geo.json` 与 `client/item` 渲染器（基岩魔方壳 + 中心球面板），替换原来的 2D 贴图模型。
+
+#### 修复
+
+- **祭坛仪式白嫖 / 吞材料**：仪式启动就在 `start` 里真正清空核心槽与 12 座基座（材料快照进动画幽灵 `RitualGhosts` / `AbsorbedTarget`）并算好成品 `pendingResult`；动画期间核心 / 基座右键与物品能力（漏斗等）全部锁死，不能再取回或放入。中断（解散 / 结构被破坏）直接作废、不返还任何东西。
+- **`require_owner` 配方启动时未生效**：绑定玩家与操作者不符时现在拒绝开启仪式并提示。
+- **产物数量硬编码为 1**：`assembleWithTarget` 改为遵循 `result.count`。
+- **基座消耗顺序与光柱不一致**：第 k 拍只清第 k 座基座的幽灵，与基座光柱 `rune_beam_k` 同序；基座物品缩小动画按各自节拍计算。
+- **吸收后到落盘前可重开仪式清空成品**：交互锁死 + 启动即结算后此窗口不再存在。
+
+#### 变更
+
+- **祭坛仪式改为「启动即结算」**：材料和目标物在启动那一刻真正消耗，成品当场写入存档；之后 34 秒的基座物品 / 目标物飞入核心 / 成品凝聚全部由幽灵快照 + `timer` 驱动的动画，客户端渲染（`AltarSigilClient`）与 Photon 流光 / 光束（`AltarPhotonEffects`）改读幽灵快照。
+- **结构模板自检**：`AltarMultiBlock` 校验模板 palette / 尺寸 13×5×13 / 核心位 / 宿主格 / 12 基座位，不合格拒绝成型并打 warn；`isMatch` 先 `hasChunkAt`，不触发强制区块加载。
+- **清理 / 性能**：删除 `AltarPattern` 死代码与 `lock()` 空实现、未使用字段；同步包剔除 `StoredState / HostPos / PosList` 等纯服务端字段（新增同步 `RitualGhosts` / `AbsorbedTarget`）；非宿主格 `clientTick` 不再每 tick `stopAll`，环境音只在宿主格更新；渲染包围盒统一为大盒子（与女仆祭坛一致）；`AltarCoreRenderer` 等文件统一 LF。
+
 ## v1.0.9fix2-1.20.1
 
 ### 中文

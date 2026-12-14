@@ -11,7 +11,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 核心祭坛方块 —— <b>玩家摆放的装饰方块，正常渲染</b>；让 {@code AltarPattern} 认识结构中心。
+ * 核心祭坛方块 —— <b>玩家摆放的装饰方块，正常渲染</b>；成型判定见 {@code AltarMultiBlock}。
  * 成型时整座换成不渲染的 {@link AltarStructureBlock}，原方块记在 BE 的 {@code storedState} 里。
  */
 public class AltarBlock extends Block {

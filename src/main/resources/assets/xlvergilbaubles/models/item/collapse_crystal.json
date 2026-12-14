@@ -1,6 +1,6 @@
 {
-  "parent": "item/generated",
+  "parent": "builtin/entity",
   "textures": {
-    "layer0": "xlvergilbaubles:item/collapse_crystal"
+    "particle": "xlvergilbaubles:item/collapse_crystal_orb"
   }
 }
