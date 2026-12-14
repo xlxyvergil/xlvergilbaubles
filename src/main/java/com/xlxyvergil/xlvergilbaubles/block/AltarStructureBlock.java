@@ -9,6 +9,7 @@ import com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -100,6 +101,12 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         if (host != null) {
             return useCore(level, host, player, held);
         }
+        AltarStructureBlockEntity pedestalHost = renderHostOf(level, be);
+        if (pedestalHost != null && pedestalHost.isRunning()) {
+            player.displayClientMessage(Component.translatable(
+                    "message.xlvergilbaubles.altar.running").withStyle(ChatFormatting.RED), true);
+            return ItemInteractionResult.CONSUME;
+        }
         return usePedestal(player, be, held);
     }
 
@@ -119,6 +126,11 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         }
         AltarStructureBlockEntity host = hostOf(level, pos);
         if (host != null) {
+            if (host.isRunning()) {
+                player.displayClientMessage(Component.translatable(
+                        "message.xlvergilbaubles.altar.running").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.CONSUME;
+            }
             if (!host.hasTarget()) {
                 return InteractionResult.PASS;
             }
@@ -131,6 +143,12 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         }
         if (be.getStored().isEmpty()) {
             return InteractionResult.PASS;
+        }
+        AltarStructureBlockEntity pedestalHost = renderHostOf(level, be);
+        if (pedestalHost != null && pedestalHost.isRunning()) {
+            player.displayClientMessage(Component.translatable(
+                    "message.xlvergilbaubles.altar.running").withStyle(ChatFormatting.RED), true);
+            return InteractionResult.CONSUME;
         }
         ItemStack out = be.extractAll();
         if (!player.addItem(out)) {
@@ -147,6 +165,16 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         }
         return level.getBlockEntity(be.getHostPos()) instanceof AltarStructureBlockEntity host
                 && host.isRenderModel() && pos.equals(host.getBlockPos().above()) ? host : null;
+    }
+
+    /** 任意一格所属的渲染宿主：本身是宿主就用自己，否则按 hostPos 找宿主；都拿不到返回 null。 */
+    @Nullable
+    private static AltarStructureBlockEntity renderHostOf(Level level, AltarStructureBlockEntity be) {
+        if (be.isRenderModel()) {
+            return be;
+        }
+        return level.getBlockEntity(be.getHostPos()) instanceof AltarStructureBlockEntity host
+                && host.isRenderModel() ? host : null;
     }
 
     private static ItemInteractionResult usePedestal(Player player, AltarStructureBlockEntity be, ItemStack held) {
@@ -168,6 +196,11 @@ public class AltarStructureBlock extends Block implements EntityBlock {
     private static ItemInteractionResult useCore(Level level, AltarStructureBlockEntity host,
                                                  Player player, ItemStack held) {
         BlockPos altarPos = host.getBlockPos().above();
+        if (host.isRunning()) {
+            player.displayClientMessage(Component.translatable(
+                    "message.xlvergilbaubles.altar.running").withStyle(ChatFormatting.RED), true);
+            return ItemInteractionResult.CONSUME;
+        }
         if (host.hasTarget()) {
             player.displayClientMessage(Component.translatable(
                     "message.xlvergilbaubles.altar.slot_full").withStyle(ChatFormatting.RED), true);
@@ -190,11 +223,22 @@ public class AltarStructureBlock extends Block implements EntityBlock {
                         .withStyle(ChatFormatting.YELLOW), true);
                 return ItemInteractionResult.CONSUME;
             }
-            host.setTarget(held.copyWithCount(1));
+            if (recipe.requireOwner() && !AltarDiagnostics.ownerMatches(held, player)) {
+                player.displayClientMessage(Component.translatable(
+                        "message.xlvergilbaubles.altar.no_match.need_owner", held.getHoverName())
+                        .withStyle(ChatFormatting.RED), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            if (!(level instanceof ServerLevel server)) {
+                return ItemInteractionResult.CONSUME;
+            }
+            // 合成在启动这一刻就结算完毕：成品算好、材料/目标物只在原位作为动画幽灵
+            if (!host.start(server, holder.id(), recipe, held.copyWithCount(1))) {
+                return ItemInteractionResult.CONSUME;
+            }
             if (!player.isCreative()) {
                 held.shrink(1);
             }
-            host.start(holder.id());
             level.playSound(null, altarPos, SoundEvents.BEACON_ACTIVATE,
                     SoundSource.BLOCKS, 2.0F, 1.2F);
             return ItemInteractionResult.SUCCESS;

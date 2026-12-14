@@ -161,9 +161,15 @@ neoForge {
     runs {
         client {
             client()
+            // 双端必须独立目录：共用 run/ 时两进程抢 session.lock 与 logs，客户端进服即崩。
+            gameDirectory.set(project.file('run-client'))
+            // 自动进服，免手工点菜单；端口与 run-server/server.properties 一致。
+            programArgument '--quickPlayMultiplayer'
+            programArgument '127.0.0.1:25567'
         }
         server {
             server()
+            gameDirectory.set(project.file('run-server'))
             programArgument '--nogui'
         }
         data {
@@ -179,6 +185,12 @@ neoForge {
 
 // runData 输出挂进资源源集，随 jar 打包（勿手动改 generated 文件）。
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// 服务端控制台接终端 stdin：moddev 的 JavaExec 默认不接 stdin，
+// 不接的话终端里敲 op/list 等控制台命令全部石沉大海。
+tasks.named('runServer', JavaExec) {
+    standardInput = System.in
+}
 
 // 只在 neoforge.mods.toml 上做占位符展开，其它资源文件原样复制。
 // 注意：expand 底层是 Groovy 模板引擎，会把它看到的任何“美元号+花括号”片段

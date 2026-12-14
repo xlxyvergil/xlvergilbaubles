@@ -62,6 +62,11 @@ public class AltarBlueprintItem extends Item {
 
         // ② 已成型：创建时是把「已成型」记在渲染宿主格上的，而玩家点到的是核心格或其它占位格，
         // 所以先用这一格 BE 里存的 hostPos 反查宿主，再判成型，否则右键解散永远不触发。
+        // 客户端不同步 HostPos（纯服务端字段），hostOf 在客户端必然拿不到宿主；
+        // 只要点到的确实是占位方块就返回 SUCCESS，与服务端 disband 的结果保持一致。
+        if (level.isClientSide && level.getBlockEntity(clicked) instanceof AltarStructureBlockEntity) {
+            return InteractionResult.SUCCESS;
+        }
         AltarStructureBlockEntity host = hostOf(level, clicked);
         if (host != null && host.isRenderModel() && host.isFormed()) {
             if (level.isClientSide) {

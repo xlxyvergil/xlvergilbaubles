@@ -342,6 +342,7 @@
   "message.xlvergilbaubles.altar.no_match.target_unknown": "祭坛没有反应，没有任何配方用 %s 作为核心物品。",
   "message.xlvergilbaubles.altar.no_match.wrong_data": "基座（%s）的 %s 数据不符：需要 %s，现有 %s",
   "message.xlvergilbaubles.altar.slot_full": "祭坛上已经放了东西",
+  "message.xlvergilbaubles.altar.running": "祭坛仪式正在进行中。",
   "tooltip.xlvergilbaubles.dimension.overworld": "主世界",
   "tooltip.xlvergilbaubles.dimension.the_end": "末地",
   "tooltip.xlvergilbaubles.dimension.the_nether": "下界",

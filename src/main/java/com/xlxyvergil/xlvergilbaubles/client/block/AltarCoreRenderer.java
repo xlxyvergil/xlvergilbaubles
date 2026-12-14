@@ -138,24 +138,20 @@ public class AltarCoreRenderer<T extends BlockEntity> implements BlockEntityRend
     }
 
     /**
-     * 视锥包围盒。
+     * 视锥包围盒：整座结构的 269 格都报同一个大盒子（与女仆祭坛的做法一致）。
      *
      * <p>1.21.1 的 {@code BlockEntity} 没有这个入口，包围盒改由渲染器声明：BER 默认只给 1×1×1，
      * 而整座结构跨 13×5×13，不扩的话视角一偏整座模型就被剔掉、选中框却还在。
-     * 宿主格给大盒子（纵向要盖住悬在 {@code CORE_HEIGHT} 格高处的核心），其余 268 格保持一格，
-     * 它们不画东西，正常剔除即可。</p>
+     * 所有格统一返回同一个 18×11×18 的大盒子（纵向要盖住悬在 {@code CORE_HEIGHT} 格高处的核心），
+     * 不做逐格判断 —— 单中心格渲染整座大模型的架构与女仆祭坛相同。</p>
      */
     @Override
     public AABB getRenderBoundingBox(T be) {
         if (be instanceof AltarStructureBlockEntity altar) {
             BlockPos pos = altar.getBlockPos();
-            if (altar.isRenderModel()) {
-                return new AABB(pos.getX() - 9, pos.getY() - 5, pos.getZ() - 9,
-                        pos.getX() + 9, pos.getY() + Math.ceil(AltarStructureBlockEntity.CORE_HEIGHT) + 1,
-                        pos.getZ() + 9);
-            }
-            return new AABB(altar.getBlockPos())
-                    .inflate(0.0D, AltarStructureBlockEntity.CORE_HEIGHT + 1.0D, 0.0D);
+            return new AABB(pos.getX() - 9, pos.getY() - 5, pos.getZ() - 9,
+                    pos.getX() + 9, pos.getY() + Math.ceil(AltarStructureBlockEntity.CORE_HEIGHT) + 1,
+                    pos.getZ() + 9);
         }
         return new AABB(be.getBlockPos());
     }

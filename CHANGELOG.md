@@ -10,6 +10,29 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.1.0-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。祭坛仪式改为「启动即结算」，补上指南图标 / 崩坏结晶 3D 渲染，并同步 1.20.1 的祭坛修复。
+
+#### 新增
+
+- **祭坛指南自定义图标**：新增 `altar_guide` 物品模型与 16×16 自绘贴图，`book.json` 增加 `"model": "xlvergilbaubles:altar_guide"`，不再使用 Patchouli 默认书图标；指南文本物品名同步为「祭坛核心 / 刻印台 / 祭坛设计图 / 逐火祭坛」。
+- **崩坏结晶 3D 渲染**：新增 bedrock 模型 `collapse_crystal.geo.json` 与 `client/item` 渲染器，通过 `RegisterClientExtensionsEvent` 挂接，替换原 2D 贴图模型。
+
+#### 修复
+
+- **祭坛仪式白嫖 / 吞材料**：`start` 时真正清空核心槽与 12 座基座、快照为动画幽灵并算好成品；动画期间核心 / 基座交互与物品能力全锁死；中断直接作废不返还。
+- **`require_owner` 启动时未校验**、**产物数量硬编码为 1**、**基座消耗与光柱不同序**、**吸收窗口重开仪式吞成品**：同 1.20.1 一并修复。
+- **1.21.1 同步包**：`getUpdateTag` 剔除 `StoredState / HostPos / PosList / Recipe` 等纯服务端字段，幽灵快照与 `AbsorbedTarget` 随同步包下发。
+
+#### 变更
+
+- **祭坛仪式改为「启动即结算」**：同 1.20.1；客户端渲染与 Photon 特效改读 `RitualGhosts` / `AbsorbedTarget` 幽灵快照。
+- **结构模板自检 / `isMatch` 不触发区块加载 / 清理 `AltarPattern` 与 `lock()` 空实现 / 渲染包围盒统一大盒子 / 环境音只在宿主格更新**：同 1.20.1。
+- **开发运行目录拆分**：`build.gradle` 把 `runClient` / `runServer` 分到 `run-client` / `run-server`，`runClient` 自动 `--quickPlayMultiplayer 127.0.0.1:25567`，`runServer` 接终端 stdin。
+
 ## v1.0.9fix2-1.21.1
 
 ### 中文

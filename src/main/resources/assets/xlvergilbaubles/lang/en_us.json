@@ -306,6 +306,7 @@
   "container.xlvergilbaubles.counting_bench": "Counter Materials",
   "message.xlvergilbaubles.altar.locked": "The Flame-Chasing Altar's power is not unlocked yet.",
   "message.xlvergilbaubles.altar.slot_full": "The Altar Core already holds an item",
+  "message.xlvergilbaubles.altar.running": "An altar ritual is already in progress.",
   "curios.identifier.tcc_event": "Counter Charm",
   "item.xlvergilbaubles.event_breed": "Ever Renewing",
   "item.xlvergilbaubles.event_charm": "Counter Material",

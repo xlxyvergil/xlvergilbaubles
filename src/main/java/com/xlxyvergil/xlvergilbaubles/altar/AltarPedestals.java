@@ -1,6 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.altar;
 
 import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlock;
+import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -11,7 +12,8 @@ import java.util.List;
 
 /**
  * 祭坛的基座扫描：12 个固定坐标，直接查 {@code getBlockEntity}，不做范围搜索。
- * 每格只要求实现 {@link AltarItemHolder}，因此成型前后的两种方块实体共用同一套匹配逻辑。
+ * 未成型时基座是纯方块、没有方块实体；扫描到的 {@link AltarItemHolder} 只会是成型后的
+ * {@code AltarStructureBlockEntity}。
  */
 public final class AltarPedestals {
 
@@ -46,6 +48,22 @@ public final class AltarPedestals {
             }
         }
         return filled;
+    }
+
+    /** 仪式进行中基座上的「看得见」物品：来自宿主 BE 的幽灵快照，而不是真实 storedItem。 */
+    public static List<Slot> ghostFilled(Level level, BlockPos altarPos, AltarStructureBlockEntity host) {
+        List<Slot> out = new ArrayList<>();
+        for (int k = 0; k < AltarLayout.SLOT_COUNT; k++) {
+            ItemStack ghost = host.getRitualGhost(k);
+            if (ghost.isEmpty()) {
+                continue;
+            }
+            BlockPos pos = AltarLayout.at(altarPos, k);
+            if (level.getBlockEntity(pos) instanceof AltarItemHolder holder) {
+                out.add(new Slot(k, pos, holder, ghost));
+            }
+        }
+        return out;
     }
 
     /**

@@ -213,7 +213,6 @@ public class AltarRecipe implements Recipe<RecipeInput> {
      */
     public ItemStack assembleWithTarget(ItemStack targetStack, HolderLookup.Provider registries) {
         ItemStack shell = result.copy();
-        shell.setCount(1);
 
         if (targetStack.isEmpty()) {
             return shell;
@@ -228,7 +227,7 @@ public class AltarRecipe implements Recipe<RecipeInput> {
 
         // 换物品：变体系统靠 item + tcc_variant 两级定位，只改 NBT 是不够的。
         // 1.21.1 起自定义 NBT 在 minecraft:custom_data 组件里，必须走 updateTag 写回。
-        ItemStack out = new ItemStack(shell.getItem(), 1);
+        ItemStack out = new ItemStack(shell.getItem(), shell.getCount());
         CompoundTag written = merged;
         ItemNbtHelper.updateTag(out, custom -> custom.merge(written));
         return out;
