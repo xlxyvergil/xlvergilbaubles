@@ -2,7 +2,11 @@ package com.xlxyvergil.xlvergilbaubles.altar;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
@@ -16,6 +20,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +28,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -41,6 +48,11 @@ import java.util.Map;
  * <p>{@code nbt_min} 是并列的<b>数值下限</b>：键必须存在、必须是数字、实际值 ≥ 要求值。
  * 典型用途是事件饰品：「至少 64 次击杀」。它与 {@code nbt} 同时存在时两者都要满足。</p>
  *
+ * <p><b>标签匹配</b>：{@code item} 与 {@code tag} 二选一（同时写直接报错）。写 {@code tag}
+ * 时，栈上物品属于该标签即算物品层匹配，{@code nbt} / {@code nbt_min} 照常叠加 ——
+ * 例如「任意一把剑，且击杀计数 ≥ 64」。1.20.1 原版没有分部位护甲标签，
+ * 护甲请用 Forge 的 {@code forge:armors/helmets} 等（{@code Tags.Items.ARMORS_*}）。</p>
+ *
  * <p>JSON 写法：</p>
  * <pre>
  *   "minecraft:diamond"                                    // 只要求物品
@@ -48,10 +60,12 @@ import java.util.Map;
  *   {"item": "xlvergilbaubles:kalpas", "nbt": "{tcc_variant:\"kalpas\"}"}
  *   {"item": "xlvergilbaubles:event_charm",
  *    "nbt": "{tcc_variant:\"event_kill\"}", "nbt_min": {"event_count": 64}}
+ *   {"tag": "minecraft:swords"}                            // 任意剑
+ *   {"tag": "forge:armors/helmets", "nbt_min": {"event_count": 64}}  // 标签 + 下限
  * </pre>
  */
-public record ItemReq(Item item, @Nullable CompoundTag nbt,
-                      @Nullable Map<String, Integer> nbtMin) {
+public record ItemReq(@Nullable Item item, @Nullable TagKey<Item> tag,
+                      @Nullable CompoundTag nbt, @Nullable Map<String, Integer> nbtMin) {
 
     /**
      * 需要「忽略命名空间」比较的键：变体 id 与系列 id。
@@ -64,8 +78,14 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
     private static final java.util.Set<String> VARIANT_KEYS =
             java.util.Set.of("tcc_variant", "tcc_series");
 
-    /** 空 map 视为「没有下限要求」，统一归一成 null，避免下游到处判空。 */
+    /**
+     * 紧凑构造器：item / tag 必须恰好有一个非空；空 map 视为「没有下限要求」，
+     * 统一归一成 null，避免下游到处判空。
+     */
     public ItemReq {
+        if ((item == null) == (tag == null)) {
+            throw new IllegalArgumentException("祭坛材料必须且只能指定 item 或 tag 之一");
+        }
         if (nbtMin != null) {
             nbtMin = nbtMin.isEmpty() ? null : Map.copyOf(nbtMin);
         }
@@ -87,13 +107,56 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
     }
 
     /**
+     * 物品层匹配：单物品写法比物品 id，标签写法比标签成员资格。
+     * NBT 条件不参与这一层，由 {@link #test(ItemStack)} 叠加判断。
+     */
+    public boolean matchesItem(ItemStack stack) {
+        return item != null ? stack.is(item) : stack.is(tag);
+    }
+
+    /**
+     * 展示用的候选物品：单物品写法就是它自己；标签写法取当前绑定的全部成员
+     * （{@code Registry#getTagOrEmpty}，标签不存在/无成员时返回空表）。
+     */
+    public List<Item> displayItems() {
+        if (item != null) {
+            return List.of(item);
+        }
+        List<Item> members = new ArrayList<>();
+        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
+            members.add(holder.value());
+        }
+        return members;
+    }
+
+    /**
      * 造一个示例 stack：物品 + 配方要求的 NBT。
      *
      * <p>JEI 显示用：原版 {@code Ingredient} 表达不了 NBT 子集匹配，只能塞一个带完整 NBT 的
      * 示例栈；玩家从 JEI 拖出来的就是这个带变体的 stack，能直接放进祭坛。{@code nbt_min}
      * 的键按「刚好达标」写成 int，拖出来的示例栈同样能直接用。</p>
+     *
+     * <p>标签写法取首个成员；标签没有任何成员时返回空栈。</p>
      */
     public ItemStack exampleStack() {
+        List<Item> items = displayItems();
+        return items.isEmpty() ? ItemStack.EMPTY : exampleStackFor(items.get(0));
+    }
+
+    /**
+     * 全部候选示例栈：标签写法每个成员各一个（JEI 里自动轮播），
+     * 单物品写法只有一个。每个栈都带上配方要求的 NBT / 刚好达标的下限值。
+     */
+    public List<ItemStack> exampleStacks() {
+        List<ItemStack> out = new ArrayList<>();
+        for (Item candidate : displayItems()) {
+            out.add(exampleStackFor(candidate));
+        }
+        return out;
+    }
+
+    /** 给指定物品造示例栈：配方 NBT + 刚好达标的下限值，变体宿主补合法变体。 */
+    private ItemStack exampleStackFor(Item candidate) {
         CompoundTag tag = nbt == null ? null : nbt.copy();
         if (nbtMin != null && !nbtMin.isEmpty()) {
             if (tag == null) {
@@ -104,11 +167,11 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
             }
         }
         // 变体宿主缺 tcc_variant 时补一个合法变体，否则 JEI 预览会显示「数据缺失，此物品无效」。
-        return com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay.displayStack(item, tag);
+        return com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay.displayStack(candidate, tag);
     }
 
     public boolean test(ItemStack stack) {
-        if (stack.isEmpty() || !stack.is(item)) {
+        if (stack.isEmpty() || !matchesItem(stack)) {
             return false;
         }
         CompoundTag actual = stack.getTag();
@@ -310,7 +373,10 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
      * 变体名、枪械/目标/维度/距离/高度/生命/效果等条件，以及计数下限。
      */
     public Component requirementComponent() {
-        MutableComponent title = titleComponent(nbt == null ? null : nbt.getString("tcc_variant"));
+        // 标签写法的身份是「#标签（N 种物品）」，没有单一物品名可显示。
+        MutableComponent title = tag != null
+                ? tagTitleComponent()
+                : titleComponent(nbt == null ? null : nbt.getString("tcc_variant"));
         MutableComponent details = Component.empty();
         if (nbt != null) {
             CompoundTag cond = nbt.getCompound(XlEventWitness.TAG_EVENT_COND);
@@ -336,7 +402,13 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
     public Component actualComponent(ItemStack stack) {
         CompoundTag actual = stack.getTag();
         CompoundTag tag = actual == null ? new CompoundTag() : actual;
-        MutableComponent title = titleComponent(tag.getString("tcc_variant"));
+        // 标签要求下实际栈是某个具体成员：没有变体名时直接显示该成员自己的名字。
+        String variant = tag.getString("tcc_variant");
+        MutableComponent title = !variant.isBlank()
+                ? variantComponent(variant)
+                : (this.item != null
+                        ? Component.translatable(this.item.getDescriptionId())
+                        : stack.getHoverName().copy());
         MutableComponent details = Component.empty();
         CompoundTag cond = tag.getCompound(XlEventWitness.TAG_EVENT_COND);
         if (!tag.getString("tcc_variant").isBlank()) {
@@ -390,7 +462,16 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
         if (variant != null && !variant.isBlank()) {
             return variantComponent(variant);
         }
+        if (item == null) {
+            return Component.literal("#" + tag.location());
+        }
         return Component.translatable(item.getDescriptionId());
+    }
+
+    /** 标签身份名：「标签 #命名空间:路径（N 种物品）」，成员数按当前绑定实时取。 */
+    private MutableComponent tagTitleComponent() {
+        return Component.translatable("message.xlvergilbaubles.altar.req_tag",
+                "#" + tag.location(), displayItems().size());
     }
 
     private static MutableComponent variantComponent(@Nullable String raw) {
@@ -423,6 +504,20 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
             return ofItem(element.getAsString(), null, null);
         }
         JsonObject json = element.getAsJsonObject();
+        boolean hasItem = json.has("item");
+        boolean hasTag = json.has("tag");
+        if (hasItem && hasTag) {
+            throw new JsonParseException("祭坛材料的 item 与 tag 只能二选一，不能同时写: " + json);
+        }
+        if (!hasItem && !hasTag) {
+            throw new JsonParseException("祭坛材料必须写 item 或 tag 之一: " + json);
+        }
+        if (hasTag) {
+            String tagId = GsonHelper.getAsString(json, "tag");
+            CompoundTag tag = json.has("nbt") ? parseSnbt(GsonHelper.getAsString(json, "nbt"), tagId) : null;
+            Map<String, Integer> min = parseNbtMin(json, tagId);
+            return ofTag(tagId, tag, min);
+        }
         String id = GsonHelper.getAsString(json, "item");
         CompoundTag tag = json.has("nbt") ? parseSnbt(GsonHelper.getAsString(json, "nbt"), id) : null;
         Map<String, Integer> min = parseNbtMin(json, id);
@@ -435,7 +530,25 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
         if (item == null) {
             throw new IllegalArgumentException("祭坛配方引用了未注册物品: " + id);
         }
-        return new ItemReq(item, tag, min);
+        return new ItemReq(item, null, tag, min);
+    }
+
+    /**
+     * 标签写法的构造入口（数据包与 KubeJS 共用）：只校验 id 合法，不在解析期查标签绑定。
+     *
+     * <p><b>为什么不在这里查标签是否存在</b>：1.20.1 Forge 的 RecipeManager.apply 跑在
+     * TagLoader 绑定标签<b>之前</b>，此刻 {@code BuiltInRegistries.ITEM.getTag} 对任何标签
+     * 都返回空（包括数据包刚定义的标签）。解析期强校验会把所有合法标签配方误判成「不存在」。
+     * 与原版 {@code Ingredient} 同口径：标签成员延迟到匹配期才解析，未绑定/空标签自然不命中。
+     * 拼错标签 id 的排查交给祭坛诊断（显示「#xxx（0 种物品）」）。</p>
+     */
+    public static ItemReq ofTag(String id, @Nullable CompoundTag tag, @Nullable Map<String, Integer> min) {
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        if (key == null) {
+            throw new JsonParseException("祭坛配方的标签 id 非法: " + id);
+        }
+        TagKey<Item> tagKey = TagKey.create(Registries.ITEM, key);
+        return new ItemReq(null, tagKey, tag, min);
     }
 
     /**
@@ -479,7 +592,9 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
     }
 
     public void toNetwork(FriendlyByteBuf buf) {
-        buf.writeResourceLocation(ForgeRegistries.ITEMS.getKey(item));
+        // 首位是标签标志位：true 后跟标签 id，false 后跟物品 id（协议号随之提升）。
+        buf.writeBoolean(tag != null);
+        buf.writeResourceLocation(tag != null ? tag.location() : ForgeRegistries.ITEMS.getKey(item));
         buf.writeBoolean(nbt != null);
         if (nbt != null) {
             buf.writeNbt(nbt);
@@ -495,7 +610,18 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
     }
 
     public static ItemReq fromNetwork(FriendlyByteBuf buf) {
-        Item item = ForgeRegistries.ITEMS.getValue(buf.readResourceLocation());
+        boolean isTag = buf.readBoolean();
+        ResourceLocation id = buf.readResourceLocation();
+        Item item = null;
+        TagKey<Item> tagKey = null;
+        if (isTag) {
+            tagKey = TagKey.create(Registries.ITEM, id);
+        } else {
+            item = ForgeRegistries.ITEMS.getValue(id);
+            if (item == null) {
+                throw new IllegalStateException("祭坛配方同步时收到未注册物品");
+            }
+        }
         CompoundTag tag = buf.readBoolean() ? buf.readNbt() : null;
         int minSize = buf.readVarInt();
         Map<String, Integer> min = null;
@@ -505,9 +631,6 @@ public record ItemReq(Item item, @Nullable CompoundTag nbt,
                 min.put(buf.readUtf(), buf.readVarInt());
             }
         }
-        if (item == null) {
-            throw new IllegalStateException("祭坛配方同步时收到未注册物品");
-        }
-        return new ItemReq(item, tag, min);
+        return new ItemReq(item, tagKey, tag, min);
     }
 }

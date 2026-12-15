@@ -2,11 +2,10 @@ package com.xlxyvergil.xlvergilbaubles.compat.kubejs;
 
 import com.xlxyvergil.xlvergilbaubles.altar.ItemReq;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
-import dev.latvian.mods.kubejs.item.OutputItem;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.component.BooleanComponent;
-import dev.latvian.mods.kubejs.recipe.component.ItemComponents;
 import dev.latvian.mods.kubejs.recipe.component.StringComponent;
+import dev.latvian.mods.kubejs.recipe.schema.RecipeComponentFactoryRegistryEvent;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
 import dev.latvian.mods.kubejs.recipe.schema.RegisterRecipeSchemasEvent;
 
@@ -26,13 +25,25 @@ import dev.latvian.mods.kubejs.recipe.schema.RegisterRecipeSchemasEvent;
  *     ).id('mypack:custom_aponia')
  *   })
  * </pre>
+ *
+ * <p>动态产物（copy_target）：产出 = 投入的目标物本身，只叠加显式 NBT：</p>
+ * <pre>
+ *   ServerEvents.recipes(event =&gt; {
+ *     event.recipes.xlvergilbaubles.altar(
+ *       ['minecraft:diamond'],
+ *       { copy_target: true, nbt: '{Enchantments:[{id:"minecraft:sharpness",lvl:5s}]}' },
+ *       { tag: 'minecraft:swords' }
+ *     ).id('mypack:sharpen_sword')
+ *   })
+ * </pre>
  */
 public class XlvbKubeJSPlugin extends KubeJSPlugin {
 
     private static final RecipeKey<ItemReq[]> INGREDIENTS =
             ItemReqComponent.INSTANCE.asArray().key("ingredients");
-    private static final RecipeKey<OutputItem> RESULT =
-            ItemComponents.OUTPUT.key("result");
+    // 自定义 result 组件：静态 ItemStack 照旧兼容，另接受 {copy_target:true, count?, nbt?}。
+    private static final RecipeKey<AltarResult> RESULT =
+            AltarResultComponent.INSTANCE.key("result");
     private static final RecipeKey<ItemReq> TARGET =
             ItemReqComponent.INSTANCE.key("target").optional((ItemReq) null);
     private static final RecipeKey<String> ADVANCEMENT =
@@ -52,5 +63,11 @@ public class XlvbKubeJSPlugin extends KubeJSPlugin {
                         .constructor(INGREDIENTS, RESULT, TARGET, ADVANCEMENT)
                         // altar(材料, 产物, 目标物, 进度, 是否要求绑定)
                         .constructor(INGREDIENTS, RESULT, TARGET, ADVANCEMENT, REQUIRE_OWNER));
+    }
+
+    /** 注册自定义组件类型：让 KubeJS 的组件表认识祭坛产物（probe/类型描述用）。 */
+    @Override
+    public void registerRecipeComponents(RecipeComponentFactoryRegistryEvent event) {
+        event.register("xlvergilbaubles:altar_result", AltarResultComponent.INSTANCE);
     }
 }

@@ -25,12 +25,17 @@ import java.util.Map;
  * {@code Ingredient} 多一层 {@code nbt_min}（数值下限，如「event_count ≥ 50」），
  * 这是祭坛「计数达标才算」的语义，原版组件表达不了。</p>
  *
- * <p>脚本里三种写法都支持：</p>
+ * <p>脚本里四种写法都支持：</p>
  * <pre>
  *   'minecraft:diamond'                                            // 纯物品 id
  *   Item.of('xlvergilbaubles:event_charm', '{tcc_variant:"..."}')   // 物品 + 完整 NBT
  *   { item: 'xlvergilbaubles:event_charm', nbt_min: { event_count: 50 } }  // 带数值下限
+ *   '#minecraft:swords'                                            // 标签（任意剑）
+ *   { tag: 'forge:armors/helmets', nbt_min: { event_count: 64 } }  // 标签 + 下限
  * </pre>
+ *
+ * <p>item 与 tag 二选一，同时写直接报错；标签写法与数据包共用
+ * {@link ItemReq#ofTag} 校验入口，两条路径不会走偏。</p>
  */
 public final class ItemReqComponent implements RecipeComponent<ItemReq> {
 
@@ -47,7 +52,11 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
     @Override
     public JsonElement write(RecipeJS recipe, ItemReq value) {
         JsonObject json = new JsonObject();
-        json.addProperty("item", ForgeRegistries.ITEMS.getKey(value.item()).toString());
+        if (value.tag() != null) {
+            json.addProperty("tag", value.tag().location().toString());
+        } else {
+            json.addProperty("item", ForgeRegistries.ITEMS.getKey(value.item()).toString());
+        }
         if (value.nbt() != null) {
             json.addProperty("nbt", value.nbt().toString());
         }
@@ -81,13 +90,18 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
             return ofStack(stack);
         }
         if (from instanceof CharSequence text) {
-            return ofItemId(text.toString());
+            String raw = text.toString().trim();
+            // '#命名空间:路径' 是标签写法（与原版 Ingredient / KubeJS 的标签字符串同形）。
+            if (raw.startsWith("#")) {
+                return ItemReq.ofTag(raw.substring(1), null, null);
+            }
+            return ofItemId(raw);
         }
         if (from instanceof Map<?, ?> map) {
             return ofMap(map);
         }
         throw new IllegalArgumentException(
-                "无法把 " + from + " 解析成祭坛材料：支持字符串、Item.of(...) 或 {item,nbt,nbt_min} 对象");
+                "无法把 " + from + " 解析成祭坛材料：支持字符串、'#标签'、Item.of(...) 或 {item|tag,nbt,nbt_min} 对象");
     }
 
     private static ItemReq ofItemId(String raw) {
@@ -96,7 +110,7 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
         if (item == null) {
             throw new IllegalArgumentException("未知物品 id：" + raw);
         }
-        return new ItemReq(item, null, null);
+        return new ItemReq(item, null, null, null);
     }
 
     private static ItemReq ofStack(ItemStack stack) {
@@ -104,7 +118,7 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
             throw new IllegalArgumentException("祭坛材料不能是空栈");
         }
         CompoundTag tag = stack.getTag();
-        return new ItemReq(stack.getItem(), tag == null ? null : tag.copy(), null);
+        return new ItemReq(stack.getItem(), null, tag == null ? null : tag.copy(), null);
     }
 
     private static ItemReq ofIngredient(Ingredient ingredient) {
@@ -114,20 +128,19 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
         }
         if (items.length > 1) {
             throw new IllegalArgumentException(
-                    "祭坛材料只接受单一物品（" + items.length + " 个候选）；标签/多物品请写成多条 ingredients");
+                    "祭坛材料只接受单一物品（" + items.length + " 个候选）；标签请写成 '#命名空间:标签名' 字符串或 {tag:...} 对象");
         }
         return ofStack(items[0]);
     }
 
     private static ItemReq ofMap(Map<?, ?> map) {
         Object rawItem = map.get("item");
-        if (rawItem == null) {
-            throw new IllegalArgumentException("祭坛材料对象缺少 item 字段");
+        Object rawTag = map.get("tag");
+        if (rawItem != null && rawTag != null) {
+            throw new IllegalArgumentException("祭坛材料的 item 与 tag 只能二选一，不能同时写");
         }
-        ResourceLocation id = ResourceLocation.tryParse(rawItem.toString().trim());
-        Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
-        if (item == null) {
-            throw new IllegalArgumentException("未知物品 id：" + rawItem);
+        if (rawItem == null && rawTag == null) {
+            throw new IllegalArgumentException("祭坛材料对象必须写 item 或 tag 之一");
         }
 
         CompoundTag nbt = null;
@@ -151,6 +164,15 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
                 nbtMin.put(entry.getKey().toString(), number.intValue());
             }
         }
-        return new ItemReq(item, nbt, nbtMin);
+        if (rawTag != null) {
+            // 标签合法性校验与数据包共用同一入口（不存在的标签中文报错）。
+            return ItemReq.ofTag(rawTag.toString().trim(), nbt, nbtMin);
+        }
+        ResourceLocation id = ResourceLocation.tryParse(rawItem.toString().trim());
+        Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
+        if (item == null) {
+            throw new IllegalArgumentException("未知物品 id：" + rawItem);
+        }
+        return new ItemReq(item, null, nbt, nbtMin);
     }
 }

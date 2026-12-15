@@ -48,8 +48,8 @@ public class AltarRecipe implements Recipe<Container> {
      * 祭坛自己那个槽里必须放的东西。可省略 —— 不写就是"不看目标槽"。
      *
      * <p>这是"把某件东西处理成另一件"的入口：源物品放祭坛、材料放基座。
-     * 产物要带源物品的 NBT 时，配方 result 里写 {@code {"type":"xlvergilbaubles:copy_target"}}
-     * 之类的占位，由 {@link #assemble} 处理。</p>
+     * 产物就是源物品本体时，配方 result 里写 {@code {"type":"xlvergilbaubles:copy_target"}}：
+     * 产物物品取实际匹配到的目标槽物品，NBT 继承由 {@link #assembleWithTarget} 处理。</p>
      */
     @Nullable
     private final ItemReq target;
@@ -64,21 +64,46 @@ public class AltarRecipe implements Recipe<Container> {
      */
     private final boolean requireOwner;
 
+    /**
+     * 动态产物开关：{@code result} 写 {@code {"type":"xlvergilbaubles:copy_target"}} 时为 true。
+     *
+     * <p>此时 {@link #result} 只是「展示壳」：物品取 target 的首个候选（单物品或标签首成员），
+     * 数量与显式 NBT 来自 JSON；真实产物的物品在 {@link #assembleWithTarget} 里换成
+     * 实际匹配到的目标槽物品。静态配方恒为 false，行为与从前完全一致。</p>
+     */
+    private final boolean copyTarget;
 
-    /** 配方的构造器。 */
+
+    /** 配方的构造器（静态产物，兼容旧调用点）。 */
     public AltarRecipe(ResourceLocation id, List<ItemReq> ingredients,
                        ItemStack result, @Nullable ResourceLocation advancement,
                        @Nullable ItemReq target, boolean requireOwner) {
+        this(id, ingredients, result, advancement, target, requireOwner, false);
+    }
+
+    /** 配方的构造器。{@code copyTarget} 为 true 时必须有 target（动态产物没有目标物就没有产物）。 */
+    public AltarRecipe(ResourceLocation id, List<ItemReq> ingredients,
+                       ItemStack result, @Nullable ResourceLocation advancement,
+                       @Nullable ItemReq target, boolean requireOwner, boolean copyTarget) {
+        if (copyTarget && target == null) {
+            throw new IllegalArgumentException("祭坛配方 " + id + " 使用了 copy_target，但没有 target：动态产物必须指定目标物");
+        }
         this.id = id;
         this.ingredients = ingredients;
         this.result = result;
         this.advancement = advancement;
         this.target = target;
         this.requireOwner = requireOwner;
+        this.copyTarget = copyTarget;
     }
 
     public boolean requireOwner() {
         return requireOwner;
+    }
+
+    /** 是否动态产物（result 写了 {@code xlvergilbaubles:copy_target}）。 */
+    public boolean isCopyTarget() {
+        return copyTarget;
     }
 
     /**
@@ -91,7 +116,8 @@ public class AltarRecipe implements Recipe<Container> {
     public NonNullList<Ingredient> getIngredients() {
         NonNullList<Ingredient> list = NonNullList.create();
         for (ItemReq req : ingredients) {
-            list.add(Ingredient.of(req.item()));
+            // 标签写法转成标签 Ingredient（原版查询能列出全部成员），单物品写法照旧。
+            list.add(req.tag() != null ? Ingredient.of(req.tag()) : Ingredient.of(req.item()));
         }
         return list;
     }
@@ -190,11 +216,35 @@ public class AltarRecipe implements Recipe<Container> {
      * 绑定 UUID、击杀计数、精炼等级这些必须留住的东西。没有哪种情况下"继承"
      * 会带来错误结果，所以没必要让配方作者去选。</p>
      *
-     * <p>产物物品由 {@code result.item} 决定，NBT 从 target 来 —— 即使两者不是同一个
+     * <p>静态产物：物品由 {@code result.item} 决定，NBT 从 target 来 —— 即使两者不是同一个
      * 物品也照此处理，语义是"把 A 交给祭坛，得到带 A 痕迹的 B"。</p>
+     *
+     * <p><b>copy_target 动态产物</b>：{@code result} 写 {@code {"type":"xlvergilbaubles:copy_target"}}
+     * （可选 {@code count}，默认 1；可选 {@code nbt}）。产物物品 = <b>实际匹配到的目标槽物品</b>，
+     * 不是 result 写死的物品；NBT 继承走与静态产物完全相同的流程（target tag 为底 →
+     * result.nbt 键覆盖 → remove("Damage")），result 显式 nbt 照旧最高优先。</p>
+     *
+     * <p><b>附魔语义：产出 = 输入物本体，只多附魔</b>。配方作者把附魔写进 result.nbt，
+     * 例如 {@code "nbt": "{Enchantments:[{id:\"minecraft:sharpness\",lvl:5s}]}"}；
+     * 附魔与 target 已有附魔<b>键级合并</b>（同 id 取作者等级，不同 id 保留 target 的），
+     * 不会抹掉物品原有的其它附魔；这里<b>不做任何等级上限 / 互斥管理</b>，写什么给什么。
+     * 目标槽为空时返回空栈，{@code AltarStructureBlockEntity#start} 据此拒绝开始仪式。</p>
      */
     public ItemStack assembleWithTarget(ItemStack targetStack, RegistryAccess access) {
+        // copy_target 没有目标物就没有产物：返回空栈让仪式拒绝开始（序列化期已拦过一道，
+        // 这里兜住「配方合法但启动瞬间目标槽被抽空」的竞态）。
+        if (copyTarget && targetStack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
         ItemStack shell = result.copy();
+        if (copyTarget) {
+            // 动态物品喂进现有继承流程：只保留 result 壳的数量与显式 NBT，
+            // 物品换成实际目标物，随后走与静态配方一字不差的合并路径。
+            shell = new ItemStack(targetStack.getItem(), result.getCount());
+            if (result.hasTag()) {
+                shell.setTag(result.getTag().copy());
+            }
+        }
 
         if (targetStack.isEmpty()) {
             return shell;
@@ -203,8 +253,17 @@ public class AltarRecipe implements Recipe<Container> {
         net.minecraft.nbt.CompoundTag merged = targetStack.hasTag()
                 ? targetStack.getTag().copy()
                 : new net.minecraft.nbt.CompoundTag();
+        // 附魔先取出来单独键级合并：CompoundTag#merge 对 Enchantments 列表是整键替换，
+        // 直接用会把 target 已有的其它附魔全部抹掉。「给物品加附魔」必须保留原有附魔。
+        net.minecraft.nbt.ListTag targetEnchants = merged.getList("Enchantments", net.minecraft.nbt.Tag.TAG_COMPOUND);
         if (shell.hasTag()) {
-            merged.merge(shell.getTag());   // ① 身份：产物显式写的键最高优先
+            net.minecraft.nbt.CompoundTag shellTag = shell.getTag();
+            net.minecraft.nbt.ListTag shellEnchants = shellTag.getList("Enchantments", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            merged.merge(shellTag);   // ① 身份：产物显式写的键最高优先
+            // ①b 附魔键级合并：target 已有附魔为底，result 声明的逐条覆盖/新增（同 id 取 result 等级）。
+            if (!shellEnchants.isEmpty()) {
+                merged.put("Enchantments", mergeEnchantments(targetEnchants, shellEnchants));
+            }
         }
         merged.remove("Damage");            // ② 伤病：进化即修复，耐久清零
 
@@ -217,6 +276,32 @@ public class AltarRecipe implements Recipe<Container> {
         ItemStack out = new ItemStack(shell.getItem(), shell.getCount());
         out.setTag(merged);
         return out;
+    }
+
+    /**
+     * 附魔列表键级合并：target 已有附魔为底，result 声明的逐条覆盖/新增。
+     *
+     * <p>同 id 取 result 的等级（作者显式覆盖），不同 id 保留 target 的；不做互斥/上限管理。
+     * 与 1.21.1 的 {@code ItemEnchantments.Mutable} 合并语义对齐。每条附魔是
+     * {@code {id:"minecraft:sharpness", lvl:5s}} 形式的 CompoundTag。</p>
+     */
+    private static net.minecraft.nbt.ListTag mergeEnchantments(
+            net.minecraft.nbt.ListTag base, net.minecraft.nbt.ListTag override) {
+        // 以 id 为键建表：先放 target 的，再用 result 的覆盖同 id 条目。
+        java.util.Map<String, net.minecraft.nbt.CompoundTag> byId = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < base.size(); i++) {
+            net.minecraft.nbt.CompoundTag e = base.getCompound(i);
+            byId.put(e.getString("id"), e);
+        }
+        for (int i = 0; i < override.size(); i++) {
+            net.minecraft.nbt.CompoundTag e = override.getCompound(i);
+            byId.put(e.getString("id"), e);
+        }
+        net.minecraft.nbt.ListTag result = new net.minecraft.nbt.ListTag();
+        for (net.minecraft.nbt.CompoundTag e : byId.values()) {
+            result.add(e);
+        }
+        return result;
     }
 
     @Nullable
@@ -232,8 +317,17 @@ public class AltarRecipe implements Recipe<Container> {
         // 展示用：产物常常只写 item + eventCond（变体由祭坛槽里那件饰品继承），
         // 裸栈在 JEI / 界面上会显示「数据缺失，此物品无效」，这里补一个合法变体再返回。
         // 真实合成走 assembleWithTarget，不受影响。
+        // copy_target：解析期标签可能未绑定（壳是 BARRIER 占位），渲染时标签已绑定，
+        // 用 target 的当前首成员替换占位物品；单物品 target 则壳本就是它自己。
+        net.minecraft.world.item.Item displayItem = result.getItem();
+        if (copyTarget && target != null) {
+            List<net.minecraft.world.item.Item> candidates = target.displayItems();
+            if (!candidates.isEmpty()) {
+                displayItem = candidates.get(0);
+            }
+        }
         ItemStack display = com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay
-                .displayStack(result.getItem(), result.hasTag() ? result.getTag() : null);
+                .displayStack(displayItem, result.hasTag() ? result.getTag() : null);
         display.setCount(result.getCount());
         return display;
     }
@@ -274,21 +368,49 @@ public class AltarRecipe implements Recipe<Container> {
                 throw new IllegalArgumentException("祭坛配方 " + id + " 材料数 "
                         + ingredients.size() + " 超过 " + AltarLayout.SLOT_COUNT + " 个基座");
             }
-            ItemStack result = net.minecraft.world.item.crafting.ShapedRecipe
-                    .itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
+            JsonObject resultJson = GsonHelper.getAsJsonObject(json, "result");
+            // 动态产物标志：只认本模组的 type 值；其它写法（含不带 type）一律走静态路径，
+            // 与从前完全一致（itemStackFromJson 本来就忽略未知键）。
+            boolean copyTarget = resultJson.has("type")
+                    && "xlvergilbaubles:copy_target".equals(GsonHelper.getAsString(resultJson, "type"));
             ResourceLocation adv = json.has("advancement")
                     ? new ResourceLocation(GsonHelper.getAsString(json, "advancement"))
                     : null;
             // 目标物必填：祭坛的工作方式是"把一件物品处理成另一件"，
             // 没有目标物的配方等于凭空产出，不允许存在。
+            // copy_target 也靠这道闸拒绝「无 target 的动态产物」。
             if (!json.has("target")) {
                 throw new JsonParseException("祭坛配方必须有 target：" + id);
             }
             ItemReq target = ItemReq.fromJson(json.get("target"));
 
+            ItemStack result;
+            if (copyTarget) {
+                // 展示壳：物品取 target 的首个候选（单物品即其本身，标签取首成员）。
+                // 注意：1.20.1 配方解析跑在标签绑定之前，此刻标签成员可能为空 ——
+                // 不能因此报错（合法标签配方会被误杀）。空时用 BARRIER 占位，
+                // getResultItem 渲染时标签已绑定，会换成 target 的当前首成员。
+                List<net.minecraft.world.item.Item> candidates = target.displayItems();
+                net.minecraft.world.item.Item shellItem = candidates.isEmpty()
+                        ? net.minecraft.world.item.Items.BARRIER : candidates.get(0);
+                int count = GsonHelper.getAsInt(resultJson, "count", 1);
+                result = new ItemStack(shellItem, count);
+                if (resultJson.has("nbt")) {
+                    // 附魔等显式 NBT 由配方作者全权负责：不做等级上限/互斥管理。
+                    try {
+                        result.setTag(net.minecraft.nbt.TagParser.parseTag(
+                                GsonHelper.getAsString(resultJson, "nbt")));
+                    } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                        throw new JsonParseException("祭坛配方 " + id + " 的 result.nbt 写法有误", e);
+                    }
+                }
+            } else {
+                result = net.minecraft.world.item.crafting.ShapedRecipe.itemStackFromJson(resultJson);
+            }
+
             boolean requireOwner = GsonHelper.getAsBoolean(json, "require_owner", false);
 
-            return new AltarRecipe(id, ingredients, result, adv, target, requireOwner);
+            return new AltarRecipe(id, ingredients, result, adv, target, requireOwner, copyTarget);
         }
 
         @Nullable
@@ -304,7 +426,9 @@ public class AltarRecipe implements Recipe<Container> {
             ItemReq target = buf.readBoolean() ? ItemReq.fromNetwork(buf) : null;
 
             boolean requireOwner = buf.readBoolean();
-            return new AltarRecipe(id, ingredients, result, adv, target, requireOwner);
+            // 动态标志追加在帧尾（既有字段顺序不动）；协议号随之提升。
+            boolean copyTarget = buf.readBoolean();
+            return new AltarRecipe(id, ingredients, result, adv, target, requireOwner, copyTarget);
         }
 
         @Override
@@ -328,6 +452,7 @@ public class AltarRecipe implements Recipe<Container> {
             }
 
             buf.writeBoolean(recipe.requireOwner);
+            buf.writeBoolean(recipe.copyTarget);
         }
     }
 }

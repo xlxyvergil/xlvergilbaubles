@@ -5,8 +5,10 @@ import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 import com.xlxyvergil.xlvergilbaubles.altar.ItemReq;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
+import com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -131,10 +133,20 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
                     .setSlotName("pedestal_" + i);
         }
 
-        // 产物：带 NBT 的成品 stack，玩家能看到最终变体
-        builder.addSlot(RecipeIngredientRole.OUTPUT, RESULT_CX - 8, RESULT_CY - 8)
-                .addItemStack(recipe.getResultItem(null))
+        // 产物：静态配方照旧单栈（带 NBT 的成品，玩家能看到最终变体）；
+        // copy_target 动态配方展示 target 全部成员的示例栈轮播，每成员叠加 result 声明的
+        // NBT（附魔等），让玩家看到「投入哪件、产出就是那件 + 这些附魔」的成品效果。
+        IRecipeSlotBuilder resultSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, RESULT_CX - 8, RESULT_CY - 8)
                 .setSlotName("result");
+        if (recipe.isCopyTarget() && target != null) {
+            resultSlot.addIngredients(copyTargetIngredient(recipe, target));
+            // hover 说明：这一格不是固定产物，而是「投入的目标物本身 + 配方附加效果」。
+            resultSlot.addTooltipCallback((slotView, tooltip) -> tooltip.add(
+                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.copy_target.tooltip")
+                            .withStyle(ChatFormatting.GRAY)));
+        } else {
+            resultSlot.addItemStack(recipe.getResultItem(null));
+        }
     }
 
     @Override
@@ -179,6 +191,14 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
                     .append(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.require_owner"));
         }
         graphics.drawString(font, hard, 6, HEIGHT - 22, 0x8A8A8A, false);
+
+        // 动态产物提示：copy_target 配方的产物随目标槽变化，页面上写明白，
+        // 免得玩家把轮播里的某一件当成唯一产物。放在硬条件行上方一行。
+        if (recipe.isCopyTarget()) {
+            graphics.drawString(font,
+                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.copy_target"),
+                    6, HEIGHT - 32, 0x9A9A9A, false);
+        }
 
         // 「基座材料 12 / 11」这类提示由空位虚框自己说明，不再画文字
     }
@@ -259,9 +279,36 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
      *
      * <p>原版 {@code Ingredient} 表达不了 NBT 子集匹配，只能塞一个带完整 NBT 的示例栈；
      * 从 JEI 拖出来的也正是这个 stack，可直接放进祭坛。</p>
+     *
+     * <p>标签写法塞入全部成员的示例栈，JEI 原生支持多栈轮播；每个成员都带上
+     * 配方要求的 NBT / 刚好达标的下限值，拖出来任何一个都能直接用。</p>
      */
     private static Ingredient toIngredient(ItemReq req) {
-        return Ingredient.of(req.exampleStack());
+        return Ingredient.of(req.exampleStacks().stream());
+    }
+
+    /**
+     * copy_target 的产物 Ingredient：target 每个候选成员各一个示例栈（JEI 自动轮播）。
+     *
+     * <p>每成员的物品经 {@link VariantDisplay#displayStack} 补合法变体（与
+     * {@code AltarRecipe#getResultItem} 的展示壳同一路径），再叠加 result 声明的显式 NBT
+     * （附魔等）——真实合成时 {@code assembleWithTarget} 也是「目标物 tag 为底 → result.nbt
+     * 键覆盖」，这里预览的正是合并后的成品效果。数量取 result 壳的数量。</p>
+     */
+    private static Ingredient copyTargetIngredient(AltarRecipe recipe, ItemReq target) {
+        ItemStack shell = recipe.getResult();
+        List<ItemStack> stacks = new ArrayList<>();
+        for (net.minecraft.world.item.Item candidate : target.displayItems()) {
+            CompoundTag extra = shell.hasTag() ? shell.getTag().copy() : null;
+            ItemStack display = VariantDisplay.displayStack(candidate, extra);
+            display.setCount(shell.getCount());
+            stacks.add(display);
+        }
+        // 标签当前没有任何成员时退回展示壳（首候选路径），保证槽位不空。
+        if (stacks.isEmpty()) {
+            stacks.add(recipe.getResultItem(null));
+        }
+        return Ingredient.of(stacks.stream());
     }
 
     @Nullable

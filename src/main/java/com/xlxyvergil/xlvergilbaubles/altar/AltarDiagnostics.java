@@ -92,7 +92,8 @@ public final class AltarDiagnostics {
         List<Component> expected = new ArrayList<>();
         for (AltarRecipe recipe : all) {
             ItemReq target = recipe.getTarget();
-            if (target == null || held.isEmpty() || !held.is(target.item())) {
+            // matchesItem 同时覆盖单物品与标签两种 target 写法。
+            if (target == null || held.isEmpty() || !target.matchesItem(held)) {
                 continue;
             }
             Component detail = target.requirementComponent();
@@ -149,7 +150,7 @@ public final class AltarDiagnostics {
             ItemReq req = reqs.get(r);
             missing.add(req);
             for (int i = 0; i < filled.size(); i++) {
-                if (!used[i] && filled.get(i).stack().is(req.item())) {
+                if (!used[i] && req.matchesItem(filled.get(i).stack())) {
                     used[i] = true;
                     wrong.add(new WrongData(filled.get(i), req));
                     break;

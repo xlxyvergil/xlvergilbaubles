@@ -29,8 +29,13 @@ import java.util.Optional;
  */
 public final class XlvbNet {
 
-    /** 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "9";
+    /**
+     * 通道协议版本：任何包的字段增删都必须改这里，否则新旧端会解出错误字段。
+     * 10：ItemReq 网络格式加了标签标志位；11：AltarRecipe 帧尾追加 copy_target 动态标志
+     * （祭坛配方随原版 RecipeManager 同步，两轮都只升版本号、不兼容旧端）。
+     * 12：新增 SyncRecordFragmentsS2CPacket（残片表服务端→客户端同步）。
+     */
+    public static final String PROTOCOL_VERSION = "12";
 
     /** 通道名（{@code xlvergilbaubles:main}）。 */
     private static final String CHANNEL_PATH = "main";
@@ -125,6 +130,17 @@ public final class XlvbNet {
                 EdenMineralC2SPacket::encode, EdenMineralC2SPacket::decode,
                 EdenMineralC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
+        // ItemReq 支持标签匹配后，配方网络格式首位多了标签标志位（PROTOCOL_VERSION 提到 10）；
+        // copy_target 动态产物又在 AltarRecipe 帧尾追加了动态标志（本次提到 11）。
+        // 祭坛配方随原版 RecipeManager 同步，旧客户端会按旧格式解出错位字节，
+        // 所以只升版本号、不兼容旧端 —— 与 nbt_min 提到 7 时同一先例。
+
+        // 记录残片表同步（追加 id，PROTOCOL_VERSION 提到 12）：客户端 AddReloadListenerEvent
+        // 不触发，残片表必须靠本包从服务端补齐，否则创造页无残片、getName 显示通用名。
+        CHANNEL.registerMessage(nextMessageId++, SyncRecordFragmentsS2CPacket.class,
+                SyncRecordFragmentsS2CPacket::encode, SyncRecordFragmentsS2CPacket::decode,
+                SyncRecordFragmentsS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         Xlvergilbaubles.LOGGER.debug("Registered {} network packets on channel {}", nextMessageId, CHANNEL_PATH);
     }
 
@@ -173,6 +189,26 @@ public final class XlvbNet {
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new SyncCurioLinksS2CPacket(payload, SyncCurioLinksS2CPacket.FORMAT_VERSION));
+    }
+
+    /**
+     * 把整份「记录残片表」JSON 发给单个玩家（客户端残片名字/创造页的唯一数据来源）。
+     *
+     * <p>空表照发：{@code {"fragments":[]}} 是合法载荷，让客户端把旧快照覆盖成空。</p>
+     */
+    public static void sendFragments(@Nullable ServerPlayer player, @Nullable String json) {
+        if (player == null) {
+            return;
+        }
+        String payload = json == null || json.isBlank() ? "{\"fragments\":[]}" : json;
+        if (payload.length() > SyncRecordFragmentsS2CPacket.MAX_JSON_LENGTH) {
+            Xlvergilbaubles.LOGGER.warn(
+                    "Skip record fragment sync to {}: payload {} chars exceeds limit {}",
+                    player.getGameProfile().getName(), payload.length(), SyncRecordFragmentsS2CPacket.MAX_JSON_LENGTH);
+            return;
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new SyncRecordFragmentsS2CPacket(payload, SyncRecordFragmentsS2CPacket.FORMAT_VERSION));
     }
 
     // ================================================================== 复位包（客户端 → 服务端）

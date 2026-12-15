@@ -133,6 +133,70 @@ public class RecordFragmentRegistry extends SimpleJsonResourceReloadListener {
         return id == null ? null : table.get(id);
     }
 
+    // ---------------------------------------------------------------- 服务端 → 客户端同步
+
+    /**
+     * 服务端 → 客户端的同步载荷（{@code {"fragments":[{id,nameKey,condition,shopPrice}...]}}）。
+     *
+     * <p>残片表来自服务端数据包，客户端不读数据包（{@code AddReloadListenerEvent} 只在服务端触发）。
+     * 照 {@code CurioLinkRegistry#toDocument()} 与 tcclib 变体同步的成熟做法整表下发。
+     * condition 用 SNBT 字符串承载（{@link XlEventCondition#toNbt()}），客户端 {@code fromNbt} 还原。</p>
+     */
+    public static String toDocument() {
+        com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+        for (Fragment f : table.values()) {
+            com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+            o.addProperty("id", f.id());
+            o.addProperty("nameKey", f.nameKey());
+            o.addProperty("condition", f.condition().toNbt().toString());
+            o.addProperty("shopPrice", f.shopPrice());
+            arr.add(o);
+        }
+        com.google.gson.JsonObject root = new com.google.gson.JsonObject();
+        root.add("fragments", arr);
+        return root.toString();
+    }
+
+    /**
+     * 客户端落地：用服务端下发的整表替换本地快照。
+     *
+     * <p>解析失败的条目跳过；整体替换不做增量合并。空表照收（覆盖成空）。</p>
+     */
+    public static void applySynced(String json) {
+        Map<String, Fragment> parsed = new LinkedHashMap<>();
+        try {
+            com.google.gson.JsonObject root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+            com.google.gson.JsonArray arr = root.getAsJsonArray("fragments");
+            if (arr != null) {
+                for (com.google.gson.JsonElement el : arr) {
+                    if (!el.isJsonObject()) {
+                        continue;
+                    }
+                    com.google.gson.JsonObject o = el.getAsJsonObject();
+                    String id = GsonHelper.getAsString(o, "id");
+                    String nameKey = o.has("nameKey") ? GsonHelper.getAsString(o, "nameKey") : null;
+                    int shopPrice = o.has("shopPrice") ? GsonHelper.getAsInt(o, "shopPrice", 0) : 0;
+                    XlEventCondition condition = XlEventCondition.EMPTY;
+                    if (o.has("condition")) {
+                        try {
+                            condition = XlEventCondition.fromNbt(
+                                    net.minecraft.nbt.TagParser.parseTag(GsonHelper.getAsString(o, "condition")));
+                        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                            Xlvergilbaubles.LOGGER.warn("同步残片 {} 的 condition SNBT 解析失败，已跳过", id);
+                            continue;
+                        }
+                    }
+                    parsed.put(id, new Fragment(id, condition, nameKey, Math.max(0, shopPrice)));
+                }
+            }
+        } catch (RuntimeException e) {
+            Xlvergilbaubles.LOGGER.warn("同步残片表 JSON 解析失败，保留旧快照: {}", e.getMessage());
+            return;
+        }
+        table = java.util.Collections.unmodifiableMap(parsed);
+        Xlvergilbaubles.LOGGER.info("Synced {} record fragment(s) from server", parsed.size());
+    }
+
     /**
      * 造一片残片栈。
      *
