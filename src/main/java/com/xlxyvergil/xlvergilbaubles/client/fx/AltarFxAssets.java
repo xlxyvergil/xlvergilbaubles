@@ -110,15 +110,15 @@ public final class AltarFxAssets {
 
     // ── 几何常量（与 AltarSigilClient / AltarStructureBlockEntity 同源）──
     private static final float SIGIL_Y = 16.0F;
-    private static final float SIGIL_HALF = 16.0F; // 外框半宽（= 预览里的 R），光刃环半径按它的比例避开符文带
-    private static final float SIGIL_RING_R = 160.2F * (16.0F / 234.0F);
+    private static final float SIGIL_HALF = 32.0F; // 外框半宽（= 预览里的 R），光刃环半径按它的比例避开符文带
+    private static final float SIGIL_RING_R = 160.2F * (32.0F / 234.0F);
     private static final float CORE_HEIGHT = 4.5F;
 
     /**
      * 默认参数版本号。改动默认效果参数时 +1 —— 比它旧的生成文件会被重写，
      * 玩家在编辑器里导出后手动把 {@code _xlvb_gen} 改成更大值即可保留自己的版本。
      */
-    private static final int GEN_VERSION = 14;
+    private static final int GEN_VERSION = 15;
 
     private AltarFxAssets() {
     }
@@ -505,8 +505,8 @@ public final class AltarFxAssets {
         cfg.setMaxParticles(6);
         cfg.setStartLifetime(new RandomConstant(100, 140));
         cfg.setStartSpeed(NumberFunction.constant(0));
-        // 柔光盘：±6 格，轻垫中心（过大会盖过中心花导致俯视过曝）
-        cfg.setStartSize(new NumberFunction3(6.0, 6.0, 6.0));
+        // 柔光盘：±12 格（随法阵直径 32→64 等比 ×2），轻垫中心（过大会盖过中心花导致俯视过曝）
+        cfg.setStartSize(new NumberFunction3(12.0, 12.0, 12.0));
         // 随机初始相位（roll=z），多颗错开
         cfg.setStartRotation(new NumberFunction3(new Constant(0), new Constant(0), new RandomConstant(0, 360)));
         RandomGradient color = new RandomGradient();
@@ -575,9 +575,9 @@ public final class AltarFxAssets {
         cfg.shape.setShape(dot);
         cfg.shape.setPosition(new NumberFunction3(0, SIGIL_Y, 0));
 
-        // 尺寸由 1 扩到 13（±13 格，扫过整个法阵），先快后慢
+        // 尺寸由 1 扩到 26（±26 格，随法阵直径 32→64 等比 ×2，扫过整个法阵），先快后慢
         cfg.sizeOverLifetime.setEnable(true);
-        Curve grow = new Curve(0, 13, 0, 13, 1, "lifetime", "size");
+        Curve grow = new Curve(0, 26, 0, 26, 1, "lifetime", "size");
         setCurves(grow, new ECBCurves(0, 0.08F, 0.25F, 0.5F, 0.6F, 0.85F, 1, 1));
         cfg.sizeOverLifetime.setSize(new NumberFunction3(grow, NumberFunction.copy(grow), NumberFunction.copy(grow)));
 
@@ -664,7 +664,7 @@ public final class AltarFxAssets {
     /**
      * 法阵天幕内缓缓飘落的光尘（常驻 looping）。
      *
-     * <p>整个 32 格圆盘内随机出生、带轻微噪声漂移、慢速下落 ——
+     * <p>整个 64 格圆盘内随机出生、带轻微噪声漂移、慢速下落 ——
      * 给天幕一层「能量场里浮着微尘」的氛围，替代旧版手绘的多层叠画辉光。</p>
      */
     private static ParticleEmitter buildSigilDust() {
@@ -774,7 +774,7 @@ public final class AltarFxAssets {
     /**
      * 法阵边缘垂落的光帘（常驻 looping）。
      *
-     * <p>从 32 格天幕的环边缘出生、带长拖尾缓缓垂落 —— 远看像一圈从天幕垂下的
+     * <p>从 64 格天幕的环边缘出生、带长拖尾缓缓垂落 —— 远看像一圈从天幕垂下的
      * 光之帷幕，把「天上的一张图」和「地上的祭坛」在视觉上连起来。
      * 这是旧版手绘法阵完全没有的层次，也是 Photon 相对手绘最明显的优势。</p>
      */

@@ -631,7 +631,7 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
         AltarPhotonEffects.tickStreams(level, worldPosition, timer);
 
         // ② 法阵边缘火花：随机钟位、缓缓下飘，整段仪式都有。
-        // 半径/高度读 AltarSigilClient 的公开常量 —— 法阵放大到 32 格后这里自动跟着走。
+        // 半径/高度读 AltarSigilClient 的公开常量 —— 法阵放大到 64 格后这里自动跟着走。
         if (timer % 4 == 0) {
             double th = level.random.nextDouble() * Math.PI * 2.0D;
             double r = AltarSigilClient.RUNE_RING_R;

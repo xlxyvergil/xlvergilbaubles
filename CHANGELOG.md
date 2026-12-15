@@ -10,6 +10,33 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.1.1-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1。祭坛支持标签匹配与动态产物（通用附魔合成），修复附魔覆盖与残片客户端显示，法阵放大到 64 格。
+
+#### 新增
+
+- **祭坛标签匹配**：`ItemReq` 支持 `{"tag": "minecraft:swords"}` 写法，可与 `nbt` / `nbt_min` 叠加；JEI 自动轮播标签全成员示例栈，诊断 / KubeJS 全链路适配。
+- **copy_target 动态产物**：`result` 写 `{"type": "xlvergilbaubles:copy_target", "count": ?, "components": ?}`，产物物品 = 实际投入的目标物（「铁剑进、铁剑出、只多附魔」），组件继承走全组件路径；附魔等内容由配方作者自定，不做等级上限 / 互斥管理。
+- **KubeJS 脚本支持 copy_target**：自定义 result 组件，脚本可写 `{copy_target: true, components: ...}`，回写 JSON 与数据包路径对齐。
+- **JEI 动态产物展示**：copy_target 配方产物槽轮播目标标签全成员（带配方附魔预览）+「动态产物」提示行 + hover 说明。
+- **残片表服务端→客户端同步**：新增 `SyncRecordFragmentsS2CPacket`，登录 / 数据包同步时整表下发，客户端创造页与残片名字不再为空。
+
+#### 修复
+
+- **附魔覆盖抹掉已有附魔**：result 声明的附魔改为与目标物已有附魔**键级合并**（不同 id 保留、同 id 取配方等级），不再整组件替换。
+- **全组件继承**（1.21.1）：`assembleWithTarget` 用 `transmuteCopy` 继承目标物全部组件（附魔 / 改名 / 绑定 UUID 等），result 显式 patch 覆盖、custom_data 键级合并、耐久清零；修复此前仅继承 custom_data 导致原版组件丢失。
+- **配方 components 注册表上下文**：`fromJson` 保留 RegistryOps 解析 result/components，修复附魔等含 holder 引用组件解析失败。
+- **残片客户端不显示具体种类 / 创造页无残片**：残片表此前只在服务端加载，客户端缺同步路径；现照变体 / links 同步机制补齐。
+
+#### 变更
+
+- **法阵直径 32 → 64 格**：`SIGIL_HALF` 16 → 32，纹样等比放大不变形，高度保持 16；Photon 特效（环流 / 光尘 / 光帘 / 脉冲）同步放大，`GEN_VERSION` 14 → 15。
+- **JEI 升级 19.21 → 19.51**：满足 ldlib2 的最低版本要求（dev 客户端不再 pre-loading 拒载）。
+- **网络协议号 11 → 12**：新增残片同步包；部署时两端需同步更新。
+
 ## v1.1.0-1.21.1
 
 ### 中文

@@ -92,7 +92,8 @@ public final class AltarDiagnostics {
         List<Component> expected = new ArrayList<>();
         for (AltarRecipe recipe : all) {
             ItemReq target = recipe.getTarget();
-            if (target == null || held.isEmpty() || !held.is(target.item())) {
+            // 物品层判定走 testItem：标签目标判成员资格，单物品目标判物品相等。
+            if (target == null || held.isEmpty() || !target.testItem(held)) {
                 continue;
             }
             Component detail = target.requirementComponent();
@@ -139,7 +140,7 @@ public final class AltarDiagnostics {
                 }
             }
         }
-        // 第二遍：第一遍没匹配上的要求，如果基座上有「同物品但数据不符」的，单独指出来
+        // 第二遍：第一遍没匹配上的要求，如果基座上有「同物品（或同标签成员）但数据不符」的，单独指出来
         List<ItemReq> missing = new ArrayList<>();
         List<WrongData> wrong = new ArrayList<>();
         for (int r = 0; r < reqs.size(); r++) {
@@ -149,7 +150,7 @@ public final class AltarDiagnostics {
             ItemReq req = reqs.get(r);
             missing.add(req);
             for (int i = 0; i < filled.size(); i++) {
-                if (!used[i] && filled.get(i).stack().is(req.item())) {
+                if (!used[i] && req.testItem(filled.get(i).stack())) {
                     used[i] = true;
                     wrong.add(new WrongData(filled.get(i), req));
                     break;
@@ -167,7 +168,12 @@ public final class AltarDiagnostics {
     }
 
     private static Component render(AltarRecipe recipe, Diff diff) {
-        MutableComponent out = Component.translatable(KEY + "header", itemName(recipe.getResult()))
+        // copy_target 的 getResult() 是占位壳（BARRIER），诊断标题改用目标物的展示名，
+        // 否则玩家会看到「最接近的配方是『屏障』」这种误导文案。
+        Component resultName = recipe.isCopyTarget()
+                ? new ItemStack(recipe.getTarget().displayItem()).getHoverName()
+                : itemName(recipe.getResult());
+        MutableComponent out = Component.translatable(KEY + "header", resultName)
                 .withStyle(ChatFormatting.RED);
         if (!diff.missing().isEmpty()) {
             out.append("\n").append(Component.translatable(KEY + "missing", joinRequirements(diff.missing()))

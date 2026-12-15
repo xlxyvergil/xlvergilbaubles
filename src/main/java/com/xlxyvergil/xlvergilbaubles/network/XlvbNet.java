@@ -35,7 +35,10 @@ import java.util.List;
 public final class XlvbNet {
 
     /** 协议版本：任何载荷的字段增删都必须改这里，否则新旧端会解出错误字段。 */
-    public static final String PROTOCOL_VERSION = "9";
+    // 10：祭坛材料 ItemReq 的网络格式新增标签标志位（支持 {"tag": ...} 写法），9 → 10。
+    // 11：祭坛配方 AltarRecipe 的网络帧新增 copy_target 标志位（动态产物），10 → 11。
+    // 12：新增 SyncRecordFragmentsS2CPacket（残片表服务端→客户端同步），11 → 12。
+    public static final String PROTOCOL_VERSION = "12";
 
     private XlvbNet() {
     }
@@ -56,6 +59,8 @@ public final class XlvbNet {
                 SyncZhenWoBarrierS2CPacket.STREAM_CODEC, SyncZhenWoBarrierS2CPacket::handle);
         registrar.playToClient(SyncCurioLinksS2CPacket.TYPE,
                 SyncCurioLinksS2CPacket.STREAM_CODEC, SyncCurioLinksS2CPacket::handle);
+        registrar.playToClient(SyncRecordFragmentsS2CPacket.TYPE,
+                SyncRecordFragmentsS2CPacket.STREAM_CODEC, SyncRecordFragmentsS2CPacket::handle);
         registrar.playToClient(ResetRavenChargeS2CPacket.TYPE,
                 ResetRavenChargeS2CPacket.STREAM_CODEC, ResetRavenChargeS2CPacket::handle);
         registrar.playToClient(SyncLootrHighlightsS2CPacket.TYPE,
@@ -130,6 +135,27 @@ public final class XlvbNet {
         }
         PacketDistributor.sendToPlayer(player,
                 new SyncCurioLinksS2CPacket(payload, SyncCurioLinksS2CPacket.FORMAT_VERSION));
+    }
+
+    /**
+     * 把整份「记录残片表」JSON 发给单个玩家（客户端残片名字/创造页的唯一数据来源）。
+     *
+     * <p>空表照发：{@code {"fragments":[]}} 是合法载荷，让客户端把旧快照覆盖成空，
+     * 避免残留上一个服务端的内容。</p>
+     */
+    public static void sendFragments(@Nullable ServerPlayer player, @Nullable String json) {
+        if (player == null) {
+            return;
+        }
+        String payload = json == null || json.isBlank() ? "{\"fragments\":[]}" : json;
+        if (payload.length() > SyncRecordFragmentsS2CPacket.MAX_JSON_LENGTH) {
+            Xlvergilbaubles.LOGGER.warn(
+                    "Skip record fragment sync to {}: payload {} chars exceeds limit {}",
+                    player.getGameProfile().getName(), payload.length(), SyncRecordFragmentsS2CPacket.MAX_JSON_LENGTH);
+            return;
+        }
+        PacketDistributor.sendToPlayer(player,
+                new SyncRecordFragmentsS2CPacket(payload, SyncRecordFragmentsS2CPacket.FORMAT_VERSION));
     }
 
     /**

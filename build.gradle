@@ -126,6 +126,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    // dev 运行（runClient）需要 JEI 真实在场才能看配方页面：compileOnly 只进编译期，
+    // 不补 runtimeOnly 的话客户端里没有 JEI，无法验收祭坛配方的 JEI 展示。不进产物 jar。
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
     // KubeJS（可选，compileOnly）：只服务于 compat/kubejs 的祭坛配方 schema。
     // 运行期软依赖 —— 插件类由 jar 根的 kubejs.plugins.txt 发现，没装 KubeJS 时永不被加载，

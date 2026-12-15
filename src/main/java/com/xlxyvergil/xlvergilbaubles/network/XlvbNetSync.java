@@ -65,9 +65,10 @@ public final class XlvbNetSync {
         }
         pushConfig(player);
         pushLinks(player);
+        pushFragments(player);
         // 结界可能是在该玩家离线期间由别人触发的，这里把全服状态补一遍（含他自己）
         resyncBarriers(server);
-        Xlvergilbaubles.LOGGER.debug("Synced config, blank-key links and barrier state to {}",
+        Xlvergilbaubles.LOGGER.debug("Synced config, blank-key links, record fragments and barrier state to {}",
                 player.getGameProfile().getName());
     }
 
@@ -89,10 +90,12 @@ public final class XlvbNetSync {
         XlShopCatalog.rebuild();
         if (single != null) {
             pushLinks(single);
+            pushFragments(single);
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             pushLinks(player);
+            pushFragments(player);
         }
     }
 
@@ -165,6 +168,17 @@ public final class XlvbNetSync {
         }
         LAST_LINKS_TICK.put(player.getUUID(), tick);
         XlvbNet.sendLinks(player, CurioLinkRegistry.toDocument());
+    }
+
+    /**
+     * 单玩家下发记录残片表。
+     *
+     * <p>残片表只在服务端数据包加载（AddReloadListenerEvent 不触发客户端），客户端 getName /
+     * 创造页全靠这份同步。表小（几十条），不做同 tick 去重；空表照发覆盖旧快照。</p>
+     */
+    private static void pushFragments(ServerPlayer player) {
+        XlvbNet.sendFragments(player,
+                com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry.toDocument());
     }
 
     /** 把当前所有「结界正在生效」的佩戴者状态补发给全服（含佩戴者自己）。 */

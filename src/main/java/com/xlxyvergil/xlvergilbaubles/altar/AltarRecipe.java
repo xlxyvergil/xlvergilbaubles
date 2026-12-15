@@ -10,15 +10,24 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -29,6 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -44,6 +54,13 @@ import java.util.stream.Stream;
  * <p>不走 {@code Recipe#matches}——祭坛没有容器，真匹配在 {@link #matchesPedestals}
  * 里做。{@code matches} 恒返回 false 是为了让原版配方书不会误认它。</p>
  *
+ * <p><b>copy_target 动态产物</b>：{@code "result": {"type": "xlvergilbaubles:copy_target"}}
+ * （可选 {@code count}，默认 1；可选 {@code components}）。产物物品 = <b>实际匹配到的目标槽
+ * 物品</b>，数量按 {@code count}，组件继承走 {@link #assembleWithTarget} 的全组件路径。
+ * <b>附魔语义：产出=输入物本体，只多附魔</b> —— 配方作者在 {@code components} 里声明的附魔等
+ * 内容照旧最高优先覆盖，本模组<b>不做任何等级上限/互斥管理</b>。没有 {@code target} 的配方
+ * 不允许 copy_target（构造期中文报错）。静态 result 写法行为一字不改。</p>
+ *
  * <p><b>1.21.1 改写点</b>：</p>
  * <ul>
  *   <li>配方 id 不再由配方持有 —— 外层 {@code RecipeHolder} 提供，因此本类删掉 id 字段，
@@ -57,6 +74,9 @@ import java.util.stream.Stream;
  * </ul>
  */
 public class AltarRecipe implements Recipe<RecipeInput> {
+
+    /** 动态产物的 result.type 值：产物物品由实际目标槽物品决定。 */
+    public static final String COPY_TARGET_TYPE = Xlvergilbaubles.MODID + ":copy_target";
 
     private final List<ItemReq> ingredients;
     private final ItemStack result;
@@ -79,32 +99,55 @@ public class AltarRecipe implements Recipe<RecipeInput> {
      */
     private final boolean requireOwner;
 
-    /** 配方的构造器。 */
+    /**
+     * copy_target 动态产物标志。true 时 {@link #result} 只是占位壳
+     * （BARRIER + 作者显式组件 + count），产物物品在组装/展示时由目标槽决定。
+     */
+    private final boolean copyTarget;
+
+    /** 配方的构造器（静态产物，行为与旧版完全一致）。 */
     public AltarRecipe(List<ItemReq> ingredients, ItemStack result,
                        @Nullable ResourceLocation advancement,
                        @Nullable ItemReq target, boolean requireOwner) {
+        this(ingredients, result, advancement, target, requireOwner, false);
+    }
+
+    /** 配方的构造器；{@code copyTarget=true} 时产物物品由目标槽决定，必须搭配 target。 */
+    public AltarRecipe(List<ItemReq> ingredients, ItemStack result,
+                       @Nullable ResourceLocation advancement,
+                       @Nullable ItemReq target, boolean requireOwner, boolean copyTarget) {
+        if (copyTarget && target == null) {
+            throw new IllegalArgumentException("copy_target 动态产物必须搭配 target：没有目标物就没有产物物品");
+        }
         this.ingredients = ingredients;
         this.result = result;
         this.advancement = advancement;
         this.target = target;
         this.requireOwner = requireOwner;
+        this.copyTarget = copyTarget;
     }
 
     public boolean requireOwner() {
         return requireOwner;
     }
 
+    /** 是否 copy_target 动态产物（产物物品 = 实际目标槽物品）。 */
+    public boolean isCopyTarget() {
+        return copyTarget;
+    }
+
     /**
      * 原版接口要求返回 {@code Ingredient}，真实要求是 {@link ItemReq}（物品 + NBT 子集）。
      *
-     * <p>这里只把物品这一层转成 {@code Ingredient.of(item)}，仅供 JEI 之类的原版配方查询显示；
+     * <p>这里只把物品/标签这一层转成 {@code Ingredient}（单物品 {@code Ingredient.of(item)}，
+     * 标签 {@code Ingredient.of(tag)}），仅供 JEI 之类的原版配方查询显示；
      * 祭坛匹配走 {@link #matchesPedestals}，不经过这个列表。</p>
      */
     @Override
     public NonNullList<Ingredient> getIngredients() {
         NonNullList<Ingredient> list = NonNullList.create();
         for (ItemReq req : ingredients) {
-            list.add(Ingredient.of(req.item()));
+            list.add(req.toItemIngredient());
         }
         return list;
     }
@@ -114,6 +157,10 @@ public class AltarRecipe implements Recipe<RecipeInput> {
         return ingredients;
     }
 
+    /**
+     * 静态产物栈。<b>copy_target 配方返回的是占位壳</b>（BARRIER + 作者组件 + count），
+     * 仅供序列化与组装内部使用；给玩家看的展示栈请走 {@link #getResultItem}。
+     */
     public ItemStack getResult() {
         return result;
     }
@@ -195,41 +242,107 @@ public class AltarRecipe implements Recipe<RecipeInput> {
 
     @Override
     public ItemStack assemble(RecipeInput input, HolderLookup.Provider registries) {
+        // 原版入口从不被调用（matches 恒 false，祭坛走 assembleWithTarget）。
+        // copy_target 的动态物品需要真实目标栈，这里给不出，保持原样。
         return result.copy();
     }
 
     /**
      * 组装产物 —— 祭坛唯一实际使用的入口。
      *
-     * <p>产物由 {@code result} 完整定义。产物<b>无条件继承目标物的 NBT</b>，再用
-     * {@code result} 里的键覆盖。</p>
+     * <p><b>全组件继承语义</b>（对齐 1.20.1 版「无条件继承目标物全部数据 + result 显式键最高优先 +
+     * 进化即修复」）：</p>
+     * <ol>
+     *   <li><b>全组件换壳</b>：以目标物的全部数据组件为底，换成 {@code result} 的物品与数量
+     *       （{@code ItemStack#transmuteCopy(ItemLike, int)}）。target 身上的附魔、改名等
+     *       原版组件与自定义组件一并保留；</li>
+     *   <li><b>custom_data 键级合并</b>：{@code minecraft:custom_data}（绑定 UUID、
+     *       {@code tcc_variant}、{@code event_count} 等本模组数据全部经 tcclib
+     *       {@link ItemNbtHelper} 存在这里）以 target 的标签为底，用 {@code result} 显式写的键
+     *       逐键覆盖。这里<b>不能</b>整组件替换：{@code result} 通常只写 {@code tcc_variant}
+     *       一个键，整块替换会把目标物上的绑定 UUID 等其它键全部抹掉；</li>
+     *   <li><b>其它显式组件覆盖</b>：只应用 {@code result} 的 {@link ItemStack#getComponentsPatch()}，
+     *       它只含 {@code result} 显式声明/显式移除的组件，不会把产物物品的默认组件盖到目标物上
+     *       （否则 target 上没写的组件会被产物物品的默认值冲掉）；</li>
+     *   <li><b>耐久清零</b>：最后移除 {@code minecraft:damage} 组件 —— 「进化即修复」，
+     *       {@code result} 显式写了 damage 也不许覆盖这一条。</li>
+     * </ol>
      *
      * <p>不设开关：target 是崩坏结晶时继承到的是一个空标签（结晶本身无状态），等于没继承；
      * target 是饰品本体时继承到的是绑定 UUID、击杀计数、精炼等级这些必须留住的东西。
      * 没有哪种情况下"继承"会带来错误结果，所以没必要让配方作者去选。</p>
      *
-     * <p>产物物品由 {@code result} 决定，NBT 从 target 来 —— 即使两者不是同一个
+     * <p>产物物品由 {@code result} 决定，数据从 target 来 —— 即使两者不是同一个
      * 物品也照此处理，语义是"把 A 交给祭坛，得到带 A 痕迹的 B"。</p>
+     *
+     * <p><b>copy_target 动态产物</b>：换壳物品改用<b>实际目标槽物品</b>（数量按配方的
+     * count），其余继承步骤一字不改。<b>附魔语义：产出=输入物本体，只多附魔</b> ——
+     * 作者在 {@code components} 里写的附魔与 target 已有附魔<b>键级合并</b>（同 id 取作者等级，
+     * 不同 id 保留 target 的），不会抹掉物品原有的其它附魔；不做任何等级上限/互斥管理。
+     * target 为空栈时返回空栈（{@code AltarStructureBlockEntity#start} 据此拒绝启动）。</p>
+     *
+     * <p>静态 result 且 target 为空栈时保持旧行为：直接返回 {@code result.copy()}。</p>
      */
     public ItemStack assembleWithTarget(ItemStack targetStack, HolderLookup.Provider registries) {
         ItemStack shell = result.copy();
 
         if (targetStack.isEmpty()) {
-            return shell;
+            // copy_target 没有目标物就没有产物物品：返回空栈让 start 拒绝启动。
+            return copyTarget ? ItemStack.EMPTY : shell;
         }
 
-        CompoundTag merged = ItemNbtHelper.getTag(targetStack).copy();
-        CompoundTag shellTag = ItemNbtHelper.getTag(shell);
-        if (!shellTag.isEmpty()) {
-            merged.merge(shellTag.copy());   // ① 身份：产物显式写的键最高优先
-        }
-        merged.remove("Damage");            // ② 伤病：进化即修复，耐久清零
+        // ① 全组件换壳：以目标物的全部数据组件为底，换成产物的物品与数量。
+        //    语义对齐 1.20.1 的「无条件继承 target 全部数据」，target 上的附魔、改名、
+        //    绑定 UUID 等组件全部保留。变体系统靠 item + tcc_variant 两级定位，只改 NBT 不够。
+        //    copy_target：壳物品改用实际目标槽物品（占位壳的 BARRIER 永不落地）；
+        //    静态 result：照旧用 result 的物品。数量两者都按壳的 count。
+        Item shellItem = copyTarget ? targetStack.getItem() : shell.getItem();
+        ItemStack out = targetStack.transmuteCopy(shellItem, shell.getCount());
 
-        // 换物品：变体系统靠 item + tcc_variant 两级定位，只改 NBT 是不够的。
-        // 1.21.1 起自定义 NBT 在 minecraft:custom_data 组件里，必须走 updateTag 写回。
-        ItemStack out = new ItemStack(shell.getItem(), shell.getCount());
-        CompoundTag written = merged;
-        ItemNbtHelper.updateTag(out, custom -> custom.merge(written));
+        // ② result 显式声明的组件（CUSTOM_DATA / ENCHANTMENTS 除外）覆盖 target。
+        //    这里只应用 getComponentsPatch()：它只含 result 显式声明/显式移除的条目，
+        //    不会把产物物品的默认组件盖到 target 上（target 没写的组件必须原样保留）。
+        //    CUSTOM_DATA 与 ENCHANTMENTS 都要键级合并（见 ③ / ②b），不能整组件替换。
+        DataComponentPatch patch = shell.getComponentsPatch();
+        out.applyComponents(patch.forget(type ->
+                type == DataComponents.CUSTOM_DATA || type == DataComponents.ENCHANTMENTS));
+
+        // ②b 附魔键级合并：target 已有附魔为底，result 声明的附魔逐条覆盖/新增。
+        //    绝不能整组件替换 —— 否则「给物品加附魔」会把物品原有的其它附魔全部抹掉。
+        //    同 id 取 result 的等级（作者显式覆盖），不同 id 保留 target 的；不做互斥/上限管理。
+        Optional<? extends ItemEnchantments> shellEnchants = patch.get(DataComponents.ENCHANTMENTS);
+        if (shellEnchants != null) {
+            if (shellEnchants.isEmpty()) {
+                // 显式移除语法：清空全部附魔
+                out.remove(DataComponents.ENCHANTMENTS);
+            } else {
+                ItemEnchantments base = out.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+                ItemEnchantments.Mutable merged = new ItemEnchantments.Mutable(base);
+                for (var entry : shellEnchants.get().entrySet()) {
+                    merged.set(entry.getKey(), entry.getIntValue());
+                }
+                out.set(DataComponents.ENCHANTMENTS, merged.toImmutable());
+            }
+        }
+
+        // ③ custom_data 键级合并：target 的标签为底，result 显式写的键逐键覆盖。
+        //    绝不能整组件替换 —— result 通常只写 tcc_variant 一个键，整块替换会把
+        //    target 上的绑定 UUID、击杀计数等其它键全部抹掉。
+        Optional<? extends CustomData> shellCustomData = patch.get(DataComponents.CUSTOM_DATA);
+        if (shellCustomData != null) {
+            if (shellCustomData.isEmpty()) {
+                // 显式移除语法（patch 中为 Optional.empty）：移除整个 custom_data 组件
+                out.remove(DataComponents.CUSTOM_DATA);
+            } else {
+                CompoundTag shellTag = shellCustomData.get().copyTag();
+                ItemNbtHelper.updateTag(out, merged -> merged.merge(shellTag));
+            }
+        }
+
+        // ④ 耐久清零，放在最后：进化即修复，result 显式写 damage 也不许覆盖。
+        //    1.20.1 对应 remove("Damage")，1.21.1 起耐久是 minecraft:damage 组件。
+        out.remove(DataComponents.DAMAGE);
+
         return out;
     }
 
@@ -243,6 +356,18 @@ public class AltarRecipe implements Recipe<RecipeInput> {
         // 展示用：产物常常只写 item + eventCond（变体由祭坛槽里那件饰品继承），
         // 裸栈在 JEI / 界面上会显示「数据缺失，此物品无效」，这里补一个合法变体再返回。
         // 真实合成走 assembleWithTarget，不受影响。
+        if (copyTarget) {
+            // copy_target 没有静态产物物品：用 target 的首个标签成员（或单物品）构造展示栈，
+            // 走与静态产物同一条 VariantDisplay 路径；作者显式声明的组件（附魔等）照常盖上，
+            // custom_data 已由 displayStack 合并，这里排除以免整组件覆盖键级数据。
+            // target 必非空：构造器已拒绝 copy_target + 无 target。
+            ItemStack copyDisplay = com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay
+                    .displayStack(target.displayItem(), ItemNbtHelper.getTag(result));
+            copyDisplay.applyComponents(result.getComponentsPatch()
+                    .forget(type -> type == DataComponents.CUSTOM_DATA));
+            copyDisplay.setCount(result.getCount());
+            return copyDisplay;
+        }
         ItemStack display = com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay
                 .displayStack(result.getItem(), ItemNbtHelper.getTag(result));
         display.setCount(result.getCount());
@@ -261,6 +386,32 @@ public class AltarRecipe implements Recipe<RecipeInput> {
 
     // ---------------------------------------------------------------- 序列化
 
+    /**
+     * 解析 copy_target 产物的 {@code components} 字段 —— KubeJS 组件与数据包 JSON 共用的唯一入口。
+     *
+     * <p>走 {@link DataComponentPatch#CODEC}（附魔等内容作者自定，本模组不做等级上限/互斥管理）。
+     * 字段缺省或为 null 时返回 {@link DataComponentPatch#EMPTY}；解析失败抛中文错误，
+     * 由配方加载器 / KubeJS 把整条配方标出来。</p>
+     */
+    public static DataComponentPatch parseCopyTargetComponents(@Nullable JsonElement componentsJson) {
+        return parseCopyTargetComponents(componentsJson, JsonOps.INSTANCE);
+    }
+
+    /**
+     * 带注册表上下文的解析入口：{@code ops} 为 RegistryOps 时附魔等 holder 引用才能解析。
+     * 数据包加载（CODEC.decode）与 KubeJS 组件都应走这个重载。
+     */
+    public static <T> DataComponentPatch parseCopyTargetComponents(@Nullable JsonElement componentsJson, DynamicOps<T> ops) {
+        if (componentsJson == null || componentsJson.isJsonNull()) {
+            return DataComponentPatch.EMPTY;
+        }
+        T componentsOps = JsonOps.INSTANCE.convertTo(ops, componentsJson);
+        return DataComponentPatch.CODEC.parse(ops, componentsOps)
+                .result()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "copy_target 产物的 components 无法解析: " + componentsJson));
+    }
+
     public static class Serializer implements RecipeSerializer<AltarRecipe> {
 
         /**
@@ -273,8 +424,14 @@ public class AltarRecipe implements Recipe<RecipeInput> {
             @Override
             public <T> DataResult<AltarRecipe> decode(DynamicOps<T> ops, MapLike<T> input) {
                 try {
+                    // 关键：保留传入的 ops（RecipeManager 给的是 RegistryOps，含注册表上下文）。
+                    // 附魔等组件的 codec 需要注册表引用才能解析 holder —— 早期写法把 ops
+                    // convertTo 成裸 JsonOps 会丢掉上下文，导致 minecraft:enchantments 解析失败。
+                    // 这里把整张 map 转成 JsonElement 但**沿用原 ops 的注册表上下文**：
+                    // RegistryOps.convertTo(JsonOps) 仍丢上下文，所以 result/components 的解析
+                    // 必须直接用 ops（见 fromJson 的 ops 参数），Gson 字段才转 JsonObject。
                     JsonElement element = ops.convertTo(JsonOps.INSTANCE, ops.createMap(input.entries()));
-                    return DataResult.success(fromJson(element.getAsJsonObject()));
+                    return DataResult.success(fromJson(element.getAsJsonObject(), ops));
                 } catch (RuntimeException e) {
                     return DataResult.error(() -> String.valueOf(e.getMessage()));
                 }
@@ -299,11 +456,26 @@ public class AltarRecipe implements Recipe<RecipeInput> {
          * target / require_owner），仅 {@code result} 走 1.21 的原生写法
          * {@code {"id":..,"count":..,"components":..}}（{@link ItemStack#CODEC}）。
          *
+         * <p>{@code result} 另支持动态写法 {@code {"type":"xlvergilbaubles:copy_target",
+         * "count":..,"components":..}}：产物物品由目标槽决定，count 默认 1，components
+         * 走 {@link DataComponentPatch#CODEC}（附魔等内容作者自定，不做等级上限/互斥管理）。</p>
+         *
          * <p>数据包里的自定义 NBT 一律落在 {@code minecraft:custom_data} 组件下 ——
          * 与 {@link ItemNbtHelper} 同一条路径，所以 {@code tag.getInt(...)} 这类读取代码
          * 在 1.20.1 / 1.21.1 两边写法一致。</p>
          */
         public static AltarRecipe fromJson(JsonObject json) {
+            // 无注册表上下文的兜底入口（KubeJS 旧路径 / 测试用）：附魔等含注册表引用的组件
+            // 会解析失败；数据包加载走 CODEC.decode → fromJson(json, registryOps)。
+            return fromJson(json, JsonOps.INSTANCE);
+        }
+
+        /**
+         * JSON → 配方。{@code ops} 携带注册表上下文（RecipeManager 传入 RegistryOps），
+         * result / components 的 codec 解析必须用它，否则附魔等 holder 引用解析失败。
+         * ingredients / target 仍走 Gson（只解析 item id / tag / nbt 字符串，不涉及注册表组件）。
+         */
+        public static <T> AltarRecipe fromJson(JsonObject json, DynamicOps<T> ops) {
             JsonArray arr = GsonHelper.getAsJsonArray(json, "ingredients");
             List<ItemReq> ingredients = new ArrayList<>();
             for (int i = 0; i < arr.size(); i++) {
@@ -317,10 +489,38 @@ public class AltarRecipe implements Recipe<RecipeInput> {
                         + ingredients.size() + " 超过 " + AltarLayout.SLOT_COUNT + " 个基座");
             }
             JsonObject resultJson = GsonHelper.getAsJsonObject(json, "result");
-            ItemStack result = ItemStack.CODEC.parse(JsonOps.INSTANCE, resultJson)
-                    .result()
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "祭坛配方的 result 无法解析: " + resultJson));
+            boolean copyTarget = false;
+            ItemStack result;
+            if (resultJson.has("type")) {
+                String type = GsonHelper.getAsString(resultJson, "type");
+                if (!COPY_TARGET_TYPE.equals(type)) {
+                    throw new IllegalArgumentException(
+                            "祭坛配方 result.type 只支持 " + COPY_TARGET_TYPE + ": " + type);
+                }
+                if (resultJson.has("id")) {
+                    throw new IllegalArgumentException(
+                            "copy_target 产物不允许再写 id（物品由目标槽决定）: " + resultJson);
+                }
+                copyTarget = true;
+                int count = GsonHelper.getAsInt(resultJson, "count", 1);
+                if (count < 1) {
+                    throw new IllegalArgumentException("copy_target 产物的 count 必须 ≥ 1: " + count);
+                }
+                // components 解析抽到 parseCopyTargetComponents：KubeJS 的 result 组件复用同一条路径。
+                DataComponentPatch patch = parseCopyTargetComponents(resultJson.get("components"), ops);
+                // 占位壳：物品位用 BARRIER 占位 —— AIR 会让 isEmpty()/copy() 判空丢组件。
+                // 组装（assembleWithTarget）与展示（getResultItem）都会用目标物替换它，
+                // 玩家永远见不到这个占位物品。
+                result = new ItemStack(Items.BARRIER, count);
+                result.applyComponents(patch);
+            } else {
+                // 用带注册表上下文的 ops 解析 ItemStack（附魔等组件需要 holder 引用）。
+                T resultOps = JsonOps.INSTANCE.convertTo(ops, resultJson);
+                result = ItemStack.CODEC.parse(ops, resultOps)
+                        .result()
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "祭坛配方的 result 无法解析: " + resultJson));
+            }
             ResourceLocation adv = json.has("advancement")
                     ? ResourceLocation.tryParse(GsonHelper.getAsString(json, "advancement"))
                     : null;
@@ -333,7 +533,7 @@ public class AltarRecipe implements Recipe<RecipeInput> {
 
             boolean requireOwner = GsonHelper.getAsBoolean(json, "require_owner", false);
 
-            return new AltarRecipe(ingredients, result, adv, target, requireOwner);
+            return new AltarRecipe(ingredients, result, adv, target, requireOwner, copyTarget);
         }
 
         public static AltarRecipe fromNetwork(RegistryFriendlyByteBuf buf) {
@@ -343,10 +543,12 @@ public class AltarRecipe implements Recipe<RecipeInput> {
                 ingredients.add(ItemReq.fromNetwork(buf));
             }
             ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+            // copy_target 标志位紧跟产物栈（协议号已随之 +1）。
+            boolean copyTarget = buf.readBoolean();
             ResourceLocation adv = buf.readBoolean() ? buf.readResourceLocation() : null;
             ItemReq target = buf.readBoolean() ? ItemReq.fromNetwork(buf) : null;
             boolean requireOwner = buf.readBoolean();
-            return new AltarRecipe(ingredients, result, adv, target, requireOwner);
+            return new AltarRecipe(ingredients, result, adv, target, requireOwner, copyTarget);
         }
 
         public static void toNetwork(RegistryFriendlyByteBuf buf, AltarRecipe recipe) {
@@ -355,6 +557,7 @@ public class AltarRecipe implements Recipe<RecipeInput> {
                 req.toNetwork(buf);
             }
             ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, recipe.result);
+            buf.writeBoolean(recipe.copyTarget);
             if (recipe.advancement != null) {
                 buf.writeBoolean(true);
                 buf.writeResourceLocation(recipe.advancement);

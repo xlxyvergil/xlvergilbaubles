@@ -46,13 +46,14 @@ public final class AltarSigilClient {
     /**
      * 法阵平面高度与半宽。
      *
-     * <p>v1.0.6 起整体放大：半宽 7.5 → 16（直径 32 格），高度 12.05 → 16。
+     * <p>v1.0.6 曾把半宽 7.5 → 16（直径 32 格）、高度 12.05 → 16；本次再放大：
+     * 半宽 16 → 32（直径 64 格），高度保持 16 不变。
      * 符文环、中心花、辉光全部按 {@link #PX_TO_BLOCK} 等比放大，纹样不变形。
      * 基座环（半径 6）保持原位 —— 法阵现在是罩住整座祭坛的巨型天幕，
      * 基座与符文牌都在它的投影之内。</p>
      */
     public static final float SIGIL_Y = 16.0F;
-    public static final float SIGIL_HALF = 16.0F;
+    public static final float SIGIL_HALF = 32.0F;
     private static final float PX_TO_BLOCK = SIGIL_HALF / 234.0F;
     /** 符文环半径（格）。公开给 Photon 环流发射器与 clientTick 边缘火花同源使用。 */
     public static final float RUNE_RING_R = 160.2F * PX_TO_BLOCK;
@@ -65,7 +66,7 @@ public final class AltarSigilClient {
     /**
      * 基座符文半宽。
      *
-     * <p>法阵上的符文半宽是 1.25（{@code 78/2 × PX_TO_BLOCK}），这里取 1.30 略大一点 ——
+     * <p>法阵上的符文半宽随法阵等比缩放（{@code 78/2 × PX_TO_BLOCK}，现为 2.5），这里仍取 1.30 ——
      * 竖牌在斜视角下会被压扁，同尺寸看着反而偏小。基座最小间距 2.83 格，1.30 不会和邻居重叠。</p>
      */
     private static final float PEDESTAL_RUNE_HALF = 1.30F;
@@ -74,7 +75,7 @@ public final class AltarSigilClient {
      *
      * <p>光柱留在基座内（基座中心），符文牌外移到这里 —— 两者层级错开，
      * 12 块符文牌在祭坛外围形成一圈包围。退 3 格后符文环半径约 9 格，
-     * 仍在 32 格天幕投影内，且与内侧光柱清晰分离。</p>
+     * 仍在 64 格天幕投影内，且与内侧光柱清晰分离。</p>
      */
     private static final float PEDESTAL_RUNE_RETREAT = 3.0F;
     private static final float CORE_HALF = (229.8F * 0.5F) * PX_TO_BLOCK;
@@ -395,7 +396,7 @@ public final class AltarSigilClient {
             drawQuadGlow(buffer, GLOW_TEX, pose, 0, 0, SIGIL_HALF * 0.95F, C_GOLD_CORE, ringP * 0.10F * breathe);
         }
 
-        // 外框 + 12 符文：整体同速自转。只画单层本体 —— 旧版「同图案放大再叠画」在 32 格尺度下
+        // 外框 + 12 符文：整体同速自转。只画单层本体 —— 旧版「同图案放大再叠画」在大尺度下
         // 偏移被放大成肉眼可见的重影，已删除；发光感由 Photon 环流 + 泛光承担。
         pose.pushPose();
         pose.mulPose(Axis.ZP.rotationDegrees(frameSpin));

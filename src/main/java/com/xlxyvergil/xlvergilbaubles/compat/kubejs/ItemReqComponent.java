@@ -13,9 +13,11 @@ import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentType;
 import dev.latvian.mods.rhino.type.TypeInfo;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,10 +48,15 @@ import java.util.Map;
  * <p>脚本里三种写法都支持：</p>
  * <pre>
  *   'minecraft:diamond'                                            // 纯物品 id
+ *   '#minecraft:swords'                                            // 物品标签（字符串简写）
  *   Item.of('xlvergilbaubles:event_charm', '{custom_data:{...}}')   // 物品 + 数据组件
  *   { item: 'xlvergilbaubles:event_charm', nbt_min: { event_count: 50 } }  // 带数值下限
  *   { item: 'xlvergilbaubles:kalpas', nbt: '{tcc_variant:"kalpas"}' }      // 带自定义 NBT
+ *   { tag: 'minecraft:swords', nbt: '{RepairCost:0}' }              // 标签 + NBT 叠加
  * </pre>
+ *
+ * <p>{@code item} 与 {@code tag} 二选一，同时写会报中文错误；标签可与 {@code nbt} /
+ * {@code nbt_min} 叠加，语义与数据包 JSON 完全一致（同一条 {@link ItemReq#fromJson} 路径）。</p>
  */
 public final class ItemReqComponent implements RecipeComponent<ItemReq> {
 
@@ -143,7 +150,7 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
         }
 
         throw new IllegalArgumentException(
-                "无法把 " + from + " 解析成祭坛材料：支持字符串、Item.of(...) 或 {item,nbt,nbt_min} 对象");
+                "无法把 " + from + " 解析成祭坛材料：支持字符串、'#标签'、Item.of(...) 或 {item|tag,nbt,nbt_min} 对象");
     }
 
     @Override
@@ -156,7 +163,12 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
     /** {@link ItemReq} → 与数据包完全一致的 JSON 写法。 */
     private static JsonElement writeJson(ItemReq req) {
         JsonObject json = new JsonObject();
-        json.addProperty("item", BuiltInRegistries.ITEM.getKey(req.item()).toString());
+        // 标签要求写 tag，单物品要求写 item —— 与 ItemReq.fromJson 的二选一约定对齐。
+        if (req.tag() != null) {
+            json.addProperty("tag", req.tag().location().toString());
+        } else {
+            json.addProperty("item", BuiltInRegistries.ITEM.getKey(req.item()).toString());
+        }
 
         // 空标签不写：写出去是个空串，读回来又被当成「要求空 NBT」，语义会变窄
         CompoundTag nbt = req.nbt();
@@ -177,12 +189,30 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
     // ---------------------------------------------------------------- 各种入参形态
 
     private static ItemReq ofItemId(String raw) {
-        ResourceLocation id = ResourceLocation.tryParse(raw.trim());
+        String trimmed = raw.trim();
+        // 与原版 Ingredient 一致：# 开头是标签简写。
+        if (trimmed.startsWith("#")) {
+            return ofTagId(trimmed.substring(1));
+        }
+        ResourceLocation id = ResourceLocation.tryParse(trimmed);
         Item item = id == null ? null : BuiltInRegistries.ITEM.get(id);
         if (item == null || item == net.minecraft.world.item.Items.AIR) {
             throw new IllegalArgumentException("未知物品 id：" + raw);
         }
         return new ItemReq(item, null, null);
+    }
+
+    /** 标签 id → 标签要求（允许带 # 前缀）；id 非法时报中文错误。 */
+    private static ItemReq ofTagId(String raw) {
+        String trimmed = raw.trim();
+        if (trimmed.startsWith("#")) {
+            trimmed = trimmed.substring(1);
+        }
+        ResourceLocation id = ResourceLocation.tryParse(trimmed);
+        if (id == null) {
+            throw new IllegalArgumentException("非法的物品标签 id：" + raw);
+        }
+        return new ItemReq(null, TagKey.create(Registries.ITEM, id), null, null);
     }
 
     private static ItemReq ofStack(ItemStack stack) {
@@ -201,20 +231,19 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
         }
         if (items.length > 1) {
             throw new IllegalArgumentException(
-                    "祭坛材料只接受单一物品（" + items.length + " 个候选）；标签/多物品请写成多条 ingredients");
+                    "祭坛材料只接受单一物品（" + items.length + " 个候选）；标签请写成 '#minecraft:swords' 或 {tag: 'minecraft:swords'}");
         }
         return ofStack(items[0]);
     }
 
     private static ItemReq ofMap(RecipeScriptContext recipeCx, Map<?, ?> map) {
         Object rawItem = map.get("item");
-        if (rawItem == null) {
-            throw new IllegalArgumentException("祭坛材料对象缺少 item 字段");
+        Object rawTag = map.get("tag");
+        if (rawItem != null && rawTag != null) {
+            throw new IllegalArgumentException("祭坛材料不能同时写 item 和 tag（二选一）");
         }
-        ResourceLocation id = ResourceLocation.tryParse(rawItem.toString().trim());
-        Item item = id == null ? null : BuiltInRegistries.ITEM.get(id);
-        if (item == null || item == Items.AIR) {
-            throw new IllegalArgumentException("未知物品 id：" + rawItem);
+        if (rawItem == null && rawTag == null) {
+            throw new IllegalArgumentException("祭坛材料对象必须写 item 或 tag 之一");
         }
 
         CompoundTag nbt = parseNbt(rawNbt(map.get("nbt")));
@@ -229,6 +258,22 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
                 }
                 nbtMin.put(entry.getKey(), number.intValue());
             }
+        }
+        if (rawTag != null) {
+            String tagRaw = rawTag.toString().trim();
+            if (tagRaw.startsWith("#")) {
+                tagRaw = tagRaw.substring(1);
+            }
+            ResourceLocation tagId = ResourceLocation.tryParse(tagRaw);
+            if (tagId == null) {
+                throw new IllegalArgumentException("非法的物品标签 id：" + rawTag);
+            }
+            return new ItemReq(null, TagKey.create(Registries.ITEM, tagId), nbt, nbtMin);
+        }
+        ResourceLocation id = ResourceLocation.tryParse(rawItem.toString().trim());
+        Item item = id == null ? null : BuiltInRegistries.ITEM.get(id);
+        if (item == null || item == Items.AIR) {
+            throw new IllegalArgumentException("未知物品 id：" + rawItem);
         }
         return new ItemReq(item, nbt, nbtMin);
     }

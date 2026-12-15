@@ -6,8 +6,11 @@ import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 import com.xlxyvergil.xlvergilbaubles.altar.ItemReq;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -19,12 +22,16 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 祭坛配方的 JEI 页面 —— 按真实摆位画平面图。
@@ -131,10 +138,20 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
                     .setSlotName("pedestal_" + i);
         }
 
-        // 产物：带 NBT 的成品 stack，玩家能看到最终变体
-        builder.addSlot(RecipeIngredientRole.OUTPUT, RESULT_CX - 8, RESULT_CY - 8)
-                .addItemStack(recipe.getResultItem(null))
+        // 产物：静态配方照旧单栈（带 NBT 的成品，玩家能看到最终变体）；
+        // copy_target 动态配方塞 target 全部成员的示例栈（每成员盖上 result 声明的组件），
+        // JEI 对多栈 Ingredient 自动轮播 —— 玩家看出「任意剑都能进、产物是对应那把+附魔」。
+        IRecipeSlotBuilder resultSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, RESULT_CX - 8, RESULT_CY - 8)
                 .setSlotName("result");
+        if (recipe.isCopyTarget()) {
+            resultSlot.addIngredients(copyTargetDisplay(recipe));
+            // hover 说明：这是动态产物，产出随投入的目标物变化。
+            resultSlot.addTooltipCallback((slotView, tooltip) -> tooltip.add(
+                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.copy_target.tooltip")
+                            .withStyle(ChatFormatting.GRAY)));
+        } else {
+            resultSlot.addItemStack(recipe.getResultItem(null));
+        }
     }
 
     @Override
@@ -179,6 +196,14 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
                     .append(Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.require_owner"));
         }
         graphics.drawString(font, hard, 6, HEIGHT - 22, 0x8A8A8A, false);
+
+        // copy_target 动态产物提示：单独一行小字，放在硬条件行上方（y = HEIGHT - 32），
+        // 不压成就门（HEIGHT - 12）与硬条件行（HEIGHT - 22）。
+        if (recipe.isCopyTarget()) {
+            graphics.drawString(font,
+                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.copy_target"),
+                    6, HEIGHT - 32, 0x7A9ABF, false);
+        }
 
         // 「基座材料 12 / 11」这类提示由空位虚框自己说明，不再画文字
     }
@@ -259,8 +284,62 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
      *
      * <p>原版 {@code Ingredient} 表达不了 NBT 子集匹配，只能塞一个带完整 NBT 的示例栈；
      * 从 JEI 拖出来的也正是这个 stack，可直接放进祭坛。</p>
+     *
+     * <p>标签要求塞<b>全部成员</b>的示例栈（{@link ItemReq#exampleStacks()}），
+     * JEI 对多栈 Ingredient 自动轮播，玩家能看到标签里都有哪些物品；
+     * 每个成员都带上配方要求的 NBT，拖出来哪一个都能用。</p>
      */
     private static Ingredient toIngredient(ItemReq req) {
-        return Ingredient.of(req.exampleStack());
+        return Ingredient.of(req.exampleStacks());
+    }
+
+    /**
+     * copy_target 产物的展示 Ingredient：target 全部成员示例栈 × result 显式组件。
+     *
+     * <p>基底复用 {@link ItemReq#exampleStacks()}（标签全成员、各带目标要求的 NBT，
+     * 与材料槽同一条 VariantDisplay 路径）；每个成员再按 {@code getResultItem} 的既有逻辑
+     * 盖上 result 声明的组件：</p>
+     * <ul>
+     *   <li>非 custom_data 组件走 {@code applyComponents(patch.forget(CUSTOM_DATA))} ——
+     *       只应用显式声明/移除的条目，不把占位壳 BARRIER 的默认组件盖上去；</li>
+     *   <li>custom_data 键级合并（{@code ItemNbtHelper.updateTag + merge}），不整组件替换，
+     *       免得抹掉示例栈上已补的变体键；显式移除语法（Optional.empty）则整个移除；</li>
+     *   <li>数量按 result 的 count。</li>
+     * </ul>
+     *
+     * <p>标签未绑定/为空时 exampleStacks 返回空数组，退回 {@code getResultItem(null)}
+     * 的单栈（BARRIER 占位），保证槽位永不空白。</p>
+     */
+    private static Ingredient copyTargetDisplay(AltarRecipe recipe) {
+        ItemReq target = recipe.getTarget();
+        // 构造器守卫保证 copy_target 必有 target；这里再判一次只为编译器与未来改动兜底。
+        if (target == null) {
+            return Ingredient.of(recipe.getResultItem(null));
+        }
+        ItemStack[] bases = target.exampleStacks();
+        if (bases.length == 0) {
+            return Ingredient.of(recipe.getResultItem(null));
+        }
+        ItemStack shell = recipe.getResult();
+        DataComponentPatch patch = shell.getComponentsPatch();
+        Optional<? extends net.minecraft.world.item.component.CustomData> shellCustomData =
+                patch.get(DataComponents.CUSTOM_DATA);
+        ItemStack[] displays = new ItemStack[bases.length];
+        for (int i = 0; i < bases.length; i++) {
+            ItemStack display = bases[i].copy();
+            display.applyComponents(patch.forget(type -> type == DataComponents.CUSTOM_DATA));
+            if (shellCustomData != null) {
+                if (shellCustomData.isEmpty()) {
+                    // 显式移除语法：移除整个 custom_data 组件（与 assembleWithTarget 一致）。
+                    display.remove(DataComponents.CUSTOM_DATA);
+                } else {
+                    CompoundTag shellTag = shellCustomData.get().copyTag();
+                    ItemNbtHelper.updateTag(display, merged -> merged.merge(shellTag));
+                }
+            }
+            display.setCount(shell.getCount());
+            displays[i] = display;
+        }
+        return Ingredient.of(displays);
     }
 }

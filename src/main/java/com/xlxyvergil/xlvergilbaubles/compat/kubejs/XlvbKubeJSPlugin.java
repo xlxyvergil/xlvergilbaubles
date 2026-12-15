@@ -4,7 +4,6 @@ import com.xlxyvergil.xlvergilbaubles.altar.ItemReq;
 import dev.latvian.mods.kubejs.plugin.KubeJSPlugin;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
 import dev.latvian.mods.kubejs.recipe.component.BooleanComponent;
-import dev.latvian.mods.kubejs.recipe.component.ItemStackComponent;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponentTypeRegistry;
 import dev.latvian.mods.kubejs.recipe.component.StringComponent;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
@@ -27,6 +26,13 @@ import java.util.List;
  *       'xlvergilbaubles:aponia',
  *       'minecraft:netherite_ingot'
  *     ).id('mypack:custom_aponia')
+ *
+ *     // copy_target 动态产物：产出 = 投入的目标物本身 + 作者声明的组件（附魔等）
+ *     event.recipes.xlvergilbaubles.altar(
+ *       ['minecraft:diamond'],
+ *       { copy_target: true, components: { 'minecraft:enchantments': { levels: { 'minecraft:sharpness': 5 } } } },
+ *       { tag: 'minecraft:swords' }
+ *     )
  *   })
  * </pre>
  *
@@ -44,9 +50,13 @@ public class XlvbKubeJSPlugin implements KubeJSPlugin {
     private static final RecipeKey<List<ItemReq>> INGREDIENTS =
             ItemReqComponent.TYPE.instance().asList().inputKey("ingredients");
 
-    /** 产物。1.21 起见 {@code ItemStackComponent}，JSON 写作 {@code {"id":..,"count":..}}。 */
+    /**
+     * 产物。自定义 {@link AltarResultComponent}：静态写法与内置 {@code ItemStackComponent}
+     * 完全兼容（{@code {"id":..,"count":..}}），另支持 copy_target 动态产物
+     * （{@code {copy_target:true, count?, components?}} → {@code {"type":"xlvergilbaubles:copy_target",...}}）。
+     */
     private static final RecipeKey<ItemStack> RESULT =
-            ItemStackComponent.ITEM_STACK.outputKey("result");
+            AltarResultComponent.TYPE.outputKey("result");
 
     /** 祭坛自己那个槽里的东西：可选，省略时表示「祭坛槽必须是空的」。 */
     private static final RecipeKey<ItemReq> TARGET =
@@ -67,6 +77,7 @@ public class XlvbKubeJSPlugin implements KubeJSPlugin {
     @Override
     public void registerRecipeComponents(RecipeComponentTypeRegistry registry) {
         registry.register(ItemReqComponent.TYPE);
+        registry.register(AltarResultComponent.TYPE);
     }
 
     @Override
