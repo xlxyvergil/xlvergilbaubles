@@ -144,7 +144,7 @@ public class Kalpas extends XlBoundCurioItem {
      * 因此不需要补 0.0。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

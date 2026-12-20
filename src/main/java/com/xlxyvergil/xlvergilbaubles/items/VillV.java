@@ -112,7 +112,7 @@ public class VillV extends XlBoundCurioItem {
      * <p>三档都只有这一条属性，且不依赖武器类型，所以没有条件性属性需要补 0.0 兜底。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

@@ -149,7 +149,7 @@ public class Eden extends XlBoundCurioItem {
      * 从不删除本次未声明的 UUID，一旦某档把值配成 0.0 而未声明，上一档的修饰符就会残留。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

@@ -197,7 +197,7 @@ public class XukongWancang extends XlBoundCurioItem {
      * <p>两条都是 {@code MULTIPLY_BASE}（旧实现同运算），持重武器时用配置值，否则声明 {@code 0.0}。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

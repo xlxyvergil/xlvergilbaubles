@@ -182,7 +182,7 @@ public class SevenThunders extends XlBoundCurioItem {
      * 换枪不满足限制时把三条都改写成 0.0，而不是摘掉。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

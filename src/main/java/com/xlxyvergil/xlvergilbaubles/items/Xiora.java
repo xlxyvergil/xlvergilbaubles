@@ -151,7 +151,7 @@ public class Xiora extends XlBoundCurioItem {
      * {@code MULTIPLY_TOTAL}/{@code MULTIPLY_BASE} 都是中性元，效果等于「移除」。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

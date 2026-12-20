@@ -187,7 +187,7 @@ public class Imer extends XlBoundCurioItem {
      * T2/T3 的攻伤与 T3 的生命偷取在旧实现里<b>不看武器</b>（由实体虚数抗性换算），此处忠实保留。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

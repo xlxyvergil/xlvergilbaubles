@@ -142,7 +142,7 @@ public class SummerBeach extends XlBoundCurioItem {
      * 「按 UUID 加/改」，从不删除本次没声明的 UUID，声明 0.0 才能保证切枪后不残留。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

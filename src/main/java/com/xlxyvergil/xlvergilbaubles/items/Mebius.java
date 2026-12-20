@@ -24,6 +24,7 @@ import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -112,16 +113,6 @@ public class Mebius extends XlBoundCurioItem {
         return null;
     }
 
-    /**
-     * 全属性加成共用的 UUID：用「变体 id + all_attributes」做盐，再用代表属性派生一次。
-     *
-     * <p>{@code applyAllAttributesModifier} 会把同一个 UUID 复制到每个属性上，
-     * 所以这里只需要一个稳定的派生结果，选 {@code max_health} 只是因为它是原版必存在的属性。</p>
-     */
-    private static UUID allAttributesUuid(Profile profile) {
-        return uuidFor(profile.variantId() + ".all_attributes", Attributes.MAX_HEALTH);
-    }
-
     /** 已记录的不同实体类型数量（旧实现遍历全部键、按前缀计数）。 */
     public static int countKilledTypes(ItemStack stack) {
         return countIn(ItemNbtHelper.getTag(stack));
@@ -138,56 +129,38 @@ public class Mebius extends XlBoundCurioItem {
         return count;
     }
 
-    // ================================================================== 属性（声明通道）
+    // ================================================================== 原生属性（tcclib 统一施加与展示）
 
     /**
-     * 声明虚数抗性（常驻）与全属性加成（狙击门槛，否则清零）。
-     *
-     * <p>不满足门槛时以 0.0 调同一个方法 —— 「清零」而非「不声明」：
-     * {@code applyInfiniteAllAttributesModifier} 在非收集模式下对 0.0 的处理正是移除既有修饰符。</p>
+     * 虚数抗性常驻 1.0 点；全属性成长按安装件自身 NBT 里的击杀类型数现算
+     * （与原版饕餮之锅同类：值存物品 NBT，每次收集物品属性时重新计算）。
+     * 所有非黑名单属性由 tcclib 原生通道输出，面板与实际持有加成读同一份结果。
      */
-        @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
-                resistance, "imaginary_resistance");
-    }
-
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
-        Profile profile = xlProfileOf(stack);
-        if (profile == null || entity == null) {
+                1.0D, "imaginary_resistance");
+        double bonus = countIn(tag) * profile.perTypeBonus().getAsDouble();
+        if (bonus == 0.0D || !Double.isFinite(bonus)) {
             return;
         }
-        // 全属性成长（击杀类型计数 × 每类比例）属于功能型全属性，不进入原生面板/原生属性通道。
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        double bonus = 0.0D;
-        if (matchesRestriction(entity)) {
-            bonus = countIn(tag) * profile.perTypeBonus().getAsDouble();
+        // 全属性＝对所有未被 tcclib 黑名单排除的属性统一乘以成长比例（MULTIPLY_BASE）。
+        for (net.minecraft.world.entity.ai.attributes.Attribute attribute
+                : net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getValues()) {
+            if (com.xlxyvergil.tcclib.util.LibAttributeBonus.isBlacklisted(attribute)) {
+                continue;
+            }
+            ResourceLocation attributeId = net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getKey(attribute);
+            if (attributeId != null) {
+                sink.add(attribute, AttributeModifier.Operation.MULTIPLY_BASE, bonus,
+                        "all_attributes/" + attributeId);
+            }
         }
-        AttributeHelper.applyInfiniteAllAttributesModifier(entity, allAttributesUuid(profile),
-                nameOf(profile, "all_attributes"), bonus);
-    }
-
-    /** 卸载：先清零全属性，再摘虚数抗性（顺序不可颠倒）。 */
-    @Override
-    protected void removeVariantModifiers(LivingEntity entity) {
-        for (Profile profile : PROFILES) {
-            AttributeHelper.applyInfiniteAllAttributesModifier(entity, allAttributesUuid(profile),
-                    nameOf(profile, "all_attributes"), 0.0D);
-            AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(),
-                    uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()));
-        }
-    }
-
-    /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
-    private static String nameOf(Profile profile, String suffix) {
-        return "xlvergilbaubles." + profile.variantId() + "." + suffix;
     }
 
     @Override

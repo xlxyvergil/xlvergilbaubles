@@ -168,7 +168,7 @@ public class WanwuXiumian extends XlBoundCurioItem {
      * 该属性在 tcclib 里就是「加法口径的溢疗比例」，换成 MULTIPLY_BASE 会改变叠加语义。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

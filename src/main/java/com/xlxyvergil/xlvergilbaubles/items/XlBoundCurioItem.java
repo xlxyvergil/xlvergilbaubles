@@ -252,13 +252,13 @@ public class XlBoundCurioItem extends WeaponModItem {
      * <p>全属性成长、事件触发或依赖其它属性实时读值的部分仍留在 {@link #declareVariantModifiers}，
      * 由主手生命周期分派器施加，不进入这里的展示。每个宿主按变体覆写本方法。</p>
      */
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
     }
 
     @Override
     protected void collectModifiers(ItemStack self, ItemVariantDefinition def, WeaponModProfile profile,
                                     ModifierContext ctx, ModifierSink sink) {
-        collectPermanentModifiers(self, def, sink);
+        collectNativeModifiers(self, def, sink);
     }
 
     // ================================================================== tooltip 与共用工具
