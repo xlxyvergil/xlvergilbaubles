@@ -3,7 +3,7 @@ package com.xlxyvergil.xlvergilbaubles.variant;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.registry.KeyTier;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 神之键变体的私有字段 {@link #TIER_KEY 档位} 的读取器。
  *
  * <p><b>为什么不在共用库里解析</b>：档位是 xlvb 独有的语义，tcc 的裂罅没有「阶」这回事。
- * 共用库只把变体 JSON 的<b>原文</b>留着（{@link VariantDatapackSource#rawJson(ResourceLocation)}），
+ * 共用库只把变体 JSON 的<b>原文</b>留着（{@link ItemVariantDatapackSource#rawJson(ResourceLocation)}），
  * 由本模组自己取自己解读 —— 库既不懂它，也不为它留位，更不需要任何模组往库里登记解析钩子。</p>
  *
  * <p><b>校验策略（内置数据包，从严）</b>：{@code tier} 缺失或非法 → 返回 {@link KeyTier#NONE}
@@ -47,7 +47,7 @@ public final class XlBoundVariantDefinition {
         if (variantId == null) {
             return KeyTier.NONE;
         }
-        JsonObject json = VariantDatapackSource.rawJson(variantId);
+        JsonObject json = ItemVariantDatapackSource.findRawJson(variantId);
         if (json == null) {
             return KeyTier.NONE;
         }

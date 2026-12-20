@@ -1,7 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.shop;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
 import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
@@ -45,7 +45,7 @@ public record XlShopEntry(ResourceLocation id, Item host, String key, Item curre
             if (variant == null) {
                 return ItemStack.EMPTY;
             }
-            ItemStack stack = VariantStacks.of(this.host, variant);
+            ItemStack stack = ItemVariantStacks.of(this.host, variant);
             if (stack.isEmpty()) {
                 return ItemStack.EMPTY;
             }

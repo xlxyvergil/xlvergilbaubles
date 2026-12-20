@@ -81,6 +81,7 @@ public final class AltarDiagnostics {
         if (player == null || targetStack.isEmpty()) {
             return false;
         }
+        // 武器改装件在配方产出时绑定触发玩家；祭坛 require_owner  Evolution 只允许归属玩家操作。
         String bound = XlBoundCurioItem.boundPlayerId(targetStack);
         return bound != null && !bound.isEmpty() && bound.equals(player.getStringUUID());
     }

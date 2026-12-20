@@ -1,0 +1,9 @@
+{
+  "series": "aponia_3rd",
+  "tier": 3,
+  "modelPredicateValue": 3,
+  "icon": "xlvergilbaubles:aponia",
+  "slot": "xlvergilbaubles:flame_moth",
+  "rarity": "tcclib:rift",
+  "translationKey": "item.xlvergilbaubles.jielv"
+}

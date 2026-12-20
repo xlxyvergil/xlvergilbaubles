@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.highlight.HighlightSkillCurios;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
@@ -54,23 +54,20 @@ public final class SkillInput {
         if (minecraft.level == null || player == null) {
             return;
         }
-        if (highlightPressed && HighlightSkillCurios.isWorn(player)) {
+        // 客户端只负责把点击发出去；是否安装、主手、枪型、冷却全部由对应 C2S 处理器权威复核。
+        // 本地再判一次会在客户端缓存/同步稍有偏差时静默吞键，表现为「按键无反应」。
+        if (highlightPressed) {
             XlvbNet.requestHighlight();
         }
-        if (zhenWoPressed && ZhenWo.isEquipped(player)) {
+        if (zhenWoPressed) {
             XlvbNet.requestZhenWoBarrier();
         }
-        if (edenPressed && isWearingEden(player)) {
+        if (edenPressed) {
             XlvbNet.requestEdenSkill();
         }
-        if (edenMineralPressed && isWearingEden(player)) {
+        if (edenMineralPressed) {
             XlvbNet.requestEdenMineral();
         }
-    }
-
-    /** 是否佩戴着伊甸系列三件之一（客户端只看物品类型，不看变体）。 */
-    private static boolean isWearingEden(Player player) {
-        return !CurioSearchHelper.findFirstEquippedStack(player, stack -> stack.getItem() instanceof Eden).isEmpty();
     }
 
     /** 退出世界 / 断线：清空本地结界计时、同步来的配置视图与空白之键联动。 */

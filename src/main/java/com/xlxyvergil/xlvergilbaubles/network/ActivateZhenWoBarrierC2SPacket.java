@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
@@ -71,17 +71,9 @@ public record ActivateZhenWoBarrierC2SPacket() {
         ctx.setPacketHandled(true);
     }
 
-    /** 玩家当前佩戴的真我饰品上记录的结界剩余 tick（未佩戴/无 NBT 返回 0）。 */
+    /** 玩家当前由真我武器改装件维持的结界剩余 tick（未持有/无结界返回 0）。 */
     public static int barrierTicks(ServerPlayer player) {
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(player, s -> s.getItem() instanceof ZhenWo);
-        if (stack.isEmpty()) {
-            return 0;
-        }
-        CompoundTag tag = stack.getTag();
-        if (tag == null) {
-            return 0;
-        }
-        return Math.max(0, tag.getInt(ZhenWo.BARRIER_KEY));
+        return ZhenWo.barrierTicksOf(player);
     }
 
     /** 玩家下线时清理去重记录，避免 UUID 表无限增长。 */

@@ -6,11 +6,12 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.registry.LibMobEffects;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
@@ -26,7 +27,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import top.theillusivec4.curios.api.SlotContext;
 
 /**
  * 神之键「羽」系列（第三个系列，{@link #SERIES} = {@code raven_3rd}）的三档合一物品类。
@@ -115,13 +115,13 @@ public class Xiora extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(XIORA, RAVEN, ISLAND_BOOM_RAVEN);
 
     public Xiora(Properties properties) {
-        super(properties);
+        super(properties, "island_boom_raven", "raven", "xiora");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -150,29 +150,26 @@ public class Xiora extends XlBoundCurioItem {
      * 若切换武器后直接少声明一条，旧值会永远留在玩家身上。声明 0.0 对
      * {@code MULTIPLY_TOTAL}/{@code MULTIPLY_BASE} 都是中性元，效果等于「移除」。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：1 点基础 + 成长计数带来的额外点数，旧 Xiora 传的 baseResistance 就是 1
-        double resistance = ImaginaryResistanceHelper.calculateTotalResistance(1, tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADDITION);
+        CompoundTag tag = ItemNbtHelper.getTag(self);
+        double resistance = 1.0D;
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
+                resistance, "imaginary_resistance");
+        // 安装准入已限定狙击；护甲/移速的档位配置是常驻值。
+        sink.add(Attributes.ARMOR, AttributeModifier.Operation.MULTIPLY_TOTAL,
+                profile.armorMultiplier().getAsDouble(), "armor");
+        sink.add(Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.MULTIPLY_BASE,
+                profile.speedMultiplier().getAsDouble(), "movement_speed");
+    }
 
-        boolean sniper = matchesRestriction(entity);
-        AttributeHelper.applyModifier(entity, Attributes.ARMOR,
-                sniper ? profile.armorMultiplier().getAsDouble() : 0.0D,
-                uuidFor(profile.variantId(), Attributes.ARMOR), nameOf(profile, "armor"),
-                AttributeModifier.Operation.MULTIPLY_TOTAL);
-        AttributeHelper.applyModifier(entity, Attributes.MOVEMENT_SPEED,
-                sniper ? profile.speedMultiplier().getAsDouble() : 0.0D,
-                uuidFor(profile.variantId(), Attributes.MOVEMENT_SPEED), nameOf(profile, "movement_speed"),
-                AttributeModifier.Operation.MULTIPLY_BASE);
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 虚数抗性、护甲与移速常驻属性已交给原生通道。
     }
 
     /**
@@ -221,12 +218,11 @@ public class Xiora extends XlBoundCurioItem {
      * 两者都不刷新、自然到期。分钟换算写成 {@code 2 * 60 * 20}（2 分钟 = 2400 tick）。</p>
      */
     @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        LivingEntity entity = slotContext.entity();
+    public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return;
         }
@@ -258,11 +254,11 @@ public class Xiora extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = ImaginaryResistanceHelper.calculateTotalResistance(1, tag);
+            double resistance = 1.0D;
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.blank();

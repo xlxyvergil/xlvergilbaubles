@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import net.minecraft.locale.Language;
 import net.minecraft.network.FriendlyByteBuf;
@@ -73,7 +73,7 @@ public record EdenMineralC2SPacket() {
         }
         LAST_ACCEPTED_TICK.put(player.getUUID(), now);
 
-        ItemStack equipped = CurioSearchHelper.findFirstEquippedStack(player, s -> s.getItem() instanceof Eden);
+        ItemStack equipped = XlvbModLookup.findFirstEquippedStack(player, s -> s.getItem() instanceof Eden);
         if (equipped.isEmpty()) {
             return;
         }

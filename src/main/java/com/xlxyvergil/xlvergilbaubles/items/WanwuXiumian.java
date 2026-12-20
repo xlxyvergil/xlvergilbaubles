@@ -7,13 +7,14 @@ import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AmmoRegenHelper;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
@@ -28,7 +29,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import top.theillusivec4.curios.api.SlotContext;
 
 /**
  * 神之键「万物休眠」系列（{@link #SERIES} = {@code wanwu_tdk}）的三档合一物品类。
@@ -115,13 +115,13 @@ public class WanwuXiumian extends XlBoundCurioItem {
             List.of(WANWU_XIUMIAN, TINGZHI_ZHIJIAN, YINGUO_ZHUANLUN);
 
     public WanwuXiumian(Properties properties) {
-        super(properties);
+        super(properties, "tingzhi_zhijian", "wanwu_xiumian", "yinguo_zhuanlun");
     }
 
     /** 取栈对应的档位档案；无效变体返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -140,12 +140,12 @@ public class WanwuXiumian extends XlBoundCurioItem {
         if (entity == null) {
             return null;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof WanwuXiumian);
         if (worn == null || worn.isEmpty()) {
             return null;
         }
-        return profileOf(worn);
+        return xlProfileOf(worn);
     }
 
     /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
@@ -167,18 +167,19 @@ public class WanwuXiumian extends XlBoundCurioItem {
      * <p>旧实现写的是 {@code AttributeHelper.OVERHEAL} + {@code ADDITION}，这里逐字保留：
      * 该属性在 tcclib 里就是「加法口径的溢疗比例」，换成 MULTIPLY_BASE 会改变叠加语义。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        boolean active = matchesRestriction(entity);
-        double overheal = active ? profile.overheal().getAsDouble() : 0.0D;
-        AttributeHelper.applyModifier(entity, AttributeHelper.OVERHEAL, overheal,
-                uuidFor(profile.variantId(), AttributeHelper.OVERHEAL),
-                nameOf(profile, "overheal"),
-                AttributeModifier.Operation.ADDITION);
+        sink.add(AttributeHelper.OVERHEAL, AttributeModifier.Operation.ADDITION,
+                profile.overheal().getAsDouble(), "overheal");
+    }
+
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 过量治疗为常驻配置属性，已交给原生通道。
     }
 
     /** 卸载：三个变体的溢疗 UUID 全摘。 */
@@ -213,8 +214,7 @@ public class WanwuXiumian extends XlBoundCurioItem {
      * 并按最终容量取整、至少 1 发。</p>
      */
     @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        LivingEntity entity = slotContext == null ? null : slotContext.entity();
+    public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
@@ -224,7 +224,7 @@ public class WanwuXiumian extends XlBoundCurioItem {
         if (entity.tickCount % AMMO_REGEN_INTERVAL_TICKS != 0) {
             return;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return;
         }
@@ -310,8 +310,8 @@ public class WanwuXiumian extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             double overheal = profile.overheal().getAsDouble() * 100.0D;

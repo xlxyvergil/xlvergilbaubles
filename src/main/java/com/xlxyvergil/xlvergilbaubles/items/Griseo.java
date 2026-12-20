@@ -6,13 +6,14 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
@@ -109,13 +110,13 @@ public class Griseo extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(GRISEO, HUISHI_ZHIJUAN, FANXING);
 
     public Griseo(Properties properties) {
-        super(properties);
+        super(properties, "fanxing", "griseo", "huishi_zhijuan");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -136,28 +137,27 @@ public class Griseo extends XlBoundCurioItem {
      * <p>T3 的幸运值在「没拿冲锋枪」时声明成 <b>0.0</b>：{@code applyDeclaredEffects} 只做
      * 「按 UUID 加/改」，从不删除本次没声明的 UUID，声明 0.0 才能保证切枪后不残留。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADDITION);
+        CompoundTag tag = ItemNbtHelper.getTag(self);
+        double resistance = 1.0D;
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
+                resistance, "imaginary_resistance");
+    }
 
-        if (!profile.hasLuck()) {
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
+        if (profile == null || entity == null || !profile.hasLuck()) {
             return;
         }
+        // 幸运由实体当前总虚数抗性换算（含其它来源），属于动态派生，仍走功能通道。
         double luck = 0.0D;
         if (matchesRestriction(entity)) {
-            // 旧实现先施加虚数抗性，再按实体当前总抗性换算幸运值：
-            //   luck = (int) ((int) Math.round(x * 10000) / 10000.0)
-            // 外层强转 int 就是向下取整，内层 4 位小数舍入对它毫无意义，故直接写 floor。
-            // 向下取整是有意的：0.9 不该被算成 1 点幸运，否则抗性微涨就多一格增益。
             double x = entity.getAttributeValue(XlAttributes.imaginaryDamageResistance())
                     * profile.luckPerResistance().getAsDouble();
             luck = (int) Math.floor(x);
@@ -199,12 +199,12 @@ public class Griseo extends XlBoundCurioItem {
         if (wearer == null || !GunTypeChecker.isHoldingAnyGun(wearer)) {
             return null;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer,
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
                 s -> s.getItem() instanceof Griseo);
         if (stack.isEmpty()) {
             return null;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return null;
         }
@@ -246,15 +246,15 @@ public class Griseo extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
             // 旧实现用 TaczCuriosClientTooltip.resolveWearer 解析佩戴者后实时算；这里用 tcclib 等价入口。
             LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
             double resistance = wearer != null
                     ? wearer.getAttributeValue(XlAttributes.imaginaryDamageResistance())
-                    : 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+                    : 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

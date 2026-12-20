@@ -1,0 +1,9 @@
+{
+  "series": "griseo_3rd",
+  "tier": 3,
+  "modelPredicateValue": 3,
+  "icon": "xlvergilbaubles:griseo",
+  "slot": "xlvergilbaubles:flame_moth",
+  "rarity": "tcclib:rift",
+  "translationKey": "item.xlvergilbaubles.fanxing"
+}

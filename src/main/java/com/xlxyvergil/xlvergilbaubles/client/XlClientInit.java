@@ -1,6 +1,9 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import com.xlxyvergil.tcclib.client.TcclibClient;
+import com.xlxyvergil.tcclib.client.ItemVariantModelProperties;
+import com.xlxyvergil.tcclib.client.workbench.WeaponModStats;
+import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
+import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.lowdragmc.lowdraglib.LDLib;
 import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxAssets;
@@ -24,7 +27,7 @@ import net.minecraftforge.registries.RegistryObject;
  *
  * <p>当前接线四条：</p>
  * <ol>
- *   <li>{@linkplain TcclibClient#registerVariantModels 变体模型谓词}：26 个宿主物品的
+ *   <li>{@linkplain ItemVariantModelProperties#registerAll 变体模型谓词}：26 个宿主物品的
  *       {@code tcclib:variant} 谓词，值读变体定义的 {@code modelPredicateValue}，
  *       让同一物品的 T1/T2/T3 各自指向不同贴图；必须在模型烘焙之前注册。</li>
  *   <li>泰辛商店界面：1.20.1 没有 {@code RegisterMenuScreensEvent}，只能自己在
@@ -49,12 +52,15 @@ public final class XlClientInit {
         Item[] hosts = XlItems.orderedHosts().stream()
                 .map(RegistryObject::get)
                 .toArray(Item[]::new);
-        TcclibClient.registerVariantModels(event, hosts);
+        event.enqueueWork(() -> ItemVariantModelProperties.registerAll(
+                new ResourceLocation("tcclib", "variant"), hosts));
         // 泰辛商店界面：1.20.1 没有 RegisterMenuScreensEvent，必须自己 enqueueWork，
         // 否则 MenuScreens 在屏幕构建时查不到 counting_bench 会抛 "Unknown menu type"。
         event.enqueueWork(() -> MenuScreens.register(XlMenus.COUNTING_BENCH.get(), XlCountingShopScreen::new));
         // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
         XlvbTooltipExtension.register();
+        // 虚数抗性是平值点数（原生值 1.0 = 一点），不是 0..1 的比例；登记给 tcclib 面板按 +1 显示。
+        WeaponModStats.registerFormat(XlAttributes.imaginaryDamageResistance(), WeaponModStats.ValueFormat.FLAT_INTEGER);
         // 祭坛特效 .fx 资源：首次启动生成默认参数到 ldlib/ 目录（已存在不覆盖，
         // 玩家用 /photon_editor 调参导出的文件不会被冲掉）。
         event.enqueueWork(() -> AltarFxAssets.ensureAll(LDLib.getLDLibDir()));

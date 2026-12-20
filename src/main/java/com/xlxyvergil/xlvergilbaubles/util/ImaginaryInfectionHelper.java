@@ -1,9 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.util;
 
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
-import com.xlxyvergil.tcclib.variant.VariantNbt;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbVariantNbt;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.registry.KeyTier;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,7 +40,7 @@ public final class ImaginaryInfectionHelper {
         }
         KeyTier[] bestTier = { null };
         int[] bestRank = { -1 };
-        CurioSearchHelper.forEachEquippedStack(attacker, stack -> {
+        XlvbModLookup.forEachEquippedStack(attacker, stack -> {
             // 只有带合法变体 NBT 的栈才参与判定：普通饰品不是「未登记的变体」
             if (variantOf(stack) == null) {
                 return;
@@ -82,10 +81,10 @@ public final class ImaginaryInfectionHelper {
 
     /** 该物品栈的变体 NBT；不是合法变体饰品返回 {@code null}。 */
     @Nullable
-    private static VariantNbt variantOf(ItemStack stack) {
+    private static XlvbVariantNbt variantOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
-        return CurioVariantItem.variantOf(stack);
+        return XlvbVariantNbt.read(stack);
     }
 }

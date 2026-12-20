@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Block;
@@ -735,10 +736,20 @@ public class AltarStructureBlockEntity extends BlockEntity
      * @return 成品算不出来（配方被数据包撤掉等）时返回 false：仪式不开始、什么都不消耗
      */
     public boolean start(ServerLevel server, ResourceLocation id, AltarRecipe recipe, ItemStack targetStack) {
+        return start(server, id, recipe, targetStack, null);
+    }
+
+    /**
+     * @param crafter 触发本次祭坛配方的玩家；产物若是可绑定宿主且尚未绑定，则绑定到此玩家
+     *                （进化产物已继承目标物的绑定 NBT，不会被覆盖）
+     */
+    public boolean start(ServerLevel server, ResourceLocation id, AltarRecipe recipe, ItemStack targetStack,
+                         Player crafter) {
         ItemStack result = recipe.assembleWithTarget(targetStack, server.registryAccess());
         if (result.isEmpty()) {
             return false;
         }
+        com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem.bindIfNeeded(result, crafter);
         this.timer = 0;
         this.recipeId = id == null ? "" : id.toString();
         this.absorbStartTick = -1;

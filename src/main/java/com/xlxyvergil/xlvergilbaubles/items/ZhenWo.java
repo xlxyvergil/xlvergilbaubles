@@ -2,22 +2,26 @@ package com.xlxyvergil.xlvergilbaubles.items;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.api.items.IFluidWalk;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
+import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +43,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.DistExecutor;
-import top.theillusivec4.curios.api.SlotContext;
 
 /**
  * 神之键「真我」（{@link #SERIES} = {@code finale_3rd}，单变体 {@link #VARIANT_ID}）。
@@ -85,31 +88,6 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         return true;
     }
 
-    // ------------------------------------------------------------------ 修饰符 UUID（派生，禁止字面量）
-
-    /**
-     * 三条修饰符的 UUID 全部由 {@code (变体, 属性)} 派生。
-     *
-     * <p>旧工程在这里用 {@code UUID.fromString} 写死字面量，其中
-     * {@code 9b7d1c2e-3f4a-5b6c-7d8e-9f0a1b2c3d4e} 虽是合法格式，但属魔数；
-     * 同批迁移里 {@code Su.JUEZHE}、{@code Kosma} 档 3 的字面量干脆是非法长度，运行期必炸。
-     * 统一改为派生后，这类问题从结构上消失。</p>
-     *
-     * <p>做成方法而不是 {@code static final} 常量：类加载发生在物品注册阶段，
-     * 此时不宜依赖属性注册表的键查询结果。</p>
-     */
-    private static UUID imaginaryResistanceUuid() {
-        return uuidFor(VARIANT_ID, XlAttributes.imaginaryDamageResistance());
-    }
-
-    private static UUID allAttributesUuid() {
-        return uuidFor(VARIANT_ID + ".all_attributes", Attributes.MAX_HEALTH);
-    }
-
-    private static UUID knockbackResistanceUuid() {
-        return uuidFor(VARIANT_ID, Attributes.KNOCKBACK_RESISTANCE);
-    }
-
     /**
      * 结界剩余 tick；{@code > 0} 表示结界正在展开，也是「技能键能否开启」的唯一判据。
      * <b>键名不得改动</b>（老存档兼容）。
@@ -119,58 +97,62 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
     /** 真我结界激活中的佩戴者（仅服务端维护），供结界判定与外部查询使用。 */
     private static final Set<UUID> ACTIVE_BARRIER_WEARERS = new HashSet<>();
 
+    /**
+     * 结界剩余 tick（仅服务端内存态）。旧实现把这计时写进 Curios 物品 NBT；
+     * 改装件安装栈在 tcclib 0.3.0 是只读副本，结界又只在主手持有期间生效，
+     * 故改为按持有者 UUID 跟踪，不再每 tick 重写武器 NBT。卸下/死亡即结束。
+     */
+    private static final Map<UUID, Integer> BARRIER_TICKS = new ConcurrentHashMap<>();
+
     public ZhenWo(Properties properties) {
-        super(properties);
+        super(properties, "zhen_wo");
     }
 
     /** 是否佩戴着真我。 */
     public static boolean isEquipped(LivingEntity entity) {
-        return entity != null && !CurioSearchHelper.findFirstEquippedStack(entity,
+        return entity != null && !XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof ZhenWo).isEmpty();
     }
 
-    // ================================================================== 属性（声明通道）
+    // ================================================================== 原生属性（tcclib 统一施加与展示）
 
     /**
-     * 三条属性：虚数抗性、全属性百分比、击退抗性。
-     *
-     * <p>旧实现在这里先判 {@code matchesRestriction}（武器类型限制）；真我没有武器限制
-     * （{@code getWeaponTypeRestriction()} 返回 {@code null}），所以旧分支恒定走「施加」，
-     * 这里直接去掉那次判断，行为等价。</p>
+     * 虚数抗性、击退抗性、全属性百分比都由 tcclib 原生物品属性通道输出。
+     * 全属性按配置的固定比例，对每个未被 tcclib 黑名单排除的属性统一施加 MULTIPLY_BASE；
+     * 面板与实际持有加成读同一份收集结果，不再由 xlvb 给实体挂临时全属性。
      */
     @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        if (entity == null) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
+                XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get(), "imaginary_resistance");
+        sink.add(Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADDITION,
+                1.0D, "knockback_resistance");
+        double bonus = XlvbConfig.ZHEN_WO_ALL_ATTRIBUTES_PERCENT.get();
+        if (bonus == 0.0D || !Double.isFinite(bonus)) {
             return;
         }
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(),
-                XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get(), imaginaryResistanceUuid(),
-                "xlvergilbaubles.zhen_wo.imaginary_resistance", AttributeModifier.Operation.ADDITION);
-        AttributeHelper.applyAllAttributesModifier(entity, allAttributesUuid(),
-                "xlvergilbaubles.zhen_wo.all_attributes", XlvbConfig.ZHEN_WO_ALL_ATTRIBUTES_PERCENT.get(),
-                AttributeModifier.Operation.MULTIPLY_BASE);
-        AttributeHelper.applyModifier(entity, Attributes.KNOCKBACK_RESISTANCE, 1.0D,
-                knockbackResistanceUuid(), "xlvergilbaubles.zhen_wo.knockback_resistance",
-                AttributeModifier.Operation.ADDITION);
+        for (net.minecraft.world.entity.ai.attributes.Attribute attribute
+                : net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getValues()) {
+            if (com.xlxyvergil.tcclib.util.LibAttributeBonus.isBlacklisted(attribute)) {
+                continue;
+            }
+            var attributeId = net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getKey(attribute);
+            if (attributeId != null) {
+                sink.add(attribute, AttributeModifier.Operation.MULTIPLY_BASE, bonus,
+                        "all_attributes/" + attributeId);
+            }
+        }
     }
 
     /**
-     * 摘掉三条修饰符并退出结界激活集。
-     *
-     * <p>「把全属性修饰符的值改 0」不能替代移除：{@code MULTIPLY_BASE} 的 0 是中性元、效果等价，
-     * 但会永久留一个空修饰符在属性实例上。这里先按 UUID 真删，删不掉（属性实例不在）时
-     * 才退回旧写法清零，保证属性面板不会残留。</p>
+     * 离开主手时退出结界激活集。常驻属性已是原生物品属性，不再需要手动摘除修饰符。
      */
     @Override
     protected void removeVariantModifiers(LivingEntity entity) {
         if (entity == null) {
             return;
         }
-        AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(), imaginaryResistanceUuid());
-        AttributeHelper.removeModifier(entity, Attributes.KNOCKBACK_RESISTANCE, knockbackResistanceUuid());
-        AttributeHelper.applyAllAttributesModifier(entity, allAttributesUuid(),
-                "xlvergilbaubles.zhen_wo.all_attributes", 0.0D, AttributeModifier.Operation.MULTIPLY_BASE);
-        ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
+        endBarrier(entity);
     }
 
     // ================================================================== 减伤（S5 分派用）
@@ -187,12 +169,12 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         if (!(wearer instanceof Player)) {
             return null;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer,
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
                 s -> s.getItem() instanceof ZhenWo);
         if (stack.isEmpty()) {
             return null;
         }
-        if (ItemNbtHelper.getTag(stack).getInt(BARRIER_KEY) > 0) {
+        if (BARRIER_TICKS.getOrDefault(wearer.getUUID(), 0) > 0) {
             return 0.0F;
         }
         return (float) (1.0D - XlvbConfig.ZHEN_WO_DAMAGE_TAKEN_FACTOR.get());
@@ -208,23 +190,17 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
      * 结界<b>只有</b>「计时走完」这一条结束途径（没有按键关闭、没有冷却、没有自动触发）。</p>
      */
     @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        LivingEntity entity = slotContext.entity();
+    public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
         // 收束：真我只对玩家与非玩家佩戴者生效；其他实体不再享有减伤与结界，并清理残留
         if (!MaidCompat.isPlayerOrMaid(entity)) {
-            ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
-            ItemNbtHelper.updateTag(stack, tag -> {
-                if (tag.getInt(BARRIER_KEY) != 0) {
-                    tag.putInt(BARRIER_KEY, 0);
-                }
-            });
+            endBarrier(entity);
             return;
         }
 
-        int barrierTicks = ItemNbtHelper.getTag(stack).getInt(BARRIER_KEY);
+        int barrierTicks = BARRIER_TICKS.getOrDefault(entity.getUUID(), 0);
         if (barrierTicks > 0) {
             ACTIVE_BARRIER_WEARERS.add(entity.getUUID());
         } else {
@@ -246,10 +222,11 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
 
         if (barrierTicks > 0) {
             int remaining = barrierTicks - 1;
-            ItemNbtHelper.updateTag(stack, tag -> tag.putInt(BARRIER_KEY, remaining));
             if (remaining <= 0) {
+                endBarrier(entity);
                 return;
             }
+            BARRIER_TICKS.put(entity.getUUID(), remaining);
             // 结界展开期间佩戴者自身每 tick 回满血
             entity.setHealth(entity.getMaxHealth());
             applyBarrierEffects(entity);
@@ -377,12 +354,12 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         if (wearer == null || !wearer.isAlive()) {
             return false;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer,
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
                 s -> s.getItem() instanceof ZhenWo);
         if (stack.isEmpty()) {
             return false;
         }
-        if (ItemNbtHelper.getTag(stack).getInt(BARRIER_KEY) <= 0) {
+        if (BARRIER_TICKS.getOrDefault(wearer.getUUID(), 0) <= 0) {
             return false;
         }
         return wearer.distanceToSqr(pos) <= radiusSq;
@@ -400,21 +377,51 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         if (player == null || player.isDeadOrDying()) {
             return;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(player,
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(player,
                 s -> s.getItem() instanceof ZhenWo);
         if (stack.isEmpty()) {
             return;
         }
-        if (ItemNbtHelper.getTag(stack).getInt(BARRIER_KEY) > 0) {
+        if (BARRIER_TICKS.getOrDefault(player.getUUID(), 0) > 0) {
             return;
         }
+        // 开启前强制同步主手生效件：保证本 tick 起的 tickWeaponMod 一定在 ACTIVE 表里，
+        // 不依赖此前装备事件/客户端缓存是否已把真我登记进来。
+        com.xlxyvergil.xlvergilbaubles.event.XlvbRefreshEvents.resync(player);
         activateBarrier(player, stack);
     }
 
-    /** 真正开界：写计时、入激活集、回满血。后续治疗/减速由佩戴者的 {@code curioTick} 维持。 */
+    /** 当前由真我结界保护的剩余 tick；没有结界返回 0。 */
+    public static int barrierTicksOf(@Nullable LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) {
+            return 0;
+        }
+        return Math.max(0, BARRIER_TICKS.getOrDefault(entity.getUUID(), 0));
+    }
+
+    /**
+     * 结束结界：撤掉服务端计时/激活标记，并对曾激活的玩家广播 0 tick，
+     * 让追踪该玩家的客户端立即停画结界（卸下、切手、死亡、自然结束共用）。
+     */
+    private static void endBarrier(@Nullable LivingEntity entity) {
+        if (entity == null) {
+            return;
+        }
+        ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
+        Integer previous = BARRIER_TICKS.remove(entity.getUUID());
+        if (previous != null && previous > 0 && entity instanceof ServerPlayer player) {
+            try {
+                XlvbNet.broadcastBarrier(player, 0, XlvbConfig.ZHEN_WO_BARRIER_RADIUS.get());
+            } catch (RuntimeException ignored) {
+                // 玩家正在退出/服务端关闭时连接可能已不可用；客户端本身也会清空本地状态
+            }
+        }
+    }
+
+    /** 真正开界：写计时、入激活集、回满血。后续治疗/减速由佩戴者的 {@code tickWeaponMod} 维持。 */
     private static void activateBarrier(ServerPlayer player, ItemStack stack) {
         int duration = XlvbConfig.ZHEN_WO_BARRIER_DURATION_SECONDS.get() * 20;
-        ItemNbtHelper.updateTag(stack, tag -> tag.putInt(BARRIER_KEY, duration));
+        BARRIER_TICKS.put(player.getUUID(), duration);
         ACTIVE_BARRIER_WEARERS.add(player.getUUID());
         player.setHealth(player.getMaxHealth());
         // 客户端展现不在这里做：结界状态由 XlvbNet.broadcastBarrier 广播（开界 C2S 路径在
@@ -433,7 +440,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
         builder.blank();
         builder.modifier(XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get(), "%.0f",

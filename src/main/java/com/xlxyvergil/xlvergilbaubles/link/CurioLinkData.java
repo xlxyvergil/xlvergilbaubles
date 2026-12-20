@@ -25,12 +25,23 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
  * 同一个 {@link ResourceLocation} 永远得到同一个 UUID，所以存档、重登、重载都不会出现
  * 同一条规则挂出两份修饰符，也不需要再在物品 NBT 里快照旧 UUID 列表。</p>
  *
- * <p>语义：某件饰品（{@link #curio()}）戴在 {@link #slot()} 槽里时，把
+ * <p>语义：某件物品（{@link #curio()}，字段名为兼容旧规则保留）位于来源
+ * {@link #sourceType()} 的 {@link #slot()} 槽位时，把
  * {@link #source()} 属性的<b>当前值</b> × {@link #ratio()} 施加到 {@link #target()} 属性上，
  * 运算方式由 {@link #operation()} 决定。</p>
+ *
+ * <p>{@code sourceType}: {@code equipment} 指玩家原版装备槽（{@code mainhand/offhand/head/chest/legs/feet}）；
+ * {@code curio} 指 Curios 饰品槽（{@code slot} 沿用 Curios identifier，如 {@code ring}）。
+ * 旧规则省略 {@code sourceType} 时按 {@code curio} 兼容。</p>
  */
-public record CurioLinkData(String slot, String curio, String source, String target,
+public record CurioLinkData(String sourceType, String slot, String curio, String source, String target,
                             double ratio, AttributeModifier.Operation operation, String id) {
+
+    public static final String SOURCE_EQUIPMENT = "equipment";
+    public static final String SOURCE_CURIO = "curio";
+    /** 原版玩家装备槽的规则名（与 Curios identifier 命名空间分开，由 sourceType 明确选择）。 */
+    public static final java.util.Set<String> EQUIPMENT_SLOTS = java.util.Set.of(
+            "mainhand", "offhand", "head", "chest", "legs", "feet");
 
     /** 本模组全部联动修饰符统一的名称前缀；卸下/重载时的清理按此前缀扫描。 */
     public static final String NAME_PREFIX = Xlvergilbaubles.MODID + ".link.";
@@ -45,6 +56,7 @@ public record CurioLinkData(String slot, String curio, String source, String tar
     private static final String ROOT_KEY = "links";
 
     public CurioLinkData {
+        sourceType = sourceType == null || sourceType.isBlank() ? SOURCE_CURIO : sourceType.trim().toLowerCase(Locale.ROOT);
         slot = trimToEmpty(slot);
         curio = trimToEmpty(curio);
         source = trimToEmpty(source);
@@ -57,10 +69,17 @@ public record CurioLinkData(String slot, String curio, String source, String tar
         }
         if (id == null || id.isBlank()) {
             // 旧 schema 允许省略 id（旧版用随机 UUID）。缺省时用四元组派生，仍然恒定。
-            id = derivedId(slot, curio, source, target);
+            // 旧 curio 规则保持原派生盐；equipment 加类型前缀，避免与同名 Curios 槽位撞 UUID。
+            id = derivedId(SOURCE_CURIO.equals(sourceType) ? slot : sourceType + ":" + slot, curio, source, target);
         } else {
             id = id.trim();
         }
+    }
+
+    /** 旧构造签名（省略 sourceType 的调用方）：按历史语义视为 Curios 饰品规则。 */
+    public CurioLinkData(String slot, String curio, String source, String target,
+                         double ratio, AttributeModifier.Operation operation, String id) {
+        this(SOURCE_CURIO, slot, curio, source, target, ratio, operation, id);
     }
 
     // ================================================================== 派生身份
@@ -174,12 +193,26 @@ public record CurioLinkData(String slot, String curio, String source, String tar
             return null;
         }
         JsonObject object = element.getAsJsonObject();
+        String sourceType = string(object, "sourceType");
+        if (sourceType == null) {
+            sourceType = SOURCE_CURIO;
+        }
+        sourceType = sourceType.toLowerCase(Locale.ROOT);
+        if (!SOURCE_EQUIPMENT.equals(sourceType) && !SOURCE_CURIO.equals(sourceType)) {
+            warn(origin, "sourceType must be \"equipment\" or \"curio\": " + sourceType);
+            return null;
+        }
         String slot = string(object, "slot");
         String curio = string(object, "curio");
         String source = string(object, "source");
         String target = string(object, "target");
         if (slot == null || curio == null || target == null) {
             warn(origin, "entry needs slot / curio / target");
+            return null;
+        }
+        slot = slot.toLowerCase(Locale.ROOT);
+        if (SOURCE_EQUIPMENT.equals(sourceType) && !EQUIPMENT_SLOTS.contains(slot)) {
+            warn(origin, "equipment slot must be one of " + EQUIPMENT_SLOTS + ": " + slot);
             return null;
         }
         if (source == null) {
@@ -203,7 +236,7 @@ public record CurioLinkData(String slot, String curio, String source, String tar
         AttributeModifier.Operation operation = parseOperation(string(object, "operation"), origin);
         String id = string(object, "id");
         try {
-            return new CurioLinkData(slot, curio, source, target, ratio, operation, id);
+            return new CurioLinkData(sourceType, slot, curio, source, target, ratio, operation, id);
         } catch (RuntimeException e) {
             warn(origin, "invalid entry: " + e.getMessage());
             return null;
@@ -239,6 +272,7 @@ public record CurioLinkData(String slot, String curio, String source, String tar
     /** 单条规则 → JSON 对象（同步包与调试输出共用，字段名取自 schema）。 */
     public JsonObject toJson() {
         JsonObject object = new JsonObject();
+        object.addProperty("sourceType", this.sourceType);
         object.addProperty("slot", this.slot);
         object.addProperty("curio", this.curio);
         object.addProperty("source", this.source);

@@ -8,12 +8,12 @@ import java.util.Set;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -66,7 +66,7 @@ public final class RecordFragmentAnvilHandler {
         if (fragment == null) {
             return;
         }
-        VariantDefinition definition = CurioVariantItem.definitionOf(left);
+        ItemVariantDefinition definition = WeaponModItem.definitionOf(left);
         if (definition == null) {
             return;
         }

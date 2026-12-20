@@ -6,13 +6,14 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -40,7 +41,7 @@ import net.minecraft.world.level.Level;
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@link #uuidFor}，RFC 4122 v3）：
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（{@code 1.0 + 成长进度}）；T2/T3 额外把
+ * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；T2/T3 额外把
  * 「当前虚数抗性 × 每点换算值」加成到最大生命值（值随抗性成长变化，故
  * {@link #dependsOnOtherAttributes()} 为 {@code true}）；三档都有「适应性减伤」——
  * 本节只提供纯函数入口 {@link #adaptationOf} / {@link #adaptDamageFactor}，
@@ -113,13 +114,13 @@ public class Kalpas extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(KALPAS, HUAJIE_ZHIYAN, AOMIE);
 
     public Kalpas(Properties properties) {
-        super(properties);
+        super(properties, "aomie", "huajie_zhiyan", "kalpas");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -142,23 +143,25 @@ public class Kalpas extends XlBoundCurioItem {
      * 这里没有条件性属性（T1 干脆不声明 MAX_HEALTH，它的 UUID 从头到尾不存在），
      * 因此不需要补 0.0。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADDITION);
+        CompoundTag tag = ItemNbtHelper.getTag(self);
+        double resistance = 1.0D;
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
+                resistance, "imaginary_resistance");
+    }
 
-        if (!profile.hasHealth()) {
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
+        if (profile == null || entity == null || !profile.hasHealth()) {
             return;
         }
+        // 最大生命值按实体当前总抗性（含其它来源）实时换算，属于动态派生，仍走功能通道。
         double totalResistance = entity.getAttributeValue(XlAttributes.imaginaryDamageResistance());
         double health = Math.round(totalResistance * profile.healthPerResistance().getAsDouble() * 10000.0D)
                 / 10000.0D;
@@ -225,12 +228,12 @@ public class Kalpas extends XlBoundCurioItem {
         if (wearer == null || !GunTypeChecker.isHoldingMeleeWeapon(wearer)) {
             return null;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer,
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
                 s -> s.getItem() instanceof Kalpas);
         if (stack.isEmpty()) {
             return null;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return null;
         }
@@ -272,15 +275,15 @@ public class Kalpas extends XlBoundCurioItem {
      *
      * <p>最大生命值行按「佩戴者当前虚数抗性」现算：客户端用
      * {@code LibClientTooltip.resolveWearer} 找佩戴者，找不到（物品在背包里未佩戴）
-     * 就退回「本饰品自身的抗性 = 1 + 成长进度」。</p>
+     * 就退回「本饰品自身的抗性 = 固定 1.0 点」。</p>
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double ownResistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double ownResistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

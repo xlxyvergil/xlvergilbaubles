@@ -47,6 +47,10 @@ minecraft {
 }
 
 repositories {
+    // tcclib 0.3.0 武器改装件阶段先走 mavenLocal（TCCLib 1.20.1 本地 publishToMavenLocal）。
+    mavenLocal {
+        content { includeGroup 'com.xlxyvergil' }
+    }
     // Patchouli（手册）：与女仆同源，BlameJared 是 Patchouli 的发布仓库
     maven {
         name = 'BlameJared'
@@ -129,12 +133,11 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib：独立必需模组（mods.toml mandatory=true）。0.1.7 起走自有 maven（Pages/raw），
-    // 其 POM 带 Photon/LDLib/curios/tacz 的 compile 依赖；transitive=true 让它们传递进编译类路径，
-    // Photon/LDLib 不再各自显式声明（版本由 tcclib 单点钉死）。
-    // transitive=false：FG6 的 fg.deobf 不自动 deobf 传递的 mod 依赖（实测传递 Photon 编译缺包），
-    // 故 Photon/LDLib 编译期显式声明（见下）；curios/tacz  likewise 显式。运行期在场经 tcclib required。
-    implementation fg.deobf("com.xlxyvergil:tcclib-${minecraft_version}:0.1.7") { transitive = false }
+    // tcclib 0.3.0：独立必需库，提供武器改装件公共运行时（WeaponModItem / tcclib_mods /
+    // 动态槽组 / InstalledWeaponMods.update）及通用变体层。0.3.0 已彻底移除 Curios 依赖；
+    // xlvb 仅 tcc_kb/tcc_event 两个残留 Curios 饰品直接使用下面的 Curios 依赖。
+    // 迁移期 0.3.0 从 mavenLocal 解析；正式 CI/发布前需由 tcclib 官方 maven/CurseForge 提供。
+    implementation fg.deobf("com.xlxyvergil:tcclib-${minecraft_version}:0.3.0") { transitive = false }
 
     // Curios：BaseCurioItem 的公共签名出现 SlotContext / ICurioItem
     implementation fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
@@ -228,6 +231,8 @@ mixin {
 // Java 源码里含中文注释，必须显式 UTF-8，否则中文 Windows 下按 GBK 读会报 illegal character。
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    // 迁移期错误列表不被大量既有 removal/deprecation 警告淹没
+    options.compilerArgs += ['-nowarn']
 }
 
 // pack.mcmeta 的 ${mod_name} 由 Gradle expand 替换；META-INF/mods.toml 用字面量（含中文），
