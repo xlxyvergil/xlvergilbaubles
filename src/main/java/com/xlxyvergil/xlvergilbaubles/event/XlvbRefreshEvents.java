@@ -70,10 +70,9 @@ public final class XlvbRefreshEvents {
         }
         if (event.getSlot() == EquipmentSlot.MAINHAND) {
             resync(entity);
-            // 空白之键仍是 Curios：其数据包联动规则指向的逐火/神之键模块现在存在主手武器里，
-            // 换武器后按当前主手的安装件重算规则修饰符（旧 Curios 槽变更会自动刷新，现在补这个入口）。
-            KongbaiZhijian.refreshOnEquipmentChange(entity);
         }
+        // 空白之键是主手武器里的改装件：换武器或换任意护甲/手持装备后，按当前实际装备重算联动规则。
+        KongbaiZhijian.refreshOnEquipmentChange(entity);
     }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)

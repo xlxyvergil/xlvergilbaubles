@@ -120,7 +120,7 @@ public class Xlvergilbaubles {
                     event.enqueueWork(com.xlxyvergil.xlvergilbaubles.compat.patchouli.PatchouliCompat::init));
         }
 
-        // Curios 仅保留两个残留饰品槽（tcc_kb / tcc_event）；逐火之蛾与神之键已改为武器改装件
+        // 空白之键与逐火/神之键都已是武器改装件；Curios 只保留事件饰品槽 tcc_event
         modBus.addListener(Xlvergilbaubles::intermodStuff);
 
         // 方块：祭坛 / 基座 / 泰辛工作台。必须在事件分派层之前接线 ——
@@ -172,9 +172,6 @@ public class Xlvergilbaubles {
      * 数据包里的 {@code curio_variants.slot} / 标签目录对不上。
      */
     private static void intermodStuff(InterModEnqueueEvent event) {
-        // 空白之键：女仆刻意不支持（产品口径）。槽位实体数据（data/xlvergilbaubles/curios/entities/tcc_kb.json）
-        // 只列 player，KongbaiZhijian.canEquip 也只接受 Player，故女仆不可佩戴；将来接 MaidCompat 需两处同时放开。
-        registerCurioType("tcc_kb", 1, false, id("item/kongbai_zhijian"));
         // 事件饰品槽位（tcc_event）：1 格、不隐藏、图标复用 event_charm。
         // 缺了这条 IMC，或缺 data/curios/tags/items/tcc_event.json，右键装备会静默失败。
         registerCurioType("tcc_event", 1, false, id("item/event_charm"));
