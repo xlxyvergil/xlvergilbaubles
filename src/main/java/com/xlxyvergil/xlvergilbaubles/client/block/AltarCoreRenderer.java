@@ -138,12 +138,12 @@ public class AltarCoreRenderer<T extends BlockEntity> implements BlockEntityRend
     }
 
     /**
-     * 视锥包围盒：整座结构的 269 格都报同一个大盒子（与女仆祭坛的做法一致）。
+     * 视锥包围盒：整座结构的 269 格都报同一个大盒子。
      *
      * <p>1.21.1 的 {@code BlockEntity} 没有这个入口，包围盒改由渲染器声明：BER 默认只给 1×1×1，
      * 而整座结构跨 13×5×13，不扩的话视角一偏整座模型就被剔掉、选中框却还在。
      * 所有格统一返回同一个 18×11×18 的大盒子（纵向要盖住悬在 {@code CORE_HEIGHT} 格高处的核心），
-     * 不做逐格判断 —— 单中心格渲染整座大模型的架构与女仆祭坛相同。</p>
+     * 不做逐格判断；整座大模型由单中心格的方块实体渲染器一次画完。</p>
      */
     @Override
     public AABB getRenderBoundingBox(T be) {

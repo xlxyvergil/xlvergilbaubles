@@ -316,7 +316,7 @@ public class Eden extends XlBoundCurioItem {
             if (!state.is(ORE_TAG)) {
                 continue;
             }
-            // 带方块实体的方块不搬（参考 Twilight Forest 的 ore_magnet：避免把容器等搬成空壳）
+            // 带方块实体的矿石不搬，避免把容器等内容物搬成空壳
             if (level.getBlockEntity(pos) != null) {
                 continue;
             }
@@ -332,8 +332,8 @@ public class Eden extends XlBoundCurioItem {
         }
 
         for (Ore ore : ores) {
-            // 原地回填「含矿基岩」（参考 Twilight Forest 的 ore_magnet：挖走矿石后填回
-            // 石头/深板岩/下界岩，而不是留空气，否则地下会留下一整片空洞）
+            // 原地回填含矿基岩：按矿石类型填回石头、深板岩或下界岩，
+            // 而不是留下空气，否则地下会留下一整片空洞
             level.setBlock(ore.pos(), groundFor(ore.state()), Block.UPDATE_CLIENTS);
         }
 

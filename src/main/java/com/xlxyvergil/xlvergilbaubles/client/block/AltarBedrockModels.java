@@ -17,10 +17,9 @@ import javax.annotation.Nullable;
  * 祭坛的基岩版几何模型：注册给 SimpleBedrockModel 库，并从它那里取回已加载的实例。
  *
  * <h3>为什么不再自带一套解析器</h3>
- * <p>此前 {@code client.bedrock} 包里那份实现是从 TouhouLittleMaid 抄来的，抄的时候漏掉了
- * Sodium 快路径与加载管理器，还得自己写静态缓存（失败会每帧重试）。改用官方库后：
- * 解析、坐标系转换（Bedrock 左手系 → MC 右手系）、资源重载、失败处理全由库负责，
- * 本模组只剩下「声明模型 ID」这一件事。</p>
+ * <p>基岩版模型的解析、坐标系转换（Bedrock 左手系 → MC 右手系）、资源重载与失败处理
+ * 全部交给 SimpleBedrockModel 库负责，不需要在模组内维护解析器、静态缓存或每帧重试逻辑；
+ * 本模组只负责声明模型 ID 与加载器。</p>
  *
  * <h3>加载时机</h3>
  * <p>库自己监听 {@code RegisterClientReloadListenersEvent}，在里面 post
