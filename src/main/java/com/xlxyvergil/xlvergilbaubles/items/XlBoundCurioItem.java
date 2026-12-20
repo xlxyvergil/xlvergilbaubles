@@ -12,6 +12,7 @@ import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
@@ -27,12 +28,14 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -52,8 +55,67 @@ import net.minecraftforge.fml.DistExecutor;
  */
 public class XlBoundCurioItem extends WeaponModItem {
 
+    /** 绑定归属标记（键名沿用旧 Curios 实现，数据包/需求匹配与旧存档可继续识别）。 */
+    public static final String TAG_BOUND = "IsBound";
+    public static final String TAG_BOUND_PLAYER = "BoundPlayer";
+    public static final String TAG_BOUND_PLAYER_NAME = "BoundPlayerName";
+
     public XlBoundCurioItem(Properties properties, String... allowedVariantIds) {
         super(properties, allowedVariantIds);
+    }
+
+    // ================================================================== 配方绑定归属
+
+    /**
+     * 把未绑定的宿主产物绑定给触发本次配方的玩家。已经绑定（例如祭坛进化继承了目标物 NBT）时不覆盖。
+     * @return 本次是否写入了绑定
+     */
+    public static boolean bindIfNeeded(ItemStack stack, @Nullable Player player) {
+        if (player == null || stack == null || stack.isEmpty() || !(stack.getItem() instanceof XlBoundCurioItem)) {
+            return false;
+        }
+        if (isBound(stack)) {
+            return false;
+        }
+        String uuid = player.getStringUUID();
+        String name = player.getGameProfile().getName();
+        ItemNbtHelper.updateTag(stack, tag -> {
+            if (tag.getBoolean(TAG_BOUND)) {
+                return;
+            }
+            tag.putBoolean(TAG_BOUND, true);
+            tag.putString(TAG_BOUND_PLAYER, uuid);
+            tag.putString(TAG_BOUND_PLAYER_NAME, name);
+        });
+        return true;
+    }
+
+    public static boolean isBound(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        CompoundTag tag = ItemNbtHelper.getTag(stack);
+        return tag != null && tag.getBoolean(TAG_BOUND);
+    }
+
+    public static String boundPlayerId(ItemStack stack) {
+        CompoundTag tag = stack == null || stack.isEmpty() ? null : ItemNbtHelper.getTag(stack);
+        return tag == null ? "" : tag.getString(TAG_BOUND_PLAYER);
+    }
+
+    public static String boundPlayerName(ItemStack stack) {
+        CompoundTag tag = stack == null || stack.isEmpty() ? null : ItemNbtHelper.getTag(stack);
+        return tag == null ? "" : tag.getString(TAG_BOUND_PLAYER_NAME);
+    }
+
+    /** 安装资格：未绑定放行；已绑定只允许归属玩家安装进武器。 */
+    @Override
+    public boolean canBeInstalledBy(ItemStack self, @Nullable Player player) {
+        if (!isBound(self)) {
+            return true;
+        }
+        String owner = boundPlayerId(self);
+        return owner.isEmpty() || (player != null && owner.equals(player.getStringUUID()));
     }
 
     // ================================================================== 属性声明通道
@@ -267,6 +329,13 @@ public class XlBoundCurioItem extends WeaponModItem {
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        if (isBound(stack)) {
+            String name = boundPlayerName(stack);
+            MutableComponent boundLine = name.isEmpty()
+                    ? Component.translatable("tooltip.xlvergilbaubles.bound_unknown")
+                    : Component.translatable("tooltip.xlvergilbaubles.bound", name);
+            tooltip.add(boundLine.withStyle(ChatFormatting.RED));
+        }
         if (level != null && level.isClientSide()) {
             DistExecutor.unsafeRunForDist(
                     () -> () -> {
