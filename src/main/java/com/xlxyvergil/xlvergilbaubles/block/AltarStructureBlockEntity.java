@@ -1187,12 +1187,12 @@ public class AltarStructureBlockEntity extends BlockEntity
     }
 
     /**
-     * 渲染包围盒：整座结构的 269 格都报同一个大盒子（与女仆祭坛的做法一致）。
+     * 渲染包围盒：整座结构的 269 格都报同一个大盒子。
      *
      * <p>整座 13×5×13 的大模型由渲染宿主格的 BER 一次画完，{@code LevelRenderer#setupRender} 会用
      * {@link net.minecraftforge.common.extensions.IForgeBlockEntity#getRenderBoundingBox()} 过视锥；
      * 默认只覆盖方块自己那一格，视线一偏整块模型就会被剔掉。这里对每一格都返回同一个
-     * 18×11×18 的大盒子，不再逐格判断角色 —— 基线实现（女仆祭坛）也是所有格统一大盒子 + 关剔除。</p>
+     * 18×11×18 的大盒子，所有结构格统一使用大盒子并关闭该模型的视锥剔除。</p>
      *
      * <p>纵向要盖住悬在 {@link #CORE_HEIGHT} 格高处的金色核心。</p>
      */
