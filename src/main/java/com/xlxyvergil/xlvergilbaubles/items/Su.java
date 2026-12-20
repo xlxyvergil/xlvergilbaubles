@@ -6,11 +6,12 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
@@ -27,7 +28,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import top.theillusivec4.curios.api.SlotContext;
 
 /**
  * 神之键「苏」系列（第三个系列，{@link #SERIES} = {@code su_3rd}）的三档合一物品类。
@@ -42,7 +42,7 @@ import top.theillusivec4.curios.api.SlotContext;
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 同一栏位只可能戴一个变体，三个变体的 UUID 互不重叠，卸载时按系列整体回收。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（{@code 1.0 + 成长进度}）；T1/T2 的最大生命值惩罚常驻，
+ * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；T1/T2 的最大生命值惩罚常驻，
  * T3 只在手持步枪时生效；抗性提升每 200 tick 续期一次，三档都<b>不受</b>武器门槛限制；
  * 减伤由 S5 的 mitigation 分派器调用 {@link #retainFactor} 现算（本类不加任何静态监听器）。</p>
  */
@@ -115,13 +115,13 @@ public class Su extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(SU, JUEZHE, TIANHUI);
 
     public Su(Properties properties) {
-        super(properties);
+        super(properties, "juezhe", "su", "tianhui");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -144,25 +144,24 @@ public class Su extends XlBoundCurioItem {
      * 若切换武器后直接少声明一条，旧惩罚会永远留在玩家身上。0.0 对
      * {@code MULTIPLY_BASE} 是中性元，效果等于「移除」。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADD_VALUE);
+        CompoundTag tag = ItemNbtHelper.getTag(self);
+        double resistance = 1.0D;
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
+                resistance, "imaginary_resistance");
+        // 条件生命值只在对应步枪主手时生效；安装准入已经保证这一点。
+        sink.add(Attributes.MAX_HEALTH, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                profile.maxHealthReduction().getAsDouble(), "max_health");
+    }
 
-        boolean active = !profile.conditionalMaxHealth() || matchesRestriction(entity);
-        AttributeHelper.applyModifier(entity, Attributes.MAX_HEALTH,
-                active ? profile.maxHealthReduction().getAsDouble() : 0.0D,
-                uuidFor(profile.variantId(), Attributes.MAX_HEALTH), nameOf(profile, "max_health"),
-                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 虚数抗性与最大生命值乘算都是常驻属性，已交给原生通道。
     }
 
     /**
@@ -194,12 +193,11 @@ public class Su extends XlBoundCurioItem {
      * <p>与旧 {@code curioTick} 逐条一致：先判非客户端，卸下时不主动移除 buff，让其自然到期。</p>
      */
     @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        LivingEntity entity = slotContext.entity();
+    public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return;
         }
@@ -225,12 +223,12 @@ public class Su extends XlBoundCurioItem {
         if (wearer == null || !matchesRestrictionStatic(wearer)) {
             return null;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer,
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
                 s -> s.getItem() instanceof Su);
         if (stack.isEmpty()) {
             return null;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return null;
         }
@@ -269,11 +267,11 @@ public class Su extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

@@ -3,7 +3,7 @@ package com.xlxyvergil.xlvergilbaubles.client;
 import net.minecraft.core.Holder;
 import java.util.List;
 
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.items.KongbaiZhijian;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkData;
@@ -48,18 +48,13 @@ public final class XlvbKongbaiTooltip {
                         attributeName(link.target())).withStyle(ChatFormatting.GRAY));
             }
         } else {
-            // 空表是默认形态（与旧工程 tcc_links 零文件一致），照实说明当前不可佩戴
+            // 空表是默认形态（与旧工程 tcc_links 零文件一致），照实说明当前没有联动可生效
             builder.line(Component.translatable(XlvbClientLinks.isSynced() ? PREFIX + "no_rules"
                     : PREFIX + "awaiting_sync").withStyle(ChatFormatting.DARK_GRAY));
         }
 
-        boolean marked = KongbaiZhijian.isBoundMarkerSet(stack);
-        if (marked) {
-            builder.line(Component.translatable(PREFIX + "bound_marker").withStyle(ChatFormatting.DARK_GRAY));
-        } else {
-            // 旧版「装备后按联动规则生效」那一行只在从未佩戴过时出现。
-            builder.line(Component.translatable(PREFIX + "hint").withStyle(ChatFormatting.DARK_GRAY));
-        }
+        // 空白之键现在是武器改装件：提示始终说明主手持有安装它的武器时生效。
+        builder.line(Component.translatable(PREFIX + "hint").withStyle(ChatFormatting.DARK_GRAY));
         if (!builder.isDone()) {
             builder.done();
         }

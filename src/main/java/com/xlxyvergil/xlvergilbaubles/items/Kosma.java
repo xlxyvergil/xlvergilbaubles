@@ -6,10 +6,11 @@ import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.api.items.IFluidWalk;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
@@ -100,13 +101,13 @@ public class Kosma extends XlBoundCurioItem implements IFluidWalk {
     private static final List<Profile> PROFILES = List.of(KOSMA, LIMING_ZHI_SHAO, XUGUANG);
 
     public Kosma(Properties properties) {
-        super(properties);
+        super(properties, "kosma", "liming_zhi_shao", "xuguang");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -127,41 +128,30 @@ public class Kosma extends XlBoundCurioItem implements IFluidWalk {
      * <p>近战条件不成立的档位走 {@code else} 分支声明 0.0 —— 这是父类「只增改不删除」语义的
      * 硬性要求，否则切到远程武器后攻速加成会滞留在实体身上。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADD_VALUE);
+        CompoundTag tag = ItemNbtHelper.getTag(self);
+        double resistance = 1.0D;
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
+                resistance, "imaginary_resistance");
+        // 安装准入已经保证本模块只在近战武器上；常驻属性直接按本档配置输出。
+        sink.add(Attributes.ATTACK_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                profile.attackSpeedPercent().getAsDouble(), "attack_speed");
+        sink.add(Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                profile.attackDamagePercent().getAsDouble(), "attack_damage");
+        sink.add(AttributeHelper.CRIT_CHANCE, AttributeModifier.Operation.ADD_VALUE,
+                profile.critChancePercent().getAsDouble(), "crit_chance");
+        sink.add(AttributeHelper.CRIT_DAMAGE, AttributeModifier.Operation.ADD_VALUE,
+                profile.critDamagePercent().getAsDouble(), "crit_damage");
+    }
 
-        // 攻速/攻伤/暴击都是条件性属性：不满足近战条件时声明 0.0，不留历史值
-        boolean melee = matchesRestriction(entity);
-        double speedPercent = melee ? profile.attackSpeedPercent().getAsDouble() : 0.0D;
-        double damagePercent = melee ? profile.attackDamagePercent().getAsDouble() : 0.0D;
-        double critChance = melee ? profile.critChancePercent().getAsDouble() : 0.0D;
-        double critDamage = melee ? profile.critDamagePercent().getAsDouble() : 0.0D;
-
-        AttributeHelper.applyModifier(entity, Attributes.ATTACK_SPEED, speedPercent,
-                uuidFor(profile.variantId(), Attributes.ATTACK_SPEED),
-                nameOf(profile, "attack_speed"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        AttributeHelper.applyModifier(entity, Attributes.ATTACK_DAMAGE, damagePercent,
-                uuidFor(profile.variantId(), Attributes.ATTACK_DAMAGE),
-                nameOf(profile, "attack_damage"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-
-        // 暴击两条也一律声明：T1 的配置值恒 0、T3 没有暴击几率 —— 声明 0.0 而不是省略，
-        // 才能保证「先戴 T2 再换 T3」时旧暴击值被同一 UUID 覆盖掉，而不是残留
-        AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_CHANCE, critChance,
-                uuidFor(profile.variantId(), AttributeHelper.CRIT_CHANCE),
-                nameOf(profile, "crit_chance"), AttributeModifier.Operation.ADD_VALUE);
-        AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_DAMAGE, critDamage,
-                uuidFor(profile.variantId(), AttributeHelper.CRIT_DAMAGE),
-                nameOf(profile, "crit_damage"), AttributeModifier.Operation.ADD_VALUE);
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 虚数抗性与攻速/攻伤/暴击均为常驻属性，已交给原生通道。
     }
 
     /** 卸载：五条修饰符对所有变体一律摘除（不存在的 UUID 是空操作）。 */
@@ -219,11 +209,11 @@ public class Kosma extends XlBoundCurioItem implements IFluidWalk {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

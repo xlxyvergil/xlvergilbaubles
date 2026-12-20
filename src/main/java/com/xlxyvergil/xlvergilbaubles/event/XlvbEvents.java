@@ -61,6 +61,8 @@ public final class XlvbEvents {
         // 刷新域：CurioChange/Equip/Unequip、LivingEquipmentChange、MobEffect Added/Remove/Expired
         // → 脏标记 → ServerTickEvent(END) 冲销，补齐「派生属性随底层属性变化重算」的接线缺口。
         gameBus.register(XlvbRefreshEvents.class);
+        // 配方产出的武器改装件绑定到触发合成的玩家（祭坛自定义配方在成品算出时另行绑定）。
+        gameBus.register(XlvbBindingEvents.class);
         // 空白之键出手对齐：LivingHurt / EntityHurtByGunEvent.Pre（NORMAL），按源属性当前值重写联动修饰符。
         gameBus.register(XlvbKongbaiSyncEvents.class);
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送

@@ -56,22 +56,6 @@ public final class XlvbConfig {
     /** 虚数崩解每级每秒造成 目标最大生命 × 本值 的虚数伤害。 */
     public static final ModConfigSpec.DoubleValue COLLAPSE_PERCENT_PER_LEVEL;
 
-    // ---------------------------------------------------------- curio_removable_by_tier
-    //
-    // 档位由变体 JSON 的 tier 字段决定（data/xlvergilbaubles/curio_variants/*.json），
-    // tcclib 不认识档位，所以这四个开关只能在本 mod。
-    // 段名沿用旧叶子段名、键名改短驼峰；本 mod 的配置完全独立（config/xlvergilbaubles-common.toml），
-    // 与 tcc 的配置互不读取。
-
-    /** 一档饰品是否可直接卸下（true 则无需崩坏结晶）。 */
-    public static final ModConfigSpec.BooleanValue TIER1_CURIO_REMOVABLE;
-    /** 二档饰品是否可直接卸下。 */
-    public static final ModConfigSpec.BooleanValue TIER2_CURIO_REMOVABLE;
-    /** 三档饰品是否可直接卸下。 */
-    public static final ModConfigSpec.BooleanValue TIER3_CURIO_REMOVABLE;
-    /** 特殊阶（终章）饰品是否可直接卸下。 */
-    public static final ModConfigSpec.BooleanValue SPECIAL_CURIO_REMOVABLE;
-
     // ---------------------------------------------------------- raven 系列（T1 xiora / T2 raven / T3 island_boom_raven）
     //
     // 三个变体共用一套语义，只差数值，所以按变体分段而不是沿用旧工程那个把所有物品塞进
@@ -691,24 +675,6 @@ public final class XlvbConfig {
         COLLAPSE_PERCENT_PER_LEVEL = builder
                 .comment("虚数崩解每级每秒造成 目标最大生命 × 本值 的虚数伤害（0.025 = 2.5%）")
                 .defineInRange("percentPerLevel", 0.025D, 0.0D, 1.0D);
-        builder.pop();
-
-        builder.comment("按阶位控制神之键/逐火之蛾饰品能否直接卸下"
-                        + "（阶位由 data/xlvergilbaubles/curio_variants/<变体>.json 的 tier 字段决定；"
-                        + "true = 可直接卸下且不消耗崩坏结晶，false = 维持原限制）")
-                .push("curio_removable_by_tier");
-        TIER1_CURIO_REMOVABLE = builder
-                .comment("1阶饰品是否可直接卸下 (默认: true)")
-                .define("tier1", true);
-        TIER2_CURIO_REMOVABLE = builder
-                .comment("2阶饰品是否可直接卸下 (默认: true)")
-                .define("tier2", true);
-        TIER3_CURIO_REMOVABLE = builder
-                .comment("3阶饰品是否可直接卸下 (默认: false)")
-                .define("tier3", false);
-        SPECIAL_CURIO_REMOVABLE = builder
-                .comment("特殊饰品(黑渊白花/天火劫灭·无烬终焉/神恩结界/真我)是否可直接卸下 (默认: false)")
-                .define("special", false);
         builder.pop();
 
         // ------------------------------------------------------ raven_3rd 系列（三档同一套语义）

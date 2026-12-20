@@ -1,7 +1,9 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDatapackSource;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantNbt;
+import com.google.gson.JsonObject;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition;
 import net.minecraft.world.item.ItemStack;
@@ -37,12 +39,12 @@ public enum KeyTier {
 
     /** 对查不到档位的变体只 warn 一次。 */
     public static void warnUnknownVariant(@Nullable ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+        ItemVariantDefinition definition = definitionOf(stack);
         warnOnce("tier:" + (definition == null ? "<no-variant>" : definition.id()),
                 "定义缺失或未装载，该饰品无任何效果且允许直接卸下（按环境事故处理）");
     }
 
-    private static KeyTier resolve(@Nullable VariantDefinition definition) {
+    private static KeyTier resolve(@Nullable ItemVariantDefinition definition) {
         if (definition == null) {
             return KeyTier.NONE;
         }
@@ -57,9 +59,10 @@ public enum KeyTier {
     }
 
     /** T1/T2 必须有 evolutionTarget，T3/SPECIAL 必须没有；违反只 warn 一次，不改变返回值。 */
-    private static void validateEvolution(VariantDefinition definition, KeyTier tier) {
+    private static void validateEvolution(ItemVariantDefinition definition, KeyTier tier) {
         boolean expected = tier == KeyTier.T1 || tier == KeyTier.T2;
-        String target = definition.evolutionTarget();
+        JsonObject json = ItemVariantDatapackSource.findRawJson(definition.id());
+        String target = json != null && json.has("evolutionTarget") && !json.get("evolutionTarget").isJsonNull() ? json.get("evolutionTarget").getAsString() : null;
         boolean present = target != null && !target.isBlank();
         if (expected == present) {
             return;
@@ -80,7 +83,10 @@ public enum KeyTier {
     }
 
     @Nullable
-    private static VariantDefinition definitionOf(@Nullable ItemStack stack) {
-        return stack == null || stack.isEmpty() ? null : CurioVariantItem.definitionOf(stack);
+    private static ItemVariantDefinition definitionOf(@Nullable ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
+        }
+        return ItemVariantDatapackSource.get(ItemVariantNbt.readVariantId(stack));
     }
 }

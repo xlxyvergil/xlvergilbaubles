@@ -5,11 +5,12 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
@@ -24,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import top.theillusivec4.curios.api.SlotContext;
 
 /**
  * 神之键「维尔薇」系列（第八个系列，{@link #SERIES} = {@code vill_v_3rd}）的三档合一物品类。
@@ -86,13 +86,13 @@ public class VillV extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(VILL_V, YUXI_ZHIXIA, LUOXUAN);
 
     public VillV(Properties properties) {
-        super(properties);
+        super(properties, "luoxuan", "vill_v", "yuxi_zhixia");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -119,25 +119,21 @@ public class VillV extends XlBoundCurioItem {
      *
      * <p>两条属性都不依赖武器类型，所以没有条件性属性需要补 0.0 兜底。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 成长系统已按设计决定删除，抗性恒为 1.0（保留 helper 调用是为与其它类保持同一种写法）
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADD_VALUE);
-        // 伤害吸收上限：1.21.1 起 setAbsorptionAmount 会按此属性 clamp
-        AttributeHelper.applyModifier(entity, Attributes.MAX_ABSORPTION,
-                profile.absorptionAmount().getAsInt(),
-                uuidFor(profile.variantId(), Attributes.MAX_ABSORPTION),
-                nameOf(profile, "max_absorption"),
-                AttributeModifier.Operation.ADD_VALUE);
+        CompoundTag tag = ItemNbtHelper.getTag(self);
+        double resistance = 1.0D;
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
+                resistance, "imaginary_resistance");
+    }
+
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 虚数抗性已交给原生常驻属性通道。
     }
 
     /** 卸载：三个变体的虚数抗性/吸收上限 UUID 全摘；黄心按旧实现<b>不</b>主动扣减。 */
@@ -170,12 +166,11 @@ public class VillV extends XlBoundCurioItem {
      * {@code setAbsorptionAmount(max(当前, 配置值))}（只抬不压，不会把金苹果的黄心削掉）。</p>
      */
     @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        LivingEntity entity = slotContext == null ? null : slotContext.entity();
+    public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return;
         }
@@ -199,11 +194,11 @@ public class VillV extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

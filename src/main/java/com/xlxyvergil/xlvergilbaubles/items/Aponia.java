@@ -7,13 +7,14 @@ import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.api.items.IFluidWalk;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.util.MobEffectPoolHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
@@ -44,7 +45,7 @@ import net.minecraft.tags.FluidTags;
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 每档只有一条虚数抗性，卸载时按系列整体回收。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（{@code 1.0 + 成长进度}）；手持霰弹枪时可在水面行走
+ * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；手持霰弹枪时可在水面行走
  * （{@link IFluidWalk}）；枪击命中后按配置几率给目标挂若干随机负面效果 ——
  * 旧实现是 {@code @SubscribeEvent} 静态监听器，这里抽成静态入口
  * {@link #applyDebuffsOnGunHit}，由 S5 的枪击命中分派器调用，本类<b>不加任何静态监听器</b>。</p>
@@ -101,13 +102,13 @@ public class Aponia extends XlBoundCurioItem implements IFluidWalk {
     private static final List<Profile> PROFILES = List.of(APONIA, SHENZUI_ZHIJIAN, JIELV);
 
     public Aponia(Properties properties) {
-        super(properties);
+        super(properties, "aponia", "jielv", "shenzui_zhijian");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -128,19 +129,21 @@ public class Aponia extends XlBoundCurioItem implements IFluidWalk {
      * <p>三档都只有这一条属性，且不依赖武器类型，所以没有「条件性属性」需要补 0.0；
      * 但若后续给某档加条件属性，必须在中性状态下声明 0.0 —— 父类只增改、从不删除。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADD_VALUE);
+        CompoundTag tag = ItemNbtHelper.getTag(self);
+        double resistance = 1.0D;
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
+                resistance, "imaginary_resistance");
+    }
+
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 虚数抗性已交给 tcclib 原生常驻属性通道；本宿主无其它常驻属性。
     }
 
     /** 卸载：三个变体的虚数抗性 UUID 全摘（多摘不存在的 UUID 是空操作）。 */
@@ -191,12 +194,12 @@ public class Aponia extends XlBoundCurioItem implements IFluidWalk {
         if (!GunTypeChecker.isHoldingConfiguredGunTypes(attacker, List.of("shotgun"))) {
             return 0;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(attacker,
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(attacker,
                 s -> s.getItem() instanceof Aponia);
         if (stack.isEmpty()) {
             return 0;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return 0;
         }
@@ -231,11 +234,11 @@ public class Aponia extends XlBoundCurioItem implements IFluidWalk {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

@@ -3,7 +3,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.variant.VariantNbt;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbVariantNbt;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.resources.ResourceLocation;
@@ -67,7 +67,7 @@ public final class ItemVariantKey {
     /** 变体 id 原始值（不做命名空间补全）；没有变体返回 {@code null}。 */
     @Nullable
     private static String rawVariantId(@Nullable ItemStack stack) {
-        VariantNbt variantNbt = VariantNbt.read(stack);
+        XlvbVariantNbt variantNbt = XlvbVariantNbt.read(stack);
         if (variantNbt == null) {
             return null;
         }

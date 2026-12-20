@@ -1,9 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.variant;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
-import com.xlxyvergil.tcclib.variant.VariantNbt;
-import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbVariantNbt;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
  * 素材，最贴近「任意变体」的语义。数据包把它删掉时退回原栈，不做任何猜测。</p>
  *
  * <p><b>1.21.1 迁移点</b>：{@code ItemStack#hasTag/getTag/setTag} 已删除 ——
- * 「栈上有没有变体」改问 {@link VariantNbt#read}（读 {@code minecraft:custom_data}），
+ * 「栈上有没有变体」改问 {@link XlvbVariantNbt#read}（读 {@code minecraft:custom_data}），
  * 写额外 NBT 一律走 {@link ItemNbtHelper#updateTag}。</p>
  */
 public final class VariantDisplay {
@@ -49,16 +48,16 @@ public final class VariantDisplay {
             return ItemStack.EMPTY;
         }
         ItemStack plain = new ItemStack(item);
-        if (!(item instanceof CurioVariantItem)) {
+        if (!(item instanceof com.xlxyvergil.tcclib.weapon.api.WeaponModItem)) {
             mergeInto(plain, extra);
             return plain;
         }
         // 已经带变体的栈原样合并：补变体只会覆盖掉数据包里真正写的那一份。
-        if (VariantNbt.read(plain) != null) {
+        if (XlvbVariantNbt.read(plain) != null) {
             mergeInto(plain, extra);
             return plain;
         }
-        ItemStack withVariant = VariantStacks.of(item, Xlvergilbaubles.id(DEFAULT_VARIANT_PATH));
+        ItemStack withVariant = ItemVariantStacks.of(item, Xlvergilbaubles.id(DEFAULT_VARIANT_PATH));
         if (withVariant.isEmpty()) {
             mergeInto(plain, extra);
             return plain;

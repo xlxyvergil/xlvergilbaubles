@@ -1,0 +1,71 @@
+package com.xlxyvergil.xlvergilbaubles.util;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.WeakHashMap;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
+
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * 武器改装件的「当前生效件」查询入口：只读实体主手武器上的 {@code tcclib_mods} 安装列表。
+ *
+ * <p>方法形状沿用旧 tcclib {@code CurioSearchHelper}，让事件分派层从「查佩戴的 Curios」
+ * 机械迁移为「查主手武器上已安装的 xlvb 改装件」。返回的栈是反序列化副本，只读；
+ * 要改安装件 NBT 必须走 {@link InstalledWeaponMods#update}。</p>
+ */
+public final class XlvbModLookup {
+
+    private XlvbModLookup() {
+    }
+
+    public static ItemStack findFirstEquippedStack(LivingEntity entity, Predicate<ItemStack> predicate) {
+        if (entity == null || predicate == null) {
+            return ItemStack.EMPTY;
+        }
+        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(entity.getMainHandItem())) {
+            ItemStack stack = installed.stack();
+            if (predicate.test(stack)) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public static List<ItemStack> equippedStacks(LivingEntity entity) {
+        if (entity == null) {
+            return List.of();
+        }
+        List<InstalledWeaponMod> installed = InstalledWeaponMods.installedOn(entity.getMainHandItem());
+        if (installed.isEmpty()) {
+            return List.of();
+        }
+        List<ItemStack> stacks = new ArrayList<>(installed.size());
+        for (InstalledWeaponMod mod : installed) {
+            stacks.add(mod.stack());
+        }
+        return stacks;
+    }
+
+    public static void forEachEquippedStack(LivingEntity entity, Consumer<ItemStack> consumer) {
+        if (entity == null || consumer == null) {
+            return;
+        }
+        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(entity.getMainHandItem())) {
+            consumer.accept(installed.stack());
+        }
+    }
+
+    /** 兼容旧调用点：改装件列表每次现读主手武器，不需要独立快照缓存。 */
+    public static void invalidate(LivingEntity entity) {
+    }
+
+    public static void invalidateAll() {
+    }
+}

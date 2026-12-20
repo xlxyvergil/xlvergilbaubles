@@ -1,0 +1,9 @@
+{
+  "series": "kosma_3rd",
+  "tier": 3,
+  "modelPredicateValue": 3,
+  "icon": "xlvergilbaubles:kosma",
+  "slot": "xlvergilbaubles:flame_moth",
+  "rarity": "tcclib:rift",
+  "translationKey": "item.xlvergilbaubles.xuguang"
+}

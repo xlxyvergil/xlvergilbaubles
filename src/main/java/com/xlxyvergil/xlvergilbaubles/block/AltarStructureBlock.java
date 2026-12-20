@@ -233,7 +233,7 @@ public class AltarStructureBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.CONSUME;
             }
             // 合成在启动这一刻就结算完毕：成品算好、材料/目标物只在原位作为动画幽灵
-            if (!host.start(server, holder.id(), recipe, held.copyWithCount(1))) {
+            if (!host.start(server, holder.id(), recipe, held.copyWithCount(1), player)) {
                 return ItemInteractionResult.CONSUME;
             }
             if (!player.isCreative()) {

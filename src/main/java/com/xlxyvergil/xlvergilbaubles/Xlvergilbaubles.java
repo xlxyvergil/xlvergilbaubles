@@ -22,13 +22,10 @@ import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import com.xlxyvergil.xlvergilbaubles.registry.XlSounds;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import top.theillusivec4.curios.api.SlotTypeMessage;
 
 /**
  * Xlvergil's BH3 Baubles —— 碧蓝档案（Honkai Impact 3rd）系列 Curios 饰品。
@@ -76,8 +73,13 @@ public class Xlvergilbaubles {
         // 否则 CurioVariantItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
         LibRarities.registerVanillaDefaults();
 
+        // tcclib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源并注册 xlvb 的两个自有槽组
+        // （逐火之蛾/神之键）；tcclib 只在 TCC 安装时自行 init，xlvb 单独安装也必须登记。
+        com.xlxyvergil.tcclib.weapon.WeaponModDefinitions.init();
+        com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots.register();
+
         // 档位（tier）是每份变体 JSON 里的私有字段，由本模组自己的 XlBoundVariantDefinition
-        // 从 VariantDatapackSource.rawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
+        // 从 ItemVariantDatapackSource.findRawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
 
         // 26 个变体饰品宿主与创造页
         XlItems.register(modBus);
@@ -115,8 +117,6 @@ public class Xlvergilbaubles {
                     event.enqueueWork(com.xlxyvergil.xlvergilbaubles.compat.patchouli.PatchouliCompat::init));
         }
 
-        // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb / tcc_event 保持旧 id，只换注册方）
-        modBus.addListener(Xlvergilbaubles::intermodStuff);
 
         // 方块：祭坛 / 基座 / 泰辛工作台。必须在事件分派层之前接线 ——
         // 分派器与商店会按注册表查这些 id。阶段 1 是空注册器。
@@ -166,29 +166,9 @@ public class Xlvergilbaubles {
      * Curios 槽位注册（IMC）。槽位 id、尺寸、是否隐藏、图标路径全部沿用旧工程，避免旧存档与
      * 数据包里的 {@code curio_variants.slot} / 标签目录对不上。
      */
-    private static void intermodStuff(InterModEnqueueEvent event) {
-        registerCurioType("tcc_3rd", 1, false, id("slot/tcc_3rd"));
-        registerCurioType("tcc_tdk", 1, false, id("slot/tcc_tdk"));
-        // 空白之键：女仆刻意不支持（产品口径）。槽位实体数据（data/xlvergilbaubles/curios/entities/tcc_kb.json）
-        // 只列 player，KongbaiZhijian.canEquip 也只接受 Player，故女仆不可佩戴；将来接 MaidCompat 需两处同时放开。
-        registerCurioType("tcc_kb", 1, false, id("item/kongbai_zhijian"));
-        // 事件饰品槽位（tcc_event）：1 格、不隐藏、图标复用 event_charm。
-        // 缺了这条 IMC，或缺 data/curios/tags/items/tcc_event.json，右键装备会静默失败。
-        registerCurioType("tcc_event", 1, false, id("item/event_charm"));
-    }
+    
 
-    private static void registerCurioType(final String identifier, final int slots,
-                                          final boolean isHidden, final ResourceLocation icon) {
-        final SlotTypeMessage.Builder message = new SlotTypeMessage.Builder(identifier);
-        message.size(slots);
-        if (isHidden) {
-            message.hide();
-        }
-        if (icon != null) {
-            message.icon(icon);
-        }
-        InterModComms.sendTo("curios", SlotTypeMessage.REGISTER_TYPE, () -> message.build());
-    }
+    
 
     /** 统一的资源路径构造，namespace 恒为 {@link #MODID}。 */
     public static ResourceLocation id(String path) {

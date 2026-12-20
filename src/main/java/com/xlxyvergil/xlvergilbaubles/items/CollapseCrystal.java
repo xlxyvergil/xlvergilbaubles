@@ -11,14 +11,13 @@ import java.util.List;
 /**
  * 崩坏结晶。
  *
- * <p>三种用途：</p>
+ * <p>只作为配方/祭坛道具：</p>
  * <ol>
  *   <li>放进祭坛的目标槽，作为终章（真我 / 黑渊白花）配方的「引子」；</li>
- *   <li>取下逐火之蛾 / 神之键 3 阶饰品时的消耗品（逻辑在
- *       {@code items.XlBoundCurioItem#hasCollapseCrystal}，按物品 id 的 path 匹配，
- *       本物品注册为 {@code xlvergilbaubles:collapse_crystal} 即自动接上）；</li>
  *   <li>烛火配方（{@code collapse_crystal} 合成表）的产物。</li>
  * </ol>
+ * <p>旧 Curios 时代「消耗结晶才能卸下高阶饰品」的功能已随物品改装件化整体删除；
+ * 工作台卸下改装件没有任何结晶或档位门禁。</p>
  *
  * <p><b>没有进度 NBT。</b>旧机制「12 种素材各记一次、集满换终章」已整体删除 ——
  * 祭坛一次就能消耗 12 件 T3，中间那层进度记录不再有任何意义，因此 tooltip 里也不再

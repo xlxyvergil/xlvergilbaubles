@@ -4,11 +4,11 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
@@ -55,7 +55,7 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
     public static final String VARIANT_ID = "heiyuan_baihua";
 
     public HeiyuanBaihua(Properties properties) {
-        super(properties);
+        super(properties, "heiyuan_baihua");
     }
 
     // ================================================================== 属性（声明通道）
@@ -66,7 +66,7 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
      * <p>将来若加属性，必须所有档位都声明（不生效写 {@code 0.0}），不能靠 {@code removeModifier}。</p>
      */
     @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
         // 无属性：不声明任何修饰符
     }
 
@@ -96,7 +96,7 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
         if (entity == null) {
             return false;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof HeiyuanBaihua);
         return worn != null && !worn.isEmpty();
     }
@@ -206,7 +206,7 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
         builder.blank();
         // 文案逐行对齐 TCC 1.5.7 的 HeiyuanBaihua.appendHoverText：红色三行（百分比 = 虚数抗性 × 倍率，

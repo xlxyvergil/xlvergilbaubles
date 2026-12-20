@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.client.jei;
 
-import com.xlxyvergil.tcclib.client.VariantSubtypeInterpreter;
+import com.xlxyvergil.tcclib.client.ItemVariantSubtypeInterpreter;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 
@@ -31,7 +31,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  *
  * <p><b>子类型解释器：</b>26 个宿主物品共用 id、靠 NBT 变体区分，不注册解释器时 JEI 会按
  * 「物品 + 全量 NBT」当子类型，同一变体换个附魔就成另一个条目。共用库的
- * {@link VariantSubtypeInterpreter} 把子类型收敛成变体 id。</p>
+ * {@link ItemVariantSubtypeInterpreter} 把子类型收敛成变体 id。</p>
  *
  * <p><b>祭坛配方页：</b>分类、催化剂、配方三处注册都在本类。配方来源是服务端的
  * {@code RecipeManager}：{@link XlAltarRecipes#ALTAR_TYPE} 下的每条 {@link RecipeHolder}
@@ -58,11 +58,11 @@ public final class XlvbJeiPlugin implements IModPlugin {
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         // 26 个宿主物品：保留未注册的变体条目（无 NBT 的宿主物品仍然可搜）
         for (DeferredHolder<Item, Item> host : XlItems.orderedHosts()) {
-            VariantSubtypeInterpreter.register(registration, host.get());
+            ItemVariantSubtypeInterpreter.register(registration, host.get());
         }
         // 空白之键已注册（tcc_kb 唯一占用者），但它没有变体定义，解释器只会返 NONE
         BuiltInRegistries.ITEM.getOptional(KONGBAI_ZHIJIAN)
-                .ifPresent(item -> VariantSubtypeInterpreter.register(registration, item));
+                .ifPresent(item -> ItemVariantSubtypeInterpreter.register(registration, item));
     }
 
     /** 祭坛页本身。 */

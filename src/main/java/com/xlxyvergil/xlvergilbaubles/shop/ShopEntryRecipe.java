@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.shop;
 
-import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
@@ -80,14 +80,14 @@ public class ShopEntryRecipe implements Recipe<RecipeInput> {
      *
      * <ul>
      *   <li>宿主是记录残片：{@link #variantId} 当作残片 id，走残片表造栈（写 {@code xlvb_fragment}）；</li>
-     *   <li>其他宿主带 variantId：走 {@link VariantStacks#of}；</li>
+     *   <li>其他宿主带 variantId：走 {@link ItemVariantStacks#of}；</li>
      *   <li>没有 variantId：直接 {@code new ItemStack(item)}（任意普通商品）。</li>
      * </ul>
      *
      * <p>数据缺失时退回宿主本体，保证界面与出货流程都不会拿到空栈。</p>
      *
      * <p><b>变体 id 补命名空间</b>：数据包写的是裸路径（{@code event_kill}），
-     * 而 {@code VariantStacks} 要的是全 id；不补会把变体解析成 {@code minecraft:event_kill}，
+     * 而 {@code ItemVariantStacks} 要的是全 id；不补会把变体解析成 {@code minecraft:event_kill}，
      * 于是整条商品都造不出货。</p>
      */
     public ItemStack stack() {
@@ -100,7 +100,7 @@ public class ShopEntryRecipe implements Recipe<RecipeInput> {
             } else {
                 ResourceLocation variant = qualify(this.variantId);
                 if (variant != null) {
-                    ItemStack stack = VariantStacks.of(this.item, variant);
+                    ItemStack stack = ItemVariantStacks.of(this.item, variant);
                     if (!stack.isEmpty()) {
                         return stack;
                     }

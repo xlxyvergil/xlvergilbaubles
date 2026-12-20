@@ -9,13 +9,14 @@ import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AmmoRegenHelper;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
@@ -30,7 +31,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import top.theillusivec4.curios.api.SlotContext;
 
 /**
  * 神之键「虚空万藏」系列（{@link #SERIES} = {@code xukong_tdk}）的三档合一物品类。
@@ -139,13 +139,13 @@ public class XukongWancang extends XlBoundCurioItem {
             Collections.newSetFromMap(new IdentityHashMap<>());
 
     public XukongWancang(Properties properties) {
-        super(properties);
+        super(properties, "qishi_zhijian", "xukong_wancang", "xukong_wancang_yzth");
     }
 
     /** 取栈对应的档位档案；无效变体返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -164,12 +164,12 @@ public class XukongWancang extends XlBoundCurioItem {
         if (entity == null) {
             return null;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof XukongWancang);
         if (worn == null || worn.isEmpty()) {
             return null;
         }
-        return profileOf(worn);
+        return xlProfileOf(worn);
     }
 
     /**
@@ -196,24 +196,21 @@ public class XukongWancang extends XlBoundCurioItem {
      *
      * <p>两条都是 {@code MULTIPLY_BASE}（旧实现同运算），持重武器时用配置值，否则声明 {@code 0.0}。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        boolean active = matchesRestriction(entity);
-        double heatMax = active ? profile.heatMax().getAsDouble() : 0.0D;
-        double heatCooling = active ? profile.heatCooling().getAsDouble() : 0.0D;
+        sink.add(AttributeHelper.HEAT_MAX, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                profile.heatMax().getAsDouble(), "heat_max");
+        sink.add(AttributeHelper.HEAT_COOLING, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                profile.heatCooling().getAsDouble(), "heat_cooling");
+    }
 
-        AttributeHelper.applyModifier(entity, AttributeHelper.HEAT_MAX, heatMax,
-                uuidFor(profile.variantId(), AttributeHelper.HEAT_MAX),
-                nameOf(profile, "heat_max"),
-                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        AttributeHelper.applyModifier(entity, AttributeHelper.HEAT_COOLING, heatCooling,
-                uuidFor(profile.variantId(), AttributeHelper.HEAT_COOLING),
-                nameOf(profile, "heat_cooling"),
-                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 热量上限/散热档位常驻属性已交给原生通道。
     }
 
     /** 卸载：三个变体的两条热量 UUID 全摘。 */
@@ -244,8 +241,7 @@ public class XukongWancang extends XlBoundCurioItem {
 
     /** 每 20 tick 给手持重武器补一次弹；口径与旧三档 {@code curioTick} 一致。 */
     @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        LivingEntity entity = slotContext == null ? null : slotContext.entity();
+    public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
@@ -255,7 +251,7 @@ public class XukongWancang extends XlBoundCurioItem {
         if (entity.tickCount % AMMO_REGEN_INTERVAL_TICKS != 0) {
             return;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return;
         }
@@ -392,8 +388,8 @@ public class XukongWancang extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             if (profile == XUKONG_WANCANG_PROFILE || profile == QISHI_ZHIJIAN_PROFILE) {

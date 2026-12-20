@@ -7,14 +7,18 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbRefreshEvents;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
@@ -89,13 +93,13 @@ public class Mebius extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(MEBIUS, SHIJIE_ZHI_SHE, WUXIAN);
 
     public Mebius(Properties properties) {
-        super(properties);
+        super(properties, "mebius", "shijie_zhi_she", "wuxian");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -106,16 +110,6 @@ public class Mebius extends XlBoundCurioItem {
             }
         }
         return null;
-    }
-
-    /**
-     * 全属性加成共用的 UUID：用「变体 id + all_attributes」做盐，再用代表属性派生一次。
-     *
-     * <p>{@code applyAllAttributesModifier} 会把同一个 UUID 复制到每个属性上，
-     * 所以这里只需要一个稳定的派生结果，选 {@code max_health} 只是因为它是原版必存在的属性。</p>
-     */
-    private static UUID allAttributesUuid(Profile profile) {
-        return uuidFor(profile.variantId() + ".all_attributes", Attributes.MAX_HEALTH);
     }
 
     /** 已记录的不同实体类型数量（旧实现遍历全部键、按前缀计数）。 */
@@ -134,52 +128,36 @@ public class Mebius extends XlBoundCurioItem {
         return count;
     }
 
-    // ================================================================== 属性（声明通道）
+    // ================================================================== 原生属性（tcclib 统一施加与展示）
 
     /**
-     * 声明虚数抗性（常驻）与全属性加成（狙击门槛，否则清零）。
-     *
-     * <p>旧 {@code Mebius.java:76-98}：满足门槛时 {@code bonus = 记录数 × 单类型比例}，
-     * 不满足时以 0.0 调同一个方法 —— 也就是「清零」而非「不声明」。
-     * {@code applyInfiniteAllAttributesModifier} 在非收集模式下对 0.0 的处理正是移除既有修饰符，
-     * 所以这里的兜底与旧语义完全一致。</p>
+     * 虚数抗性常驻 1.0 点；全属性成长按安装件自身 NBT 的击杀类型数现算，所有非黑名单属性
+     * 经 tcclib 原生通道输出（ADD_MULTIPLIED_BASE 对应旧 MULTIPLY_BASE）。面板与实际持有加成同源。
      */
     @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADD_VALUE);
-
-        double bonus = 0.0D;
-        if (matchesRestriction(entity)) {
-            bonus = countIn(tag) * profile.perTypeBonus().getAsDouble();
+        CompoundTag tag = ItemNbtHelper.getTag(self);
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
+                1.0D, "imaginary_resistance");
+        double bonus = countIn(tag) * profile.perTypeBonus().getAsDouble();
+        if (bonus == 0.0D || !Double.isFinite(bonus)) {
+            return;
         }
-        AttributeHelper.applyInfiniteAllAttributesModifier(entity, allAttributesUuid(profile),
-                nameOf(profile, "all_attributes"), bonus);
-    }
-
-    /** 卸载：先清零全属性，再摘虚数抗性（与旧 {@code Mebius.removeModifiers} 顺序一致）。 */
-    @Override
-    protected void removeVariantModifiers(LivingEntity entity) {
-        for (Profile profile : PROFILES) {
-            AttributeHelper.applyInfiniteAllAttributesModifier(entity, allAttributesUuid(profile),
-                    nameOf(profile, "all_attributes"), 0.0D);
-            AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(),
-                    uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()));
+        for (var entry : net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.entrySet()) {
+            net.minecraft.world.entity.ai.attributes.Attribute attribute = entry.getValue();
+            if (com.xlxyvergil.tcclib.util.LibAttributeBonus.isBlacklisted(attribute)) {
+                continue;
+            }
+            var holder = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.getHolder(entry.getKey());
+            if (holder.isPresent()) {
+                sink.add(holder.get(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, bonus,
+                        "all_attributes/" + entry.getKey().location());
+            }
         }
-    }
-
-    /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
-    private static String nameOf(Profile profile, String suffix) {
-        return "xlvergilbaubles." + profile.variantId() + "." + suffix;
     }
 
     @Override
@@ -215,15 +193,22 @@ public class Mebius extends XlBoundCurioItem {
         if (owner == null) {
             return false;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(owner, s -> s.getItem() instanceof Mebius);
-        if (stack.isEmpty()) {
+        InstalledWeaponMod installed = null;
+        for (InstalledWeaponMod candidate : InstalledWeaponMods.installedOn(owner.getMainHandItem())) {
+            if (candidate.stack().getItem() instanceof Mebius) {
+                installed = candidate;
+                break;
+            }
+        }
+        if (installed == null) {
             return false;
         }
+        ItemStack stack = installed.stack();
         Mebius item = (Mebius) stack.getItem();
         if (!item.matchesRestriction(owner)) {
             return false;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return false;
         }
@@ -234,20 +219,24 @@ public class Mebius extends XlBoundCurioItem {
         int limit = profile.recordLimit().getAsInt();
         String key = KILL_KEY_PREFIX + encodeId;
 
+        // InstalledWeaponMod.stack() 是只读副本：计数写回走 tcclib 受控 update，写进主手武器的
+        // tcclib_mods，卸下/重装时随改装件本身走。
         boolean[] recorded = {false};
-        ItemNbtHelper.updateTag(stack, tag -> {
-            if (countIn(tag) >= limit) {
-                return;
+        boolean updated = InstalledWeaponMods.update(owner.getMainHandItem(), installed.group(), installed.index(), edited -> {
+            CompoundTag tag = ItemNbtHelper.getTag(edited);
+            if (tag == null || countIn(tag) >= limit || tag.contains(key)) {
+                return edited;
             }
-            if (tag.contains(key)) {
-                return;
-            }
-            tag.putString(key, encodeId);
+            ItemNbtHelper.updateTag(edited, mutable -> mutable.putString(key, encodeId));
             recorded[0] = true;
+            return edited;
         });
+        if (!updated) {
+            return false;
+        }
         if (recorded[0]) {
-            // 记账后立即按新数值刷新全属性修饰符（旧实现调 BoundCurioItem.refreshEffects 同义）
-            item.applyDeclaredEffects(owner, stack);
+            // 重读安装件拿更新后的 NBT 副本并立即重建全属性（同 UUID 幂等更新成长值）
+            XlvbRefreshEvents.resync(owner);
         }
         return recorded[0];
     }
@@ -262,11 +251,11 @@ public class Mebius extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
             String prefix = "item.xlvergilbaubles." + profile.variantId();
             double perType = profile.perTypeBonus().getAsDouble() * 100.0D;

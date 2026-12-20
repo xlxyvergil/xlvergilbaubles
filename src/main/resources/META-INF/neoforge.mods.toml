@@ -30,7 +30,7 @@ mandatory=true
 [[dependencies.${mod_id}]]
 modId="tcclib"
 type="required"
-versionRange="[0.1.7,1.0.0)"
+versionRange="[0.3.0,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 
@@ -45,10 +45,10 @@ versionRange="[2.6.2,)"
 ordering="AFTER"
 side="CLIENT"
 
-# Curios：饰品槽位载体，硬依赖——本模组所有饰品都实现 ICurioItem。
+# Curios：可选。仅空白之键联动规则在 ModList 检测到它时查询玩家佩戴的饰品。
 [[dependencies.${mod_id}]]
 modId="curios"
-type="required"
+type="optional"
 versionRange="[9.0,)"
 ordering="AFTER"
 side="BOTH"

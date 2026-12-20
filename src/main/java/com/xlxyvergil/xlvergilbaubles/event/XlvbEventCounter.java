@@ -1,11 +1,21 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
+
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
+import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
-import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 
 import net.minecraft.nbt.CompoundTag;
@@ -14,140 +24,76 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 事件饰品计数器（S3）。
+ * 事件改装件计数器。计数不再属于“戴着的护符”，而是属于实际携带的武器里安装的那一枚
+ * {@link EventCharm}。所有写入都经 {@link InstalledWeaponMods#update} 受控写回安装件自身 NBT，
+ * 与饕餮之锅把击杀记录写在物品自身、下一次读栈时重新计算的模型一致。
  *
- * <p>只累加「佩戴中的事件饰品」：从玩家身上找变体 {@code eventType} 与本次事件同名的饰品，
- * 把根 tag 的 {@code event_count} 加 {@code delta}，上限 {@link #MAX_COUNT}。
- * 没佩戴就不计数 —— 这是与旧成就系统最大的区别（旧系统全局记录，新系统只有戴着的才算）。</p>
- *
- * <p><b>只做累加</b>：本类不判 {@code eventGoal}（那是 tooltip / 祭坛 {@code nbt_min} 的事），
- * 也不发网络包（计数随物品 NBT 走）。高频路径，故全程不打日志。</p>
- *
- * <p><b>写入方式</b>：所有 NBT 读写都走 {@link ItemNbtHelper}（{@code getTag} 返回副本、
- * {@code updateTag} 就地改）。1.21.1 已无 {@code ItemStack#getTag()}，自定义 NBT 存在
- * {@code minecraft:custom_data} 组件里，本类不直接碰组件。</p>
- *
- * <p><b>去重边界</b>：本类只负责「写」；「一个 eventType 只由一个事件源写」由调用方保证
- * （{@code gunkill}/{@code headshot} 只来自 TACZ 的 {@code EntityKillByGunEvent}，
- * {@code kill*} 只来自 {@code LivingDeathEvent}）。同一死亡被二次投递的防护在
- * {@link XlvbLivingDeathHandler} / {@link XlvbGunKillHandler} 各自的 victim 去重表里。</p>
+ * <p>战斗类（枪杀/爆头/击杀）只记到主手武器；探索/生活/时长类扫描玩家携带的武器
+ * （背包 + 副手）。计数随改装件卸下/重装保留，不写玩家实体属性。</p>
  */
 public final class XlvbEventCounter {
 
-    /** 计数 NBT 键：根 tag 平铺的 IntTag。 */
     public static final String TAG_EVENT_COUNT = "event_count";
-
-    /** 单件饰品的计数上限，防止长期挂机把 int 撑爆。 */
     public static final int MAX_COUNT = 1_000_000;
+    /** 同一次重生/维度切换可能连续投递两个事件；同游戏时刻只记一次到访。 */
+    private static final Map<UUID, Long> LAST_TRANSITION_TICK = new ConcurrentHashMap<>();
+
+    private static final Set<String> COMBAT_EVENTS = Set.of(
+            XlvbEventCurioEvents.EVENT_GUNKILL,
+            XlvbEventCurioEvents.EVENT_HEADSHOT,
+            XlvbEventCurioEvents.EVENT_KILL,
+            XlvbEventCurioEvents.EVENT_KILL_UNDEAD,
+            XlvbEventCurioEvents.EVENT_KILL_ARTHROPOD,
+            XlvbEventCurioEvents.EVENT_KILL_ILLAGER,
+            XlvbEventCurioEvents.EVENT_KILL_TALLER,
+            XlvbEventCurioEvents.EVENT_KILL_SHORTER);
 
     private XlvbEventCounter() {
     }
 
-    /**
-     * 给玩家身上所有匹配 {@code eventType} 的事件饰品加计数。
-     *
-     * @param player    玩家（女仆载体由调用方解析成主人后再传进来；本方法只认 {@link ServerPlayer}）
-     * @param eventType 事件类型串，必须与变体 JSON 的 {@code eventType} 逐字相等
-     * @param delta     增量，非正数直接返回
-     */
-    public static void add(@Nullable ServerPlayer player, @Nullable String eventType, int delta) {
-        addFiltered(player, eventType, delta, null);
-    }
-
-    /**
-     * 给玩家身上所有匹配 {@code eventType} <b>且目标符合</b>的事件饰品加计数。
-     *
-     * <p><b>限定来自出厂 NBT，不来自事件</b>：商店造货时已把变体的 {@code eventCond}
-     * 写进物品自身（见 {@code XlShopEntry#stack}），这里只按 {@code effectiveCondition}
-     * 判定本次事件是否计入 —— 计数过程<b>不再写任何条件快照</b>。想要别的限定就买对应
-     * 限定的那一枚，而不是靠第一次击杀来「定型」。</p>
-     *
-     * @param acceptor 变体侧判定，入参是「变体定义」与「这件物品自己的 NBT」（1.21.1 上是
-     *                 {@code custom_data} 组件的副本）；{@code null} 表示不筛（用于
-     *                 {@code raid} / {@code fishing} 这类没有击杀对象的类型）。物品 NBT 传进来
-     *                 是为了让出厂写入的 {@code eventCond} 能覆盖变体默认条件
-     */
-    public static void addFiltered(@Nullable ServerPlayer player, @Nullable String eventType,
-                                   int delta,
-                                   @Nullable java.util.function.BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor) {
-        if (player == null || eventType == null || eventType.isEmpty() || delta <= 0) {
-            return;
-        }
-        if (player.level().isClientSide) {
-            return;
-        }
-        boolean changed = false;
-        // equippedStacks 返回的是槽位里的「活引用」：直接改 NBT 即可，不需要 setStackInSlot 回写。
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(player)) {
-            if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof EventCharm)) {
-                continue;
-            }
-            ResourceLocation variantId = variantIdOf(stack);
-            if (variantId == null) {
-                continue;
-            }
-            if (!eventType.equals(XlEventVariantDefinition.eventTypeOf(variantId))) {
-                continue;
-            }
-            // eventTarget / eventCond 全部由 acceptor 自己判；传 null 的实现直接放行，保持 add() 原有语义。
-            if (acceptor != null
-                    && !acceptor.test(XlEventVariantDefinition.of(variantId), ItemNbtHelper.getTag(stack))) {
-                continue;
-            }
-            if (addToStack(stack, delta)) {
-                changed = true;
-            }
-        }
-        // 写完再失效查询缓存：迭代中失效会改变正在遍历的集合。
-        if (changed) {
-            CurioSearchHelper.invalidate(player);
+    /** 一枚已安装事件改装件的受控写回定位。 */
+    public record EventSite(ItemStack weapon, ResourceLocation group, int index,
+                            ItemStack mod, ResourceLocation variantId, XlEventVariantDefinition definition) {
+        public CompoundTag tag() {
+            return ItemNbtHelper.getTag(mod);
         }
     }
 
-    /**
-     * 直接给单个 stack 加计数（供 {@code survival_time} 的时间结算复用）。
-     *
-     * <p>与 {@link #add} 一样只做「clamp + 写 NBT」，不校验变体类型 —— 调用方必须自己确认
-     * 这个 stack 是该变体的宿主。</p>
-     *
-     * @return 计数是否真的变了（已满 / 空栈 / delta ≤ 0 时返回 {@code false}）
-     */
-    public static boolean addToStack(@Nullable ItemStack stack, int delta) {
-        if (stack == null || stack.isEmpty() || delta <= 0) {
-            return false;
+    /** 玩家主手武器上安装的事件改装件（战斗计数只认这一把）。 */
+    public static List<EventSite> mainhandSites(@Nullable ServerPlayer player) {
+        if (player == null) {
+            return List.of();
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        int current = tag.getInt(TAG_EVENT_COUNT);
-        if (current >= MAX_COUNT) {
-            return false;
-        }
-        // 先升到 long 再 clamp：current + delta 在 int 上可能溢出成负数。
-        int next = (int) Math.min((long) MAX_COUNT, (long) current + delta);
-        if (next <= current) {
-            return false;
-        }
-        ItemNbtHelper.updateTag(stack, mutable -> mutable.putInt(TAG_EVENT_COUNT, next));
-        return true;
+        return sitesOn(player.getMainHandItem());
     }
 
-    /**
-     * 把玩家当前所在维度写进所有 {@code dimension_visit} 饰品的 NBT。
-     *
-     * <p>存在 {@code dimension} 这一个键上，值是完整维度 id（例如 {@code minecraft:the_end}），
-     * 每次佩戴直接覆盖 —— 语义就是「最后戴着它的那个维度」。配方用 {@code nbt} 子集匹配即可指定维度。</p>
-     *
-     * <p><b>出厂限定的维度过滤</b>：变体写了 {@code eventCond.dimension} 的（商店卖的
-     * 「下界行者」「末地行者」），只在玩家身处该维度时才记录 —— 否则通用版会被任意维度
-     * 覆盖，限定版就失去意义。没写维度限定的通用版照旧任意维度覆盖。</p>
-     */
-    public static void recordDimension(@Nullable ServerPlayer player) {
-        if (player == null || player.level().isClientSide) {
-            return;
+    /** 玩家携带的所有武器上的事件改装件（背包主槽 + 副手）。 */
+    public static List<EventSite> carriedSites(@Nullable ServerPlayer player) {
+        if (player == null) {
+            return List.of();
         }
-        String dimension = player.level().dimension().location().toString();
-        boolean changed = false;
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(player)) {
-            if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof EventCharm)) {
+        List<EventSite> result = new ArrayList<>();
+        for (ItemStack weapon : player.getInventory().items) {
+            result.addAll(sitesOn(weapon));
+        }
+        for (ItemStack weapon : player.getInventory().offhand) {
+            result.addAll(sitesOn(weapon));
+        }
+        return result;
+    }
+
+    private static List<EventSite> sitesOn(@Nullable ItemStack weapon) {
+        if (weapon == null || weapon.isEmpty()) {
+            return List.of();
+        }
+        List<InstalledWeaponMod> installed = InstalledWeaponMods.installedOn(weapon);
+        if (installed.isEmpty()) {
+            return List.of();
+        }
+        List<EventSite> result = new ArrayList<>();
+        for (InstalledWeaponMod mod : installed) {
+            ItemStack stack = mod.stack();
+            if (!(stack.getItem() instanceof EventCharm)) {
                 continue;
             }
             ResourceLocation variantId = variantIdOf(stack);
@@ -155,29 +101,111 @@ public final class XlvbEventCounter {
                 continue;
             }
             XlEventVariantDefinition def = XlEventVariantDefinition.of(variantId);
-            if (def == null || !XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(
-                    XlEventVariantDefinition.eventTypeOf(variantId))) {
-                continue;
+            if (def != null) {
+                result.add(new EventSite(weapon, mod.group(), mod.index(), stack, variantId, def));
             }
-            // 出厂限定维度：不在目标维度就不记录（限定版只认自己的维度）。
-            ResourceLocation required = def.effectiveCondition(ItemNbtHelper.getTag(stack)).dimension();
-            if (required != null && !required.toString().equals(dimension)) {
-                continue;
-            }
-            if (dimension.equals(ItemNbtHelper.getTag(stack).getString(EventCharm.TAG_DIMENSION))) {
-                continue;
-            }
-            // 只记「最后到访的维度」供 tooltip / nbt 子集匹配；不再写 eventCond 快照 ——
-            // 限定一律来自商店出厂 NBT（见 XlShopEntry#stack）。
-            ItemNbtHelper.updateTag(stack, tag -> tag.putString(EventCharm.TAG_DIMENSION, dimension));
-            changed = true;
         }
-        if (changed) {
-            CurioSearchHelper.invalidate(player);
+        return result;
+    }
+
+    public static boolean updateSite(EventSite site, Consumer<CompoundTag> editor) {
+        if (site == null || editor == null) {
+            return false;
+        }
+        return InstalledWeaponMods.update(site.weapon(), site.group(), site.index(), edited -> {
+            ItemNbtHelper.updateTag(edited, editor);
+            return edited;
+        });
+    }
+
+    public static void add(@Nullable ServerPlayer player, @Nullable String eventType, int delta) {
+        addFiltered(player, eventType, delta, null);
+    }
+
+    /**
+     * 只给本次事件实际归属的武器上的事件改装件计数。gunkill/headshot/kill* 只看主手武器；
+     * 其它事件看玩家携带的全部武器。条件仍读安装件自己的事件定义/NBT。
+     */
+    public static void addFiltered(@Nullable ServerPlayer player, @Nullable String eventType, int delta,
+                                   @Nullable BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor) {
+        if (player == null || eventType == null || eventType.isEmpty() || delta <= 0 || player.level().isClientSide) {
+            return;
+        }
+        List<EventSite> sites = COMBAT_EVENTS.contains(eventType) ? mainhandSites(player) : carriedSites(player);
+        for (EventSite site : sites) {
+            if (!eventType.equals(XlEventVariantDefinition.eventTypeOf(site.variantId()))) {
+                continue;
+            }
+            if (acceptor != null && !acceptor.test(site.definition(), site.tag())) {
+                continue;
+            }
+            addToSite(site, delta);
         }
     }
 
-    /** 读计数；空栈/无 NBT 视为 0。 */
+    public static boolean addToSite(EventSite site, int delta) {
+        if (site == null || delta <= 0) {
+            return false;
+        }
+        int current = Math.max(0, site.tag().getInt(TAG_EVENT_COUNT));
+        if (current >= MAX_COUNT) {
+            return false;
+        }
+        int next = (int) Math.min((long) MAX_COUNT, (long) current + delta);
+        if (next <= current) {
+            return false;
+        }
+        return updateSite(site, tag -> tag.putInt(TAG_EVENT_COUNT, next));
+    }
+
+    /**
+     * 维度到访：给携带的 dimension_visit 改装件写“最后到访的维度”（兼容旧配方 NBT 匹配）。
+     * 具体维度限定读安装件自身条件；不满足限定维度的改装件不被覆盖。
+     */
+    public static void recordDimension(@Nullable ServerPlayer player) {
+        if (player == null || player.level().isClientSide) {
+            return;
+        }
+        String dimension = player.level().dimension().location().toString();
+        for (EventSite site : carriedSites(player)) {
+            if (!XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(XlEventVariantDefinition.eventTypeOf(site.variantId()))) {
+                continue;
+            }
+            ResourceLocation required = site.definition().effectiveCondition(site.tag()).dimension();
+            if (required != null && !required.toString().equals(dimension)) {
+                continue;
+            }
+            if (dimension.equals(site.tag().getString(EventCharm.TAG_DIMENSION))) {
+                continue;
+            }
+            updateSite(site, tag -> tag.putString(EventCharm.TAG_DIMENSION, dimension));
+        }
+    }
+
+    /** 玩家重生或切换维度：符合条件的 dimension_visit 改装件计一次访问并刷新最后到访维度。 */
+    public static void recordTransition(@Nullable ServerPlayer player) {
+        if (player == null || player.level().isClientSide) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        Long previous = LAST_TRANSITION_TICK.put(player.getUUID(), now);
+        if (previous != null && previous == now) {
+            return;
+        }
+        recordDimension(player);
+        String current = player.level().dimension().location().toString();
+        for (EventSite site : carriedSites(player)) {
+            if (!XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(XlEventVariantDefinition.eventTypeOf(site.variantId()))) {
+                continue;
+            }
+            ResourceLocation required = site.definition().effectiveCondition(site.tag()).dimension();
+            if (required != null && !required.toString().equals(current)) {
+                continue;
+            }
+            addToSite(site, 1);
+        }
+    }
+
     public static int count(@Nullable ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return 0;
@@ -185,13 +213,12 @@ public final class XlvbEventCounter {
         return Math.max(0, ItemNbtHelper.getTag(stack).getInt(TAG_EVENT_COUNT));
     }
 
-    /** 读该 stack 的变体 id；没有变体 NBT 返回 {@code null}。 */
     @Nullable
-    static ResourceLocation variantIdOf(@Nullable ItemStack stack) {
-        String key = ItemVariantKey.of(stack);
-        if (key == null) {
+    public static ResourceLocation variantIdOf(@Nullable ItemStack stack) {
+        if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof WeaponModItem)) {
             return null;
         }
-        return ResourceLocation.tryParse(key);
+        var def = WeaponModItem.definitionOf(stack);
+        return def == null ? null : def.id();
     }
 }
