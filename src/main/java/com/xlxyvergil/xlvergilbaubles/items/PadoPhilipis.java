@@ -5,11 +5,12 @@ import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.compat.lootr.LootrCompat;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -80,13 +81,13 @@ public class PadoPhilipis extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(PADO_PHILIPIS, LUEJI_ZHI_SHOU, KONGMENG);
 
     public PadoPhilipis(Properties properties) {
-        super(properties);
+        super(properties, "kongmeng", "lueji_zhi_shou", "pado_philipis");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -107,19 +108,21 @@ public class PadoPhilipis extends XlBoundCurioItem {
      * <p>三档都只有这一条属性，且不依赖武器类型，所以没有条件性属性需要补 0.0 兜底；
      * 若后续给某档加条件属性，必须在中性状态下声明 0.0 —— 父类只增改、从不删除。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
+        CompoundTag tag = ItemNbtHelper.getTag(self);
         double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADDITION);
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
+                resistance, "imaginary_resistance");
+    }
+
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 虚数抗性已交给原生常驻属性通道。
     }
 
     /** 卸载：三个变体的虚数抗性 UUID 全摘（多摘不存在的 UUID 是空操作）。 */
@@ -158,12 +161,12 @@ public class PadoPhilipis extends XlBoundCurioItem {
         if (player == null) {
             return ItemStack.EMPTY;
         }
-        ItemStack equipped = CurioSearchHelper.findFirstEquippedStack(player,
+        ItemStack equipped = XlvbModLookup.findFirstEquippedStack(player,
                 s -> s.getItem() instanceof PadoPhilipis);
         if (equipped.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        Profile profile = profileOf(equipped);
+        Profile profile = xlProfileOf(equipped);
         if (profile == null) {
             return ItemStack.EMPTY;
         }
@@ -193,7 +196,7 @@ public class PadoPhilipis extends XlBoundCurioItem {
         if (attacker == null || drops == null || drops.isEmpty() || attacker.level().isClientSide()) {
             return 0;
         }
-        ItemStack equipped = CurioSearchHelper.findFirstEquippedStack(attacker,
+        ItemStack equipped = XlvbModLookup.findFirstEquippedStack(attacker,
                 s -> s.getItem() instanceof PadoPhilipis);
         if (equipped.isEmpty()) {
             return 0;
@@ -234,8 +237,8 @@ public class PadoPhilipis extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
             double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);

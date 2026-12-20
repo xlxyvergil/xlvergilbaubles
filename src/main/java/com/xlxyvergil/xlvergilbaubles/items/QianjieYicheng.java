@@ -7,12 +7,13 @@ import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
@@ -106,13 +107,13 @@ public class QianjieYicheng extends XlBoundCurioItem {
             List.of(QIANJIE_YICHENG, YONGJIE_ZHIJIAN, SHIJIE_FANYAN);
 
     public QianjieYicheng(Properties properties) {
-        super(properties);
+        super(properties, "qianjie_yicheng", "shijie_fanyan", "yongjie_zhijian");
     }
 
     /** 取栈对应的档位档案；无效变体返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -131,12 +132,12 @@ public class QianjieYicheng extends XlBoundCurioItem {
         if (entity == null) {
             return null;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof QianjieYicheng);
         if (worn == null || worn.isEmpty()) {
             return null;
         }
-        return profileOf(worn);
+        return xlProfileOf(worn);
     }
 
     /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
@@ -154,35 +155,36 @@ public class QianjieYicheng extends XlBoundCurioItem {
      *
      * <p>不满足武器限制时三条属性全部声明 {@code 0.0}（不是 return，更不是 removeModifier）。</p>
      */
+        @Override
+    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
+            return;
+        }
+        // 本档固定幸运值是常驻属性，交给原生通道；暴击由当前总幸运换算，保留动态通道。
+        sink.add(AttributeHelper.LUCK, AttributeModifier.Operation.ADDITION,
+                profile.luck().getAsInt(), "luck");
+    }
+
     @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile == null || entity == null) {
             return;
         }
         boolean active = matchesRestriction(entity);
-
-        double luck = active ? profile.luck().getAsInt() : 0.0D;
-        AttributeHelper.applyModifier(entity, AttributeHelper.LUCK, luck,
-                uuidFor(profile.variantId(), AttributeHelper.LUCK),
-                nameOf(profile, "luck"),
-                AttributeModifier.Operation.ADDITION);
-
         DoubleSupplier chancePerLuck = profile.critChancePerLuck();
         DoubleSupplier damagePerLuck = profile.critDamagePerLuck();
-        // 读「幸运属性当前值」而不是配置值：旧实现就是按实际幸运（含其它来源）折算暴击的
+        // 读实体当前总幸运（含原生幸运与其它来源）换算暴击，动态派生仍走功能通道。
         double effectiveLuck = active ? Math.max(0.0D, entity.getAttributeValue(AttributeHelper.LUCK)) : 0.0D;
         double critChance = chancePerLuck == null ? 0.0D : chancePerLuck.getAsDouble() * effectiveLuck;
         double critDamage = damagePerLuck == null ? 0.0D : damagePerLuck.getAsDouble() * effectiveLuck;
-
         AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_CHANCE, critChance,
                 uuidFor(profile.variantId(), AttributeHelper.CRIT_CHANCE),
-                nameOf(profile, "crit_chance"),
-                AttributeModifier.Operation.ADDITION);
+                nameOf(profile, "crit_chance"), AttributeModifier.Operation.ADDITION);
         AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_DAMAGE, critDamage,
                 uuidFor(profile.variantId(), AttributeHelper.CRIT_DAMAGE),
-                nameOf(profile, "crit_damage"),
-                AttributeModifier.Operation.ADDITION);
+                nameOf(profile, "crit_damage"), AttributeModifier.Operation.ADDITION);
     }
 
     /** 卸载：三个变体的三条属性 UUID 全摘。 */
@@ -295,8 +297,8 @@ public class QianjieYicheng extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             int luck = profile.luck().getAsInt();

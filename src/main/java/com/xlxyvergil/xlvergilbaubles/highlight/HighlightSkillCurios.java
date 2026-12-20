@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.highlight;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -76,7 +76,7 @@ public final class HighlightSkillCurios {
      */
     private static boolean hasEquipped(Player player, String variantId) {
         String expected = ItemVariantKey.normalize(variantId);
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(player)) {
+        for (ItemStack stack : XlvbModLookup.equippedStacks(player)) {
             if (!ItemVariantKey.hasVariant(stack)) {
                 continue;
             }

@@ -71,8 +71,14 @@ public class Xlvergilbaubles {
         // 否则 CurioVariantItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
         LibRarities.declare();
 
+        // tcclib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源（tcclib 只在 TCC 安装时
+        // 自行 init；xlvb 单独安装也必须登记，否则 definitionOf 全为空），并注册 xlvb 的两个
+        // 自有改装槽组 + 槽组解析器。都在构造期完成，客户端/服务端一致。
+        com.xlxyvergil.tcclib.weapon.WeaponModDefinitions.init();
+        com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots.register();
+
         // 档位（tier）是每份变体 JSON 里的私有字段，由本模组自己的 XlBoundVariantDefinition
-        // 从 VariantDatapackSource.rawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
+        // 从 ItemVariantDatapackSource.findRawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
 
         // 26 个变体饰品宿主与创造页
         XlItems.register(modBus);
@@ -108,7 +114,7 @@ public class Xlvergilbaubles {
         // 且不能挂在手册集成里 —— 帕秋莉是可选前置，没装手册的玩家照样得能成型祭坛。
         MultiBlockManager.init();
 
-        // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb 保持旧 id，只换注册方）
+        // Curios 仅保留两个残留饰品槽（tcc_kb / tcc_event）；逐火之蛾与神之键已改为武器改装件
         modBus.addListener(Xlvergilbaubles::intermodStuff);
 
         XlBlocks.register(modBus);
@@ -153,8 +159,6 @@ public class Xlvergilbaubles {
      * 数据包里的 {@code curio_variants.slot} / 标签目录对不上。
      */
     private static void intermodStuff(InterModEnqueueEvent event) {
-        registerCurioType("tcc_3rd", 1, false, id("slot/tcc_3rd"));
-        registerCurioType("tcc_tdk", 1, false, id("slot/tcc_tdk"));
         // 空白之键只给玩家：槽位实体数据（data/xlvergilbaubles/curios/entities/tcc_kb.json）只列 player，
         // KongbaiZhijian.canEquip 也只接受 Player；要放开到其它实体需两处同时改。
         registerCurioType("tcc_kb", 1, false, id("item/kongbai_zhijian"));

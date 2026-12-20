@@ -3,9 +3,8 @@ package com.xlxyvergil.xlvergilbaubles.variant;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
-import com.xlxyvergil.tcclib.variant.VariantNbt;
-import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbVariantNbt;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.nbt.CompoundTag;
@@ -43,17 +42,17 @@ public final class VariantDisplay {
      */
     public static ItemStack displayStack(Item item, @Nullable CompoundTag extra) {
         ItemStack plain = new ItemStack(item);
-        if (!(item instanceof CurioVariantItem)) {
+        if (!(item instanceof com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem || item instanceof com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioVariantItem)) {
             if (extra != null && !extra.isEmpty()) {
                 plain.setTag(extra.copy());
             }
             return plain;
         }
-        if (extra != null && extra.contains(VariantNbt.KEY_VARIANT)) {
+        if (extra != null && extra.contains(XlvbVariantNbt.KEY_VARIANT)) {
             plain.setTag(extra.copy());
             return plain;
         }
-        ItemStack withVariant = VariantStacks.of(item, Xlvergilbaubles.id(DEFAULT_VARIANT_PATH));
+        ItemStack withVariant = ItemVariantStacks.of(item, Xlvergilbaubles.id(DEFAULT_VARIANT_PATH));
         if (withVariant.isEmpty()) {
             if (extra != null && !extra.isEmpty()) {
                 plain.setTag(extra.copy());

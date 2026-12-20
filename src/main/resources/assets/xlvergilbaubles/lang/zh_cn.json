@@ -663,5 +663,9 @@
   "tooltip.xlvergilbaubles.serpent_splash.line1": "命中后：",
   "tooltip.xlvergilbaubles.serpent_splash.line2": "对以受击者为中心 %1$s 格内的",
   "tooltip.xlvergilbaubles.serpent_splash.line3": "其他生物（不含受击者本身）",
-  "tooltip.xlvergilbaubles.serpent_splash.line4": "额外造成枪械面板伤害 %2$s%% 的魔法伤害"
+  "tooltip.xlvergilbaubles.serpent_splash.line4": "额外造成枪械面板伤害 %2$s%% 的魔法伤害",
+  "xlvergilbaubles.weapon_mod.slot.flame_moth": "逐火之蛾改装槽",
+  "xlvergilbaubles.weapon_mod.slot.flame_moth.desc": "仅可安装逐火之蛾系列武器改装件",
+  "xlvergilbaubles.weapon_mod.slot.divine_key": "神之键改装槽",
+  "xlvergilbaubles.weapon_mod.slot.divine_key.desc": "仅可安装神之键系列武器改装件"
 }

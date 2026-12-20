@@ -10,14 +10,15 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.util.MobEffectPoolHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
@@ -119,13 +120,13 @@ public class Eden extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(EDEN, CUIYAO_ZHI_GE, HUANGJIN);
 
     public Eden(Properties properties) {
-        super(properties);
+        super(properties, "cuiyao_zhi_ge", "eden", "huangjin");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -147,26 +148,23 @@ public class Eden extends XlBoundCurioItem {
      * 所以没有条件性属性需要补 0.0 兜底；但 <b>负值 0 也要照常声明</b> —— 父类只增改、
      * 从不删除本次未声明的 UUID，一旦某档把值配成 0.0 而未声明，上一档的修饰符就会残留。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
+        CompoundTag tag = ItemNbtHelper.getTag(self);
         double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADDITION);
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
+                resistance, "imaginary_resistance");
+        sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.MULTIPLY_BASE,
+                profile.gunDamagePercent().getAsDouble(), "gun_damage");
+    }
 
-        // 枪械伤害：配置里存的是比例（-0.8 = 降低 80%），基乘算法直接用比例，不再 ×100
-        AttributeHelper.applyModifier(entity, AttributeHelper.BULLET_GUNDAMAGE,
-                profile.gunDamagePercent().getAsDouble(),
-                uuidFor(profile.variantId(), AttributeHelper.BULLET_GUNDAMAGE),
-                nameOf(profile, "gun_damage"),
-                AttributeModifier.Operation.MULTIPLY_BASE);
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 虚数抗性与枪械伤害都是常驻属性，已由原生通道输出。
     }
 
     /** 卸载：三个变体的两条属性 UUID 全摘（多摘不存在的 UUID 是空操作）。 */
@@ -208,11 +206,11 @@ public class Eden extends XlBoundCurioItem {
         if (!GunTypeChecker.isHoldingConfiguredGunTypes(wearer, List.of("pistol"))) {
             return 0;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer, s -> s.getItem() instanceof Eden);
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer, s -> s.getItem() instanceof Eden);
         if (stack.isEmpty()) {
             return 0;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return 0;
         }
@@ -242,7 +240,7 @@ public class Eden extends XlBoundCurioItem {
      * {@code xlvergilbaubles_eden_skill_next}，这是<b>唯一</b>一把冷却键；无效变体返回 0。
      */
     public static int auraCooldownTicks(ItemStack stack) {
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         return profile == null ? 0 : Math.max(1, profile.cooldownSeconds().getAsInt() * 20);
     }
 
@@ -401,8 +399,8 @@ public class Eden extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
             double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);

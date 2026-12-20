@@ -2,7 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.shop;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
@@ -75,7 +75,7 @@ public class ShopEntryRecipe implements Recipe<Container> {
      *
      * <ul>
      *   <li>宿主是记录残片：{@link #variantId} 当作残片 id，走残片表造栈（写 {@code xlvb_fragment}）；</li>
-     *   <li>其他宿主带 variantId：走 {@link VariantStacks#of}；</li>
+     *   <li>其他宿主带 variantId：走 {@link ItemVariantStacks#of}；</li>
      *   <li>没有 variantId：直接 {@code new ItemStack(item)}（任意普通商品）。</li>
      * </ul>
      *
@@ -93,7 +93,7 @@ public class ShopEntryRecipe implements Recipe<Container> {
                         this.variantId.indexOf(':') >= 0 ? this.variantId
                                 : Xlvergilbaubles.MODID + ":" + this.variantId);
                 if (variant != null) {
-                    ItemStack stack = VariantStacks.of(this.item, variant);
+                    ItemStack stack = ItemVariantStacks.of(this.item, variant);
                     if (!stack.isEmpty()) {
                         return stack;
                     }

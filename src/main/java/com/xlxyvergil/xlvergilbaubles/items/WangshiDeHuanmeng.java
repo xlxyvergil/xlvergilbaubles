@@ -6,10 +6,10 @@ import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
@@ -88,13 +88,13 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(WANGSHI_DE_HUANMENG, YE_ZHI_TONG, LA_ZHI_YAN);
 
     public WangshiDeHuanmeng(Properties properties) {
-        super(properties);
+        super(properties, "la_zhi_yan", "wangshi_de_huanmeng", "ye_zhi_tong");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -113,12 +113,12 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
         if (entity == null) {
             return null;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof WangshiDeHuanmeng);
         if (worn == null || worn.isEmpty()) {
             return null;
         }
-        return profileOf(worn);
+        return xlProfileOf(worn);
     }
 
     // ================================================================== 属性（声明通道）
@@ -128,7 +128,7 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
      * 将来若加属性，必须三档都声明（不生效写 0.0），不能靠 {@code removeModifier}。
      */
     @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
         // 无属性：三档都不声明任何修饰符
     }
 
@@ -263,8 +263,8 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.line(Component.translatable("item.xlvergilbaubles.dream.key_effect",

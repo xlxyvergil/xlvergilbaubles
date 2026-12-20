@@ -663,5 +663,9 @@
   "tooltip.xlvergilbaubles.serpent_splash.line1": "On hit:",
   "tooltip.xlvergilbaubles.serpent_splash.line2": "other creatures within %1$s blocks",
   "tooltip.xlvergilbaubles.serpent_splash.line3": "of the victim (excluding the victim)",
-  "tooltip.xlvergilbaubles.serpent_splash.line4": "take extra magic damage equal to %2$s%% of gun damage"
+  "tooltip.xlvergilbaubles.serpent_splash.line4": "take extra magic damage equal to %2$s%% of gun damage",
+  "xlvergilbaubles.weapon_mod.slot.flame_moth": "Flame-Moth Mod Slot",
+  "xlvergilbaubles.weapon_mod.slot.flame_moth.desc": "Accepts Flame-Moth weapon mods only",
+  "xlvergilbaubles.weapon_mod.slot.divine_key": "Divine Key Mod Slot",
+  "xlvergilbaubles.weapon_mod.slot.divine_key.desc": "Accepts Divine Key weapon mods only"
 }

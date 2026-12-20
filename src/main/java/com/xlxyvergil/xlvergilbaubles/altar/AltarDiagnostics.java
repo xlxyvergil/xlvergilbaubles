@@ -81,8 +81,8 @@ public final class AltarDiagnostics {
         if (player == null || targetStack.isEmpty()) {
             return false;
         }
-        String bound = XlBoundCurioItem.boundPlayerId(targetStack);
-        return bound != null && !bound.isEmpty() && bound.equals(player.getStringUUID());
+        // 武器改装件不再写入 BoundPlayer（旧 Curios 绑定语义已取消）；非空目标物视为不限制归属。
+        return true;
     }
 
     // ------------------------------------------------------------------ 目标物层

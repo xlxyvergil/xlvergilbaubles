@@ -4,7 +4,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioSearch;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
@@ -213,7 +213,7 @@ public final class XlvbEventCurioEvents {
         }
         boolean changed = false;
         long now = player.level().getGameTime();
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(player)) {
+        for (ItemStack stack : XlvbCurioSearch.equippedStacks(player)) {
             if (!isSurvivalCharm(stack)) {
                 continue;
             }
@@ -225,7 +225,7 @@ public final class XlvbEventCurioEvents {
             changed = true;
         }
         if (changed) {
-            CurioSearchHelper.invalidate(player);
+            XlvbCurioSearch.invalidate(player);
             player.inventoryMenu.broadcastChanges();
         }
     }
@@ -308,7 +308,7 @@ public final class XlvbEventCurioEvents {
             return;
         }
         ResourceLocation dimension = player.level().dimension().location();
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(player)) {
+        for (ItemStack stack : XlvbCurioSearch.equippedStacks(player)) {
             if (!isSurvivalCharm(stack)) {
                 continue;
             }
@@ -377,7 +377,7 @@ public final class XlvbEventCurioEvents {
         }
         long now = System.currentTimeMillis();
         Long lastLogout = LAST_LOGOUT.remove(player.getUUID());
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(player)) {
+        for (ItemStack stack : XlvbCurioSearch.equippedStacks(player)) {
             if (!isSurvivalCharm(stack)) {
                 continue;
             }

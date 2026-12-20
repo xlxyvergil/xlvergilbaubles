@@ -7,7 +7,7 @@ modId="xlvergilbaubles"
 version="${file.jarVersion}"
 displayName="Xlvergil's BH3 Baubles"
 authors="xlxyvergil"
-description='''崩坏3系列饰品（Honkai Impact 3rd / BH3）：神之键与逐火之蛾守护者系 Curios 饰品，每链 3 档进化、虚数伤害与成就链。'''
+description='''崩坏3系列内容（Honkai Impact 3rd / BH3）：逐火之蛾与神之键为 tcclib 武器改装件（每链 3 档进化、虚数伤害与成就链）；空白之键与事件饰品保留为 Curios 饰品。'''
 
 [[dependencies.xlvergilbaubles]]
 modId="forge"
@@ -26,13 +26,12 @@ side="BOTH"
 # tcclib：属性 / 伤害 / 工具助手来源于它，硬依赖。
 # 自 1.0.0 起不再 jarJar 内嵌，改由玩家安装独立 tcclib（库自身再内嵌 fusedcrit-core，
 # 而 jarJar 只处理一层，本模组再嵌会导致内层永不加载）。
-# 区间钉在 [0.1.7,1.0.0)：必须 ≥0.1.7（Photon/LDLib 的 required 声明与 maven 传递自 0.1.7 起，
-# 旧版 tcclib 不保证 Photon 在场，祭坛特效会缺类）；
-# 玩家装到 1.0.0+ 时加载器会直接报版本不符，避免 tcclib 大版本换 API 后被静默沿用。
+# 区间钉在 [0.3.0,1.0.0)：0.3.0 起武器改装件核心下沉到 tcclib（WeaponModItem / tcclib_mods /
+# 动态槽组 / InstalledWeaponMods.update），旧 0.1.7 的 Curios API 已删除，不可混装。
 [[dependencies.xlvergilbaubles]]
 modId="tcclib"
 mandatory=true
-versionRange="[0.1.7,1.0.0)"
+versionRange="[0.3.0,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 

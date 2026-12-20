@@ -5,8 +5,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioVariantItem;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
@@ -31,7 +31,7 @@ import net.minecraft.world.level.Level;
  * 都不该作用在它身上。继承绑定基类就得覆写 {@code bindIfNeeded} 把它阉掉，
  * 不如一开始就不继承 —— 少一层需要维护的空实现。</p>
  */
-public class EventCharm extends CurioVariantItem {
+public class EventCharm extends XlvbCurioVariantItem {
 
     /** 栈根 tag 上的事件计数键。 */
     public static final String TAG_EVENT_COUNT = "event_count";
@@ -65,7 +65,7 @@ public class EventCharm extends CurioVariantItem {
         if (stack.isEmpty()) {
             return;
         }
-        VariantDefinition definition = CurioVariantItem.definitionOf(stack);
+        ItemVariantDefinition definition = XlvbCurioVariantItem.definitionOf(stack);
         if (definition == null) {
             return;
         }

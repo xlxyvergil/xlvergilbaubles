@@ -6,11 +6,12 @@ import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
@@ -135,13 +136,13 @@ public class SevenThunders extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(SEVEN_THUNDERS, THUNDER_SEEN, JUDGEMENT_KEY);
 
     public SevenThunders(Properties properties) {
-        super(properties);
+        super(properties, "judgement_key", "seven_thunders", "seven_thunders_thunder_seen");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -160,12 +161,12 @@ public class SevenThunders extends XlBoundCurioItem {
         if (entity == null) {
             return null;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof SevenThunders);
         if (worn == null || worn.isEmpty()) {
             return null;
         }
-        return profileOf(worn);
+        return xlProfileOf(worn);
     }
 
     private static String nameOf(Profile profile, String suffix) {
@@ -180,33 +181,25 @@ public class SevenThunders extends XlBoundCurioItem {
      * <p>旧工程里属性只在「手持狙击枪」时生效（{@code matchesRestriction}），这里保持同一语义：
      * 换枪不满足限制时把三条都改写成 0.0，而不是摘掉。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+        @Override
+    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
         }
-        boolean active = matchesRestriction(entity);
+        if (profile.headshotMultiplier() != null) {
+            sink.add(AttributeHelper.HEADSHOT_MULTIPLIER, AttributeModifier.Operation.ADDITION,
+                    profile.headshotMultiplier().getAsDouble(), "headshot_multiplier");
+        }
+        sink.add(AttributeHelper.CRIT_CHANCE, AttributeModifier.Operation.MULTIPLY_BASE,
+                profile.critChance().getAsDouble(), "crit_chance");
+        sink.add(AttributeHelper.CRIT_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE,
+                profile.critDamage().getAsDouble(), "crit_damage");
+    }
 
-        double headshot = active && profile.headshotMultiplier() != null
-                ? profile.headshotMultiplier().getAsDouble()
-                : 0.0D;
-        AttributeHelper.applyModifier(entity, AttributeHelper.HEADSHOT_MULTIPLIER, headshot,
-                uuidFor(profile.variantId(), AttributeHelper.HEADSHOT_MULTIPLIER),
-                nameOf(profile, "headshot_multiplier"),
-                AttributeModifier.Operation.ADDITION);
-
-        AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_CHANCE,
-                active ? profile.critChance().getAsDouble() : 0.0D,
-                uuidFor(profile.variantId(), AttributeHelper.CRIT_CHANCE),
-                nameOf(profile, "crit_chance"),
-                AttributeModifier.Operation.MULTIPLY_BASE);
-
-        AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_DAMAGE,
-                active ? profile.critDamage().getAsDouble() : 0.0D,
-                uuidFor(profile.variantId(), AttributeHelper.CRIT_DAMAGE),
-                nameOf(profile, "crit_damage"),
-                AttributeModifier.Operation.MULTIPLY_BASE);
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 爆头倍率/暴击率/暴击伤害均为常驻配置属性，已交给原生通道。
     }
 
     @Override
@@ -248,7 +241,7 @@ public class SevenThunders extends XlBoundCurioItem {
         if (entity == null) {
             return false;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof SevenThunders);
         return worn != null && !worn.isEmpty();
     }
@@ -491,8 +484,8 @@ public class SevenThunders extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             if (profile == SEVEN_THUNDERS) {

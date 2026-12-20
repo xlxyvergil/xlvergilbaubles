@@ -1,9 +1,9 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
-import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
-import com.xlxyvergil.tcclib.variant.VariantStacks;
-import com.xlxyvergil.tcclib.variant.VariantTabExpander;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDatapackSource;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
+import com.xlxyvergil.tcclib.util.TabFillingRegistry;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
@@ -56,10 +56,10 @@ import java.util.List;
  * stack」，而变体定义来自数据包，可能晚于创造页构建；tcclib 的 {@code TabFillingRegistry} 用的是
  * {@code Supplier}，每次页面重开都重新求值，数据包重载后自动生效。</p>
  *
- * <p><b>排序为什么自己按变体 id 列表排：</b>{@code VariantStacks.build} 的顺序跟随
- * {@code VariantDatapackSource.bySeries}，那是「按变体 id 字典序」，会把进化后的变体排到前置件前面
+ * <p><b>排序为什么自己按变体 id 列表排：</b>{@code ItemVariantStacks.build} 的顺序跟随
+ * {@code ItemVariantDatapackSource.bySeries}，那是「按变体 id 字典序」，会把进化后的变体排到前置件前面
  * （例如 {@code island_boom_raven} &lt; {@code raven} &lt; {@code xiora}）。契约要求
- * 「先 series、组内按进化链顺序」，所以这里按显式的变体 id 列表逐条 {@code VariantStacks.of} 造栈。</p>
+ * 「先 series、组内按进化链顺序」，所以这里按显式的变体 id 列表逐条 {@code ItemVariantStacks.of} 造栈。</p>
  */
 public final class XlCreativeTab {
 
@@ -80,7 +80,7 @@ public final class XlCreativeTab {
         modBus.addListener(XlCreativeTab::onCommonSetup);
     }
 
-    /** 创造页的 key，供 {@link VariantTabExpander} 与调试查询共用。 */
+    /** 创造页的 key，供 {@link TabFillingRegistry} 与调试查询共用。 */
     public static ResourceKey<CreativeModeTab> key() {
         return ResourceKey.create(Registries.CREATIVE_MODE_TAB, Xlvergilbaubles.id("main"));
     }
@@ -96,7 +96,7 @@ public final class XlCreativeTab {
     }
 
     private static ItemStack tabIcon() {
-        ItemStack stack = VariantStacks.of(XlItems.XIORA.get(), Xlvergilbaubles.id("xiora"));
+        ItemStack stack = ItemVariantStacks.of(XlItems.XIORA.get(), Xlvergilbaubles.id("xiora"));
         return stack.isEmpty() ? new ItemStack(XlItems.XIORA.get()) : stack;
     }
 
@@ -112,33 +112,33 @@ public final class XlCreativeTab {
      */
     private static void fillMainTab() {
         for (SeriesFill fill : SERIES_FILLS) {
-            VariantTabExpander.registerStacks(key(), () -> buildSeriesStacks(fill));
+            TabFillingRegistry.register(key(), () -> buildSeriesStacks(fill));
         }
         // 崩坏结晶排在 26 个系列之后：它是消耗品，不属于任何一个系列链。同样走供应商，
         // 这样 /reload 后条目不会消失（TabFillingRegistry 每次页面重开重新求值）。
         // 干净栈（无 NBT）：创造页给的是没记录过任何素材的初始形态。
-        VariantTabExpander.registerStacks(key(),
+        TabFillingRegistry.register(key(),
                 () -> List.of(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get())));
         // 空白之键（tcc_kb）同样不是变体宿主，单独占一格：干净栈（无 NBT），
         // 创造页给的是还没「装上过」的初始形态（BOUND_TAG 只在真正佩戴时写入）。
-        VariantTabExpander.registerStacks(key(),
+        TabFillingRegistry.register(key(),
                 () -> List.of(new ItemStack(XlItems.KONGBAI_ZHIJIAN.get())));
         // 祭坛与基座：方块类物品，不是变体宿主，直接给干净栈。
-        VariantTabExpander.registerStacks(key(),
+        TabFillingRegistry.register(key(),
                 () -> List.of(new ItemStack(XlBlocks.ALTAR.get()),
                         new ItemStack(XlBlocks.PEDESTAL.get())));
         // 泰辛工作台：方块类物品，同样给干净栈（放在基座之后）。
-        VariantTabExpander.registerStacks(key(),
+        TabFillingRegistry.register(key(),
                 () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
         // 记录残片：一件物品 + NBT 区分种类，逐片列一格，排在祭坛设计图之前。
         // 清单来自数据包（record_fragments/），加一片就多一格。
-        VariantTabExpander.registerStacks(key(),
+        TabFillingRegistry.register(key(),
                 () -> com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry.all().stream()
                         .map(fragment -> com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry
                                 .stack(fragment.id()))
                         .toList());
         // 祭坛设计图：工具类物品，排在所有方块之后。
-        VariantTabExpander.registerStacks(key(),
+        TabFillingRegistry.register(key(),
                 (() -> {
             java.util.List<net.minecraft.world.item.ItemStack> list = new java.util.ArrayList<>();
             list.add(new net.minecraft.world.item.ItemStack(XlItems.ALTAR_BLUEPRINT.get()));
@@ -156,7 +156,7 @@ public final class XlCreativeTab {
     /**
      * 一个系列：宿主物品 + 系列名。
      *
-     * <p>变体清单<b>不写死</b>，运行时从 tcclib 的 {@code VariantDatapackSource} 按系列读 ——
+     * <p>变体清单<b>不写死</b>，运行时从 tcclib 的 {@code ItemVariantDatapackSource} 按系列读 ——
      * 数据包里加一个新变体，创造页自动多一格，不用回来改这里。</p>
      */
     private record SeriesFill(RegistryObject<Item> item, String series) {
@@ -165,7 +165,7 @@ public final class XlCreativeTab {
     /**
      * 按系列取变体并造栈。
      *
-     * <p><b>排序</b>：{@code VariantDatapackSource} 给的是变体 id 字典序，那会把进化后的件排到
+     * <p><b>排序</b>：{@code ItemVariantDatapackSource} 给的是变体 id 字典序，那会把进化后的件排到
      * 前置件前面（例如 {@code raven} 排在 {@code xiora} 之前）。进化链顺序实际编码在
      * {@code modelPredicateValue} 上（1/2/3），所以按它升序排；同值时退回 id 字典序保证稳定。</p>
      *
@@ -179,8 +179,8 @@ public final class XlCreativeTab {
             return List.of();
         }
 
-        List<VariantDefinition> defs = new ArrayList<>();
-        for (VariantDefinition def : VariantDatapackSource.bySeries(fill.series())) {
+        List<ItemVariantDefinition> defs = new ArrayList<>();
+        for (ItemVariantDefinition def : ItemVariantDatapackSource.bySeries(fill.series())) {
             if (!hostId.equals(def.icon())) {
                 continue;
             }
@@ -195,12 +195,12 @@ public final class XlCreativeTab {
             defs.add(def);
         }
         defs.sort(Comparator
-                .comparingDouble(VariantDefinition::modelPredicateValue)
+                .comparingDouble(ItemVariantDefinition::modelPredicateValue)
                 .thenComparing(def -> def.id().toString()));
 
         List<ItemStack> stacks = new ArrayList<>(defs.size());
-        for (VariantDefinition def : defs) {
-            ItemStack stack = VariantStacks.of(item, def.id());
+        for (ItemVariantDefinition def : defs) {
+            ItemStack stack = ItemVariantStacks.of(item, def.id());
             if (!stack.isEmpty()) {
                 // 事件饰品：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
                 // 没有 eventCond，祭坛门槛匹配会判不满足）。

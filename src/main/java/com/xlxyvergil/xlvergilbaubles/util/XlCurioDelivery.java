@@ -2,10 +2,10 @@ package com.xlxyvergil.xlvergilbaubles.util;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
-import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
-import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioSearch;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDatapackSource;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +23,7 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
  *
  * <p>这里是<b>唯一</b>的「凭空发一件变体饰品」实现，不要另开旁路。</p>
  *
- * <p><b>注意构造方式</b>：变体栈一律走 {@link VariantStacks#of}，不要手写
+ * <p><b>注意构造方式</b>：变体栈一律走 {@link ItemVariantStacks#of}，不要手写
  * {@code new ItemStack(Item, int, CompoundTag)}（该三参构造在 1.20.1 上会被
  * {@code ItemStack#setTag} 语义之外的路径覆盖，历史坑）。</p>
  */
@@ -76,7 +76,7 @@ public final class XlCurioDelivery {
                 if (placed.getItem() instanceof ICurioItem curio) {
                     curio.onEquip(context, ItemStack.EMPTY, placed);
                 }
-                CurioSearchHelper.invalidate(player);
+                XlvbCurioSearch.invalidate(player);
                 return true;
             }
         }

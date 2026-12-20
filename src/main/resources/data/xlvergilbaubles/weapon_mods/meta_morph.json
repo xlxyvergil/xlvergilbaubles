@@ -1,0 +1,9 @@
+{
+  "series": "imer_tdk",
+  "tier": 3,
+  "modelPredicateValue": 3,
+  "icon": "xlvergilbaubles:imer",
+  "slot": "xlvergilbaubles:divine_key",
+  "rarity": "tcclib:rift",
+  "translationKey": "item.xlvergilbaubles.meta_morph"
+}

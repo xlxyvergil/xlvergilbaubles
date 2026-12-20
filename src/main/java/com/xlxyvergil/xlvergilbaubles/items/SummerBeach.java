@@ -6,12 +6,13 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
@@ -28,7 +29,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import top.theillusivec4.curios.api.SlotContext;
 
 /**
  * 神之键「夏日海滩」系列（第三个系列，{@link #SERIES} = {@code heaven_fire_3rd}）的三档合一物品类。
@@ -96,13 +96,13 @@ public class SummerBeach extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(SUMMER_BEACH, BRAHMA_BEASTS, SALVATION);
 
     public SummerBeach(Properties properties) {
-        super(properties);
+        super(properties, "brahma_beasts", "salvation", "summer_beach");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -141,27 +141,25 @@ public class SummerBeach extends XlBoundCurioItem {
      * <p>T3 的击退抗性在「没拿手枪」时声明成 <b>0.0</b>：{@code applyDeclaredEffects} 只做
      * 「按 UUID 加/改」，从不删除本次没声明的 UUID，声明 0.0 才能保证切枪后不残留。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
+        CompoundTag tag = ItemNbtHelper.getTag(self);
         double resistance = ImaginaryResistanceHelper.calculateTotalResistance(1, tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADDITION);
-
-        if (!profile.salvation()) {
-            return;
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
+                resistance, "imaginary_resistance");
+        if (profile.salvation()) {
+            sink.add(Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADDITION,
+                    1.0D, "knockback_resistance");
         }
-        double knockback = matchesRestriction(entity) ? 1.0D : 0.0D;
-        AttributeHelper.applyModifier(entity, Attributes.KNOCKBACK_RESISTANCE, knockback,
-                uuidFor(profile.variantId(), Attributes.KNOCKBACK_RESISTANCE),
-                nameOf(profile, "knockback_resistance"),
-                AttributeModifier.Operation.ADDITION);
+    }
+
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        // 虚数抗性与救赎档的击退抗性已交给原生常驻属性通道。
     }
 
     /** 卸载：三个变体的 UUID 全摘（多摘不存在的 UUID 是空操作）。 */
@@ -193,12 +191,11 @@ public class SummerBeach extends XlBoundCurioItem {
      * T1/T2 无周期逻辑。</p>
      */
     @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        LivingEntity entity = slotContext.entity();
+    public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null || !profile.salvation()) {
             return;
         }
@@ -225,16 +222,11 @@ public class SummerBeach extends XlBoundCurioItem {
      * 而 {@code onPlayerTick} 的续期不看枪种。两者不同，别合并。</p>
      */
     @Override
-    public void onEquip(SlotContext slotContext, ItemStack prevStack, ItemStack stack) {
-        super.onEquip(slotContext, prevStack, stack);
-        if (slotContext == null) {
-            return;
-        }
-        LivingEntity entity = slotContext.entity();
+    public void onWeaponModActivated(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null || !profile.salvation()) {
             return;
         }
@@ -274,12 +266,12 @@ public class SummerBeach extends XlBoundCurioItem {
         if (!GunTypeChecker.isHoldingPistol(wearer)) {
             return null;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer,
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
                 s -> s.getItem() instanceof SummerBeach);
         if (stack.isEmpty()) {
             return null;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null || !profile.salvation()) {
             return null;
         }
@@ -300,8 +292,8 @@ public class SummerBeach extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
             double resistance = ImaginaryResistanceHelper.calculateTotalResistance(1, tag);
