@@ -154,8 +154,8 @@ public final class XlvbGunEvents {
         dispatchGunAftermath(attacker, killed, event.isHeadShot(), event.getHeadshotMultiplier());
         // 事件饰品：枪械爆头击杀。这里已是「同一 killed + 同一 gameTime」去重之后，
         // 且 TACZ 只有这条事件带 isHeadShot()，所以 headshot 计数挂在这里而不是死亡事件。
-        if (attacker instanceof ServerPlayer serverPlayer) {
-            XlvbEventCurioEvents.onGunHeadshot(serverPlayer, killed, event.getGunId());
+        if (event.isHeadShot()) {
+            XlvbEventCurioEvents.onGunHeadshot(attacker, killed, event.getGunId());
         }
     }
 

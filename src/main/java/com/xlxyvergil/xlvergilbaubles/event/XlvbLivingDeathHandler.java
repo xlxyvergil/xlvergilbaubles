@@ -4,7 +4,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,7 +53,7 @@ public final class XlvbLivingDeathHandler {
         if (killerEntity == null) {
             killerEntity = victim.getKillCredit();
         }
-        if (!(killerEntity instanceof ServerPlayer killer)) {
+        if (!(killerEntity instanceof LivingEntity killer)) {
             return;
         }
         if (killer == victim) {

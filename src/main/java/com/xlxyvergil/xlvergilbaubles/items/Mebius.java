@@ -8,7 +8,6 @@ import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
@@ -27,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -179,8 +177,8 @@ public class Mebius extends XlBoundCurioItem {
      * 判定顺序与旧 {@code Mebius.onLivingDeath}（113-152 行）逐条一致：</p>
      * <ol>
      *   <li>被杀实体在服务端（客户端不记账）；</li>
-     *   <li>直接击杀者经 {@link MaidCompat#resolveOwnerPlayer} 归到玩家（女仆代杀也算）；</li>
-     *   <li>该玩家戴着本系列某一档，且主手是狙击枪；</li>
+     *   <li>直接击杀者本人（玩家或女仆等生物）是实际记账对象，不解析主人；</li>
+     *   <li>击杀者主手武器安装了本系列某一档，且该武器符合狙击枪限制；</li>
      *   <li>被杀实体有注册 id，且当前记录数未达上限；</li>
      *   <li>键不存在才写入 —— 记过一次的类型不会重复触发属性刷新。</li>
      * </ol>
@@ -189,12 +187,8 @@ public class Mebius extends XlBoundCurioItem {
         if (killer == null || killed == null || killed.level().isClientSide()) {
             return false;
         }
-        Player owner = MaidCompat.resolveOwnerPlayer(killer);
-        if (owner == null) {
-            return false;
-        }
         InstalledWeaponMod installed = null;
-        for (InstalledWeaponMod candidate : InstalledWeaponMods.installedOn(owner.getMainHandItem())) {
+        for (InstalledWeaponMod candidate : InstalledWeaponMods.installedOn(killer.getMainHandItem())) {
             if (candidate.stack().getItem() instanceof Mebius) {
                 installed = candidate;
                 break;
@@ -205,7 +199,7 @@ public class Mebius extends XlBoundCurioItem {
         }
         ItemStack stack = installed.stack();
         Mebius item = (Mebius) stack.getItem();
-        if (!item.matchesRestriction(owner)) {
+        if (!item.matchesRestriction(killer)) {
             return false;
         }
         Profile profile = xlProfileOf(stack);
@@ -222,7 +216,7 @@ public class Mebius extends XlBoundCurioItem {
         // InstalledWeaponMod.stack() 是只读副本：计数写回走 tcclib 受控 update，写进主手武器的
         // tcclib_mods，卸下/重装时随改装件本身走。
         boolean[] recorded = {false};
-        boolean updated = InstalledWeaponMods.update(owner.getMainHandItem(), installed.group(), installed.index(), edited -> {
+        boolean updated = InstalledWeaponMods.update(killer.getMainHandItem(), installed.group(), installed.index(), edited -> {
             CompoundTag tag = ItemNbtHelper.getTag(edited);
             if (tag == null || countIn(tag) >= limit || tag.contains(key)) {
                 return edited;
@@ -236,7 +230,7 @@ public class Mebius extends XlBoundCurioItem {
         }
         if (recorded[0]) {
             // 重读安装件拿更新后的 NBT 副本并立即重建全属性（同 UUID 幂等更新成长值）
-            XlvbRefreshEvents.resync(owner);
+            XlvbRefreshEvents.resync(killer);
         }
         return recorded[0];
     }

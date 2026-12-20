@@ -247,11 +247,11 @@ public final class XlvbEventCurioEvents {
      *
      * <p>调用点已做过「同一 killed + 同一 gameTime」去重，这里不再判重。</p>
      *
-     * @param attacker 开枪者（已由调用方确认是服务端玩家）
+     * @param attacker 开枪者（实际造成击杀的玩家或生物，直接读取其主手武器计数）
      * @param victim   被击杀者
      * @param gunId    本次击杀所用枪械的注册 id，可为 {@code null}
      */
-    public static void onGunHeadshot(ServerPlayer attacker, LivingEntity victim,
+    public static void onGunHeadshot(LivingEntity attacker, LivingEntity victim,
                                      @Nullable ResourceLocation gunId) {
         String gunType = XlvbGunKillHandler.gunTypeOf(gunId);
         // 限定（枪械类型等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。

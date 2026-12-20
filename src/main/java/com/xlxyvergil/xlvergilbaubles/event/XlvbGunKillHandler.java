@@ -67,7 +67,7 @@ public final class XlvbGunKillHandler {
         if (shooter == null) {
             shooter = victim.getKillCredit();
         }
-        if (!(shooter instanceof ServerPlayer attacker) || attacker == victim) {
+        if (!(shooter instanceof LivingEntity attacker) || attacker == victim) {
             return;
         }
         if (isDuplicate(victim)) {

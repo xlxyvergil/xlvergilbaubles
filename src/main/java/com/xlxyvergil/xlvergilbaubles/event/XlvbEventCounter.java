@@ -21,6 +21,8 @@ import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -60,23 +62,30 @@ public final class XlvbEventCounter {
     }
 
     /** 玩家主手武器上安装的事件改装件（战斗计数只认这一把）。 */
-    public static List<EventSite> mainhandSites(@Nullable ServerPlayer player) {
-        if (player == null) {
+    public static List<EventSite> mainhandSites(@Nullable LivingEntity entity) {
+        if (entity == null) {
             return List.of();
         }
-        return sitesOn(player.getMainHandItem());
+        return sitesOn(entity.getMainHandItem());
     }
 
     /** 玩家携带的所有武器上的事件改装件（背包主槽 + 副手）。 */
-    public static List<EventSite> carriedSites(@Nullable ServerPlayer player) {
-        if (player == null) {
+    public static List<EventSite> carriedSites(@Nullable LivingEntity entity) {
+        if (entity == null) {
             return List.of();
         }
         List<EventSite> result = new ArrayList<>();
-        for (ItemStack weapon : player.getInventory().items) {
-            result.addAll(sitesOn(weapon));
+        if (entity instanceof Player player) {
+            for (ItemStack weapon : player.getInventory().items) {
+                result.addAll(sitesOn(weapon));
+            }
+            for (ItemStack weapon : player.getInventory().offhand) {
+                result.addAll(sitesOn(weapon));
+            }
+            return result;
         }
-        for (ItemStack weapon : player.getInventory().offhand) {
+        // 非玩家生物（例如女仆）：只读其实际装备/手持槽，不涉及主人背包。
+        for (ItemStack weapon : entity.getAllSlots()) {
             result.addAll(sitesOn(weapon));
         }
         return result;
@@ -118,20 +127,21 @@ public final class XlvbEventCounter {
         });
     }
 
-    public static void add(@Nullable ServerPlayer player, @Nullable String eventType, int delta) {
-        addFiltered(player, eventType, delta, null);
+    public static void add(@Nullable LivingEntity entity, @Nullable String eventType, int delta) {
+        addFiltered(entity, eventType, delta, null);
     }
 
     /**
      * 只给本次事件实际归属的武器上的事件改装件计数。gunkill/headshot/kill* 只看主手武器；
      * 其它事件看玩家携带的全部武器。条件仍读安装件自己的事件定义/NBT。
      */
-    public static void addFiltered(@Nullable ServerPlayer player, @Nullable String eventType, int delta,
+    public static void addFiltered(@Nullable LivingEntity entity, @Nullable String eventType, int delta,
                                    @Nullable BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor) {
-        if (player == null || eventType == null || eventType.isEmpty() || delta <= 0 || player.level().isClientSide) {
+        if (entity == null || eventType == null || eventType.isEmpty() || delta <= 0 || entity.level().isClientSide) {
             return;
         }
-        List<EventSite> sites = COMBAT_EVENTS.contains(eventType) ? mainhandSites(player) : carriedSites(player);
+        // 战斗事件只看实际造成击杀的生物主手武器；不经主人/坐骑/宠物归属换算。
+        List<EventSite> sites = COMBAT_EVENTS.contains(eventType) ? mainhandSites(entity) : carriedSites(entity);
         for (EventSite site : sites) {
             if (!eventType.equals(XlEventVariantDefinition.eventTypeOf(site.variantId()))) {
                 continue;
