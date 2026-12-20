@@ -383,6 +383,9 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         if (BARRIER_TICKS.getOrDefault(player.getUUID(), 0) > 0) {
             return;
         }
+        // 开启前强制同步主手生效件：保证本 tick 起的 tickWeaponMod 一定在 ACTIVE 表里，
+        // 不依赖此前装备事件/客户端缓存是否已把真我登记进来。
+        com.xlxyvergil.xlvergilbaubles.event.XlvbRefreshEvents.resync(player);
         activateBarrier(player, stack);
     }
 
