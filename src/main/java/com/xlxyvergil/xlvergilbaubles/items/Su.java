@@ -145,7 +145,7 @@ public class Su extends XlBoundCurioItem {
      * {@code MULTIPLY_BASE} 是中性元，效果等于「移除」。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

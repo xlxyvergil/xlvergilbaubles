@@ -156,7 +156,7 @@ public class QianjieYicheng extends XlBoundCurioItem {
      * <p>不满足武器限制时三条属性全部声明 {@code 0.0}（不是 return，更不是 removeModifier）。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

@@ -109,7 +109,7 @@ public class PadoPhilipis extends XlBoundCurioItem {
      * 若后续给某档加条件属性，必须在中性状态下声明 0.0 —— 父类只增改、从不删除。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

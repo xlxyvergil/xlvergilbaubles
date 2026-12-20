@@ -120,7 +120,7 @@ public class Hua extends XlBoundCurioItem {
      * 效果与旧实现的「清掉」等价，且不会残留上一档的数值。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;

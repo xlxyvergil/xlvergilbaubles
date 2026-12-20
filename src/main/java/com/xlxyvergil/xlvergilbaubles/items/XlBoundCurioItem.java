@@ -251,13 +251,13 @@ public class XlBoundCurioItem extends WeaponModItem {
      * 原生收集结果统一显示，不再由 xlvb 自己写第二份面板数据。全属性成长、事件触发、依赖其它属性
      * 实时读值的部分仍留在 {@link #declareVariantModifiers} 由功能分派器处理，不进入面板。
      */
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
     }
 
     @Override
     protected void collectModifiers(ItemStack self, ItemVariantDefinition def, WeaponModProfile profile,
                                     ModifierContext ctx, ModifierSink sink) {
-        collectPermanentModifiers(self, def, sink);
+        collectNativeModifiers(self, def, sink);
     }
 
     // ================================================================== tooltip 与共用工具

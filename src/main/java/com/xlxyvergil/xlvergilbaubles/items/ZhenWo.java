@@ -88,35 +88,6 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         return true;
     }
 
-    // ------------------------------------------------------------------ 修饰符 UUID（派生，禁止字面量）
-
-    /**
-     * 三条修饰符的 UUID 全部由 {@code (变体, 属性)} 派生。
-     *
-     * <p>旧工程在这里用 {@code UUID.fromString} 写死字面量，其中
-     * {@code 9b7d1c2e-3f4a-5b6c-7d8e-9f0a1b2c3d4e} 虽是合法格式，但属魔数；
-     * 同批迁移里 {@code Su.JUEZHE}、{@code Kosma} 档 3 的字面量干脆是非法长度，运行期必炸。
-     * 统一改为派生后，这类问题从结构上消失。</p>
-     *
-     * <p>做成方法而不是 {@code static final} 常量：类加载发生在物品注册阶段，
-     * 此时不宜依赖属性注册表的键查询结果。</p>
-     */
-    private static UUID imaginaryResistanceUuid() {
-        return uuidFor(VARIANT_ID, XlAttributes.imaginaryDamageResistance());
-    }
-
-    private static UUID allAttributesUuid() {
-        return uuidFor(VARIANT_ID + ".all_attributes", Attributes.MAX_HEALTH);
-    }
-
-    private static UUID knockbackResistanceUuid() {
-        return uuidFor(VARIANT_ID, Attributes.KNOCKBACK_RESISTANCE);
-    }
-
-    private static UUID maxAbsorptionUuid() {
-        return uuidFor(VARIANT_ID, Attributes.MAX_ABSORPTION);
-    }
-
     /**
      * 结界剩余 tick；{@code > 0} 表示结界正在展开，也是「技能键能否开启」的唯一判据。
      * <b>键名与旧工程一致，不得改动</b>（老存档兼容）。
@@ -142,48 +113,43 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
                 stack -> stack.getItem() instanceof ZhenWo).isEmpty();
     }
 
-    // ================================================================== 属性（声明通道）
+    // ================================================================== 原生属性（tcclib 统一施加与展示）
 
     /**
-     * 三条属性：虚数抗性、全属性百分比、击退抗性。
-     *
-     * <p>旧实现在这里先判 {@code matchesRestriction}（武器类型限制）；真我没有武器限制
-     * （{@code getWeaponTypeRestriction()} 返回 {@code null}），所以旧分支恒定走「施加」，
-     * 这里直接去掉那次判断，行为等价。</p>
+     * 虚数抗性、击退抗性、全属性百分比都由 tcclib 原生物品属性通道输出。
+     * 全属性按配置固定比例对每个非黑名单属性施加 ADD_MULTIPLIED_BASE（旧 MULTIPLY_BASE）。
      */
-        @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    @Override
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
                 XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get(), "imaginary_resistance");
         sink.add(Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE,
                 1.0D, "knockback_resistance");
-    }
-
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
-        // 固定 +50% 全属性属于功能型全属性，不走原生面板；仍由功能通道直接施加到持有者。
-        AttributeHelper.applyAllAttributesModifier(entity, allAttributesUuid(),
-                "xlvergilbaubles.zhen_wo.all_attributes", XlvbConfig.ZHEN_WO_ALL_ATTRIBUTES_PERCENT.get(),
-                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        double bonus = XlvbConfig.ZHEN_WO_ALL_ATTRIBUTES_PERCENT.get();
+        if (bonus == 0.0D || !Double.isFinite(bonus)) {
+            return;
+        }
+        for (var entry : net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.entrySet()) {
+            net.minecraft.world.entity.ai.attributes.Attribute attribute = entry.getValue();
+            if (com.xlxyvergil.tcclib.util.LibAttributeBonus.isBlacklisted(attribute)) {
+                continue;
+            }
+            var holder = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.getHolder(entry.getKey());
+            if (holder.isPresent()) {
+                sink.add(holder.get(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, bonus,
+                        "all_attributes/" + entry.getKey().location());
+            }
+        }
     }
 
     /**
-     * 摘掉三条修饰符并退出结界激活集。
-     *
-     * <p>「把全属性修饰符的值改 0」不能替代移除：{@code MULTIPLY_BASE} 的 0 是中性元、效果等价，
-     * 但会永久留一个空修饰符在属性实例上。这里先按 UUID 真删，删不掉（属性实例不在）时
-     * 才退回旧写法清零，保证属性面板不会残留。</p>
+     * 离开主手时退出结界激活集。常驻属性已是原生物品属性，不再需要手动摘除修饰符。
      */
     @Override
     protected void removeVariantModifiers(LivingEntity entity) {
         if (entity == null) {
             return;
         }
-        AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(), imaginaryResistanceUuid());
-        AttributeHelper.removeModifier(entity, Attributes.KNOCKBACK_RESISTANCE, knockbackResistanceUuid());
-        AttributeHelper.removeModifier(entity, Attributes.MAX_ABSORPTION, maxAbsorptionUuid());
-        AttributeHelper.applyAllAttributesModifier(entity, allAttributesUuid(),
-                "xlvergilbaubles.zhen_wo.all_attributes", 0.0D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         endBarrier(entity);
     }
 

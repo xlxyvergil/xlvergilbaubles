@@ -129,7 +129,7 @@ public class Kosma extends XlBoundCurioItem implements IFluidWalk {
      * 硬性要求，否则切到远程武器后攻速加成会滞留在实体身上。</p>
      */
         @Override
-    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+    protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
