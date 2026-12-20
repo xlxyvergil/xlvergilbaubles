@@ -182,7 +182,8 @@ public final class XlItems {
      * 记录残片（{@code xlvergilbaubles:record_fragment}）：往事件饰品上盖事件条件的消耗品。
      *
      * <p>一件物品承载全部残片，具体是哪种由栈 NBT 的 {@code xlvb_fragment} 决定，
-     * 表见 {@code RecordFragmentTable}；在铁砧上与事件饰品合成即可生效。</p>
+     * 表见 {@code RecordFragmentTable}；在祭坛上以事件计数改装件为核心铭刻，配方见
+     * {@code altar_inscribe_*.json}。</p>
      *
      * <p><b>不进 {@link #orderedHosts()}：</b>它不是变体宿主，没有 {@code curio_variants} 定义，
      * 混进去会让变体工具链去查一个不存在的变体。</p>
