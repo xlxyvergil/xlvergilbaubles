@@ -2,7 +2,6 @@ package com.xlxyvergil.xlvergilbaubles.event;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.GunDamageSourcePart;
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -57,9 +56,6 @@ import java.util.Set;
  */
 @EventBusSubscriber(modid = Xlvergilbaubles.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class XlvbImaginaryHandler {
-
-    /** 虚数侵染来源攻击者的 NBT 键（虚数崩解结算击杀归属时读它）。 */
-    public static final String INFECTION_ATTACKER_KEY = "tcc_infection_attacker";
 
     /**
      * 同一 tick 内已施加过侵染的标记（值是 {@code gameTime + 1}，用 0 表示"没有记录"）。
@@ -247,7 +243,7 @@ public final class XlvbImaginaryHandler {
 
     // ------------------------------------------------------------------ 施加效果
 
-    /** 施加（并堆叠）虚数侵染，层数上限由 {@code maxLevel} 决定；写入来源攻击者供崩解归属。 */
+    /** 施加（并堆叠）虚数侵染，层数上限由 {@code maxLevel} 决定；把实际施加剧增者记为目标的最近攻击者。 */
     public static void applyInfection(LivingEntity living, LivingEntity attacker, int maxLevel) {
         if (maxLevel <= 0) return;
         if (!markInfectionTick(living)) return;
@@ -275,14 +271,12 @@ public final class XlvbImaginaryHandler {
         // 同时绕过 MobEffectEvent.Added 被其他 mod 取消。
         living.forceAddEffect(newInstance, attacker);
 
-        // 记录来源攻击者用于击杀归属（女仆则记其主人）。
-        LivingEntity credited = MaidCompat.resolveOwnerPlayer(attacker);
-        living.getPersistentData().putString(
-                INFECTION_ATTACKER_KEY, (credited != null ? credited : attacker).getStringUUID());
+        // 不另存归属 UUID：沿用原版受伤追踪，让施加剧增的来源成为目标的最近攻击者。
+        living.setLastHurtByMob(attacker);
     }
 
     /**
-     * 施加剧增崩解：写入来源攻击者并施加崩解效果，供各饰品命中时调用。
+     * 施加虚数崩解：把实际来源记为目标的最近攻击者并施加效果，供各饰品命中时调用。
      * 仅新施加时返回 true；目标已有崩解或已死亡返回 false。
      */
     public static boolean applyCollapse(LivingEntity target, LivingEntity attacker) {
@@ -299,10 +293,8 @@ public final class XlvbImaginaryHandler {
                 false, false, true
         ), attacker);
 
-        // 记录来源攻击者用于击杀归属（女仆则记其主人）。
-        LivingEntity credited = MaidCompat.resolveOwnerPlayer(attacker);
-        target.getPersistentData().putString(
-                INFECTION_ATTACKER_KEY, (credited != null ? credited : attacker).getStringUUID());
+        // 同上：只更新原版最近攻击者，崩解持续伤害会通过它延续真实来源。
+        target.setLastHurtByMob(attacker);
         return true;
     }
 
