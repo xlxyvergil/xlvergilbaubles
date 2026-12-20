@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -9,14 +10,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioItem;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioSearch;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.compat.curios.KongbaiCurioEquipment;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkData;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
-import com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 
@@ -24,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -35,10 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.registries.ForgeRegistries;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.SlotContext;
-import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
+import net.minecraftforge.fml.ModList;
 
 /**
  * 神之键「空白之键」：把「某件饰品戴在某个槽位」翻译成「一条属性修饰符」。
@@ -65,10 +62,13 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
  * 所以该动作放在 {@link #applySideEffects}（{@code BaseCurioItem} 只在真正写入实体时调用它），
  * 不会破坏收集模式的整体替换。</p>
  */
-public class KongbaiZhijian extends XlvbCurioItem {
+public class KongbaiZhijian extends XlBoundCurioItem {
 
     /** 「装上过」标记。旧版存的是规则快照 + 版本号，1.20.1 已不需要快照，只保留一个布尔标记。 */
     public static final String BOUND_TAG = "XlKongbaiBound";
+
+    /** 武器改装定义 id（weapon_mods/kongbai_zhijian.json）；物品本身不再占任何 Curios 槽。 */
+    public static final String VARIANT_ID = "kongbai_zhijian";
 
     /** 自身物品 id：规则里写到自己时直接跳过（不允许「空白之键联动空白之键」）。 */
     public static final String SELF_ID = Xlvergilbaubles.MODID + ":kongbai_zhijian";
@@ -77,8 +77,7 @@ public class KongbaiZhijian extends XlvbCurioItem {
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
     public KongbaiZhijian(Properties properties) {
-        // 空白之键也属 xlvb 饰品线，不被火/岩浆烧毁。
-        super(properties.fireResistant());
+        super(properties.fireResistant(), VARIANT_ID);
     }
 
     // ================================================================== 佩戴门槛
@@ -95,22 +94,6 @@ public class KongbaiZhijian extends XlvbCurioItem {
      * {@code canEquip}，而那一刻数据包刚落地、规则可能还没解析完，不放行会把已戴着的
      * 空白之键退回背包。</p>
      */
-    @Override
-    public boolean canEquip(SlotContext slotContext, ItemStack stack) {
-        if (slotContext == null || !(slotContext.entity() instanceof Player)) {
-            return false;
-        }
-        if (!super.canEquip(slotContext, stack)) {
-            return false;
-        }
-        return !resolveRules(slotContext.entity()).isEmpty() || isBoundMarkerSet(stack);
-    }
-
-    @Override
-    public void onEquip(SlotContext slotContext, ItemStack prevStack, ItemStack stack) {
-        ItemNbtHelper.updateTag(stack, tag -> tag.putBoolean(BOUND_TAG, true));
-        super.onEquip(slotContext, prevStack, stack);
-    }
 
     // ================================================================== 属性声明与清理
 
@@ -142,8 +125,13 @@ public class KongbaiZhijian extends XlvbCurioItem {
     }
 
     @Override
-    protected void removeModifiers(LivingEntity entity) {
+    protected void removeVariantModifiers(LivingEntity entity) {
         clearLinkModifiers(entity);
+    }
+
+    @Override
+    public boolean dependsOnOtherAttributes() {
+        return true;
     }
 
     /**
@@ -191,15 +179,7 @@ public class KongbaiZhijian extends XlvbCurioItem {
      * 默认数据包规则都落在 {@code tcc_3rd / tcc_tdk} 上。</p>
      */
     public static List<CurioLinkData> resolveRules(@Nullable LivingEntity entity) {
-        if (entity == null) {
-            return List.of();
-        }
-        ICuriosItemHandler inventory = CuriosApi.getCuriosInventory(entity).orElse(null);
-        if (inventory == null) {
-            return List.of();
-        }
-        Map<String, ICurioStacksHandler> handlers = inventory.getCurios();
-        if (handlers.isEmpty()) {
+        if (!(entity instanceof Player player)) {
             return List.of();
         }
         List<CurioLinkData> matched = new ArrayList<>();
@@ -207,82 +187,61 @@ public class KongbaiZhijian extends XlvbCurioItem {
             if (SELF_ID.equals(link.curio())) {
                 continue;
             }
-            // 逐火之蛾/神之键已改为装在主手武器里的 tcclib 改装件：旧规则里的 tcc_3rd / tcc_tdk
-            // 槽位语义改读主手武器对应槽组中已安装的模块（item id 保持不变）。
-            ResourceLocation linkedGroup = legacyWeaponGroup(link.slot());
-            if (linkedGroup != null) {
-                if (hasInstalledLinkedMod(entity, linkedGroup, link.curio())) {
-                    matched.add(link);
-                }
+            ResourceLocation wanted = ResourceLocation.tryParse(link.curio());
+            if (wanted == null) {
+                warnOnce("curio:" + link.curio(), "rule references an invalid item id \"" + link.curio() + "\"");
                 continue;
             }
-            ICurioStacksHandler handler = handlers.get(link.slot());
-            if (handler == null) {
-                continue;
-            }
-            if (containsCurio(handler, link.curio())) {
+            if (matchesEquipped(player, link.sourceType(), link.slot(), wanted)) {
                 matched.add(link);
             }
         }
         return matched;
     }
 
-    @Nullable
-    private static ResourceLocation legacyWeaponGroup(String legacySlot) {
-        if ("tcc_3rd".equals(legacySlot)) {
-            return XlvbWeaponSlots.FLAME_MOTH;
+    /** 原版装备槽 + 可选 Curios 饰品槽的通用匹配；curio 字段是要求的物品 id。 */
+    private static boolean matchesEquipped(Player player, String sourceType, String rawSlot, ResourceLocation wanted) {
+        String slot = rawSlot == null ? "" : rawSlot.trim().toLowerCase(Locale.ROOT);
+        if (CurioLinkData.SOURCE_EQUIPMENT.equals(sourceType)) {
+            EquipmentSlot equipmentSlot = switch (slot) {
+                case "mainhand" -> EquipmentSlot.MAINHAND;
+                case "offhand" -> EquipmentSlot.OFFHAND;
+                case "head" -> EquipmentSlot.HEAD;
+                case "chest" -> EquipmentSlot.CHEST;
+                case "legs" -> EquipmentSlot.LEGS;
+                case "feet" -> EquipmentSlot.FEET;
+                default -> null;
+            };
+            return equipmentSlot != null && matches(player.getItemBySlot(equipmentSlot), wanted);
         }
-        if ("tcc_tdk".equals(legacySlot)) {
-            return XlvbWeaponSlots.DIVINE_KEY;
-        }
-        return null;
-    }
-
-    private static boolean hasInstalledLinkedMod(LivingEntity entity, ResourceLocation group, String curioId) {
-        ResourceLocation wanted = ResourceLocation.tryParse(curioId);
-        if (wanted == null) {
-            warnOnce("curio:" + curioId, "rule references an invalid item id \"" + curioId + "\"");
-            return false;
-        }
-        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(entity.getMainHandItem())) {
-            if (!group.equals(installed.group())) {
-                continue;
-            }
-            if (wanted.equals(ForgeRegistries.ITEMS.getKey(installed.stack().getItem()))) {
-                return true;
-            }
+        if (CurioLinkData.SOURCE_CURIO.equals(sourceType)) {
+            return curioLoaded() && KongbaiCurioEquipment.slotMatches(player, slot, wanted);
         }
         return false;
     }
 
-    /** 主手武器/已安装件变化后，重算正在佩戴空白之键的实体（规则槽组已随武器变化）。 */
+    private static boolean matches(ItemStack stack, ResourceLocation wanted) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        return wanted.equals(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+    }
+
+    private static boolean curioLoaded() {
+        return ModList.get().isLoaded("curios");
+    }
+
+    /** 主手武器或其它装备变化后，重算主手上已安装的空白之键联动。 */
     public static void refreshOnEquipmentChange(@Nullable LivingEntity entity) {
         if (entity == null || entity.level().isClientSide) {
             return;
         }
-        ItemStack worn = XlvbCurioSearch.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof KongbaiZhijian);
-        if (!worn.isEmpty()) {
-            ((KongbaiZhijian) worn.getItem()).refreshEffects(entity, worn);
-        }
-    }
-
-    private static boolean containsCurio(ICurioStacksHandler handler, String curioId) {
-        ResourceLocation id = ResourceLocation.tryParse(curioId);
-        if (id == null) {
-            warnOnce("curio:" + curioId, "rule references an invalid item id \"" + curioId + "\"");
-            return false;
-        }
-        for (int i = 0; i < handler.getSlots(); i++) {
-            ItemStack worn = handler.getStacks().getStackInSlot(i);
-            if (worn.isEmpty()) {
-                continue;
-            }
-            if (id.equals(ForgeRegistries.ITEMS.getKey(worn.getItem()))) {
-                return true;
+        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(entity.getMainHandItem())) {
+            ItemStack stack = installed.stack();
+            if (stack.getItem() instanceof KongbaiZhijian key && key.profileOf(stack) != null) {
+                key.refreshEffects(entity, stack);
             }
         }
-        return false;
     }
 
     // ================================================================== 施加
@@ -347,9 +306,9 @@ public class KongbaiZhijian extends XlvbCurioItem {
         if (entity == null || entity.level().isClientSide) {
             return;
         }
-        ItemStack worn = XlvbCurioSearch.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof KongbaiZhijian);
-        if (worn.isEmpty()) {
+        boolean active = InstalledWeaponMods.installedOn(entity.getMainHandItem()).stream()
+                .anyMatch(installed -> installed.stack().getItem() instanceof KongbaiZhijian);
+        if (!active) {
             return;
         }
         for (CurioLinkData link : resolveRules(entity)) {
@@ -368,12 +327,12 @@ public class KongbaiZhijian extends XlvbCurioItem {
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            ItemStack worn = XlvbCurioSearch.findFirstEquippedStack(player,
-                    stack -> stack.getItem() instanceof KongbaiZhijian);
-            if (worn.isEmpty()) {
-                continue;
+            for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(player.getMainHandItem())) {
+                ItemStack stack = installed.stack();
+                if (stack.getItem() instanceof KongbaiZhijian key && key.profileOf(stack) != null) {
+                    key.refreshEffects(player, stack);
+                }
             }
-            ((KongbaiZhijian) worn.getItem()).refreshEffects(player, worn);
         }
     }
 

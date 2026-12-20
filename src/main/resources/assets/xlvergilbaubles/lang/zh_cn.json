@@ -318,7 +318,7 @@
   "jei.xlvergilbaubles.collapse.complete": "素材 %1$s/%2$s 种",
   "item.xlvergilbaubles.kongbai_zhijian": "空白之键",
   "tooltip.xlvergilbaubles.kongbai_zhijian.header": "已配置联动：",
-  "tooltip.xlvergilbaubles.kongbai_zhijian.hint": "佩戴后按下列规则联动生效",
+  "tooltip.xlvergilbaubles.kongbai_zhijian.hint": "主手持有安装此改装件的武器时按下列规则联动生效",
   "tooltip.xlvergilbaubles.kongbai_zhijian.link_rule": "%1$s × %2$s → %3$s",
   "tooltip.xlvergilbaubles.kongbai_zhijian.no_rules": "未配置联动",
   "tooltip.xlvergilbaubles.kongbai_zhijian.awaiting_sync": "联动规则尚未从服务端同步",
