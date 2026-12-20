@@ -255,21 +255,22 @@ public class EdenStar extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
+    /**
+     * 效果文案对齐 TCC 1.5.7 的 {@code EdenStar} / {@code TuntianZhijian} / {@code QidianChonggou}：
+     * 紧跟头部、不加前导空行；三档均为金色「范围内禁止瞬移」，仅 T3 奇点重构多一行金色
+     * 「伤害转化为虚数伤害」。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-
-            builder.line(Component.translatable(
-                    "item.xlvergilbaubles." + profile.variantId() + ".key_effect",
-                    (int) profile.teleportRange().getAsDouble()).withStyle(style));
+            builder.line(Component.translatable("item.xlvergilbaubles.golden.key_effect",
+                    (int) profile.teleportRange().getAsDouble()).withStyle(ChatFormatting.GOLD));
             if (profile.convertsGunDamage()) {
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
-                        .withStyle(style));
+                        .withStyle(ChatFormatting.GOLD));
             }
             builder.blank();
         }

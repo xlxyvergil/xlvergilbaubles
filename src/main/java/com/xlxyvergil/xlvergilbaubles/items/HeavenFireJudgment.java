@@ -11,8 +11,10 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.config.common.AmmoConfig;
 import com.tacz.guns.entity.EntityKineticBullet;
+import com.xlxyvergil.tcclib.client.LibClientTooltip;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.registry.LibMobEffects;
+import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.LibEffectValues;
@@ -604,12 +606,11 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 枪伤（行为文案，special 档再来一行虚数抗性转化说明）→ 爆伤（有爆伤的档位）→
-     * 生命值门（T1/T2）→ 命中点燃 → 燃烧加成（系列共用）→ 各档专属行（扣血/流血/延迟/近周增益/转伤/崩解）
-     * → 绑定提示（由父类追加）。
-     *
-     * <p>前三行原本是属性修饰符句式，属性删除后必须改成行为文案：本类已不声明任何属性，
-     * 用「+X% 枪械伤害倍率」的写法会让人以为戴着就一直有这条加成。</p>
+     * 效果文案逐行对齐 TCC 1.5.7 的 {@code HeavenFireJudgment} / {@code HeavenFireApocalypse} /
+     * {@code HeavenFireApocalypseEndless} 三个类的 appendHoverText：属性修饰符行（枪械伤害 / 爆炸伤害 /
+     * 点燃）、燃烧加成、各档 special 文案、转虚数与崩解行均照搬上游的句式、参数格式、颜色与顺序。
+     * 数值读本模组同名配置项（默认值与 TCC 1.5.7 一致）；无尽档的枪械伤害加成按上游口径把
+     * 「每点虚数抗性转化」并入首行总加成。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -620,76 +621,77 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
             return;
         }
 
-        ChatFormatting style = profile.tooltipStyle();
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-        builder.blank();
-
-        // 数值由命中 / 爆炸时现场判定，属性面板不再显示这三条加成，所以这几行不能再走
-        // TooltipBuilder#modifierPercent 或 formatModifierTooltip：那两个助手渲染的是「属性修饰符」
-        // 句式（「+100% 枪械伤害倍率」+ 属性名），会被读成「戴着就一直有这条属性加成」，
-        // 与现在的实现（命中瞬间按事件时刻的生命值现场判定）不符。改用专用键写清「哪一步、加多少」。
-        if (profile.damageBoost() != null) {
-            builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire.hit_damage",
-                    fmtPercent(profile.damageBoost().getAsDouble())).withStyle(style));
-        }
-        if (profile == ENDLESS) {
-            // 虚数抗性转化：事件里是「抗性值 × 每点转化率」，转化率来自配置，故按配置值展示
-            builder.line(Component.translatable(
-                            "tooltip.xlvergilbaubles.heaven_fire_apocalypse_endless.resistance_scaling",
-                            String.format(Locale.ROOT, "%.0f",
-                                    XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get()))
-                    .withStyle(style));
-        }
-        if (profile.explosionDamage() != null) {
-            builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire.explosion_damage",
-                    fmtPercent(profile.explosionDamage().getAsDouble())).withStyle(style));
-        }
-        // 生命值门同时管住上面两条加成与下一行的点燃，所以单独一行写明条件
+        String burningBonus = String.format("%.0f", XlvbConfig.HEAVEN_FIRE_BURNING_DAMAGE_BONUS.get() * 100.0D);
         if (profile == JUDGMENT) {
-            builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire_judgment.health_gate",
-                    fmtPercent(JUDGMENT_HEALTH_GATE)).withStyle(ChatFormatting.GRAY));
+            // T1 天火圣裁（白）：+枪械伤害、+点燃、对燃烧目标加伤、自损当前生命。
+            builder.blank();
+            builder.modifier(profile.damageBoost().getAsDouble() * 100.0D, "%.0f%%",
+                    AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId(), ChatFormatting.WHITE);
+            builder.modifier(IGNITE_BONUS, "%.0f",
+                    AttributeHelper.IGNITE.getDescriptionId(), ChatFormatting.GOLD);
+            builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_burning_bonus", burningBonus)
+                    .withStyle(ChatFormatting.GOLD));
+            // 文案「自损 X%」写损失量本身：配置用负数表示扣血，这里取绝对值显示 30，而不是「自损 -30%」。
+            String healthCost = String.format("%.0f", Math.abs(profile.healthCost().getAsDouble()) * 100.0D);
+            builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_judgment.special", healthCost)
+                    .withStyle(ChatFormatting.WHITE));
+            builder.blank();
         } else if (profile == APOCALYPSE) {
-            builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire_apocalypse.health_gate")
-                    .withStyle(ChatFormatting.GRAY));
-        }
-        // 旧「IGNITE +2」是属性开关语义（>= 2.0 为真），实际点燃时长来自弹药数据，无法预先写死
-        builder.line(Component.translatable("tooltip.xlvergilbaubles.heaven_fire.ignite_on_hit")
-                .withStyle(ChatFormatting.GOLD));
-
-        // 天火系列共用：目标燃烧时的枪伤加成
-        builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_tdk.burning_bonus",
-                fmtPercent(XlvbConfig.HEAVEN_FIRE_BURNING_DAMAGE_BONUS.get())).withStyle(style));
-
-        if (profile == JUDGMENT) {
-            builder.line(Component.translatable("item.xlvergilbaubles." + profile.variantId() + ".health_cost",
-                    fmtPercent(Math.abs(profile.healthCost().getAsDouble()))).withStyle(style));
-            builder.line(Component.translatable("item.xlvergilbaubles." + profile.variantId() + ".bleeding",
-                    profile.bleedingSeconds().getAsInt()).withStyle(style));
-        } else if (profile == APOCALYPSE) {
-            builder.line(Component.translatable("item.xlvergilbaubles." + profile.variantId() + ".health_cost",
-                    fmtPercent(Math.min(-profile.healthCost().getAsDouble(), 0.99D))).withStyle(style));
-            builder.line(Component.translatable("item.xlvergilbaubles." + profile.variantId() + ".delay",
-                    XlvbConfig.HEAVEN_FIRE_APOCALYPSE_DELAY_SECONDS.get()).withStyle(style));
-            builder.line(Component.translatable("item.xlvergilbaubles." + profile.variantId() + ".nearby",
-                    fmtPercent(LibEffectValues.value(LibEffectValues.KEY_HEAVEN_FIRE_APOCALYPSE_BUFF)
-                            * (profile.nearbyPotionAmplifier().getAsInt() + 1)),
-                    String.format("%.0f", profile.nearbyRadius().getAsDouble()),
-                    profile.nearbyDurationSeconds().getAsInt()).withStyle(style));
-        } else {
+            // T2 天火劫灭（红）：+枪械伤害、+爆炸伤害、+点燃（金）、燃烧加成（金）、special（红）。
+            builder.blank();
+            builder.modifier(profile.damageBoost().getAsDouble() * 100.0D, "%.0f%%",
+                    AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId(), ChatFormatting.RED);
+            builder.modifier(profile.explosionDamage().getAsDouble() * 100.0D, "%.0f%%",
+                    AttributeHelper.EXPLOSION_DAMAGE.getDescriptionId(), ChatFormatting.RED);
+            builder.modifier(IGNITE_BONUS, "%.0f",
+                    AttributeHelper.IGNITE.getDescriptionId(), ChatFormatting.GOLD);
+            builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_burning_bonus", burningBonus)
+                    .withStyle(ChatFormatting.GOLD));
+            // 同上：显示自损的最大生命值百分比（100），不带负号。
+            String healthCost = String.format("%.0f", Math.abs(profile.healthCost().getAsDouble()) * 100.0D);
+            String radius = String.format("%.0f", profile.nearbyRadius().getAsDouble());
+            int totalNearbyBoost = (int) (LibEffectValues.value(LibEffectValues.KEY_HEAVEN_FIRE_APOCALYPSE_BUFF)
+                    * 100.0D * (profile.nearbyPotionAmplifier().getAsInt() + 1));
+            String nearbyBoost = String.format("%+d", totalNearbyBoost);
+            String duration = String.format("%d", profile.nearbyDurationSeconds().getAsInt());
+            builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_apocalypse.special",
+                    healthCost, radius, nearbyBoost, duration).withStyle(ChatFormatting.RED));
+            builder.blank();
+        } else if (profile == ENDLESS) {
+            // special 天火劫灭·无烬终焉（红字正文）：枪伤总加成 = 配置倍率 + 佩戴者虚数抗性 × 每点转化率。
+            builder.blank();
+            double resistanceBonus = 0.0D;
+            if (level != null && level.isClientSide()) {
+                LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+                if (wearer != null) {
+                    double imaginaryResistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
+                    resistanceBonus = imaginaryResistance
+                            * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get();
+                }
+            }
+            double totalDamageBoost = profile.damageBoost().getAsDouble() * 100.0D + resistanceBonus;
+            builder.modifier(totalDamageBoost, "%.0f%%",
+                    AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId(), ChatFormatting.RED);
+            builder.modifier(profile.explosionDamage().getAsDouble() * 100.0D, "%.0f%%",
+                    AttributeHelper.EXPLOSION_DAMAGE.getDescriptionId(), ChatFormatting.RED);
+            builder.modifier(IGNITE_BONUS, "%.0f",
+                    AttributeHelper.IGNITE.getDescriptionId(), ChatFormatting.GOLD);
+            builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_burning_bonus", burningBonus)
+                    .withStyle(ChatFormatting.GOLD));
             builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
-                    .withStyle(ChatFormatting.AQUA));
+                    .withStyle(ChatFormatting.RED));
+            // 上游文本只有两个占位符（半径、持续时间）；强化数值不写进这行，按占位符语义填半径与时长。
+            String radius = String.format("%.0f", profile.nearbyRadius().getAsDouble());
+            String duration = String.format("%d", profile.nearbyDurationSeconds().getAsInt());
+            builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_apocalypse_endless.special",
+                    radius, duration).withStyle(ChatFormatting.RED));
             builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
-                    .withStyle(ChatFormatting.AQUA));
-            builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_imaginary_collapse")
-                    .withStyle(ChatFormatting.AQUA));
-            builder.line(Component.translatable("item.xlvergilbaubles." + profile.variantId() + ".nearby",
-                    fmtPercent(LibEffectValues.value(LibEffectValues.KEY_HEAVEN_FIRE_APOCALYPSE_BUFF)
-                            * (profile.nearbyPotionAmplifier().getAsInt() + 1)),
-                    String.format("%.0f", profile.nearbyRadius().getAsDouble()),
-                    profile.nearbyDurationSeconds().getAsInt()).withStyle(style));
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+            builder.blank();
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.always_imaginary_collapse")
+                    .withStyle(ChatFormatting.RED));
         }
-
-        builder.blank();
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
     }
 }

@@ -484,61 +484,92 @@ public class SevenThunders extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
+    /**
+     * 效果文案逐行对齐 TCC 1.5.7 的 {@code SevenThunders} / {@code SevenThundersThunderSeen} /
+     * {@code JudgementKey} 三个类的 appendHoverText：句式、占位符、颜色与顺序均照搬上游，
+     * 数值仍读本模组同名的配置项。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-
-            if (profile.headshotMultiplier() != null) {
+            if (profile == SEVEN_THUNDERS) {
+                // T1 涤罪七雷：爆头倍率 / 暴击率 / 暴击伤害 + 开镜蓄力，金色。
+                builder.blank();
                 builder.modifierPercent(profile.headshotMultiplier().getAsDouble(), "%.0f%%",
-                        AttributeHelper.HEADSHOT_MULTIPLIER.getDescriptionId(), style);
+                        AttributeHelper.HEADSHOT_MULTIPLIER.getDescriptionId(), ChatFormatting.GOLD);
+                builder.modifierPercent(profile.critChance().getAsDouble(), "%.0f%%",
+                        AttributeHelper.CRIT_CHANCE.getDescriptionId(), ChatFormatting.GOLD);
+                builder.modifierPercent(profile.critDamage().getAsDouble(), "%.0f%%",
+                        AttributeHelper.CRIT_DAMAGE.getDescriptionId(), ChatFormatting.GOLD);
+                appendRavenAimAmp(builder, profile, ChatFormatting.GOLD);
+                builder.blank();
+            } else if (profile == THUNDER_SEEN) {
+                // T2 涤罪七雷·雷鸣见：三条属性 + 爆头概率追加最大生命比例伤害 + 溅射 + 开镜蓄力，白色。
+                builder.blank();
+                builder.modifierPercent(profile.headshotMultiplier().getAsDouble(), "%.0f%%",
+                        AttributeHelper.HEADSHOT_MULTIPLIER.getDescriptionId(), ChatFormatting.WHITE);
+                builder.modifierPercent(profile.critChance().getAsDouble(), "%.0f%%",
+                        AttributeHelper.CRIT_CHANCE.getDescriptionId(), ChatFormatting.WHITE);
+                builder.modifierPercent(profile.critDamage().getAsDouble(), "%.0f%%",
+                        AttributeHelper.CRIT_DAMAGE.getDescriptionId(), ChatFormatting.WHITE);
+                String headshot = String.format("%.0f", profile.headshotMultiplier().getAsDouble() * 100.0D);
+                String critChance = String.format("%.0f", profile.critChance().getAsDouble() * 100.0D);
+                String critDamage = String.format("%.0f", profile.critDamage().getAsDouble() * 100.0D);
+                String proc = String.format("%.0f", profile.procChance().getAsDouble() * 100.0D);
+                String extraHp = String.format("%.0f", profile.extraHpDamage().getAsDouble() * 100.0D);
+                builder.line(Component.translatable("item.xlvergilbaubles.seven_thunders_thunder_seen.special.line1",
+                        headshot, critChance, critDamage, proc, extraHp).withStyle(ChatFormatting.WHITE));
+                builder.line(Component.translatable("item.xlvergilbaubles.seven_thunders_thunder_seen.special.line2",
+                        headshot, critChance, critDamage, proc, extraHp).withStyle(ChatFormatting.WHITE));
+                builder.line(Component.translatable("item.xlvergilbaubles.seven_thunders_thunder_seen.special.line3",
+                        headshot, critChance, critDamage, proc, extraHp).withStyle(ChatFormatting.WHITE));
+                appendRavenSplash(builder, profile, ChatFormatting.WHITE);
+                appendRavenAimAmp(builder, profile, ChatFormatting.WHITE);
+                builder.blank();
+            } else if (profile == JUDGEMENT_KEY) {
+                // T3 裁决之键：暴击率 / 暴击伤害（红色）+ 转虚数 + 爆头溅射 + 开镜蓄力 + 必定崩解。
+                builder.blank();
+                builder.modifierPercent(profile.critChance().getAsDouble(), "%.0f%%",
+                        AttributeHelper.CRIT_CHANCE.getDescriptionId(), ChatFormatting.RED);
+                builder.modifierPercent(profile.critDamage().getAsDouble(), "%.0f%%",
+                        AttributeHelper.CRIT_DAMAGE.getDescriptionId(), ChatFormatting.RED);
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
+                        .withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("item.xlvergilbaubles.judgement_key.special.line1")
+                        .withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("item.xlvergilbaubles.judgement_key.special.line2")
+                        .withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("item.xlvergilbaubles.judgement_key.special.line3")
+                        .withStyle(ChatFormatting.RED));
+                appendRavenSplash(builder, profile, ChatFormatting.RED);
+                appendRavenAimAmp(builder, profile, ChatFormatting.RED);
+                builder.blank();
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.always_imaginary_collapse")
+                        .withStyle(ChatFormatting.RED));
             }
-            builder.modifierPercent(profile.critChance().getAsDouble(), "%.0f%%",
-                    AttributeHelper.CRIT_CHANCE.getDescriptionId(), style);
-            builder.modifierPercent(profile.critDamage().getAsDouble(), "%.0f%%",
-                    AttributeHelper.CRIT_DAMAGE.getDescriptionId(), style);
-
-            if (profile.procChance() != null && profile.extraHpDamage() != null) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".proc_chance",
-                        fmtPercent(profile.procChance().getAsDouble())).withStyle(style));
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".extra_hp_damage",
-                        fmtPercent(profile.extraHpDamage().getAsDouble())).withStyle(style));
-            }
-            if (profile.directDamagePercent() != null) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".gun_to_imaginary").withStyle(style));
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".direct_damage",
-                        fmtPercent(profile.directDamagePercent().getAsDouble())).withStyle(style));
-            }
-            if (profile.procChance() != null) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".splash",
-                        String.format("%.0f", profile.splashRadius().getAsDouble())).withStyle(style));
-            }
-            if (profile.collapseProcChance() != null) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".collapse_chance",
-                        fmtPercent(profile.collapseProcChance().getAsDouble())).withStyle(style));
-            }
-            builder.line(Component.translatable(
-                    "item.xlvergilbaubles." + profile.variantId() + ".aim_amp",
-                    String.format("%.1f", profile.aimTimeToMax().getAsDouble()),
-                    fmtPercent(profile.aimMaxAmp().getAsDouble())).withStyle(style));
-            builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
     }
 
-    /** 比例 → 两位以内百分比文本（0.3 → "30"），只用于 tooltip 占位符。 */
-    private static String fmtPercent(double ratio) {
-        return String.format("%.0f", ratio * 100.0D);
+    /** 开镜蓄力四行（上游 {@code tcc.tooltip.raven_aim_amp.line1..4}）。 */
+    private static void appendRavenAimAmp(TooltipBuilder builder, Profile profile, ChatFormatting style) {
+        String time = String.format("%.1f", profile.aimTimeToMax().getAsDouble());
+        String amp = String.format("%.0f", profile.aimMaxAmp().getAsDouble() * 100.0D);
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.raven_aim_amp.line1", time, amp).withStyle(style));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.raven_aim_amp.line2", time, amp).withStyle(style));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.raven_aim_amp.line3", time, amp).withStyle(style));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.raven_aim_amp.line4", time, amp).withStyle(style));
+    }
+
+    /** 爆头溅射三行（上游 {@code tcc.tooltip.raven_splash.line1..3}），半径取档位配置。 */
+    private static void appendRavenSplash(TooltipBuilder builder, Profile profile, ChatFormatting style) {
+        String radius = String.format("%.0f", profile.splashRadius().getAsDouble());
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.raven_splash.line1", radius).withStyle(style));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.raven_splash.line2", radius).withStyle(style));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.raven_splash.line3", radius).withStyle(style));
     }
 }

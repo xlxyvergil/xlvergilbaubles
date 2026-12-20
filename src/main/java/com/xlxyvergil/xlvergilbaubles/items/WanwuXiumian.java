@@ -7,6 +7,7 @@ import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
+import com.xlxyvergil.tcclib.client.LibClientTooltip;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AmmoRegenHelper;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
@@ -301,26 +302,77 @@ public class WanwuXiumian extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
-    /** tooltip：空行 → 溢疗 → 补弹说明 →（T3）转伤害 → 空行 → 绑定提示。 */
+    /**
+     * 效果文案逐行对齐 TCC 1.5.7 的 {@code WanwuXiumian} / {@code TingzhiZhijian} /
+     * {@code YinguoZhuanlun}：T1（青）溢疗 + 固定补弹比例；T2（白）溢疗 + 「基础 + 抗性」补弹比例 +
+     * 抗性提示；T3（红）溢疗 + 按主手步枪面板与抗性折算的附加虚数伤害 + 抗性补弹 + 转虚数 +
+     * 抗性提示 + 必定崩解。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-            builder.modifierPercent(profile.overheal().getAsDouble(), "%.0f%%",
-                    AttributeHelper.OVERHEAL.getDescriptionId(), style);
-            builder.line(Component.translatable(
-                    "item.xlvergilbaubles." + profile.variantId() + ".ammo_regen").withStyle(style));
-            if (profile.convertsGunDamage()) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".gun_to_imaginary").withStyle(style));
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".resistance_scaled").withStyle(style));
+            double overheal = profile.overheal().getAsDouble() * 100.0D;
+            if (profile == WANWU_XIUMIAN) {
+                // T1 万物休眠（青）：溢疗 + 每秒恢复固定比例弹药。
+                builder.blank();
+                builder.modifier(overheal, "%.0f%%",
+                        AttributeHelper.OVERHEAL.getDescriptionId(), ChatFormatting.AQUA);
+                String ammoRegen = String.format("%.0f",
+                        XlvbConfig.WANWU_XIUMIAN_AMMO_REGEN_PERCENT.get() * 100.0D);
+                builder.line(Component.translatable("item.xlvergilbaubles.wanwu_xiumian.special_ammo", ammoRegen)
+                        .withStyle(ChatFormatting.AQUA));
+                builder.blank();
+            } else if (profile == TINGZHI_ZHIJIAN) {
+                // T2 停滞之键（白）：溢疗 + 补弹比例（基础 + 虚数抗性 × 系数）+ 抗性提示。
+                builder.blank();
+                builder.modifier(overheal, "%.0f%%",
+                        AttributeHelper.OVERHEAL.getDescriptionId(), ChatFormatting.WHITE);
+                double resistance = 0.0D;
+                if (level != null && level.isClientSide()) {
+                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+                    if (wearer != null) {
+                        resistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
+                    }
+                }
+                double totalPercent = (XlvbConfig.TINGZHI_ZHIJIAN_AMMO_BASE_PERCENT.get()
+                        + resistance * XlvbConfig.TINGZHI_ZHIJIAN_AMMO_RESISTANCE_SCALE.get()) * 100.0D;
+                builder.line(Component.translatable("item.xlvergilbaubles.tingzhi_zhijian.special_ammo",
+                        String.format("%.1f", totalPercent)).withStyle(ChatFormatting.WHITE));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                builder.blank();
+            } else if (profile == YINGUO_ZHUANLUN) {
+                // T3 因果转轮（红）：静态溢疗 + 按主手步枪与佩戴者抗性动态折算的附加伤害/补弹比例。
+                builder.blank();
+                builder.modifier(overheal, "%.0f%%",
+                        AttributeHelper.OVERHEAL.getDescriptionId(), ChatFormatting.RED);
+                double resistance = 0.0D;
+                double gunDamage = 0.0D;
+                if (level != null && level.isClientSide()) {
+                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+                    if (wearer != null) {
+                        resistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
+                        gunDamage = GunTypeChecker.getMainHandGunDamage(wearer, GunTypeChecker.RIFLE_GUN_TYPES);
+                    }
+                }
+                double ammoPercent = resistance * XlvbConfig.YINGUO_ZHUANLUN_AMMO_RESISTANCE_SCALE.get() * 100.0D;
+                double imaginaryDamage = gunDamage * (resistance / 100.0D)
+                        * XlvbConfig.YINGUO_ZHUANLUN_IMAGINARY_DAMAGE_SCALE.get();
+                builder.line(Component.translatable("item.xlvergilbaubles.yinguo_zhuanlun.special.damage",
+                        String.format("%.2f", imaginaryDamage)).withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("item.xlvergilbaubles.yinguo_zhuanlun.special.ammo",
+                        String.format("%.0f", ammoPercent)).withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
+                        .withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                builder.blank();
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.always_imaginary_collapse")
+                        .withStyle(ChatFormatting.RED));
             }
-            builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);

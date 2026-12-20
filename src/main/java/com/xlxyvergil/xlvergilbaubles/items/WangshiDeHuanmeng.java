@@ -255,27 +255,29 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
+    /**
+     * 效果文案逐行对齐 TCC 1.5.7 的 {@code WangshiDeHuanmeng} / {@code YeZhiTong} / {@code LaZhiYan}：
+     * 紧跟头部、不加前导空行。三档首行均为金色「概率造成伤害造成 X 倍伤害」+ 亮紫色抗性提示；
+     * 仅 T3 拉之眼在抗性提示之前多一行金色「伤害转化为虚数伤害」，其后多一行红色
+     * 「枪械攻击必定触发虚数崩解」。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-
-            builder.line(Component.translatable(
-                    "item.xlvergilbaubles." + profile.variantId() + ".damage_multiplier",
-                    String.format("%.1f", profile.damageMultiplier().getAsDouble())).withStyle(style));
-            builder.line(Component.translatable(
-                    "item.xlvergilbaubles." + profile.variantId() + ".resistance_trigger").withStyle(style));
+            builder.line(Component.translatable("item.xlvergilbaubles.dream.key_effect",
+                    String.format("%.1f", profile.damageMultiplier().getAsDouble())).withStyle(ChatFormatting.GOLD));
             if (profile.convertsGunDamage()) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".gun_to_imaginary").withStyle(style));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
+                        .withStyle(ChatFormatting.GOLD));
             }
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
             if (profile.collapsesOnHit()) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".collapse").withStyle(style));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_imaginary_collapse")
+                        .withStyle(ChatFormatting.RED));
             }
             builder.blank();
         }

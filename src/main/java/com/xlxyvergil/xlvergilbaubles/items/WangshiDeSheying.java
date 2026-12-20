@@ -322,39 +322,53 @@ public class WangshiDeSheying extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
+    /**
+     * 效果文案逐行对齐 TCC 1.5.7 的 {@code WangshiDeSheying} / {@code SiZhiYi} / {@code Shesha}：
+     * 紧跟头部、不加前导空行。T1 / T2 均为金色：概率移除正面效果一行 + 蛇影溅射四行（半径与
+     * 枪械面板百分比取各自配置），没有转虚数或崩解行；T3 舍沙为金色「造成伤害时移除目标1个正面buff」、
+     * 金色「伤害转化为虚数伤害」、亮紫色抗性提示、金色溅射四行，最后红色「攻击必定触发虚数崩解」。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-
-            String lineKey = "item.xlvergilbaubles." + profile.variantId() + ".buff_removal";
             if (profile.resistanceBasedChance()) {
-                builder.line(Component.translatable(lineKey,
-                        fmtPercent(XlvbConfig.SHESHA_BUFF_REMOVAL_FACTOR.get())).withStyle(style));
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".gun_to_imaginary").withStyle(style));
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".collapse").withStyle(style));
+                // T3 舍沙：移除概率由虚数抗性驱动，文案不带数字。
+                builder.line(Component.translatable("item.xlvergilbaubles.infinite.key_effect_resistance")
+                        .withStyle(ChatFormatting.GOLD));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
+                        .withStyle(ChatFormatting.GOLD));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                appendSerpentSplash(builder, profile, ChatFormatting.GOLD);
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.always_imaginary_collapse")
+                        .withStyle(ChatFormatting.RED));
             } else {
-                builder.line(Component.translatable(lineKey,
-                        fmtPercent(profile.removeChance().getAsDouble())).withStyle(style));
+                // T1 / T2：固定概率移除一个正面效果 + 蛇影溅射，全部金色。
+                String chance = String.format("%.0f", profile.removeChance().getAsDouble() * 100.0D);
+                builder.line(Component.translatable("item.xlvergilbaubles.infinite.key_effect", chance)
+                        .withStyle(ChatFormatting.GOLD));
+                appendSerpentSplash(builder, profile, ChatFormatting.GOLD);
             }
-            builder.line(Component.translatable(
-                    "item.xlvergilbaubles." + profile.variantId() + ".splash",
-                    String.format("%.0f", profile.splashRadius().getAsDouble()),
-                    fmtPercent(profile.splashPercent().getAsDouble())).withStyle(style));
             builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
     }
 
-    /** 比例 → 百分比文本，只用于 tooltip 占位符（0.3 → "30"）。 */
-    private static String fmtPercent(double ratio) {
-        return String.format("%.0f", ratio * 100.0D);
+    /** 蛇影溅射四行（上游 {@code tcc.tooltip.serpent_splash.line1..4}）。 */
+    private static void appendSerpentSplash(TooltipBuilder builder, Profile profile, ChatFormatting style) {
+        String radius = String.format("%.0f", profile.splashRadius().getAsDouble());
+        String percent = String.format("%.0f", profile.splashPercent().getAsDouble() * 100.0D);
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.serpent_splash.line1", radius, percent)
+                .withStyle(style));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.serpent_splash.line2", radius, percent)
+                .withStyle(style));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.serpent_splash.line3", radius, percent)
+                .withStyle(style));
+        builder.line(Component.translatable("tooltip.xlvergilbaubles.serpent_splash.line4", radius, percent)
+                .withStyle(style));
     }
 }

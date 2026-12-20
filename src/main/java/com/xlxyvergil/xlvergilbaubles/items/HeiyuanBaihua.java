@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import com.xlxyvergil.tcclib.client.LibClientTooltip;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
@@ -207,12 +208,28 @@ public class HeiyuanBaihua extends XlBoundCurioItem {
                                         TooltipFlag flag, VariantDefinition definition) {
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
         builder.blank();
-        builder.line(Component.translatable("item.xlvergilbaubles." + VARIANT_ID + ".attack_imaginary")
-                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        // 文案逐行对齐 TCC 1.5.7 的 HeiyuanBaihua.appendHoverText：红色三行（百分比 = 虚数抗性 × 倍率，
+        // 取整，与上游同为 int 截断）→ 亮紫色抗性提示 → 空行 → 红色枪械崩解。
+        double resistancePercent = 0.0D;
+        if (level != null && level.isClientSide()) {
+            LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+            if (wearer != null) {
+                resistancePercent = ImaginaryResistanceHelper.getResistanceValue(wearer);
+            }
+        }
+        double damageScale = XlvbConfig.HEIYUAN_BAIHUA_IMAGINARY_DAMAGE_SCALE.get();
+        int imaginaryPercent = (int) (resistancePercent * damageScale);
+        builder.line(Component.translatable("item.xlvergilbaubles.heiyuan_baihua.effect.line1",
+                imaginaryPercent).withStyle(ChatFormatting.RED));
+        builder.line(Component.translatable("item.xlvergilbaubles.heiyuan_baihua.effect.line2",
+                imaginaryPercent).withStyle(ChatFormatting.RED));
+        builder.line(Component.translatable("item.xlvergilbaubles.heiyuan_baihua.effect.line3",
+                imaginaryPercent).withStyle(ChatFormatting.RED));
         builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
-                .withStyle(ChatFormatting.AQUA));
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        builder.blank();
         builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_imaginary_collapse")
-                .withStyle(ChatFormatting.AQUA));
+                .withStyle(ChatFormatting.RED));
         builder.blank();
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
     }
