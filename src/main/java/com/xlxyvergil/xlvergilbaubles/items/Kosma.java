@@ -135,7 +135,7 @@ public class Kosma extends XlBoundCurioItem implements IFluidWalk {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+        double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
         // 安装准入已经保证本模块只在近战武器上；常驻属性直接按本档配置输出。
@@ -213,7 +213,7 @@ public class Kosma extends XlBoundCurioItem implements IFluidWalk {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

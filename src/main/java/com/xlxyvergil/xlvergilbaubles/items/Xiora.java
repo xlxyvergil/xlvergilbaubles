@@ -157,7 +157,7 @@ public class Xiora extends XlBoundCurioItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = ImaginaryResistanceHelper.calculateTotalResistance(1, tag);
+        double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
         // 安装准入已限定狙击；护甲/移速的档位配置是常驻值。
@@ -258,7 +258,7 @@ public class Xiora extends XlBoundCurioItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = ImaginaryResistanceHelper.calculateTotalResistance(1, tag);
+            double resistance = 1.0D;
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.blank();

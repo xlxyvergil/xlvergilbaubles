@@ -144,7 +144,7 @@ public class Griseo extends XlBoundCurioItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+        double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
     }
@@ -254,7 +254,7 @@ public class Griseo extends XlBoundCurioItem {
             LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
             double resistance = wearer != null
                     ? wearer.getAttributeValue(XlAttributes.imaginaryDamageResistance())
-                    : 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+                    : 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

@@ -1,44 +1,20 @@
 package com.xlxyvergil.xlvergilbaubles.util;
 
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
  * 虚数抗性的读侧工具（旧 {@code tcc.helpers.ImaginaryResistanceHelper} 的读侧部分）。
  *
- * <p><b>成长规则已主动舍弃</b>：不再有「击杀 / 生存天数 / 维度停留 / 附魔 → 虚数抗性」这类规则，
- * 因此与"成长"相关的两个方法恒返回基础值，不从物品 NBT 读取任何进度。</p>
- *
- * <p>保留 {@link #getExtraResistanceFromProgress(CompoundTag)} 与
- * {@link #calculateTotalResistance(int, CompoundTag)} 是因为 25 处调用点的语义都是
- * 「基础抗性 + 成长抗性」——成长恒 0 时就是基础抗性，删掉方法只会让调用点退化成裸字面量，
- * 反而看不出这里原本设计过成长。这两个方法的 javadoc 是这条设计决定的唯一记录点。</p>
- *
- * <p><b>旧存档的 {@code Progress_*} 键不迁移、不读取</b>：进化时由
- * {@code XlEvolutionExecutor} 调 {@code XlGrowthCounter#reset} 顺手清掉，避免旧键永远留在物品上
- * 让人误以为积攒有效。</p>
+ * <p><b>成长进度功能已删除</b>：虚数抗性只有固定的基础点数，不存在「击杀 / 生存天数 / 维度停留 /
+ * 附魔 → 虚数抗性」进度，也不读取任何 {@code Progress_*} NBT。宿主常驻抗性统一为 {@code 1.0} 点，
+ * 真我的固定抗性另由配置决定。</p>
  */
 public final class ImaginaryResistanceHelper {
 
     public static final String IMAGINARY_RESISTANCE_ATTRIBUTE = "xlvergilbaubles:imaginary_damage_resistance";
 
     private ImaginaryResistanceHelper() {
-    }
-
-    /**
-     * 成长带来的额外虚数抗性，<b>恒为 0</b>。
-     *
-     * <p>成长规则功能已舍弃；参数保留只为不改 25 处调用点的主语（它们都写成
-     * {@code 1.0 + getExtraResistanceFromProgress(tag)}）。</p>
-     */
-    public static double getExtraResistanceFromProgress(CompoundTag tag) {
-        return 0.0;
-    }
-
-    /** 基础抗性 + 成长抗性（成长部分恒 0）。 */
-    public static double calculateTotalResistance(int baseResistance, CompoundTag tag) {
-        return baseResistance + getExtraResistanceFromProgress(tag);
     }
 
     /**

@@ -42,7 +42,7 @@ import net.minecraft.world.level.Level;
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 虚数抗性三档各一条；击退抗性只有 T3（救世）一条，其余变体不声明。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（{@code calculateTotalResistance(1, tag)}）；
+ * <p><b>行为要点</b>：虚数抗性固定常驻 {@code 1.0} 点；
  * T3 的击退抗性只在手持手枪时生效（条件不成立时声明 0.0）；T3 的抗性提升是「装备瞬间一次
  * + 每 200 tick 续期」两条路径，<b>两者门槛不同</b>：装备瞬间那次 2400 tick / amp 2 且要求
  * 主手手枪（{@link #onEquip}，旧 {@code Salvation.applySideEffects} 外层的
@@ -148,7 +148,7 @@ public class SummerBeach extends XlBoundCurioItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = ImaginaryResistanceHelper.calculateTotalResistance(1, tag);
+        double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
         if (profile.salvation()) {
@@ -296,7 +296,7 @@ public class SummerBeach extends XlBoundCurioItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = ImaginaryResistanceHelper.calculateTotalResistance(1, tag);
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
