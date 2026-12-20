@@ -1,11 +1,11 @@
 package com.xlxyvergil.xlvergilbaubles.attribute;
 
-import com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -14,11 +14,10 @@ import net.minecraftforge.registries.RegistryObject;
 /**
  * 本 mod 的属性注册与注入。
  *
- * <p>当前只有一条：虚数伤害抗性（imaginary_damage_resistance）。数值语义沿用旧工程
- * {@code TccAttributes}：默认 20，范围 -100 ~ 100，负值表示受到更多虚数伤害。
- * 创建走 TAA 的 {@link AttributesLibCompat#create} —— 装了 attributeslib 得到百分比属性
- * （tooltip 显示 20%），未装则退回原版 {@code RangedAttribute}，两种情况下 attribute id /
- * descriptionId 沿用既有字符串，存档不丢。</p>
+ * <p>当前只有一条：虚数伤害抗性（imaginary_damage_resistance）。它是<b>纯数值点数属性</b>，
+ * 默认 20 点、范围 -100 ~ 100，负值表示受到更多虚数伤害；既不是 0..1 比例，也不做百分比显示。
+ * 因此必须直接注册原版 {@link RangedAttribute}，不能走 TAA 的 {@code AttributesLibCompat.create}
+ * （那条路径在装有 attributeslib 时返回按 ×100 显示百分比的倍率属性，会把 1 点显示成 100%）。</p>
  */
 public final class XlAttributes {
     /** RangedAttribute 的 descriptionId 就是完整 lang key（不会再拼父路径）。 */
@@ -28,11 +27,10 @@ public final class XlAttributes {
     public static final DeferredRegister<Attribute> ATTRIBUTES =
             DeferredRegister.create(Registries.ATTRIBUTE, Xlvergilbaubles.MODID);
 
-    /** 默认 20，范围 -100 ~ 100；数值沿用既有定义，旧存档不漂移。 */
+    /** 纯数值点数：默认 20 点，范围 -100 ~ 100；原生 tooltip 与属性界面直接显示点数。 */
     public static final RegistryObject<Attribute> IMAGINARY_DAMAGE_RESISTANCE =
-            ATTRIBUTES.register("imaginary_damage_resistance", () -> AttributesLibCompat
-                    .create(IMAGINARY_DAMAGE_RESISTANCE_DESC, 20.0D, -100.0D, 100.0D)
-                    .setSyncable(true));
+            ATTRIBUTES.register("imaginary_damage_resistance", () -> new RangedAttribute(
+                    IMAGINARY_DAMAGE_RESISTANCE_DESC, 20.0D, -100.0D, 100.0D).setSyncable(true));
 
     private XlAttributes() {
     }
