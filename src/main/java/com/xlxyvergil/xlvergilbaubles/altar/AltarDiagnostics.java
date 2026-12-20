@@ -81,8 +81,9 @@ public final class AltarDiagnostics {
         if (player == null || targetStack.isEmpty()) {
             return false;
         }
-        // 武器改装件不再写入 BoundPlayer（旧 Curios 绑定语义取消）；非空目标物不限制归属。
-        return true;
+        // 武器改装件在配方产出时绑定触发玩家；祭坛 require_owner Evolution 只允许归属玩家操作。
+        String bound = XlBoundCurioItem.boundPlayerId(targetStack);
+        return bound != null && !bound.isEmpty() && bound.equals(player.getStringUUID());
     }
 
     // ------------------------------------------------------------------ 目标物层
