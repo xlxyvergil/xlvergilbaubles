@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.shop;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
 import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
@@ -41,7 +42,10 @@ public record XlShopEntry(ResourceLocation id, Item host, String key, Item curre
         }
         // 事件饰品：变体栈 + 出厂条件；event_charm 是 stacksTo(1)
         if (this.host instanceof EventCharm) {
-            ResourceLocation variant = ResourceLocation.tryParse(this.key);
+            // 数据包 variant 常写裸路径（event_breed）；tcclib 变体 id 必须带本模组命名空间。
+            // 直接 tryParse 会得到 minecraft:event_breed，查不到定义，整行显示成空气。
+            ResourceLocation variant = ResourceLocation.tryParse(
+                    this.key.indexOf(':') >= 0 ? this.key : Xlvergilbaubles.MODID + ":" + this.key);
             if (variant == null) {
                 return ItemStack.EMPTY;
             }
