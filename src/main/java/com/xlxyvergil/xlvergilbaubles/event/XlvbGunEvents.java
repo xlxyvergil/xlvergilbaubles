@@ -153,8 +153,8 @@ public final class XlvbGunEvents {
         // headshot：TACZ 只在致死时带爆头标记，所以这条只能挂击杀事件。
         // gunkill 不在这里写：末影龙飞行阶段打死不发 EntityKillByGunEvent，
         // 那一类改由 XlvbGunKillHandler#onLivingDeath 走子弹实体反查。
-        if (attacker instanceof ServerPlayer serverPlayer && event.isHeadShot()) {
-            XlvbEventCurioEvents.onGunHeadshot(serverPlayer, killed, event.getGunId());
+        if (event.isHeadShot()) {
+            XlvbEventCurioEvents.onGunHeadshot(attacker, killed, event.getGunId());
         }
         dispatchGunAftermath(attacker, killed, event.isHeadShot(), event.getHeadshotMultiplier());
     }

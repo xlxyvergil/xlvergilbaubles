@@ -239,7 +239,7 @@ public final class XlvbEventCurioEvents {
      * @param victim   被击杀者
      * @param gunId    本次击杀所用枪械的注册 id，可为 {@code null}
      */
-    public static void onGunHeadshot(ServerPlayer attacker, LivingEntity victim,
+    public static void onGunHeadshot(LivingEntity attacker, LivingEntity victim,
                                      @Nullable ResourceLocation gunId) {
         String gunType = XlvbGunKillHandler.gunTypeOf(gunId);
         // 限定（枪械类型等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
