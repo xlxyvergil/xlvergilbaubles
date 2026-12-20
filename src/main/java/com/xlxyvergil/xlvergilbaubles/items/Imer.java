@@ -334,65 +334,72 @@ public class Imer extends XlBoundCurioItem {
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 攻伤（T1 百分比 / T2-T3 抗性换算点数）→（T3）生命偷取 →
-     * 追加虚数伤害 → 抗性来源提示 → 绑定提示。
-     *
-     * <p>T2/T3 显示的是「按本物品自身抗性进度折算后」的数值，与旧实现
-     * {@code formatModifierTooltip(resistance * 0.5, ...)} 的口径一致。</p>
+     * 效果文案逐行对齐 TCC 1.5.7 的 {@code Imer} / {@code DominanceKey} / {@code MetaMorph}：
+     * T1（金）攻击伤害百分比 + 「效果受到最大生命值影响」；T2（白）按虚数抗性折算的攻击伤害 +
+     * 附加虚数伤害 + 抗性提示；T3（红）攻击伤害、生命偷取、抗性提示、附加虚数伤害。
+     * T2/T3 的动态数值只读佩戴者当前属性，未佩戴时按上游口径显示 0。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            CompoundTag tag = ItemNbtHelper.getTag(stack);
-            // 旧实现用 TaczCuriosClientTooltip.resolveWearer 解析佩戴者后读实体真实抗性；
-            // 这里用 tcclib 的等价入口，动态数值才与战斗结算一致。
-            LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-            double resistance = wearer != null
-                    ? resistanceOf(wearer)
-                    : 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-            ChatFormatting style = profile.tooltipStyle();
-
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-            if (profile.meleeAttackBonus() != null) {
-                builder.modifierPercent(attackValueFor(profile, resistance), "%.0f%%",
-                        Attributes.ATTACK_DAMAGE.value().getDescriptionId(), style);
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".melee_only").withStyle(style));
-            } else {
-                builder.modifier(attackValueFor(profile, resistance), "%.1f",
-                        Attributes.ATTACK_DAMAGE.value().getDescriptionId(), style);
-                builder.line(Component.translatable(
-                        "tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+            if (profile == IMER) {
+                // T1 伊默尔（金）：配置比例折算为百分比，句式与上游 formatModifierTooltip 一致。
+                builder.blank();
+                builder.modifier(profile.meleeAttackBonus().getAsDouble() * 100.0D, "%.0f%%",
+                        AttributeHelper.ATTACK_DAMAGE.value().getDescriptionId(), ChatFormatting.GOLD);
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_max_health")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
-            }
-            if (profile.infectsOnHit()) {
-                builder.modifier(lifeStealFor(profile, resistance), "%.2f",
-                        AttributeHelper.LIFE_STEAL.value().getDescriptionId(), style);
-            }
-            if (profile.scalesWithResistance()) {
-                double shown;
-                if (profile.lifeStealPerResistance() != null) {
-                    // T3：旧 MetaMorph 显示「(抗性/100) × 当前攻伤 × 倍率(1.0)」
-                    double attackDamage = wearer != null
-                            ? wearer.getAttributeValue(Attributes.ATTACK_DAMAGE)
-                            : 0.0D;
-                    shown = (resistance / 100.0D) * attackDamage;
-                } else {
-                    // T2：旧 DominanceKey 显示「抗性」本身（追加虚数伤害）
-                    shown = resistance;
+                builder.blank();
+            } else if (profile == DOMINANCE_KEY) {
+                // T2 支配之键（白）：攻伤 = 虚数抗性 × 每点系数（默认 0.5），附加虚数伤害 = 虚数抗性本身。
+                double attackFromResistance = 0.0D;
+                double imaginaryDamage = 0.0D;
+                if (level != null && level.isClientSide()) {
+                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+                    if (wearer != null) {
+                        double resistance = resistanceOf(wearer);
+                        attackFromResistance = resistance * profile.attackPerResistance().getAsDouble();
+                        imaginaryDamage = resistance;
+                    }
                 }
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".special_damage",
-                        String.format("%.2f", shown)).withStyle(style));
+                builder.blank();
+                builder.modifier(attackFromResistance, "%.1f",
+                        AttributeHelper.ATTACK_DAMAGE.value().getDescriptionId(), ChatFormatting.WHITE);
+                builder.line(Component.translatable("item.xlvergilbaubles.dominance_key.special_damage",
+                        String.format("%.2f", imaginaryDamage)).withStyle(ChatFormatting.WHITE));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                builder.blank();
+            } else if (profile == META_MORPH) {
+                // T3 Meta-Morph（红）：攻伤 1:1 抗性、生命偷取 = 抗性 × 系数、附加虚数伤害 = 抗性% × 当前攻伤 × 倍率。
+                double attackFromResistance = 0.0D;
+                double lifeStealFromResistance = 0.0D;
+                double imaginaryDamage = 0.0D;
+                if (level != null && level.isClientSide()) {
+                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+                    if (wearer != null) {
+                        double resistance = resistanceOf(wearer);
+                        attackFromResistance = attackValueFor(profile, resistance);
+                        lifeStealFromResistance = lifeStealFor(profile, resistance);
+                        double attackDamage = wearer.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                        imaginaryDamage = (resistance / 100.0D) * attackDamage
+                                * XlvbConfig.META_MORPH_IMAGINARY_DAMAGE_SCALE.get();
+                    }
+                }
+                builder.blank();
+                builder.modifier(attackFromResistance, "%.1f",
+                        AttributeHelper.ATTACK_DAMAGE.value().getDescriptionId(), ChatFormatting.RED);
+                builder.modifier(lifeStealFromResistance, "%.2f",
+                        AttributeHelper.LIFE_STEAL.value().getDescriptionId(), ChatFormatting.RED);
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                builder.line(Component.translatable("item.xlvergilbaubles.meta_morph.special_damage",
+                        String.format("%.2f", imaginaryDamage)).withStyle(ChatFormatting.RED));
+                builder.blank();
             }
-            if (profile.infectsOnHit()) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".infection").withStyle(style));
-            }
-            builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);

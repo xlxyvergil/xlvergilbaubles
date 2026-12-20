@@ -9,6 +9,7 @@ import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
+import com.xlxyvergil.tcclib.client.LibClientTooltip;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AmmoRegenHelper;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
@@ -383,34 +384,62 @@ public class XukongWancang extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
-    /** tooltip：空行 → 热量上限 + 散热 + 追加伤害 →（T3）转伤害 → 空行 → 绑定提示。 */
+    /**
+     * 效果文案逐行对齐 TCC 1.5.7 的 {@code XukongWancang} / {@code QishiZhijian} /
+     * {@code XukongWancangYZTH}：T1（金）/ T2（白）为「攻击触发额外伤害 + 每秒回弹」+ 热量上限 /
+     * 散热两条属性；T3（红）为按主手重武器面板与抗性动态折算的附加魔法伤害、回弹比例、两条热量属性、
+     * 转虚数与抗性提示。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-            builder.modifierPercent(profile.heatMax().getAsDouble(), "%.0f%%",
-                    AttributeHelper.HEAT_MAX.value().getDescriptionId(), style);
-            builder.modifierPercent(profile.heatCooling().getAsDouble(), "%.0f%%",
-                    AttributeHelper.HEAT_COOLING.value().getDescriptionId(), style);
-
-            DoubleSupplier flat = profile.flatImaginaryDamage();
-            if (flat != null) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".imaginary_damage",
-                        String.format("%.1f", flat.getAsDouble())).withStyle(style));
-            } else {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".resistance_scaled").withStyle(style));
+            if (profile == XUKONG_WANCANG_PROFILE || profile == QISHI_ZHIJIAN_PROFILE) {
+                // T1 虚空万藏（金）/ T2 启示之键（白）。
+                boolean first = profile == XUKONG_WANCANG_PROFILE;
+                ChatFormatting style = first ? ChatFormatting.GOLD : ChatFormatting.WHITE;
+                String keyPrefix = first ? "xukong_wancang" : "qishi_zhijian";
+                double magicDamage = profile.flatImaginaryDamage().getAsDouble();
+                String ammoRegen = String.format("%.0f", profile.ammoRegenPercent().getAsDouble() * 100.0D);
+                builder.blank();
+                // 上游把首参先格式化成字符串再送进 %1$.0f；这里直接传 double，显示结果一致且不触发格式异常。
+                builder.line(Component.translatable("item.xlvergilbaubles." + keyPrefix + ".effect",
+                        magicDamage, ammoRegen).withStyle(style));
+                builder.modifier(profile.heatMax().getAsDouble() * 100.0D, "%.0f%%",
+                        AttributeHelper.HEAT_MAX.value().getDescriptionId(), style);
+                builder.modifier(profile.heatCooling().getAsDouble() * 100.0D, "%.0f%%",
+                        AttributeHelper.HEAT_COOLING.value().getDescriptionId(), style);
+                builder.blank();
+            } else if (profile == XUKONG_WANCANG_YZTH_PROFILE) {
+                // T3 虚空万藏·雨众天华（红）：先取佩戴者抗性与主手重武器面板，再算附加魔法伤害。
+                double resistance = 0.0D;
+                double gunDamage = 0.0D;
+                if (level != null && level.isClientSide()) {
+                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+                    if (wearer != null) {
+                        resistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
+                        gunDamage = GunTypeChecker.getMainHandGunDamage(wearer, GunTypeChecker.HEAVY_WEAPON_TYPES);
+                    }
+                }
+                double magicDamage = gunDamage * (resistance / 100.0D) * profile.imaginaryScale().getAsDouble();
+                String ammoRegen = String.format("%.0f", profile.ammoRegenPercent().getAsDouble() * 100.0D);
+                builder.blank();
+                builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.damage",
+                        String.format("%.2f", magicDamage)).withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.ammo",
+                        ammoRegen).withStyle(ChatFormatting.RED));
+                builder.modifier(profile.heatMax().getAsDouble() * 100.0D, "%.0f%%",
+                        AttributeHelper.HEAT_MAX.value().getDescriptionId(), ChatFormatting.RED);
+                builder.modifier(profile.heatCooling().getAsDouble() * 100.0D, "%.0f%%",
+                        AttributeHelper.HEAT_COOLING.value().getDescriptionId(), ChatFormatting.RED);
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
+                        .withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                builder.blank();
             }
-            if (profile.convertsGunDamage()) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".gun_to_imaginary").withStyle(style));
-            }
-            builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);

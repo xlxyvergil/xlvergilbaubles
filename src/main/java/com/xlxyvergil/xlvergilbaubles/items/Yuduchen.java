@@ -5,6 +5,7 @@ import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
+import com.xlxyvergil.tcclib.client.LibClientTooltip;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
@@ -310,30 +311,42 @@ public class Yuduchen extends XlBoundCurioItem {
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-
-            String stopKey = "item.xlvergilbaubles." + profile.variantId() + ".stop_chance";
-            if (profile.resistanceBasedStop()) {
-                builder.line(Component.translatable(stopKey).withStyle(style));
+            if (!profile.resistanceBasedStop()) {
+                // T1 羽渡尘 / T2 凡尘难渡：固定概率定身 + 护甲折算的附加虚数伤害，金色。
+                String stopChance = String.format("%.0f", profile.stopChance().getAsDouble() * 100.0D);
+                builder.line(Component.translatable("item.xlvergilbaubles.transient.key_effect", stopChance)
+                        .withStyle(ChatFormatting.GOLD));
+                double imaginaryDamage = 0.0D;
+                if (level != null && level.isClientSide()) {
+                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+                    if (wearer != null) {
+                        double armor = wearer.getAttributeValue(Attributes.ARMOR);
+                        imaginaryDamage = armor * profile.armorImaginaryScale().getAsDouble();
+                    }
+                }
+                builder.line(Component.translatable(
+                        "item.xlvergilbaubles.transient.key_effect_armor_imaginary_damage",
+                        String.format("%.2f", imaginaryDamage)).withStyle(ChatFormatting.GOLD));
             } else {
-                builder.line(Component.translatable(stopKey,
-                        fmtPercent(profile.stopChance() == null ? 0.0D : profile.stopChance().getAsDouble()))
-                        .withStyle(style));
-            }
-
-            double scale = profile.armorImaginaryScale().getAsDouble();
-            builder.line(Component.translatable(
-                    "item.xlvergilbaubles." + profile.variantId() + ".armor_imaginary",
-                    String.format("%.2f", scale)).withStyle(style));
-            if (profile.scalesWithResistance()) {
+                // T3 不识时务：概率由虚数抗性驱动（文案不带数字），附加伤害再乘「抗性 ÷ 100」。
+                builder.line(Component.translatable("item.xlvergilbaubles.transient.key_effect_resistance")
+                        .withStyle(ChatFormatting.GOLD));
+                double imaginaryDamage = 0.0D;
+                if (level != null && level.isClientSide()) {
+                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+                    if (wearer != null) {
+                        double armor = wearer.getAttributeValue(Attributes.ARMOR);
+                        double resistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
+                        imaginaryDamage = armor * (resistance / 100.0D)
+                                * profile.armorImaginaryScale().getAsDouble();
+                    }
+                }
                 builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".resistance_block").withStyle(style));
-            }
-            if (profile.appliesInfection()) {
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".infection").withStyle(style));
+                        "item.xlvergilbaubles.transient.key_effect_armor_imaginary_resistance",
+                        String.format("%.2f", imaginaryDamage)).withStyle(ChatFormatting.GOLD));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
             }
             builder.blank();
         }

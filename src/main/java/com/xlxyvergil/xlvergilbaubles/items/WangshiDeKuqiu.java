@@ -260,22 +260,23 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
+    /**
+     * 效果文案对齐 TCC 1.5.7 的 {@code WangshiDeKuqiu} / {@code WangshiDeKuqiuMingzhiqi} /
+     * {@code ShenenJiejie}：紧跟头部、不加前导空行；三档共用金色「范围内非玩家实体每秒受到虚数侵染」，
+     * 仅 T3 神恩结界多一行金色「伤害转化为虚数伤害」。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-
-            builder.line(Component.translatable(
-                    "item.xlvergilbaubles." + profile.variantId() + ".key_effect",
+            builder.line(Component.translatable("item.xlvergilbaubles.discipline.key_effect",
                     (int) profile.auraRadius().getAsDouble(),
-                    (int) profile.infectionLevel().getAsDouble()).withStyle(style));
+                    (int) profile.infectionLevel().getAsDouble()).withStyle(ChatFormatting.GOLD));
             if (profile.convertsGunDamage()) {
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
-                        .withStyle(style));
+                        .withStyle(ChatFormatting.GOLD));
             }
             builder.blank();
         }

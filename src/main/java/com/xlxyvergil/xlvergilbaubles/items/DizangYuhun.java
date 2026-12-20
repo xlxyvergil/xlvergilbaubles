@@ -236,28 +236,27 @@ public class DizangYuhun extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
-    /** tooltip：空行 → 削甲说明 →（T3）抗性来源 + 侵染 → 空行 → 绑定提示。 */
+    /**
+     * 效果文案逐行对齐 TCC 1.5.7 的 {@code DizangYuhun} / {@code QinshiZhijian} / {@code YuhunShixian}：
+     * 紧跟头部、不加前导空行；T1/T2 为金色「攻击必定削减目标当前护甲/韧性 X%」（X 取各自配置），
+     * T3 御魂示现为金色「攻击必定削减目标当前护甲/韧性」+ 亮紫色「效果受到虚数抗性影响」。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-
             if (profile.appliesInfection()) {
-                // 旧 T3 的文案不带占位符，削甲比例来自抗性，单独一行说明来源
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles.yuhun_shixian.armor_strip").withStyle(style));
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles.yuhun_shixian.resistance_scaled").withStyle(style));
-                builder.line(effectLine(XlMobEffects.IMAGINARY_INFECTION, 0).withStyle(style));
+                // T3：文案不带数字，削甲比例来自虚数抗性。
+                builder.line(Component.translatable("item.xlvergilbaubles.dawn.key_effect_resistance")
+                        .withStyle(ChatFormatting.GOLD));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
             } else {
-                double percent = stripPercentFor(profile, null) * 100.0D;
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".armor_strip",
-                        String.format("%.1f", percent)).withStyle(style));
+                double percent = profile.configuredStripPercent().getAsDouble() * 100.0D;
+                builder.line(Component.translatable("item.xlvergilbaubles.dawn.key_effect",
+                        String.format("%.0f", percent)).withStyle(ChatFormatting.GOLD));
             }
             builder.blank();
         }

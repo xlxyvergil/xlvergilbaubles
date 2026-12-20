@@ -7,6 +7,7 @@ import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
+import com.xlxyvergil.tcclib.client.LibClientTooltip;
 import com.xlxyvergil.tcclib.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.CurioSearchHelper;
@@ -287,41 +288,63 @@ public class QianjieYicheng extends XlBoundCurioItem {
 
     // ================================================================== tooltip
 
-    /** tooltip：空行 → 幸运 →（T2/T3）暴击率 + 暴击伤害 →（T3）转伤害 + 崩解 → 空行 → 绑定提示。 */
+    /**
+     * 效果文案逐行对齐 TCC 1.5.7 的 {@code QianjieYicheng} / {@code YongjieZhijian} /
+     * {@code ShijieFanyan}：T1 只有幸运（金）；T2 幸运 + 幸运折算的暴击率/暴击伤害（白）与
+     * 「效果受到幸运值影响」；T3 同结构（红）并按佩戴者当前幸运动态显示崩解概率与转虚数。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, VariantDefinition definition) {
         Profile profile = profileOf(stack);
         if (profile != null) {
-            ChatFormatting style = profile.tooltipStyle();
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-            builder.blank();
-            builder.modifier(profile.luck().getAsInt(), "%.0f",
-                    AttributeHelper.LUCK.value().getDescriptionId(), style);
-
-            DoubleSupplier chancePerLuck = profile.critChancePerLuck();
-            DoubleSupplier damagePerLuck = profile.critDamagePerLuck();
-            if (chancePerLuck != null && damagePerLuck != null) {
-                // tooltip 里展示「满档幸运」能给出多少暴击，与声明通道的实际计算口径一致
-                double luck = Math.max(0.0D, profile.luck().getAsInt());
-                builder.modifierPercent(chancePerLuck.getAsDouble() * luck, "%.2f%%",
-                        AttributeHelper.CRIT_CHANCE.value().getDescriptionId(), style);
-                builder.modifierPercent(damagePerLuck.getAsDouble() * luck, "%.2f%%",
-                        AttributeHelper.CRIT_DAMAGE.value().getDescriptionId(), style);
-            }
-
-            if (profile.convertsGunDamage()) {
+            int luck = profile.luck().getAsInt();
+            if (profile == QIANJIE_YICHENG) {
+                // T1 千界一乘（金）：仅幸运。
                 builder.blank();
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".gun_to_imaginary").withStyle(style));
-                double collapse = XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
-                        + (Math.max(0.0D, profile.luck().getAsInt()) / 10.0D)
-                        * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get();
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles." + profile.variantId() + ".collapse_chance",
-                        String.format("%.1f", collapse * 100.0D)).withStyle(style));
+                builder.modifier(luck, "%.0f", AttributeHelper.LUCK.value().getDescriptionId(), ChatFormatting.GOLD);
+                builder.blank();
+            } else if (profile == YONGJIE_ZHIJIAN) {
+                // T2 永劫之键（白）：幸运 + 幸运折算的暴击率 / 暴击伤害 + 幸运影响提示。
+                builder.blank();
+                builder.modifier(luck, "%.0f", AttributeHelper.LUCK.value().getDescriptionId(), ChatFormatting.WHITE);
+                builder.modifier(luck * profile.critChancePerLuck().getAsDouble(), "%.2f",
+                        AttributeHelper.CRIT_CHANCE.value().getDescriptionId(), ChatFormatting.WHITE);
+                builder.modifier(luck * profile.critDamagePerLuck().getAsDouble(), "%.2f",
+                        AttributeHelper.CRIT_DAMAGE.value().getDescriptionId(), ChatFormatting.WHITE);
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_luck")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                builder.blank();
+            } else if (profile == SHIJIE_FANYAN) {
+                // T3 千界一乘·视界反演（红）：幸运取配置值，暴击与崩解概率按佩戴者当前幸运动态计算。
+                builder.blank();
+                double critChance = 0.0D;
+                double critDamage = 0.0D;
+                double collapseChance = 0.0D;
+                if (level != null && level.isClientSide()) {
+                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
+                    if (wearer != null) {
+                        int actualLuck = (int) wearer.getAttributeValue(AttributeHelper.LUCK);
+                        critChance = actualLuck * profile.critChancePerLuck().getAsDouble();
+                        critDamage = actualLuck * profile.critDamagePerLuck().getAsDouble();
+                        collapseChance = (XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
+                                + (actualLuck / 10.0D) * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get()) * 100.0D;
+                    }
+                }
+                builder.modifier(luck, "%.0f", AttributeHelper.LUCK.value().getDescriptionId(), ChatFormatting.RED);
+                builder.modifier(critChance, "%.2f",
+                        AttributeHelper.CRIT_CHANCE.value().getDescriptionId(), ChatFormatting.RED);
+                builder.modifier(critDamage, "%.2f",
+                        AttributeHelper.CRIT_DAMAGE.value().getDescriptionId(), ChatFormatting.RED);
+                builder.line(Component.translatable("item.xlvergilbaubles.shijie_fanyan.special",
+                        String.format("%.1f", collapseChance)).withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
+                        .withStyle(ChatFormatting.RED));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_luck")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                builder.blank();
             }
-            builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
