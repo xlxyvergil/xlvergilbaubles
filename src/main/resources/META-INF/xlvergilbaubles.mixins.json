@@ -14,7 +14,9 @@
     "MerchantResultSlotMixin",
     "RaidMixin"
   ],
-  "client": [],
+  "client": [
+    "client.ItemStackAttributeTooltipMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
