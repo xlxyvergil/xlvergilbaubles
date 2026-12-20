@@ -4,8 +4,8 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
-import com.xlxyvergil.tcclib.variant.VariantNbt;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbVariantNbt;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.items.Kosma;
@@ -232,7 +232,7 @@ public final class XlvbImmunityEvents {
     /** 该实体当前实际拥有的免疫类别（一次槽位扫描取并集，四族各自叠加）。 */
     private static Set<ImmuneType> immunitiesOf(LivingEntity entity) {
         Set<ImmuneType> types = EnumSet.noneOf(ImmuneType.class);
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(entity)) {
+        for (ItemStack stack : XlvbModLookup.equippedStacks(entity)) {
             if (isSuSeries(stack)) {
                 types.addAll(SU_IMMUNITIES);
             }
@@ -251,7 +251,7 @@ public final class XlvbImmunityEvents {
 
     /** 佩戴者是否属于「每 tick 需要灭火」的两族（真我 / 火焰系）。 */
     private static boolean extinguishesFire(LivingEntity entity) {
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(entity)) {
+        for (ItemStack stack : XlvbModLookup.equippedStacks(entity)) {
             if (isZhenWo(stack) || isFireImmuneSeries(stack)) {
                 return true;
             }
@@ -297,7 +297,7 @@ public final class XlvbImmunityEvents {
         if (stack == null || stack.isEmpty() || !host.isInstance(stack.getItem())) {
             return false;
         }
-        VariantNbt variantNbt = VariantNbt.read(stack);
+        XlvbVariantNbt variantNbt = XlvbVariantNbt.read(stack);
         String variantId = variantNbt == null ? null : variantNbt.variantId().toString();
         if (variantId == null || variantId.isBlank()) {
             return true;

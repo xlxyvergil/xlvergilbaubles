@@ -3,7 +3,7 @@ package com.xlxyvergil.xlvergilbaubles.client;
 import net.minecraft.core.Holder;
 import java.util.List;
 
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.items.KongbaiZhijian;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkData;

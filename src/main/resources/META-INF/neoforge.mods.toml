@@ -30,7 +30,7 @@ mandatory=true
 [[dependencies.${mod_id}]]
 modId="tcclib"
 type="required"
-versionRange="[0.1.7,1.0.0)"
+versionRange="[0.3.0,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 

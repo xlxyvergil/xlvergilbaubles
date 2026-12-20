@@ -6,10 +6,10 @@ import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
 
@@ -22,7 +22,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-import top.theillusivec4.curios.api.SlotContext;
 
 /**
  * 神之键「往事·哭泣」系列（{@link #SERIES} = {@code kuqiu_tdk}）的三档合一物品类。
@@ -99,13 +98,13 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(WANGSHI_DE_KUQIU, WANGSHI_DE_KUQIU_MINGZHIQI, SHENEN_JIEJIE);
 
     public WangshiDeKuqiu(Properties properties) {
-        super(properties);
+        super(properties, "shenen_jiejie", "wangshi_de_kuqiu", "wangshi_de_kuqiu_mingzhiqi");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -124,12 +123,12 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
         if (entity == null) {
             return null;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof WangshiDeKuqiu);
         if (worn == null || worn.isEmpty()) {
             return null;
         }
-        return profileOf(worn);
+        return xlProfileOf(worn);
     }
 
     // ================================================================== 属性（声明通道）
@@ -139,7 +138,7 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
      * 将来若加属性，必须三档都声明（不生效写 {@code 0.0}），不能靠 {@code removeModifier}。
      */
     @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
         // 无属性：三档都不声明任何修饰符
     }
 
@@ -170,15 +169,14 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
      * 方便 S5 在需要时手动补一次。</p>
      */
     @Override
-    public void curioTick(SlotContext slotContext, ItemStack stack) {
-        LivingEntity entity = slotContext == null ? null : slotContext.entity();
+    public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
         if (entity.tickCount % AURA_INTERVAL_TICKS != 0) {
             return;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null || !matchesRestriction(entity)) {
             return;
         }
@@ -206,7 +204,7 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
         if (host.level().isClientSide() || host.isDeadOrDying()) {
             return;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return;
         }
@@ -267,8 +265,8 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.line(Component.translatable("item.xlvergilbaubles.discipline.key_effect",

@@ -2,7 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.event;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioSearch;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
@@ -78,7 +78,7 @@ public final class XlvbEventCounter {
         }
         boolean changed = false;
         // equippedStacks 返回的是槽位里的「活引用」：直接改 NBT 即可，不需要 setStackInSlot 回写。
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(player)) {
+        for (ItemStack stack : XlvbCurioSearch.equippedStacks(player)) {
             if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof EventCharm)) {
                 continue;
             }
@@ -100,7 +100,7 @@ public final class XlvbEventCounter {
         }
         // 写完再失效查询缓存：迭代中失效会改变正在遍历的集合。
         if (changed) {
-            CurioSearchHelper.invalidate(player);
+            XlvbCurioSearch.invalidate(player);
         }
     }
 
@@ -146,7 +146,7 @@ public final class XlvbEventCounter {
         }
         String dimension = player.level().dimension().location().toString();
         boolean changed = false;
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(player)) {
+        for (ItemStack stack : XlvbCurioSearch.equippedStacks(player)) {
             if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof EventCharm)) {
                 continue;
             }
@@ -173,7 +173,7 @@ public final class XlvbEventCounter {
             changed = true;
         }
         if (changed) {
-            CurioSearchHelper.invalidate(player);
+            XlvbCurioSearch.invalidate(player);
         }
     }
 

@@ -82,7 +82,7 @@ public record ItemReq(@Nullable Item item, @Nullable TagKey<Item> tag,
      * 需要「忽略命名空间」比较的键：变体 id 与系列 id。
      *
      * <p><b>为什么必须特殊对待</b>：配方 JSON 里写的是裸路径 {@code aomie}，而
-     * {@code VariantStacks.of(host, definition.id().toString())} 写进 NBT 的是全 id
+     * {@code ItemVariantStacks.of(host, definition.id().toString())} 写进 NBT 的是全 id
      * {@code xlvergilbaubles:aomie}。{@code StringTag.equals} 逐字符比较，两者永远不等 ——
      * 表现为「物品 id 完全正确、配方却一个都不匹配」。</p>
      */

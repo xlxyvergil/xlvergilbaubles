@@ -1,0 +1,9 @@
+{
+  "series": "heaven_fire_3rd",
+  "tier": 3,
+  "modelPredicateValue": 3,
+  "icon": "xlvergilbaubles:summer_beach",
+  "slot": "xlvergilbaubles:flame_moth",
+  "rarity": "tcclib:rift",
+  "translationKey": "item.xlvergilbaubles.salvation"
+}

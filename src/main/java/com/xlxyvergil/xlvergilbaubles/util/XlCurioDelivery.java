@@ -1,8 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.util;
 
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
-import com.xlxyvergil.tcclib.variant.VariantStacks;
+import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioSearch;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +25,7 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
  *   <li>{@code CuriosApi#getCuriosInventory(entity)} 在 Curios 1.21.1 返回
  *       {@code Optional<ICuriosItemHandler>}（1.20.1 是 {@code LazyOptional}），
  *       所以没有 {@code .resolve()} 这一层；</li>
- *   <li>变体栈一律走 {@link VariantStacks#of}，NBT 写入由 tcclib 的 {@code ItemNbtHelper} 承担
+ *   <li>变体栈一律走 {@link ItemVariantStacks#of}，NBT 写入由 tcclib 的 {@code ItemNbtHelper} 承担
  *       （1.21.1 的 {@code ItemStack} 已无 {@code setTag}）。</li>
  * </ul>
  */
@@ -78,7 +78,7 @@ public final class XlCurioDelivery {
                 if (placed.getItem() instanceof ICurioItem curio) {
                     curio.onEquip(context, ItemStack.EMPTY, placed);
                 }
-                CurioSearchHelper.invalidate(player);
+                XlvbCurioSearch.invalidate(player);
                 return true;
             }
         }

@@ -1,7 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

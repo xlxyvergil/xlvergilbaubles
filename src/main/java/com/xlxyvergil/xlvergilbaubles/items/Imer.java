@@ -5,13 +5,14 @@ import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
@@ -116,13 +117,13 @@ public class Imer extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(IMER, DOMINANCE_KEY, META_MORPH);
 
     public Imer(Properties properties) {
-        super(properties);
+        super(properties, "dominance_key", "imer", "meta_morph");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -141,12 +142,12 @@ public class Imer extends XlBoundCurioItem {
         if (entity == null) {
             return null;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof Imer);
         if (worn == null || worn.isEmpty()) {
             return null;
         }
-        return profileOf(worn);
+        return xlProfileOf(worn);
     }
 
     /** 实体当前的虚数抗性（默认 20，可为负；旧实现就是直接读属性，不做 clamp）。 */
@@ -185,32 +186,33 @@ public class Imer extends XlBoundCurioItem {
      * <p>T1 的攻伤是「手持近战武器」条件性加成，非近战状态必须写 {@code 0.0}；
      * T2/T3 的攻伤与 T3 的生命偷取在旧实现里<b>不看武器</b>（由实体虚数抗性换算），此处忠实保留。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+        @Override
+    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
         }
-        double resistance = resistanceOf(entity);
-
-        // ---- 攻击伤害：T1 比例加成（条件），T2/T3 抗性换算（常驻）
-        double attackValue;
-        AttributeModifier.Operation attackOperation;
+        // T1 的近战攻击加成是固定配置值，交给原生通道；T2/T3 的抗性换算仍走动态通道。
         if (profile.meleeAttackBonus() != null) {
-            attackOperation = AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
-            attackValue = matchesRestriction(entity) ? attackValueFor(profile, resistance) : 0.0D;
-        } else {
-            attackOperation = AttributeModifier.Operation.ADD_VALUE;
-            attackValue = attackValueFor(profile, resistance);
+            sink.add(Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                    profile.meleeAttackBonus().getAsDouble(), "attack_damage");
         }
-        AttributeHelper.applyModifier(entity, Attributes.ATTACK_DAMAGE, attackValue,
-                uuidFor(profile.variantId(), Attributes.ATTACK_DAMAGE),
-                nameOf(profile, "attack_damage"), attackOperation);
+    }
 
-        // ---- 生命偷取：三档都声明，T1/T2 恒 0.0（旧实现只 T3 有）
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
+        if (profile == null || profile.meleeAttackBonus() != null) {
+            return;
+        }
+        // T2/T3：攻击伤害与生命偷取都按实体当前总虚数抗性实时换算，属于动态派生。
+        double resistance = resistanceOf(entity);
+        AttributeHelper.applyModifier(entity, Attributes.ATTACK_DAMAGE, attackValueFor(profile, resistance),
+                uuidFor(profile.variantId(), Attributes.ATTACK_DAMAGE), nameOf(profile, "attack_damage"),
+                AttributeModifier.Operation.ADD_VALUE);
         AttributeHelper.applyModifier(entity, AttributeHelper.LIFE_STEAL, lifeStealFor(profile, resistance),
-                uuidFor(profile.variantId(), AttributeHelper.LIFE_STEAL),
-                nameOf(profile, "life_steal"), AttributeModifier.Operation.ADD_VALUE);
+                uuidFor(profile.variantId(), AttributeHelper.LIFE_STEAL), nameOf(profile, "life_steal"),
+                AttributeModifier.Operation.ADD_VALUE);
     }
 
     /** 卸载钩子：摘掉本系列全部档位的两个 UUID（旧三档各自的 {@code removeModifiers}）。 */
@@ -341,8 +343,8 @@ public class Imer extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             if (profile == IMER) {

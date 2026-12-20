@@ -11,13 +11,16 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.items.BaseCurioItem;
+import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioItem;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioSearch;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkData;
 import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
+import com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots;
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -64,7 +67,7 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
  * 所以该动作放在 {@link #applySideEffects}（{@code BaseCurioItem} 只在真正写入实体时调用它），
  * 不会破坏收集模式的整体替换。</p>
  */
-public class KongbaiZhijian extends BaseCurioItem {
+public class KongbaiZhijian extends XlvbCurioItem {
 
     /** 「装上过」标记。旧版存的是规则快照 + 版本号，1.20.1 已不需要快照，只保留一个布尔标记。 */
     public static final String BOUND_TAG = "XlKongbaiBound";
@@ -199,6 +202,15 @@ public class KongbaiZhijian extends BaseCurioItem {
             if (SELF_ID.equals(link.curio())) {
                 continue;
             }
+            // 逐火之蛾/神之键已装在主手武器的 tcclib_mods 里：旧规则的 tcc_3rd/tcc_tdk 槽位
+            // 改读主手武器对应槽组中已安装的模块（item id 保持不变）。
+            ResourceLocation linkedGroup = legacyWeaponGroup(link.slot());
+            if (linkedGroup != null) {
+                if (hasInstalledLinkedMod(entity, linkedGroup, link.curio())) {
+                    matched.add(link);
+                }
+                continue;
+            }
             ICurioStacksHandler handler = handlers.get(link.slot());
             if (handler == null) {
                 continue;
@@ -208,6 +220,46 @@ public class KongbaiZhijian extends BaseCurioItem {
             }
         }
         return matched;
+    }
+
+    @Nullable
+    private static ResourceLocation legacyWeaponGroup(String legacySlot) {
+        if ("tcc_3rd".equals(legacySlot)) {
+            return XlvbWeaponSlots.FLAME_MOTH;
+        }
+        if ("tcc_tdk".equals(legacySlot)) {
+            return XlvbWeaponSlots.DIVINE_KEY;
+        }
+        return null;
+    }
+
+    private static boolean hasInstalledLinkedMod(LivingEntity entity, ResourceLocation group, String curioId) {
+        ResourceLocation wanted = ResourceLocation.tryParse(curioId);
+        if (wanted == null) {
+            warnOnce("curio:" + curioId, "rule references an invalid item id \"" + curioId + "\"");
+            return false;
+        }
+        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(entity.getMainHandItem())) {
+            if (!group.equals(installed.group())) {
+                continue;
+            }
+            if (wanted.equals(BuiltInRegistries.ITEM.getKey(installed.stack().getItem()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 主手武器/已安装件变化后，重算正在佩戴空白之键的实体。 */
+    public static void refreshOnEquipmentChange(@Nullable LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide) {
+            return;
+        }
+        ItemStack worn = XlvbCurioSearch.findFirstEquippedStack(entity,
+                stack -> stack.getItem() instanceof KongbaiZhijian);
+        if (!worn.isEmpty()) {
+            ((KongbaiZhijian) worn.getItem()).refreshEffects(entity, worn);
+        }
     }
 
     private static boolean containsCurio(ICurioStacksHandler handler, String curioId) {
@@ -291,7 +343,7 @@ public class KongbaiZhijian extends BaseCurioItem {
         if (entity == null || entity.level().isClientSide) {
             return;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbCurioSearch.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof KongbaiZhijian);
         if (worn.isEmpty()) {
             return;
@@ -312,7 +364,7 @@ public class KongbaiZhijian extends BaseCurioItem {
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            ItemStack worn = CurioSearchHelper.findFirstEquippedStack(player,
+            ItemStack worn = XlvbCurioSearch.findFirstEquippedStack(player,
                     stack -> stack.getItem() instanceof KongbaiZhijian);
             if (worn.isEmpty()) {
                 continue;

@@ -12,14 +12,14 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.config.common.AmmoConfig;
 import com.tacz.guns.entity.EntityKineticBullet;
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.registry.LibMobEffects;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.LibEffectValues;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
@@ -154,15 +154,15 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
     }
 
     public HeavenFireJudgment(Properties properties) {
-        super(properties);
+        super(properties, "heaven_fire_apocalypse", "heaven_fire_apocalypse_endless", "heaven_fire_judgment");
     }
 
     // ================================================================== 档位解析
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -181,12 +181,12 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
         if (entity == null) {
             return null;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof HeavenFireJudgment);
         if (worn == null || worn.isEmpty()) {
             return null;
         }
-        return profileOf(worn);
+        return xlProfileOf(worn);
     }
 
     /** 修饰符名用的键，例如 {@code xlvergilbaubles.heaven_fire_judgment.damage_boost}。 */
@@ -268,7 +268,7 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
     /** 佩戴中的天火系列饰品栈；没戴返回 {@code null}。 */
     @Nullable
     private static ItemStack wornStack(LivingEntity entity) {
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof HeavenFireJudgment);
         return worn == null || worn.isEmpty() ? null : worn;
     }
@@ -298,7 +298,7 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
         if (entity == null) {
             return false;
         }
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity,
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof HeavenFireJudgment);
         return worn != null && !worn.isEmpty();
     }
@@ -370,7 +370,7 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
         if (worn == null || !(worn.getItem() instanceof HeavenFireJudgment item)) {
             return false;
         }
-        Profile profile = profileOf(worn);
+        Profile profile = xlProfileOf(worn);
         if (profile == null || !item.matchesRestriction(attacker)) {
             return false;
         }
@@ -436,7 +436,7 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
         if (worn == null || !(worn.getItem() instanceof HeavenFireJudgment item)) {
             return false;
         }
-        Profile profile = profileOf(worn);
+        Profile profile = xlProfileOf(worn);
         if (profile == null || profile.explosionDamage() == null || !item.matchesRestriction(owner)) {
             return false;
         }
@@ -574,11 +574,11 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
 
     /** 旧 {@code BrahmaBeasts.isEquipped(attacker)}：佩戴「梵天百兽」（夏日海滩系列 T2）时减免扣血。 */
     private static boolean isBrahmaBeastsWorn(LivingEntity entity) {
-        ItemStack worn = CurioSearchHelper.findFirstEquippedStack(entity, stack -> {
+        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity, stack -> {
             if (!(stack.getItem() instanceof SummerBeach)) {
                 return false;
             }
-            VariantDefinition definition = definitionOf(stack);
+            ItemVariantDefinition definition = definitionOf(stack);
             return definition != null && BRAHMA_BEASTS_VARIANT.equals(definition.id().getPath());
         });
         return worn != null && !worn.isEmpty();
@@ -617,8 +617,8 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             super.appendVariantTooltip(stack, level, tooltip, flag, definition);
             return;

@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import net.minecraft.locale.Language;
@@ -100,7 +100,7 @@ public record EdenMineralC2SPacket() implements CustomPacketPayload {
         }
         LAST_ACCEPTED_TICK.put(player.getUUID(), now);
 
-        ItemStack equipped = CurioSearchHelper.findFirstEquippedStack(player, s -> s.getItem() instanceof Eden);
+        ItemStack equipped = XlvbModLookup.findFirstEquippedStack(player, s -> s.getItem() instanceof Eden);
         if (equipped.isEmpty()) {
             // 客户端已按「是否佩戴」拦过一次；能走到这里说明两端饰品栏不同步，直接忽略
             return;

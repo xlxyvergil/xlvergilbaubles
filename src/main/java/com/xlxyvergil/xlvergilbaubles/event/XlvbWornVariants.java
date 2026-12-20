@@ -2,7 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.event;
 
 import java.util.Set;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 
 import net.minecraft.world.entity.LivingEntity;
@@ -63,7 +63,7 @@ public final class XlvbWornVariants {
         if (entity == null || host == null || variantPaths == null || variantPaths.isEmpty()) {
             return false;
         }
-        for (ItemStack stack : CurioSearchHelper.equippedStacks(entity)) {
+        for (ItemStack stack : XlvbModLookup.equippedStacks(entity)) {
             if (stack == null || stack.isEmpty() || !host.isInstance(stack.getItem())) {
                 continue;
             }

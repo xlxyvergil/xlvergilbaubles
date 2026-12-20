@@ -6,13 +6,14 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -113,13 +114,13 @@ public class Kalpas extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(KALPAS, HUAJIE_ZHIYAN, AOMIE);
 
     public Kalpas(Properties properties) {
-        super(properties);
+        super(properties, "aomie", "huajie_zhiyan", "kalpas");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -142,23 +143,25 @@ public class Kalpas extends XlBoundCurioItem {
      * 这里没有条件性属性（T1 干脆不声明 MAX_HEALTH，它的 UUID 从头到尾不存在），
      * 因此不需要补 0.0。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
+        CompoundTag tag = ItemNbtHelper.getTag(self);
         double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADD_VALUE);
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
+                resistance, "imaginary_resistance");
+    }
 
-        if (!profile.hasHealth()) {
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
+        if (profile == null || entity == null || !profile.hasHealth()) {
             return;
         }
+        // 最大生命值按实体当前总抗性（含其它来源）实时换算，属于动态派生，仍走功能通道。
         double totalResistance = entity.getAttributeValue(XlAttributes.imaginaryDamageResistance());
         double health = Math.round(totalResistance * profile.healthPerResistance().getAsDouble() * 10000.0D)
                 / 10000.0D;
@@ -225,12 +228,12 @@ public class Kalpas extends XlBoundCurioItem {
         if (wearer == null || !GunTypeChecker.isHoldingMeleeWeapon(wearer)) {
             return null;
         }
-        ItemStack stack = CurioSearchHelper.findFirstEquippedStack(wearer,
+        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
                 s -> s.getItem() instanceof Kalpas);
         if (stack.isEmpty()) {
             return null;
         }
-        Profile profile = profileOf(stack);
+        Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return null;
         }
@@ -276,8 +279,8 @@ public class Kalpas extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
             double ownResistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);

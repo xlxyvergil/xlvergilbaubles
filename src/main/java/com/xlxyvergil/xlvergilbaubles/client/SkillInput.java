@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import com.xlxyvergil.tcclib.util.CurioSearchHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.highlight.HighlightSkillCurios;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
@@ -67,7 +67,7 @@ public final class SkillInput {
 
     /** 是否佩戴着伊甸系列三件之一（客户端只看物品类型，不看变体）。 */
     private static boolean isWearingEden(Player player) {
-        return !CurioSearchHelper.findFirstEquippedStack(player, stack -> stack.getItem() instanceof Eden).isEmpty();
+        return !XlvbModLookup.findFirstEquippedStack(player, stack -> stack.getItem() instanceof Eden).isEmpty();
     }
 
     /** 退出世界 / 断线：清空本地结界计时、同步来的配置视图、空白之键联动与成就定义快照。 */

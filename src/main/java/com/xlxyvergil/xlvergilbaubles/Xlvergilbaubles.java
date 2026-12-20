@@ -76,8 +76,13 @@ public class Xlvergilbaubles {
         // 否则 CurioVariantItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
         LibRarities.registerVanillaDefaults();
 
+        // tcclib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源并注册 xlvb 的两个自有槽组
+        // （逐火之蛾/神之键）；tcclib 只在 TCC 安装时自行 init，xlvb 单独安装也必须登记。
+        com.xlxyvergil.tcclib.weapon.WeaponModDefinitions.init();
+        com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots.register();
+
         // 档位（tier）是每份变体 JSON 里的私有字段，由本模组自己的 XlBoundVariantDefinition
-        // 从 VariantDatapackSource.rawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
+        // 从 ItemVariantDatapackSource.findRawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
 
         // 26 个变体饰品宿主与创造页
         XlItems.register(modBus);
@@ -115,7 +120,7 @@ public class Xlvergilbaubles {
                     event.enqueueWork(com.xlxyvergil.xlvergilbaubles.compat.patchouli.PatchouliCompat::init));
         }
 
-        // Curios 槽位（tcc_3rd / tcc_tdk / tcc_kb / tcc_event 保持旧 id，只换注册方）
+        // Curios 仅保留两个残留饰品槽（tcc_kb / tcc_event）；逐火之蛾与神之键已改为武器改装件
         modBus.addListener(Xlvergilbaubles::intermodStuff);
 
         // 方块：祭坛 / 基座 / 泰辛工作台。必须在事件分派层之前接线 ——
@@ -167,8 +172,6 @@ public class Xlvergilbaubles {
      * 数据包里的 {@code curio_variants.slot} / 标签目录对不上。
      */
     private static void intermodStuff(InterModEnqueueEvent event) {
-        registerCurioType("tcc_3rd", 1, false, id("slot/tcc_3rd"));
-        registerCurioType("tcc_tdk", 1, false, id("slot/tcc_tdk"));
         // 空白之键：女仆刻意不支持（产品口径）。槽位实体数据（data/xlvergilbaubles/curios/entities/tcc_kb.json）
         // 只列 player，KongbaiZhijian.canEquip 也只接受 Player，故女仆不可佩戴；将来接 MaidCompat 需两处同时放开。
         registerCurioType("tcc_kb", 1, false, id("item/kongbai_zhijian"));

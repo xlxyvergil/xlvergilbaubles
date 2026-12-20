@@ -5,8 +5,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.CurioVariantItem;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioVariantItem;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
@@ -35,7 +35,7 @@ import net.minecraft.world.item.TooltipFlag;
  * 第二参已换成 {@link Item.TooltipContext}（Level 不再传入）；{@code ItemStack#getTag()} 已删除，
  * 自定义 NBT 一律经 {@link ItemNbtHelper}（底层是 {@code minecraft:custom_data} 组件）。</p>
  */
-public class EventCharm extends CurioVariantItem {
+public class EventCharm extends XlvbCurioVariantItem {
 
     /** 自定义 NBT 上的事件计数键（与 {@code XlvbEventCounter#TAG_EVENT_COUNT} 同值）。 */
     public static final String TAG_EVENT_COUNT = "event_count";
@@ -61,7 +61,7 @@ public class EventCharm extends CurioVariantItem {
         if (stack.isEmpty()) {
             return;
         }
-        VariantDefinition definition = CurioVariantItem.definitionOf(stack);
+        ItemVariantDefinition definition = XlvbCurioVariantItem.definitionOf(stack);
         if (definition == null) {
             return;
         }

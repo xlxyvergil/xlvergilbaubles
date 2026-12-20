@@ -3,7 +3,7 @@ package com.xlxyvergil.xlvergilbaubles.variant;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.xlxyvergil.tcclib.variant.VariantDatapackSource;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.nbt.CompoundTag;
@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 事件饰品变体的私有字段读取器。
  *
  * <p>形态与 {@link XlBoundVariantDefinition} 完全一致：共用库只保留变体 JSON 的<b>原文</b>
- * （{@link VariantDatapackSource#rawJson(ResourceLocation)}），事件相关的几个私有字段
+ * （{@link ItemVariantDatapackSource#rawJson(ResourceLocation)}），事件相关的几个私有字段
  * 由本模组自己解读 —— 库既不懂 {@code eventType}，也不为它留位。</p>
  *
  * <p>字段（契约见 PLAN §5）：</p>
@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 并只 warn 一次；不做「缺省按 1 处理」这类兜底。</p>
  *
  * <p><b>缓存</b>：tooltip 每帧都可能读、商店目录每轮刷新都会读，逐次查 Gson 太浪费。
- * 缓存项记住解析时用的原文对象；数据包重载后 {@link VariantDatapackSource} 会换掉整张
+ * 缓存项记住解析时用的原文对象；数据包重载后 {@link ItemVariantDatapackSource} 会换掉整张
  * 原文表，对象身份变化即视为失效并重新解析 —— 不需要额外的 reload 监听也能拿到新字段。</p>
  *
  * <p><b>1.21.1</b>：本类不碰任何 Forge API，逐字从 1.20.1 等价搬来（唯一差异是
@@ -362,6 +362,6 @@ public final class XlEventVariantDefinition {
     /** 供子类/调用方复用：拿到变体原文，避免每处都写一遍 null 判断。 */
     @Nullable
     static JsonObject raw(@Nullable ResourceLocation variantId) {
-        return variantId == null ? null : VariantDatapackSource.rawJson(variantId);
+        return variantId == null ? null : ItemVariantDatapackSource.findRawJson(variantId);
     }
 }

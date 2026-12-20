@@ -5,11 +5,12 @@ import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.client.LibClientTooltip;
-import com.xlxyvergil.tcclib.client.TooltipBuilder;
+import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
+import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.VariantDefinition;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
@@ -81,13 +82,13 @@ public class Hua extends XlBoundCurioItem {
     private static final List<Profile> PROFILES = List.of(HUA, DUCHEN_ZHI_YU, FUSHENG);
 
     public Hua(Properties properties) {
-        super(properties);
+        super(properties, "duchen_zhi_yu", "fusheng", "hua");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
     @Nullable
-    private static Profile profileOf(ItemStack stack) {
-        VariantDefinition definition = definitionOf(stack);
+    private static Profile xlProfileOf(ItemStack stack) {
+        ItemVariantDefinition definition = definitionOf(stack);
         if (definition == null) {
             return null;
         }
@@ -118,29 +119,37 @@ public class Hua extends XlBoundCurioItem {
      * 这里改为<b>恒声明、值取 0.0</b>：非收集模式下就会写入一条 0 值的同 UUID 修饰符，
      * 效果与旧实现的「清掉」等价，且不会残留上一档的数值。</p>
      */
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
-        if (profile == null || entity == null) {
+        @Override
+    protected void collectPermanentModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
+        Profile profile = xlProfileOf(self);
+        if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        // 旧实现：基础 1 点 + 成长计数（Progress_tcc_imaginary_damage_resistance）
+        CompoundTag tag = ItemNbtHelper.getTag(self);
         double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
-        AttributeHelper.applyModifier(entity, XlAttributes.imaginaryDamageResistance(), resistance,
-                uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()),
-                nameOf(profile, "imaginary_resistance"),
-                AttributeModifier.Operation.ADD_VALUE);
+        sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
+                resistance, "imaginary_resistance");
+        // 固定护甲百分比档是常驻值，交给原生通道；按抗性实时换算的档仍走功能通道。
+        if (!profile.fromResistance()) {
+            double ratio = profile.armorPercent().getAsDouble();
+            sink.add(Attributes.ARMOR, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, ratio, "armor");
+            sink.add(Attributes.ARMOR_TOUGHNESS, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, ratio, "armor_toughness");
+        }
+    }
 
-        boolean active = matchesRestriction(entity);
-        double ratio = active ? armorRatio(profile, entity) : 0.0D;
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
+        if (profile == null || entity == null || !profile.fromResistance()) {
+            return;
+        }
+        // 由实体当前总抗性实时换算护甲的档位属于动态派生，仍由功能通道施加。
+        double ratio = matchesRestriction(entity) ? armorRatio(profile, entity) : 0.0D;
         AttributeHelper.applyModifier(entity, Attributes.ARMOR, ratio,
-                uuidFor(profile.variantId(), Attributes.ARMOR),
-                nameOf(profile, "armor"),
+                uuidFor(profile.variantId(), Attributes.ARMOR), nameOf(profile, "armor"),
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         AttributeHelper.applyModifier(entity, Attributes.ARMOR_TOUGHNESS, ratio,
-                uuidFor(profile.variantId(), Attributes.ARMOR_TOUGHNESS),
-                nameOf(profile, "armor_toughness"),
+                uuidFor(profile.variantId(), Attributes.ARMOR_TOUGHNESS), nameOf(profile, "armor_toughness"),
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 
@@ -191,8 +200,8 @@ public class Hua extends XlBoundCurioItem {
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, VariantDefinition definition) {
-        Profile profile = profileOf(stack);
+                                        TooltipFlag flag, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
             double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);

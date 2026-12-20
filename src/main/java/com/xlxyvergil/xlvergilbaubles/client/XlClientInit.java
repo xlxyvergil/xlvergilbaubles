@@ -1,7 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.lowdragmc.lowdraglib2.LDLib2;
-import com.xlxyvergil.tcclib.client.TcclibClient;
+import com.xlxyvergil.tcclib.client.ItemVariantModelProperties;
+import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
 import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxAssets;
@@ -61,7 +62,8 @@ public final class XlClientInit {
         Item[] hosts = XlItems.orderedHosts().stream()
                 .map(DeferredHolder::get)
                 .toArray(Item[]::new);
-        TcclibClient.registerVariantModels(event, hosts);
+        event.enqueueWork(() -> ItemVariantModelProperties.registerAll(
+                ResourceLocation.fromNamespaceAndPath("tcclib", "variant"), hosts));
         // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
         XlvbTooltipExtension.register();
 
