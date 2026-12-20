@@ -48,7 +48,7 @@ public final class VariantDisplay {
             return ItemStack.EMPTY;
         }
         ItemStack plain = new ItemStack(item);
-        if (!(item instanceof com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem || item instanceof com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioVariantItem)) {
+        if (!(item instanceof com.xlxyvergil.tcclib.weapon.api.WeaponModItem)) {
             mergeInto(plain, extra);
             return plain;
         }

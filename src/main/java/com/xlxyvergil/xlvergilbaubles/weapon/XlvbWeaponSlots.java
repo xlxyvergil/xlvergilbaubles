@@ -26,15 +26,19 @@ public final class XlvbWeaponSlots {
 
     public static final ResourceLocation FLAME_MOTH = ResourceLocation.fromNamespaceAndPath(Xlvergilbaubles.MODID, "flame_moth");
     public static final ResourceLocation DIVINE_KEY = ResourceLocation.fromNamespaceAndPath(Xlvergilbaubles.MODID, "divine_key");
+    public static final ResourceLocation EVENT_RECORD = ResourceLocation.fromNamespaceAndPath(Xlvergilbaubles.MODID, "event_record");
 
     public static final int FLAME_MOTH_ORDER = 300;
     public static final int DIVINE_KEY_ORDER = 310;
+    public static final int EVENT_RECORD_ORDER = 320;
 
     /** 旧 TCC 时代的 Curios 槽位底图，随 xlvb 资源保留；作为新武器改装槽的框内图案。 */
     public static final ResourceLocation FLAME_MOTH_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Xlvergilbaubles.MODID, "textures/slot/tcc_3rd.png");
     public static final ResourceLocation DIVINE_KEY_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Xlvergilbaubles.MODID, "textures/slot/tcc_tdk.png");
+    public static final ResourceLocation EVENT_RECORD_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Xlvergilbaubles.MODID, "textures/slot/tcc_kb.png");
 
     private static final List<String> FLAME_MOTH_VARIANTS = List.of(
             "aomie", "aponia", "brahma_beasts", "cuiyao_zhi_ge",
@@ -96,8 +100,20 @@ public final class XlvbWeaponSlots {
                 .tooltip("xlvergilbaubles.weapon_mod.slot.divine_key",
                         "xlvergilbaubles.weapon_mod.slot.divine_key.desc")
                 .build());
+        // 事件/计数改装件独立槽（原 Curios tcc_event 的改装件形态）：每把武器 1 格。
+        WeaponModSlots.register(WeaponModSlotGroup.builder(EVENT_RECORD, 1)
+                .columns(1)
+                .offset(158, -26)
+                .order(EVENT_RECORD_ORDER)
+                .colors(0xFF4A90C2, 0xFF122430, 0xFF7CC7F2, 0xFF1B3A4D)
+                .texture(EVENT_RECORD_TEXTURE)
+                .tooltip("xlvergilbaubles.weapon_mod.slot.event_record",
+                        "xlvergilbaubles.weapon_mod.slot.event_record.desc")
+                .build());
         WeaponModRules.registerSlotGroupResolver(100, variantId ->
-                variantId == null ? null : (VARIANT_GROUP.containsKey(variantId) ? Set.of(VARIANT_GROUP.get(variantId)) : null));
+                variantId == null ? null
+                        : variantId.startsWith("event_") ? Set.of(EVENT_RECORD)
+                        : (VARIANT_GROUP.containsKey(variantId) ? Set.of(VARIANT_GROUP.get(variantId)) : null));
     }
 
     /** 该变体是否由 xlvb 的两个自有槽组承载。 */

@@ -7,7 +7,6 @@ import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioSearch;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
@@ -32,7 +31,6 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import top.theillusivec4.curios.api.event.CurioChangeEvent;
 
 /**
  * 事件饰品的「事件源」接线（S3）。
@@ -223,22 +221,16 @@ public final class XlvbEventCurioEvents {
         if (player == null || player.level().isClientSide) {
             return;
         }
-        boolean changed = false;
         long now = player.level().getGameTime();
-        for (ItemStack stack : XlvbCurioSearch.equippedStacks(player)) {
-            if (!isSurvivalCharm(stack)) {
+        for (XlvbEventCounter.EventSite site : XlvbEventCounter.carriedSites(player)) {
+            if (!isSurvivalCharm(site.mod())) {
                 continue;
             }
-            ItemNbtHelper.updateTag(stack, mutable -> {
-                mutable.putInt(EventCharm.TAG_EVENT_COUNT, 0);
-                mutable.putLong(TAG_EQUIP_AT, now);
-                mutable.remove(TAG_SURVIVAL_MS);
+            XlvbEventCounter.updateSite(site, tag -> {
+                tag.putInt(EventCharm.TAG_EVENT_COUNT, 0);
+                tag.putLong(TAG_EQUIP_AT, now);
+                tag.remove(TAG_SURVIVAL_MS);
             });
-            changed = true;
-        }
-        if (changed) {
-            XlvbCurioSearch.invalidate(player);
-            player.inventoryMenu.broadcastChanges();
         }
     }
 
@@ -317,23 +309,7 @@ public final class XlvbEventCurioEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        // 1.21.1：PlayerTickEvent.Post 只在阶段末尾触发，不再需要判 phase。
-        if (player.tickCount % 20 != 0) {
-            return;
-        }
-        ResourceLocation dimension = player.level().dimension().location();
-        for (ItemStack stack : XlvbCurioSearch.equippedStacks(player)) {
-            if (!isSurvivalCharm(stack)) {
-                continue;
-            }
-            boolean inTarget = isInTargetDimension(stack, dimension);
-            boolean timing = ItemNbtHelper.getTag(stack).contains(TAG_EQUIP_AT);
-            if (inTarget && !timing) {
-                startSurvival(stack);
-            } else if (!inTarget && timing) {
-                settleSurvival(stack);
-            }
-        }
+        tickSurvival(player);
     }
 
     /** 目标维度为空 → 任意维度；只写路径（{@code the_nether}）也认。 */
@@ -351,27 +327,7 @@ public final class XlvbEventCurioEvents {
      *
      * <p>只处理 {@link ServerPlayer}；客户端没有权威 NBT，直接忽略。</p>
      */
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onCurioChange(CurioChangeEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        ItemStack from = event.getFrom();
-        ItemStack to = event.getTo();
-        if (from == to) {
-            return;
-        }
-        if (isSurvivalCharm(from)) {
-            settleSurvival(from);
-        }
-        if (isSurvivalCharm(to)) {
-            startSurvival(to);
-        }
-        if (!to.isEmpty()) {
-            // 维度到访不计数：把当前维度 id 作为键写进饰品的 NBT，配方用 nbt 子集匹配指定维度。
-            XlvbEventCounter.recordDimension(player);
-        }
-    }
+    
 
     /**
      * 登录对账：把上一次会话的在线时长补记进 {@code survival_ms}，并把 {@code equip_at} 重置到当前时刻，
@@ -391,22 +347,21 @@ public final class XlvbEventCurioEvents {
         }
         long now = System.currentTimeMillis();
         Long lastLogout = LAST_LOGOUT.remove(player.getUUID());
-        for (ItemStack stack : XlvbCurioSearch.equippedStacks(player)) {
-            if (!isSurvivalCharm(stack)) {
+        for (XlvbEventCounter.EventSite site : XlvbEventCounter.carriedSites(player)) {
+            if (!isSurvivalCharm(site.mod())) {
                 continue;
             }
-            CompoundTag tag = ItemNbtHelper.getTag(stack);
+            CompoundTag tag = site.tag();
             long equipAt = tag.getLong(TAG_EQUIP_AT);
             if (!tag.contains(TAG_EQUIP_AT) || equipAt <= 0L) {
-                startSurvival(stack);
+                startSurvival(site);
                 continue;
             }
             if (lastLogout != null && lastLogout > equipAt) {
-                creditSurvivalMs(stack, lastLogout - equipAt);
-                startSurvival(stack);
+                creditSurvivalMs(site, lastLogout - equipAt);
+                startSurvival(site);
             } else if (now - equipAt > OFFLINE_GRACE_MS) {
-                // 无法区分「在线时长」与「离线时长」的陈旧起表点：丢弃，离线不计时。
-                startSurvival(stack);
+                startSurvival(site);
             }
         }
     }
@@ -510,18 +465,48 @@ public final class XlvbEventCurioEvents {
     }
 
     /** 佩戴瞬间起表（覆盖旧值）。 */
-    private static void startSurvival(ItemStack stack) {
-        long now = System.currentTimeMillis();
-        ItemNbtHelper.updateTag(stack, tag -> tag.putLong(TAG_EQUIP_AT, now));
-    }
+    
 
     /**
      * 取下瞬间结算：{@code survival_ms += now - equip_at}，折算成 {@code event_count}，
      * 余数（&lt;1000 ms）留在 {@code survival_ms} 里跨多次佩戴累计。
      */
-    private static void settleSurvival(ItemStack stack) {
+    
+
+    /** 把一段时长直接入账（不改变 equip_at），用于登录时补记上一段在线时长。 */
+    
+
+    
+
+    private static void tickSurvival(ServerPlayer player) {
+        if (player.tickCount % 20 != 0) {
+            return;
+        }
+        ResourceLocation dimension = player.level().dimension().location();
+        for (XlvbEventCounter.EventSite site : XlvbEventCounter.carriedSites(player)) {
+            if (!isSurvivalCharm(site.mod())) {
+                continue;
+            }
+            boolean inTarget = isInTargetDimension(site.mod(), dimension);
+            boolean timing = site.tag().contains(TAG_EQUIP_AT);
+            if (inTarget && !timing) {
+                startSurvival(site);
+            } else if (!inTarget && timing) {
+                settleSurvival(site);
+            }
+        }
+        // 维度到访只记录最后所在维度；计数在重生/维度变化事件里另行累加。
+        XlvbEventCounter.recordDimension(player);
+    }
+
+    private static void startSurvival(XlvbEventCounter.EventSite site) {
         long now = System.currentTimeMillis();
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
+        XlvbEventCounter.updateSite(site, tag -> tag.putLong(TAG_EQUIP_AT, now));
+    }
+
+    private static void settleSurvival(XlvbEventCounter.EventSite site) {
+        long now = System.currentTimeMillis();
+        CompoundTag tag = site.tag();
         long totalMs = Math.max(0L, tag.getLong(TAG_SURVIVAL_MS));
         if (tag.contains(TAG_EQUIP_AT)) {
             long equipAt = tag.getLong(TAG_EQUIP_AT);
@@ -530,30 +515,36 @@ public final class XlvbEventCurioEvents {
             }
         }
         long residualMs = totalMs % MS_PER_POINT;
-        ItemNbtHelper.updateTag(stack, mutable -> {
+        int points = (int) Math.min(XlvbEventCounter.MAX_COUNT, totalMs / MS_PER_POINT);
+        XlvbEventCounter.updateSite(site, mutable -> {
             mutable.putLong(TAG_SURVIVAL_MS, residualMs);
             mutable.remove(TAG_EQUIP_AT);
+            if (points > 0) {
+                int current = Math.max(0, mutable.getInt(EventCharm.TAG_EVENT_COUNT));
+                mutable.putInt(EventCharm.TAG_EVENT_COUNT,
+                        (int) Math.min(XlvbEventCounter.MAX_COUNT, (long) current + points));
+            }
         });
-        creditPoints(stack, totalMs / MS_PER_POINT);
     }
 
-    /** 把一段时长直接入账（不改变 equip_at），用于登录时补记上一段在线时长。 */
-    private static void creditSurvivalMs(ItemStack stack, long deltaMs) {
+    private static void creditSurvivalMs(XlvbEventCounter.EventSite site, long deltaMs) {
         if (deltaMs <= 0L) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        long totalMs = Math.max(0L, tag.getLong(TAG_SURVIVAL_MS)) + deltaMs;
+        long totalMs = Math.max(0L, site.tag().getLong(TAG_SURVIVAL_MS)) + deltaMs;
         long residualMs = totalMs % MS_PER_POINT;
-        ItemNbtHelper.updateTag(stack, mutable -> mutable.putLong(TAG_SURVIVAL_MS, residualMs));
-        creditPoints(stack, totalMs / MS_PER_POINT);
-    }
-
-    private static void creditPoints(ItemStack stack, long seconds) {
-        if (seconds <= 0L) {
+        long seconds = totalMs / MS_PER_POINT;
+        if (residualMs == site.tag().getLong(TAG_SURVIVAL_MS) && seconds <= 0L) {
             return;
         }
-        XlvbEventCounter.addToStack(stack, (int) Math.min(Integer.MAX_VALUE, seconds));
+        XlvbEventCounter.updateSite(site, mutable -> {
+            mutable.putLong(TAG_SURVIVAL_MS, residualMs);
+            if (seconds > 0L) {
+                int current = Math.max(0, mutable.getInt(EventCharm.TAG_EVENT_COUNT));
+                mutable.putInt(EventCharm.TAG_EVENT_COUNT,
+                        (int) Math.min(XlvbEventCounter.MAX_COUNT, (long) current + seconds));
+            }
+        });
     }
 
     /** 该 stack 是否是「survival_time」变体的事件饰品。 */

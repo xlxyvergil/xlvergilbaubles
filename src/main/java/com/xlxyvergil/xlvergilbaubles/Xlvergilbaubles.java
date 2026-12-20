@@ -22,13 +22,10 @@ import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import com.xlxyvergil.xlvergilbaubles.registry.XlSounds;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import top.theillusivec4.curios.api.SlotTypeMessage;
 
 /**
  * Xlvergil's BH3 Baubles —— 碧蓝档案（Honkai Impact 3rd）系列 Curios 饰品。
@@ -120,8 +117,6 @@ public class Xlvergilbaubles {
                     event.enqueueWork(com.xlxyvergil.xlvergilbaubles.compat.patchouli.PatchouliCompat::init));
         }
 
-        // 空白之键与逐火/神之键都已是武器改装件；Curios 只保留事件饰品槽 tcc_event
-        modBus.addListener(Xlvergilbaubles::intermodStuff);
 
         // 方块：祭坛 / 基座 / 泰辛工作台。必须在事件分派层之前接线 ——
         // 分派器与商店会按注册表查这些 id。阶段 1 是空注册器。
@@ -171,24 +166,9 @@ public class Xlvergilbaubles {
      * Curios 槽位注册（IMC）。槽位 id、尺寸、是否隐藏、图标路径全部沿用旧工程，避免旧存档与
      * 数据包里的 {@code curio_variants.slot} / 标签目录对不上。
      */
-    private static void intermodStuff(InterModEnqueueEvent event) {
-        // 事件饰品槽位（tcc_event）：1 格、不隐藏、图标复用 event_charm。
-        // 缺了这条 IMC，或缺 data/curios/tags/items/tcc_event.json，右键装备会静默失败。
-        registerCurioType("tcc_event", 1, false, id("item/event_charm"));
-    }
+    
 
-    private static void registerCurioType(final String identifier, final int slots,
-                                          final boolean isHidden, final ResourceLocation icon) {
-        final SlotTypeMessage.Builder message = new SlotTypeMessage.Builder(identifier);
-        message.size(slots);
-        if (isHidden) {
-            message.hide();
-        }
-        if (icon != null) {
-            message.icon(icon);
-        }
-        InterModComms.sendTo("curios", SlotTypeMessage.REGISTER_TYPE, () -> message.build());
-    }
+    
 
     /** 统一的资源路径构造，namespace 恒为 {@link #MODID}。 */
     public static ResourceLocation id(String path) {

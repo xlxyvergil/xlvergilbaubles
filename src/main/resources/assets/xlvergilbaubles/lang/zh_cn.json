@@ -665,5 +665,7 @@
   "xlvergilbaubles.weapon_mod.slot.flame_moth": "逐火之蛾改装槽",
   "xlvergilbaubles.weapon_mod.slot.flame_moth.desc": "仅可安装逐火之蛾系列武器改装件",
   "xlvergilbaubles.weapon_mod.slot.divine_key": "神之键改装槽",
-  "xlvergilbaubles.weapon_mod.slot.divine_key.desc": "仅可安装神之键系列武器改装件"
+  "xlvergilbaubles.weapon_mod.slot.divine_key.desc": "仅可安装神之键系列武器改装件",
+  "xlvergilbaubles.weapon_mod.slot.event_record": "事件计数改装槽",
+  "xlvergilbaubles.weapon_mod.slot.event_record.desc": "安装事件/计数改装件；枪械类仅可装在符合条件的枪械上"
 }

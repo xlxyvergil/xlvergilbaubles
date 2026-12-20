@@ -11,7 +11,7 @@ import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
-import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioVariantItem;
+import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -69,7 +69,7 @@ public final class RecordFragmentAnvilHandler {
         if (fragment == null) {
             return;
         }
-        ItemVariantDefinition definition = XlvbCurioVariantItem.definitionOf(left);
+        ItemVariantDefinition definition = WeaponModItem.definitionOf(left);
         if (definition == null) {
             return;
         }
