@@ -1,6 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.xlxyvergil.tcclib.client.ItemVariantModelProperties;
+import com.xlxyvergil.tcclib.client.workbench.WeaponModStats;
+import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.lowdragmc.lowdraglib.LDLib;
@@ -57,6 +59,8 @@ public final class XlClientInit {
         event.enqueueWork(() -> MenuScreens.register(XlMenus.COUNTING_BENCH.get(), XlCountingShopScreen::new));
         // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
         XlvbTooltipExtension.register();
+        // 虚数抗性是平值点数（原生值 1.0 = 一点），不是 0..1 的比例；登记给 tcclib 面板按 +1 显示。
+        WeaponModStats.registerFormat(XlAttributes.imaginaryDamageResistance(), WeaponModStats.ValueFormat.FLAT_INTEGER);
         // 祭坛特效 .fx 资源：首次启动生成默认参数到 ldlib/ 目录（已存在不覆盖，
         // 玩家用 /photon_editor 调参导出的文件不会被冲掉）。
         event.enqueueWork(() -> AltarFxAssets.ensureAll(LDLib.getLDLibDir()));
