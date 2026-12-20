@@ -78,16 +78,25 @@ public final class XlvbRefreshEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         resync(event.getEntity());
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            XlvbEventCounter.recordDimension(player);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         resync(event.getEntity());
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            XlvbEventCounter.recordTransition(player);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         resync(event.getEntity());
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            XlvbEventCounter.recordTransition(player);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)

@@ -665,5 +665,7 @@
   "xlvergilbaubles.weapon_mod.slot.flame_moth": "Flame-Moth Mod Slot",
   "xlvergilbaubles.weapon_mod.slot.flame_moth.desc": "Accepts Flame-Moth weapon mods only",
   "xlvergilbaubles.weapon_mod.slot.divine_key": "Divine Key Mod Slot",
-  "xlvergilbaubles.weapon_mod.slot.divine_key.desc": "Accepts Divine Key weapon mods only"
+  "xlvergilbaubles.weapon_mod.slot.divine_key.desc": "Accepts Divine Key weapon mods only",
+  "xlvergilbaubles.weapon_mod.slot.event_record": "Event Counter Mod Slot",
+  "xlvergilbaubles.weapon_mod.slot.event_record.desc": "Holds event/count weapon mods; gun-based counters require a matching equipped weapon"
 }

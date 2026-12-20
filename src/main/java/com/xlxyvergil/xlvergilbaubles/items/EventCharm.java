@@ -5,8 +5,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioVariantItem;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
@@ -31,7 +31,7 @@ import net.minecraft.world.level.Level;
  * 都不该作用在它身上。继承绑定基类就得覆写 {@code bindIfNeeded} 把它阉掉，
  * 不如一开始就不继承 —— 少一层需要维护的空实现。</p>
  */
-public class EventCharm extends XlvbCurioVariantItem {
+public class EventCharm extends WeaponModItem {
 
     /** 栈根 tag 上的事件计数键。 */
     public static final String TAG_EVENT_COUNT = "event_count";
@@ -48,9 +48,118 @@ public class EventCharm extends XlvbCurioVariantItem {
     /** 维度到访类变体专用：最后一次佩戴时所在的维度 id。 */
     public static final String TAG_DIMENSION = "dimension";
 
+    /** 62 个事件变体共用的武器改装宿主；事件饰品不绑定玩家，可自由交易。 */
+    private static final String[] EVENT_VARIANT_IDS = new String[]{
+            "event_breed",
+            "event_craft",
+            "event_dimension_visit",
+            "event_dimension_visit_the_end",
+            "event_dimension_visit_the_nether",
+            "event_fish_eaten",
+            "event_fishing",
+            "event_gunkill",
+            "event_gunkill_dmr",
+            "event_gunkill_heavy_dragon",
+            "event_gunkill_heavy_wither",
+            "event_gunkill_mg",
+            "event_gunkill_overworld_pistol",
+            "event_gunkill_overworld_shotgun",
+            "event_gunkill_overworld_sniper",
+            "event_gunkill_pistol",
+            "event_gunkill_pistol_dragon",
+            "event_gunkill_pistol_dragon_high",
+            "event_gunkill_pistol_wither_skeleton",
+            "event_gunkill_rifle",
+            "event_gunkill_rifle_undead",
+            "event_gunkill_rifle_wither",
+            "event_gunkill_rpg",
+            "event_gunkill_shotgun",
+            "event_gunkill_shotgun_dragon",
+            "event_gunkill_smg",
+            "event_gunkill_sniper",
+            "event_gunkill_sniper_dragon",
+            "event_gunkill_sniper_dragon_far",
+            "event_gunkill_sniper_dragon_hidden",
+            "event_gunkill_the_nether_pistol",
+            "event_gunkill_the_nether_sniper",
+            "event_gunkill_wither",
+            "event_headshot",
+            "event_headshot_dmr",
+            "event_headshot_mg",
+            "event_headshot_pistol",
+            "event_headshot_rifle",
+            "event_headshot_rpg",
+            "event_headshot_shotgun",
+            "event_headshot_smg",
+            "event_headshot_sniper",
+            "event_headshot_sniper_hidden",
+            "event_kill",
+            "event_kill_arthropod",
+            "event_kill_ender_dragon",
+            "event_kill_ender_dragon_weak",
+            "event_kill_illager",
+            "event_kill_overworld",
+            "event_kill_shorter",
+            "event_kill_taller",
+            "event_kill_the_end",
+            "event_kill_the_nether",
+            "event_kill_undead",
+            "event_kill_wither",
+            "event_kill_wither_healthy",
+            "event_kill_zombie",
+            "event_kill_zombie_villager",
+            "event_mine",
+            "event_raid",
+            "event_survival_time",
+            "event_trade"
+    };
+
     public EventCharm(Properties properties) {
-        // 事件饰品同属 xlvb 饰品线，统一不被火/岩浆烧毁。
-        super(properties.fireResistant());
+        // 事件/计数改装件：不继承 XlBoundCurioItem，安装资格默认放行、不写绑定。
+        super(properties.fireResistant(), EVENT_VARIANT_IDS);
+    }
+
+    /**
+     * 安装资格即类型限定：枪杀/爆头计数只能装枪械；有 eventCond.gunTypes 时按 TACZ 原始枪型
+     * （含 dmr，不归一成 rifle）精确匹配；其它事件有枪型限定时同样生效，无限定可装任意武器。
+     * 条件读安装件自身 NBT，安装之后计数不再重复做枪型判定。
+     */
+    @Override
+    public boolean canBeInstalledOn(ItemStack self, ItemStack weapon) {
+        if (weapon == null || weapon.isEmpty()) {
+            return false;
+        }
+        ItemVariantDefinition def = WeaponModItem.definitionOf(self);
+        if (def == null) {
+            return false;
+        }
+        XlEventVariantDefinition eventDef = XlEventVariantDefinition.of(def.id());
+        if (eventDef == null) {
+            return false;
+        }
+        String eventType = XlEventVariantDefinition.eventTypeOf(def.id());
+        XlEventCondition cond = eventDef.effectiveCondition(ItemNbtHelper.getTag(self));
+        java.util.List<String> requiredGuns = cond.gunTypes();
+        boolean gunCounter = XlvbEventCurioEvents.EVENT_GUNKILL.equals(eventType)
+                || XlvbEventCurioEvents.EVENT_HEADSHOT.equals(eventType);
+        if (requiredGuns.isEmpty() && !gunCounter) {
+            return true;
+        }
+        com.tacz.guns.api.item.IGun gun = com.tacz.guns.api.item.IGun.getIGunOrNull(weapon);
+        if (gun == null) {
+            return false;
+        }
+        if (requiredGuns.isEmpty()) {
+            return true;
+        }
+        ResourceLocation gunId = gun.getGunId(weapon);
+        if (gunId == null) {
+            return false;
+        }
+        String rawType = com.tacz.guns.api.TimelessAPI.getCommonGunIndex(gunId)
+                .map(com.tacz.guns.resource.index.CommonGunIndex::getType)
+                .orElse(null);
+        return rawType != null && requiredGuns.contains(rawType);
     }
 
     /**
@@ -65,7 +174,7 @@ public class EventCharm extends XlvbCurioVariantItem {
         if (stack.isEmpty()) {
             return;
         }
-        ItemVariantDefinition definition = XlvbCurioVariantItem.definitionOf(stack);
+        ItemVariantDefinition definition = WeaponModItem.definitionOf(stack);
         if (definition == null) {
             return;
         }
@@ -91,6 +200,8 @@ public class EventCharm extends XlvbCurioVariantItem {
                         id == null ? Component.literal(visited) : dimensionName(id))
                         .withStyle(ChatFormatting.GREEN));
             }
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.count", count)
+                    .withStyle(ChatFormatting.GRAY));
         } else {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.count",
                     count).withStyle(ChatFormatting.GRAY));

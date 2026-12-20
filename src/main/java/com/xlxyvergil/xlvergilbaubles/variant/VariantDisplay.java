@@ -42,7 +42,7 @@ public final class VariantDisplay {
      */
     public static ItemStack displayStack(Item item, @Nullable CompoundTag extra) {
         ItemStack plain = new ItemStack(item);
-        if (!(item instanceof com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem || item instanceof com.xlxyvergil.xlvergilbaubles.curio.XlvbCurioVariantItem)) {
+        if (!(item instanceof com.xlxyvergil.tcclib.weapon.api.WeaponModItem)) {
             if (extra != null && !extra.isEmpty()) {
                 plain.setTag(extra.copy());
             }
