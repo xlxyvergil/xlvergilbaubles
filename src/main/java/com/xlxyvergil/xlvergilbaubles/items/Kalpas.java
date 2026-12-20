@@ -41,7 +41,7 @@ import net.minecraft.world.level.Level;
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@link #uuidFor}，RFC 4122 v3）：
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（{@code 1.0 + 成长进度}）；T2/T3 额外把
+ * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；T2/T3 额外把
  * 「当前虚数抗性 × 每点换算值」加成到最大生命值（值随抗性成长变化，故
  * {@link #dependsOnOtherAttributes()} 为 {@code true}）；三档都有「适应性减伤」——
  * 本节只提供纯函数入口 {@link #adaptationOf} / {@link #adaptDamageFactor}，
@@ -150,7 +150,7 @@ public class Kalpas extends XlBoundCurioItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+        double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
                 resistance, "imaginary_resistance");
     }
@@ -275,7 +275,7 @@ public class Kalpas extends XlBoundCurioItem {
      *
      * <p>最大生命值行与旧实现一样按「佩戴者当前虚数抗性」现算：客户端用
      * {@code LibClientTooltip.resolveWearer} 找佩戴者，找不到（物品在背包里未佩戴）
-     * 就退回「本饰品自身的抗性 = 1 + 成长进度」。</p>
+     * 就退回「本饰品自身的抗性 = 固定 1.0 点」。</p>
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -283,7 +283,7 @@ public class Kalpas extends XlBoundCurioItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double ownResistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double ownResistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

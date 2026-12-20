@@ -19,7 +19,6 @@ import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.tcclib.weapon.api.WeaponRestriction;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.growth.XlGrowthCounter;
 import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
@@ -304,7 +303,4 @@ public class XlBoundCurioItem extends WeaponModItem {
         return UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8));
     }
 
-    protected void ensureCapCounters(ItemStack stack) {
-        XlGrowthCounter.ensure(stack);
-    }
 }

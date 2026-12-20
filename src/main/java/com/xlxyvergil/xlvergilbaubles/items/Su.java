@@ -42,7 +42,7 @@ import net.minecraft.world.level.Level;
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 同一栏位只可能戴一个变体，三个变体的 UUID 互不重叠，卸载时按系列整体回收。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（{@code 1.0 + 成长进度}）；T1/T2 的最大生命值惩罚常驻，
+ * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；T1/T2 的最大生命值惩罚常驻，
  * T3 只在手持步枪时生效；抗性提升每 200 tick 续期一次，三档都<b>不受</b>武器门槛限制；
  * 减伤由 S5 的 mitigation 分派器调用 {@link #retainFactor} 现算（本类不加任何静态监听器）。</p>
  */
@@ -151,7 +151,7 @@ public class Su extends XlBoundCurioItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+        double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
                 resistance, "imaginary_resistance");
         // 条件生命值只在对应步枪主手时生效；安装准入已经保证这一点。
@@ -271,7 +271,7 @@ public class Su extends XlBoundCurioItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

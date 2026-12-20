@@ -58,7 +58,7 @@ import java.util.Set;
  * 唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。旧实现里的 {@code UUID.fromString}
  * 字面量（旧 {@code Eden.java:32-33}）曾因非法十六进制触发运行期崩溃，本类不再出现任何字面量 UUID。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（{@code 1.0 + 成长进度}）；枪械伤害按配置比例削弱（基乘算法，
+ * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；枪械伤害按配置比例削弱（基乘算法，
  * 默认 -80%）；手枪限制下可用 {@link #applyAura} 给半径内玩家与女仆刷一层随机正面效果 ——
  * 旧 {@code Eden}（141 行）<b>没有 {@code curioTick}</b>，光环只由按键处理器
  * {@code event/EdenSeriesSkillHandler} 触发；本工程沿用这条唯一路径（{@code EdenSeriesSkillC2SPacket}
@@ -159,7 +159,7 @@ public class Eden extends XlBoundCurioItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+        double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
                 resistance, "imaginary_resistance");
         sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
@@ -415,7 +415,7 @@ public class Eden extends XlBoundCurioItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D + ImaginaryResistanceHelper.getExtraResistanceFromProgress(tag);
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
             String prefix = "tooltip.xlvergilbaubles." + profile.variantId();
 
