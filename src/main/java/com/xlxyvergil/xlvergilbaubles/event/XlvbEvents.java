@@ -82,8 +82,6 @@ public final class XlvbEvents {
         gameBus.register(XlvbLivingDeathHandler.class);
         // 事件饰品·枪杀：LivingDeathEvent(LOWEST) + EntityKineticBullet 反查 → gunkill
         gameBus.register(XlvbGunKillHandler.class);
-        // 记录残片：AnvilUpdateEvent，把残片上的 eventCond 铭刻进事件饰品。
-        gameBus.register(RecordFragmentAnvilHandler.class);
         // 物品类成就：读取 config/xlvergilbaubles/item_achievements.json，按 ItemReq 匹配后放行 advancement。
         // 旧工程用 @Mod.EventBusSubscriber 自挂，1.21.1 统一走这里显式注册。
         gameBus.register(XlItemAchievements.class);

@@ -726,7 +726,7 @@ public final class XlvbConfig {
                 .comment("气息遮蔽持续时间 (tick, 默认: 600 = 30秒)")
                 .defineInRange("invisDuration", 600, 1, 12000);
         ISLAND_BOOM_RAVEN_REGEN_AMPLIFIER = builder
-                .comment("生命恢复等级 (默认: 1 = 再生 II；佩戴即生效，每 200 tick = 10 秒刷新一次，时长 2400 tick = 2 分钟)")
+                .comment("生命恢复等级 (默认: 1 = 再生 II；主手持有安装该改装件的武器时生效，每 200 tick = 10 秒刷新一次，时长 2400 tick = 2 分钟)")
                 .defineInRange("regenAmplifier", 1, 0, 10);
         builder.pop();
 
@@ -751,7 +751,7 @@ public final class XlvbConfig {
                 .comment("结界持续时间 (秒, 默认: 30；到点自动结束，持续期间按技能键不会续期)")
                 .defineInRange("barrierDurationSeconds", 30, 1, 600);
         ZHEN_WO_DAMAGE_TAKEN_FACTOR = builder
-                .comment("佩戴时的伤害承受比例 (默认: 0.8 = 减伤20%)")
+                .comment("主手持有安装真我的武器时的伤害承受比例 (默认: 0.8 = 减伤20%)")
                 .defineInRange("damageTakenFactor", 0.8D, 0.0D, 1.0D);
         ZHEN_WO_RESISTANCE_LEVEL = builder
                 .comment("抗性提升效果等级 (默认: 4 = 抗性V)")
@@ -1113,13 +1113,13 @@ public final class XlvbConfig {
 
         // ------------------------------------------------------ pado_door_easter_egg（帕朵系列门形彩蛋）
 
-        builder.comment("帕朵菲利斯系列彩蛋：门/活板门/栅栏门开关时惊吓佩戴者 (帕朵菲利斯 / 掠集之兽 / 空梦)")
+        builder.comment("帕朵菲利斯系列彩蛋：门/活板门/栅栏门开关时惊吓主手持有者 (帕朵菲利斯 / 掠集之兽 / 空梦)")
                 .push("pado_door_easter_egg");
         PADO_DOOR_EASTER_EGG_ENABLED = builder
                 .comment("是否启用该彩蛋 (默认: true)")
                 .define("enabled", true);
         PADO_DOOR_EASTER_EGG_CHANCE = builder
-                .comment("每次开关对附近每名佩戴者独立判定致死的概率 (默认: 0.1 = 10%)")
+                .comment("每次开关对附近每名主手持有者独立判定致死的概率 (默认: 0.1 = 10%)")
                 .defineInRange("chance", 0.1D, 0.0D, 1.0D);
         PADO_DOOR_EASTER_EGG_RADIUS = builder
                 .comment("判定半径（格，以门方块位置为中心） (默认: 10.0)")
@@ -1128,7 +1128,7 @@ public final class XlvbConfig {
 
         // ------------------------------------------------------ kikaku_ichijin（掎角一阵，宿主类尚未迁入）
 
-        builder.comment("掎角一阵饰品配置")
+        builder.comment("掎角一阵武器改装件配置")
                 .push("kikaku_ichijin");
         KIKAKU_ICHIJIN_HEALTH_MULTIPLIER = builder
                 .comment("伤害倍率，基于祭品总血量的比例 (默认: 0.2 = 20%，范围: 0.2-1.0)")
@@ -1632,13 +1632,13 @@ public final class XlvbConfig {
                 .comment("开火后扣除的最大生命值比例（负数=扣血，默认: -1.0 = 只留 1%，最少留 1 点）")
                 .defineInRange("healthCost", -1.0D, -1.0D, 1.0D);
         HEAVEN_FIRE_APOCALYPSE_BRAHMA_BEASTS_HEALTH_COST_REDUCTION = builder
-                .comment("佩戴梵天百兽时的扣血比例减免量（比例，默认: 0.6；与原 -1.0 叠加后为 -0.4）")
+                .comment("主手持有梵天百兽改装件时的扣血比例减免量（比例，默认: 0.6；与原 -1.0 叠加后为 -0.4）")
                 .defineInRange("brahmaBeastsHealthCostReduction", 0.6D, 0.0D, 1.0D);
         HEAVEN_FIRE_APOCALYPSE_DELAY_SECONDS = builder
                 .comment("开火后施加的天启延迟效果持续时间（秒，默认: 3）")
                 .defineInRange("delaySeconds", 3, 1, 60);
         HEAVEN_FIRE_APOCALYPSE_NEARBY_RADIUS = builder
-                .comment("近周增益的半径（格，默认: 32；含佩戴者自己，与旧实现一致）")
+                .comment("近周增益的半径（格，默认: 32；含主手持有者自己，与旧实现一致）")
                 .defineInRange("nearbyRadius", 32.0D, 1.0D, 512.0D);
         HEAVEN_FIRE_APOCALYPSE_NEARBY_POTION_AMPLIFIER = builder
                 .comment("近周增益的等级（0 = I 级，默认: 0）")
@@ -1660,7 +1660,7 @@ public final class XlvbConfig {
                 .comment("每点虚数抗性转换的枪伤加成（比例，默认: 1.0 = 抗性 1 点换 +1%）")
                 .defineInRange("imaginaryResistanceDamagePerPoint", 1.0D, 0.0D, 1000.0D);
         HEAVEN_FIRE_ENDLESS_NEARBY_RADIUS = builder
-                .comment("近周增益的半径（格，默认: 32；含佩戴者自己，与旧实现一致）")
+                .comment("近周增益的半径（格，默认: 32；含主手持有者自己，与旧实现一致）")
                 .defineInRange("nearbyRadius", 32.0D, 1.0D, 512.0D);
         HEAVEN_FIRE_ENDLESS_NEARBY_POTION_AMPLIFIER = builder
                 .comment("近周增益的等级（0 = I 级，默认: 2 = III 级）")

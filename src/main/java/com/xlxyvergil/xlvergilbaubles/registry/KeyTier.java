@@ -41,7 +41,7 @@ public enum KeyTier {
     public static void warnUnknownVariant(@Nullable ItemStack stack) {
         ItemVariantDefinition definition = definitionOf(stack);
         warnOnce("tier:" + (definition == null ? "<no-variant>" : definition.id()),
-                "定义缺失或未装载，该饰品无任何效果且允许直接卸下（按环境事故处理）");
+                "定义缺失或未装载，该武器改装件无任何效果且可自由卸下（按环境事故处理）");
     }
 
     private static KeyTier resolve(@Nullable ItemVariantDefinition definition) {
