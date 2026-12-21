@@ -75,6 +75,8 @@ public class Xlvergilbaubles {
         // 自行 init；xlvb 单独安装也必须登记）。槽组定义与变体归属由本模组的数据包
         // weapon_mod_slots/*.json 与 weapon_mods/*.json 的 slotGroups 提供，不在代码里注册。
         com.xlxyvergil.tcclib.weapon.WeaponModDefinitions.init();
+        // xlvb 自己的逐火之蛾 ↔ 神之键系列配对规则：双端注册通用安装校验器（不改库）。
+        com.xlxyvergil.xlvergilbaubles.weapon.XlvbModInstallRules.register();
 
         // 档位（tier）是每份变体 JSON 里的私有字段，由本模组自己的 XlBoundVariantDefinition
         // 从 ItemVariantDatapackSource.findRawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
@@ -169,4 +171,3 @@ public class Xlvergilbaubles {
         return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
 }
-
