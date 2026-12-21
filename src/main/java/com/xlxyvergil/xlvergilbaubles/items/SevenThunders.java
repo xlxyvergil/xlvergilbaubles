@@ -276,6 +276,25 @@ public class SevenThunders extends XlBoundCurioItem {
     }
 
     /**
+     * 佩戴者档位的「满蓄力伤害增幅」（{@code aimMaxAmp}）；实际伤害倍率是 {@code 1 + 增幅 × 蓄力比例}。
+     * HUD 只读这个配置值来显示与结算一致的倍率，不在客户端自行计算服务端伤害。
+     */
+    public static double aimMaxAmp(@Nullable LivingEntity entity) {
+        Profile profile = profileOfWearer(entity);
+        if (profile == null) {
+            return 0.0D;
+        }
+        return Math.max(0.0D, profile.aimMaxAmp().getAsDouble());
+    }
+
+    /** 佩戴者档位的 {@code aimMaxAmp} 在已同步 TOML 里的路径，例如 {@code judgement_key.aimMaxAmp}。 */
+    @Nullable
+    public static String aimMaxAmpConfigPath(@Nullable LivingEntity entity) {
+        Profile profile = profileOfWearer(entity);
+        return profile == null ? null : profile.variantId() + ".aimMaxAmp";
+    }
+
+    /**
      * T3 的枪伤转虚数判定 —— 旧 {@code JudgementKey.onGunHurtPre} 的条件。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
