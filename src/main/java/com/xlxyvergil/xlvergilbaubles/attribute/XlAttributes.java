@@ -15,16 +15,11 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 /**
  * 本 mod 的属性注册与注入。
  *
- * <p>当前只有一条：虚数伤害抗性（imaginary_damage_resistance）。数值语义沿用旧工程
- * {@code TccAttributes}：默认 20，范围 -100 ~ 100，负值表示受到更多虚数伤害。</p>
- *
- * <p><b>1.21.1 的差异（已核对 taa 1.21.1 jar）</b>：1.20.1 走的是
- * {@code com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat#create}
- * （装了 AttributesLib 时得到百分比属性、tooltip 显示 20%），但 <b>taa 的 1.21.1 产物
- * （curse fileId 9006058）已经删掉了整个 {@code compat.attributeslib} 包</b> —— 因为
- * AttributesLib 本身没有 1.21.1 版本。所以这里退回蓝本自带的兜底分支：原版
- * {@link RangedAttribute}。attribute id / descriptionId 完全一致，存档不丢，
- * 只是 tooltip 显示裸数值而非百分比。此项已写入迁移报告的「语义差异」。</p>
+ * <p>当前只有一条：虚数伤害抗性（imaginary_damage_resistance）。它是<b>纯数值点数属性</b>，
+ * 默认 20 点、范围 -100 ~ 100，负值表示受到更多虚数伤害；既不是 0..1 比例，也不做百分比显示。
+ * 两版都直接注册原版 {@link RangedAttribute}，不经过任何百分比属性包装：原生 tooltip 与属性界面
+ * 直接显示点数（例如基础 20 加 1 点修正显示为 21）。attribute id / descriptionId 沿用旧工程，
+ * 存档不丢。</p>
  */
 public final class XlAttributes {
     /** RangedAttribute 的 descriptionId 就是完整 lang key（不会再拼父路径）。 */
@@ -34,7 +29,7 @@ public final class XlAttributes {
     public static final DeferredRegister<Attribute> ATTRIBUTES =
             DeferredRegister.create(Registries.ATTRIBUTE, Xlvergilbaubles.MODID);
 
-    /** 默认 20、范围 -100 ~ 100（与旧工程 TccAttributes 逐字一致）。 */
+    /** 纯数值点数：默认 20 点，范围 -100 ~ 100；原生 tooltip 与属性界面直接显示点数。 */
     public static final DeferredHolder<Attribute, Attribute> IMAGINARY_DAMAGE_RESISTANCE =
             ATTRIBUTES.register("imaginary_damage_resistance", () -> new RangedAttribute(
                     IMAGINARY_DAMAGE_RESISTANCE_DESC, 20.0D, -100.0D, 100.0D).setSyncable(true));
