@@ -14,7 +14,6 @@ import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlotTooltip;
 import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
@@ -326,10 +325,6 @@ public class XlBoundCurioItem extends WeaponModItem {
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
-        // 槽位类型行完全由数据包 slotGroups 与已同步的槽组定义生成，不在 xlvb 硬编码。
-        for (Component slotLine : WeaponModSlotTooltip.lines(stack)) {
-            tooltip.add(slotLine);
-        }
         if (isBound(stack)) {
             String name = boundPlayerName(stack);
             MutableComponent boundLine = name.isEmpty()

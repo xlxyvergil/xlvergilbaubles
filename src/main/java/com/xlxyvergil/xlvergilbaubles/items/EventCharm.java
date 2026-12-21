@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlotTooltip;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
@@ -174,10 +173,6 @@ public class EventCharm extends WeaponModItem {
         ItemVariantDefinition definition = WeaponModItem.definitionOf(stack);
         if (definition == null) {
             return;
-        }
-        // 槽位类型行来自数据包 slotGroups 与服务端同步的槽组定义。
-        for (Component slotLine : WeaponModSlotTooltip.lines(stack)) {
-            tooltip.add(slotLine);
         }
         // 计数与 eventGoal 无关：很多变体只计数、没有目标，读 goal 来判「要不要显示」会让它们一行都不出。
         CompoundTag tag = ItemNbtHelper.getTag(stack);
