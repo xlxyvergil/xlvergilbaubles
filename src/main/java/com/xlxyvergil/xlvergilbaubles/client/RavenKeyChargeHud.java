@@ -41,8 +41,8 @@ public final class RavenKeyChargeHud {
 
     /** 相对屏幕中心（准心）的读数位置：右侧红框区域。 */
     private static final int READOUT_OFFSET_X = 118;
-    private static final int READOUT_OFFSET_Y = -2;
-    private static final float READOUT_SCALE = 1.5F;
+    private static final int READOUT_OFFSET_Y = 2;
+    private static final float READOUT_SCALE = 2.0F;
 
     private static final int FILL = 0xFF7A4DFF;
     private static final int FILL_FULL = 0xFFFFD54F;
@@ -106,7 +106,7 @@ public final class RavenKeyChargeHud {
         graphics.pose().translate(centerX, centerY, 0.0D);
         graphics.pose().scale(READOUT_SCALE, READOUT_SCALE, 1.0F);
         graphics.drawString(font, label, -font.width(label) / 2, -font.lineHeight / 2,
-                full ? FILL_FULL : FILL, true);
+                full ? FILL_FULL : FILL, false);
         graphics.pose().popPose();
     }
 
