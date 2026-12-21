@@ -236,7 +236,7 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
     private static double gunDamageBonus(Profile profile, LivingEntity attacker) {
         double boost = profile.damageBoost() == null ? 0.0D : profile.damageBoost().getAsDouble();
         if (profile == ENDLESS) {
-            boost += ImaginaryResistanceHelper.getResistanceValue(attacker)
+            boost += XlvbBoundAttributeSnapshots.equippedResistance(attacker, HeavenFireJudgment.class)
                     * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get() / 100.0D;
         }
         return boost;
@@ -664,15 +664,8 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
         } else if (profile == ENDLESS) {
             // special 天火劫灭·无烬终焉（红字正文）：枪伤总加成 = 配置倍率 + 佩戴者虚数抗性 × 每点转化率。
             builder.blank();
-            double resistanceBonus = 0.0D;
-            if (level != null && level.isClientSide()) {
-                LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-                if (wearer != null) {
-                    double imaginaryResistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
-                    resistanceBonus = imaginaryResistance
-                            * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get();
-                }
-            }
+                double resistanceBonus = XlvbBoundAttributeSnapshots.inputResistance(stack)
+                        * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get();
             double totalDamageBoost = profile.damageBoost().getAsDouble() * 100.0D + resistanceBonus;
             builder.modifier(totalDamageBoost, "%.0f%%",
                     AttributeHelper.BULLET_GUNDAMAGE.value().getDescriptionId(), ChatFormatting.RED);

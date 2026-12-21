@@ -331,7 +331,7 @@ public class XukongWancang extends XlBoundCurioItem {
         } else {
             double baseDamage = GunTypeChecker.getMainHandGunDamage(attacker,
                     GunTypeChecker.HEAVY_WEAPON_TYPES);
-            double resistance = ImaginaryResistanceHelper.getResistanceValue(attacker);
+        double resistance = XlvbBoundAttributeSnapshots.equippedResistance(attacker, XukongWancang.class);
             double scale = profile.imaginaryScale() == null ? 0.0D : profile.imaginaryScale().getAsDouble();
             damage = Math.round(baseDamage * (resistance / 100.0D) * scale * 10000.0D) / 10000.0D;
         }
@@ -415,7 +415,7 @@ public class XukongWancang extends XlBoundCurioItem {
                 if (level != null && level.isClientSide()) {
                     LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
                     if (wearer != null) {
-                        resistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
+            resistance = XlvbBoundAttributeSnapshots.inputResistance(stack);
                         gunDamage = GunTypeChecker.getMainHandGunDamage(wearer, GunTypeChecker.HEAVY_WEAPON_TYPES);
                     }
                 }

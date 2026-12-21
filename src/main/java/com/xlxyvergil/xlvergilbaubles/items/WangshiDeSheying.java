@@ -217,8 +217,9 @@ public class WangshiDeSheying extends XlBoundCurioItem {
             return 0.0D;
         }
         if (profile.resistanceBasedChance()) {
-            return ImaginaryResistanceHelper.getResistanceProbability(attacker,
-                    XlvbConfig.SHESHA_BUFF_REMOVAL_FACTOR.get());
+            return Math.max(0.0D, Math.min(1.0D,
+                    XlvbBoundAttributeSnapshots.equippedResistance(attacker, WangshiDeSheying.class)
+                            * XlvbConfig.SHESHA_BUFF_REMOVAL_FACTOR.get()));
         }
         if (profile.removeChance() == null) {
             return 0.0D;

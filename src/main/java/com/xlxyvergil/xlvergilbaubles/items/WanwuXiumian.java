@@ -96,17 +96,14 @@ public class WanwuXiumian extends XlBoundCurioItem {
 
     private static final Profile TINGZHI_ZHIJIAN = new Profile(VARIANT_TINGZHI_ZHIJIAN,
             () -> XlvbConfig.TINGZHI_ZHIJIAN_OVERHEAL.get(),
-            wearer -> XlvbConfig.TINGZHI_ZHIJIAN_AMMO_BASE_PERCENT.get()
-                    + ImaginaryResistanceHelper.getResistanceValue(wearer)
-                    * XlvbConfig.TINGZHI_ZHIJIAN_AMMO_RESISTANCE_SCALE.get(),
+            wearer -> XlvbConfig.TINGZHI_ZHIJIAN_AMMO_BASE_PERCENT.get(),
             false,
             () -> 0.0D,
             ChatFormatting.WHITE);
 
     private static final Profile YINGUO_ZHUANLUN = new Profile(VARIANT_YINGUO_ZHUANLUN,
             () -> XlvbConfig.YINGUO_ZHUANLUN_OVERHEAL.get(),
-            wearer -> ImaginaryResistanceHelper.getResistanceValue(wearer)
-                    * XlvbConfig.YINGUO_ZHUANLUN_AMMO_RESISTANCE_SCALE.get(),
+            wearer -> 0.0D,
             true,
             () -> XlvbConfig.YINGUO_ZHUANLUN_IMAGINARY_DAMAGE_SCALE.get(),
             ChatFormatting.RED);
@@ -154,8 +151,17 @@ public class WanwuXiumian extends XlBoundCurioItem {
     }
 
     /** 补弹比例（比例值，clamp 到 0~1）：T2/T3 每次都用<b>当时</b>的抗性重算。 */
-    private static double ammoRegenPercentFor(Profile profile, LivingEntity wearer) {
-        double percent = profile.ammoRegenPercent().applyAsDouble(wearer);
+    private static double ammoRegenPercentFor(Profile profile, ItemStack boundMod) {
+        double resistance = XlvbBoundAttributeSnapshots.inputResistance(boundMod);
+        double percent;
+        if (profile == TINGZHI_ZHIJIAN) {
+            percent = XlvbConfig.TINGZHI_ZHIJIAN_AMMO_BASE_PERCENT.get()
+                    + resistance * XlvbConfig.TINGZHI_ZHIJIAN_AMMO_RESISTANCE_SCALE.get();
+        } else if (profile == YINGUO_ZHUANLUN) {
+            percent = resistance * XlvbConfig.YINGUO_ZHUANLUN_AMMO_RESISTANCE_SCALE.get();
+        } else {
+            percent = profile.ammoRegenPercent().applyAsDouble(null);
+        }
         return Math.max(0.0D, Math.min(1.0D, percent));
     }
 
@@ -233,7 +239,7 @@ public class WanwuXiumian extends XlBoundCurioItem {
         if (held.isEmpty()) {
             return;
         }
-        AmmoRegenHelper.regenAmmo(entity, held, ammoRegenPercentFor(profile, entity));
+        AmmoRegenHelper.regenAmmo(entity, held, ammoRegenPercentFor(profile, stack));
     }
 
     // ================================================================== 事件入口（S5 调用）
@@ -289,7 +295,7 @@ public class WanwuXiumian extends XlBoundCurioItem {
             return;
         }
         double baseDamage = GunTypeChecker.getMainHandGunDamage(attacker, GunTypeChecker.RIFLE_GUN_TYPES);
-        double resistance = ImaginaryResistanceHelper.getResistanceValue(attacker);
+        double resistance = XlvbBoundAttributeSnapshots.equippedResistance(attacker, WanwuXiumian.class);
         double imaginaryDamage = Math.round(baseDamage * (resistance / 100.0D)
                 * profile.imaginaryScale().getAsDouble() * 10000.0D) / 10000.0D;
         if (imaginaryDamage > 0.0D) {
@@ -335,7 +341,7 @@ public class WanwuXiumian extends XlBoundCurioItem {
                 if (level != null && level.isClientSide()) {
                     LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
                     if (wearer != null) {
-                        resistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
+            resistance = XlvbBoundAttributeSnapshots.inputResistance(stack);
                     }
                 }
                 double totalPercent = (XlvbConfig.TINGZHI_ZHIJIAN_AMMO_BASE_PERCENT.get()
@@ -355,7 +361,7 @@ public class WanwuXiumian extends XlBoundCurioItem {
                 if (level != null && level.isClientSide()) {
                     LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
                     if (wearer != null) {
-                        resistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
+            resistance = XlvbBoundAttributeSnapshots.inputResistance(stack);
                         gunDamage = GunTypeChecker.getMainHandGunDamage(wearer, GunTypeChecker.RIFLE_GUN_TYPES);
                     }
                 }

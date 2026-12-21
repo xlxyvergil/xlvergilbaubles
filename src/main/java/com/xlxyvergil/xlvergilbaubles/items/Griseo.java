@@ -221,7 +221,7 @@ public class Griseo extends XlBoundCurioItem {
         if (profile.fixedCooldown()) {
             return profile.baseCooldown().getAsInt();
         }
-        int luck = (int) entity.getAttributeValue(Attributes.LUCK);
+        int luck = (int) XlvbBoundAttributeSnapshots.equippedLuck(entity, Griseo.class);
         int cooldown = profile.baseCooldown().getAsInt()
                 + (luck / 2) * profile.luckPerTick().getAsInt();
         return Math.min(cooldown, profile.maxCooldown().getAsInt());

@@ -284,13 +284,13 @@ public class Imer extends XlBoundCurioItem {
         if (profile == null || !profile.scalesWithResistance()) {
             return 0.0D;
         }
-        double resistance = resistanceOf(attacker);
+        double resistance = XlvbBoundAttributeSnapshots.equippedResistance(attacker, Imer.class);
         if (profile.lifeStealPerResistance() == null) {
             // T2：加成值 = 虚数抗性
             return Math.round(resistance * 10000.0D) / 10000.0D;
         }
         // T3：抗性比例 × 当前攻伤 × 配置倍率
-        double attackDamage = attacker.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double attackDamage = XlvbBoundAttributeSnapshots.equippedAttackDamage(attacker, Imer.class);
         return (resistance / 100.0D) * attackDamage
                 * XlvbConfig.META_MORPH_IMAGINARY_DAMAGE_SCALE.get();
     }
@@ -361,14 +361,7 @@ public class Imer extends XlBoundCurioItem {
             } else if (profile == DOMINANCE_KEY) {
                 // T2 支配之键（白）：攻伤 = 虚数抗性 × 每点系数（默认 0.5），附加虚数伤害 = 虚数抗性本身。
                 double attackFromResistance = 0.0D;
-                double imaginaryDamage = 0.0D;
-                if (level != null && level.isClientSide()) {
-                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-                    if (wearer != null) {
-                        double resistance = resistanceOf(wearer);
-                        imaginaryDamage = resistance;
-                    }
-                }
+                double imaginaryDamage = XlvbBoundAttributeSnapshots.inputResistance(stack);
                 attackFromResistance = storedBoundAttack(stack);
                 builder.blank();
                 builder.modifier(attackFromResistance, "%.1f",
@@ -382,16 +375,9 @@ public class Imer extends XlBoundCurioItem {
                 // T3 Meta-Morph（红）：攻伤 1:1 抗性、生命偷取 = 抗性 × 系数、附加虚数伤害 = 抗性% × 当前攻伤 × 倍率。
                 double attackFromResistance = 0.0D;
                 double lifeStealFromResistance = 0.0D;
-                double imaginaryDamage = 0.0D;
-                if (level != null && level.isClientSide()) {
-                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-                    if (wearer != null) {
-                        double resistance = resistanceOf(wearer);
-                        double attackDamage = wearer.getAttributeValue(Attributes.ATTACK_DAMAGE);
-                        imaginaryDamage = (resistance / 100.0D) * attackDamage
-                                * XlvbConfig.META_MORPH_IMAGINARY_DAMAGE_SCALE.get();
-                    }
-                }
+                double imaginaryDamage = (XlvbBoundAttributeSnapshots.inputResistance(stack) / 100.0D)
+                        * XlvbBoundAttributeSnapshots.inputAttackDamage(stack)
+                        * XlvbConfig.META_MORPH_IMAGINARY_DAMAGE_SCALE.get();
                 attackFromResistance = storedBoundAttack(stack);
                 lifeStealFromResistance = storedBoundLifeSteal(stack);
                 builder.blank();

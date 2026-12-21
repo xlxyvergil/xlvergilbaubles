@@ -203,7 +203,9 @@ public class Yuduchen extends XlBoundCurioItem {
             return 0.0D;
         }
         if (profile.resistanceBasedStop()) {
-            return ImaginaryResistanceHelper.getResistanceProbability(attacker);
+            ItemStack bound = XlvbBoundAttributeSnapshots.findEquippedBoundStack(attacker, Yuduchen.class);
+            return bound.isEmpty() ? 0.0D
+                    : Math.max(0.0D, Math.min(1.0D, XlvbBoundAttributeSnapshots.inputResistance(bound) / 100.0D));
         }
         if (profile.stopChance() == null) {
             return 0.0D;
@@ -223,14 +225,18 @@ public class Yuduchen extends XlBoundCurioItem {
         if (profile == null || attacker == null) {
             return 0.0F;
         }
-        double armor = Math.max(0.0D, attacker.getAttributeValue(Attributes.ARMOR));
+        ItemStack bound = XlvbBoundAttributeSnapshots.findEquippedBoundStack(attacker, Yuduchen.class);
+        if (bound.isEmpty()) {
+            return 0.0F;
+        }
+        double armor = XlvbBoundAttributeSnapshots.inputArmor(bound);
         double scale = Math.max(0.0D, profile.armorImaginaryScale().getAsDouble());
         if (armor <= 0.0D || scale <= 0.0D) {
             return 0.0F;
         }
         double damage = armor * scale;
         if (profile.scalesWithResistance()) {
-            double resistance = Math.max(0.0D, attacker.getAttributeValue(XlAttributes.imaginaryDamageResistance()));
+            double resistance = XlvbBoundAttributeSnapshots.inputResistance(bound);
             damage *= resistance / 100.0D;
         }
         return (float) (Math.round(damage * 10000.0D) / 10000.0D);
@@ -317,14 +323,8 @@ public class Yuduchen extends XlBoundCurioItem {
                 String stopChance = String.format("%.0f", profile.stopChance().getAsDouble() * 100.0D);
                 builder.line(Component.translatable("item.xlvergilbaubles.transient.key_effect", stopChance)
                         .withStyle(ChatFormatting.GOLD));
-                double imaginaryDamage = 0.0D;
-                if (level != null && level.isClientSide()) {
-                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-                    if (wearer != null) {
-                        double armor = wearer.getAttributeValue(Attributes.ARMOR);
-                        imaginaryDamage = armor * profile.armorImaginaryScale().getAsDouble();
-                    }
-                }
+                double imaginaryDamage = XlvbBoundAttributeSnapshots.inputArmor(stack)
+                        * profile.armorImaginaryScale().getAsDouble();
                 builder.line(Component.translatable(
                         "item.xlvergilbaubles.transient.key_effect_armor_imaginary_damage",
                         String.format("%.2f", imaginaryDamage)).withStyle(ChatFormatting.GOLD));
@@ -332,16 +332,9 @@ public class Yuduchen extends XlBoundCurioItem {
                 // T3 不识时务：概率由虚数抗性驱动（文案不带数字），附加伤害再乘「抗性 ÷ 100」。
                 builder.line(Component.translatable("item.xlvergilbaubles.transient.key_effect_resistance")
                         .withStyle(ChatFormatting.GOLD));
-                double imaginaryDamage = 0.0D;
-                if (level != null && level.isClientSide()) {
-                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-                    if (wearer != null) {
-                        double armor = wearer.getAttributeValue(Attributes.ARMOR);
-                        double resistance = ImaginaryResistanceHelper.getResistanceValue(wearer);
-                        imaginaryDamage = armor * (resistance / 100.0D)
-                                * profile.armorImaginaryScale().getAsDouble();
-                    }
-                }
+                double imaginaryDamage = XlvbBoundAttributeSnapshots.inputArmor(stack)
+                        * (XlvbBoundAttributeSnapshots.inputResistance(stack) / 100.0D)
+                        * profile.armorImaginaryScale().getAsDouble();
                 builder.line(Component.translatable(
                         "item.xlvergilbaubles.transient.key_effect_armor_imaginary_resistance",
                         String.format("%.2f", imaginaryDamage)).withStyle(ChatFormatting.GOLD));
