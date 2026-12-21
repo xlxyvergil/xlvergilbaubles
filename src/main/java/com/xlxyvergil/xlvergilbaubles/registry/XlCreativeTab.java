@@ -119,10 +119,6 @@ public final class XlCreativeTab {
         // 干净栈（无 NBT）：创造页给的是没记录过任何素材的初始形态。
         TabFillingRegistry.register(key(),
                 () -> List.of(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get())));
-        // 空白之键（tcc_kb）同样不是变体宿主，单独占一格：干净栈（无 NBT），
-        // 创造页给的是还没「装上过」的初始形态（BOUND_TAG 只在真正佩戴时写入）。
-        TabFillingRegistry.register(key(),
-                () -> List.of(new ItemStack(XlItems.KONGBAI_ZHIJIAN.get())));
         // 祭坛与基座：方块类物品，不是变体宿主，直接给干净栈。
         TabFillingRegistry.register(key(),
                 () -> List.of(new ItemStack(XlBlocks.ALTAR.get()),

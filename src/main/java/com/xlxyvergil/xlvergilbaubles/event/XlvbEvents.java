@@ -30,7 +30,6 @@ public final class XlvbEvents {
      *
      * <p>必须在 curios 槽位注册（IMC）之后调用：分派器里用
      * {@code CurioSearchHelper} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
-     * 空白之键的数据包监听器（{@code CurioLinkRegistry::onAddReloadListener}）在
      * {@code Xlvergilbaubles} 里注册于本方法之后：重载只读物品注册表，紧随其后即可。</p>
      *
      * @param gameBus Forge 游戏总线，通常是 {@code MinecraftForge.EVENT_BUS}
@@ -54,8 +53,6 @@ public final class XlvbEvents {
         gameBus.register(com.xlxyvergil.xlvergilbaubles.attribute.XlvbHiddenFullAttributeTooltips.class);
         // 配方产出的武器改装件绑定到触发合成的玩家（祭坛自定义配方在成品算出时另行绑定）。
         gameBus.register(XlvbBindingEvents.class);
-        // 空白之键出手对齐：LivingHurt / EntityHurtByGunEvent.Pre（NORMAL），按源属性当前值重写联动修饰符。
-        gameBus.register(XlvbKongbaiSyncEvents.class);
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
         gameBus.register(XlvbMiscEvents.class);
         // 事件饰品域：CurioChangeEvent（survival_time 起表/结算）+ PlayerLoggedIn/Out（离线对账）。
@@ -80,3 +77,6 @@ public final class XlvbEvents {
         gameBus.addGenericListener(Entity.class, XlCapabilityEvents::onAttachCapabilities);
     }
 }
+
+
+

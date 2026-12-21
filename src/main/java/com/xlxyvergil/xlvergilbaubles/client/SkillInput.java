@@ -70,12 +70,12 @@ public final class SkillInput {
         }
     }
 
-    /** 退出世界 / 断线：清空本地结界计时、同步来的配置视图与空白之键联动。 */
+    /** 退出世界 / 断线：清空本地结界计时、同步来的配置视图。 */
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ZhenWoBarrierClientData.clear();
         HighlightSkillKeys.clearAll();
         XlvbClientConfig.clear();
-        XlvbClientLinks.clear();
     }
 }
+

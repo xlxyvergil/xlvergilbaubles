@@ -7,7 +7,6 @@ import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlCapabilityEvents;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEvents;
-import com.xlxyvergil.xlvergilbaubles.link.CurioLinkRegistry;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNetSync;
 import com.xlxyvergil.xlvergilbaubles.registry.XlCreativeTab;
@@ -30,7 +29,6 @@ import org.slf4j.LoggerFactory;
  * Xlvergil's BH3 Baubles —— 碧蓝档案（Honkai Impact 3rd）系列 Curios 饰品。
  *
  * <p>本类只负责注册接线：属性 DeferredRegister 与注入监听、效果注册、配置装载、物品与创造页、
- * 配方序列化器、事件分派层、玩家能力、空白之键规则表、网络层 —— 全部集中在这里，
  * 不散落在各类的静态初始化里。</p>
  */
 @Mod(Xlvergilbaubles.MODID)
@@ -116,7 +114,6 @@ public class Xlvergilbaubles {
 
         // S5 事件分派层。顺序理由：① 必须在 curios 槽位 IMC 之后 —— 分派器用
         // CurioSearchHelper 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位；
-        // ② 在下面的空白之键 AddReloadListenerEvent 之前 —— 数据包重载会读饰品变体定义，
         // 分派器先接线可以保证重载期间的 tick 与伤害事件已有归属。
         XlvbEvents.register(MinecraftForge.EVENT_BUS);
 
@@ -125,9 +122,7 @@ public class Xlvergilbaubles {
         // XlvbEvents.register 内部挂到 game 总线 —— 保持「事件接线只有一个入口」。
         XlCapabilityEvents.register(modBus);
 
-        // 空白之键联动规则：同样是 AddReloadListenerEvent（game bus），挂在上面那条之后 ——
         // 规则表只依赖物品注册表，与进化链解析互不影响，顺序上放在后面便于日志排查。
-        MinecraftForge.EVENT_BUS.addListener(CurioLinkRegistry::onAddReloadListener);
 
         // 记录残片表：同样是 AddReloadListenerEvent（game bus）。残片条件是数据包定义的，
         // 增删残片只改 data/<ns>/record_fragments/*.json，不用动代码。
@@ -143,7 +138,6 @@ public class Xlvergilbaubles {
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogin);
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogout);
 
-        // 空白之键联动规则同步：OnDatapackSyncEvent（登录 + /reload 都覆盖）。
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onDatapackSync);
 
         LOGGER.info("Xlvergil's BH3 Baubles initialising");
@@ -162,3 +156,5 @@ public class Xlvergilbaubles {
         return new ResourceLocation(MODID, path);
     }
 }
+
+

@@ -15,9 +15,9 @@ import java.util.function.Supplier;
  * <p>服务端把 {@link com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry#toDocument()}
  * 的结果下发，客户端 {@code applySynced} 填本地快照，供残片 getName / tooltip / 创造页使用。
  * 客户端<b>不读数据包</b>：{@code AddReloadListenerEvent} 只在服务端触发，客户端残片表本来为空，
- * 必须靠本包补齐（与 tcclib 变体同步、空白之键 links 同步同一思路）。</p>
+ * 必须靠本包补齐（与 tcclib 变体同步同一思路）。</p>
  *
- * <p>超长保护与 {@link SyncCurioLinksS2CPacket} 相同：发送侧先丢、编码侧兜底、接收侧最后校验。</p>
+ * <p>超长保护与其它配置/数据表同步包相同：发送侧先丢、编码侧兜底、接收侧最后校验。</p>
  */
 public final class SyncRecordFragmentsS2CPacket {
 

@@ -134,13 +134,10 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     // tcclib 0.3.0：独立必需库，提供武器改装件公共运行时（WeaponModItem / tcclib_mods /
-    // 动态槽组 / InstalledWeaponMods.update）及通用变体层。0.3.0 已彻底移除 Curios 依赖；
-    // xlvb 仅 tcc_kb/tcc_event 两个残留 Curios 饰品直接使用下面的 Curios 依赖。
+    // 动态槽组 / InstalledWeaponMods.update）及通用变体层。0.3.0 已彻底移除 Curios 依赖。
     // 迁移期 0.3.0 从 mavenLocal 解析；正式 CI/发布前需由 tcclib 官方 maven/CurseForge 提供。
     implementation fg.deobf("com.xlxyvergil:tcclib-${minecraft_version}:0.3.0") { transitive = false }
 
-    // Curios：BaseCurioItem 的公共签名出现 SlotContext / ICurioItem
-    implementation fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
     // TACZ：MagazineState 的 record 组件类型是 com.tacz.guns.api.item.builder.FeedType（类型泄漏在签名上）
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
     // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat

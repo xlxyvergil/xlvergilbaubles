@@ -36,9 +36,6 @@ import net.minecraftforge.registries.RegistryObject;
 @JeiPlugin
 public final class XlvbJeiPlugin implements IModPlugin {
 
-    /** 空白之键：没有变体定义（不写 {@code curio_variants/}），注册它的子类型解释器只会得到 NONE，纯为成组。 */
-    private static final ResourceLocation KONGBAI_ZHIJIAN = Xlvergilbaubles.id("kongbai_zhijian");
-
     @Override
     public ResourceLocation getPluginUid() {
         return Xlvergilbaubles.id("jei");
@@ -50,9 +47,6 @@ public final class XlvbJeiPlugin implements IModPlugin {
         for (RegistryObject<Item> host : XlItems.orderedHosts()) {
             ItemVariantSubtypeInterpreter.register(registration, host.get());
         }
-        // 空白之键已注册（tcc_kb 唯一占用者），但它没有变体定义，解释器只会返 NONE
-        BuiltInRegistries.ITEM.getOptional(KONGBAI_ZHIJIAN)
-                .ifPresent(item -> ItemVariantSubtypeInterpreter.register(registration, item));
     }
 
     @Override

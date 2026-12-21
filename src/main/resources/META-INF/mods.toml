@@ -7,7 +7,7 @@ modId="xlvergilbaubles"
 version="${file.jarVersion}"
 displayName="Xlvergil's BH3 Baubles"
 authors="xlxyvergil"
-description='''崩坏3系列内容（Honkai Impact 3rd / BH3）：逐火之蛾、神之键、空白之键与事件计数器均为 tcclib 武器改装件；Curios 仅作为空白之键联动规则的客户端/服务端可选饰品查询来源。'''
+description='''崩坏3系列内容（Honkai Impact 3rd / BH3）：逐火之蛾、神之键与事件计数器均为 tcclib 武器改装件。'''
 
 [[dependencies.xlvergilbaubles]]
 modId="forge"
@@ -45,14 +45,6 @@ mandatory=true
 versionRange="[2.6.2,)"
 ordering="AFTER"
 side="CLIENT"
-
-# Curios：可选。仅空白之键联动规则在 ModList 检测到它时查询玩家佩戴的饰品。
-[[dependencies.xlvergilbaubles]]
-modId="curios"
-mandatory=false
-versionRange="[5.0,)"
-ordering="AFTER"
-side="BOTH"
 
 # TACZ（modId 仍为 tacz）：枪械类型判定，硬依赖
 [[dependencies.xlvergilbaubles]]

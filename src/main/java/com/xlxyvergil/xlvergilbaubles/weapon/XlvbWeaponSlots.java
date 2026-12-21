@@ -38,7 +38,7 @@ public final class XlvbWeaponSlots {
     public static final ResourceLocation DIVINE_KEY_TEXTURE =
             new ResourceLocation(Xlvergilbaubles.MODID, "textures/slot/tcc_tdk.png");
     public static final ResourceLocation EVENT_RECORD_TEXTURE =
-            new ResourceLocation(Xlvergilbaubles.MODID, "textures/slot/tcc_kb.png");
+            new ResourceLocation(Xlvergilbaubles.MODID, "textures/slot/event_record.png");
 
     private static final List<String> FLAME_MOTH_VARIANTS = List.of(
             "aomie", "aponia", "brahma_beasts", "cuiyao_zhi_ge",
@@ -84,7 +84,7 @@ public final class XlvbWeaponSlots {
     public static void register() {
         WeaponModSlots.register(WeaponModSlotGroup.builder(FLAME_MOTH, 1)
                 .columns(1)
-                .offset(114, -26)
+                .offset(0, 56)
                 .order(FLAME_MOTH_ORDER)
                 .colors(0xFFC85A2E, 0xFF3A1A12, 0xFFFF8A5B, 0xFF5A2418)
                 .texture(FLAME_MOTH_TEXTURE)
@@ -93,7 +93,7 @@ public final class XlvbWeaponSlots {
                 .build());
         WeaponModSlots.register(WeaponModSlotGroup.builder(DIVINE_KEY, 1)
                 .columns(1)
-                .offset(136, -26)
+                .offset(22, 56)
                 .order(DIVINE_KEY_ORDER)
                 .colors(0xFF8A6BE8, 0xFF1E1836, 0xFFB39BFF, 0xFF2C2350)
                 .texture(DIVINE_KEY_TEXTURE)
@@ -103,7 +103,7 @@ public final class XlvbWeaponSlots {
         // 事件/计数改装件独立槽（原 Curios tcc_event 的改装件形态）：每把武器 1 格。
         WeaponModSlots.register(WeaponModSlotGroup.builder(EVENT_RECORD, 1)
                 .columns(1)
-                .offset(158, -26)
+                .offset(44, 56)
                 .order(EVENT_RECORD_ORDER)
                 .colors(0xFF4A90C2, 0xFF122430, 0xFF7CC7F2, 0xFF1B3A4D)
                 .texture(EVENT_RECORD_TEXTURE)

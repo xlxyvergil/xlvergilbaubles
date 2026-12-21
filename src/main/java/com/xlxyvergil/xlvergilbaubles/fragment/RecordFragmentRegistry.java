@@ -139,7 +139,7 @@ public class RecordFragmentRegistry extends SimpleJsonResourceReloadListener {
      * 服务端 → 客户端的同步载荷（{@code {"fragments":[{id,nameKey,condition,shopPrice}...]}}）。
      *
      * <p>残片表来自服务端数据包，客户端不读数据包（{@code AddReloadListenerEvent} 只在服务端触发）。
-     * 照 {@code CurioLinkRegistry#toDocument()} 与 tcclib 变体同步的成熟做法整表下发。
+     * 参照 tcclib 变体同步的整表下发方式。
      * condition 用 SNBT 字符串承载（{@link XlEventCondition#toNbt()}），客户端 {@code fromNbt} 还原。</p>
      */
     public static String toDocument() {
