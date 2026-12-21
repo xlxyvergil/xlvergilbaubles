@@ -161,30 +161,39 @@ public class QianjieYicheng extends XlBoundCurioItem {
         if (profile == null) {
             return;
         }
-        // 本档固定幸运值是常驻属性，交给原生通道；暴击由当前总幸运换算，保留动态通道。
+        // 本档固定幸运值常驻；暴击由安装时绑定玩家幸运换算并固化的快照输出。
         sink.add(AttributeHelper.LUCK, AttributeModifier.Operation.ADDITION,
                 profile.luck().getAsInt(), "luck");
+        double critChance = storedBoundCritChance(self);
+        double critDamage = storedBoundCritDamage(self);
+        sink.add(AttributeHelper.CRIT_CHANCE, AttributeModifier.Operation.ADDITION, critChance, "crit_chance");
+        sink.add(AttributeHelper.CRIT_DAMAGE, AttributeModifier.Operation.ADDITION, critDamage, "crit_damage");
     }
 
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
-        Profile profile = xlProfileOf(stack);
-        if (profile == null || entity == null) {
+    /** 安装派生公式：只读绑定玩家当前总幸运（非负），按本档每点幸运系数换算暴击率/暴伤并固化。 */
+    public static void captureBoundCrit(ItemStack boundMod, @Nullable LivingEntity boundOwner) {
+        if (boundMod == null || boundMod.isEmpty() || boundOwner == null) {
             return;
         }
-        boolean active = matchesRestriction(entity);
+        Profile profile = xlProfileOf(boundMod);
+        if (profile == null) {
+            return;
+        }
+        double effectiveLuck = Math.max(0.0D, boundOwner.getAttributeValue(AttributeHelper.LUCK));
         DoubleSupplier chancePerLuck = profile.critChancePerLuck();
         DoubleSupplier damagePerLuck = profile.critDamagePerLuck();
-        // 读实体当前总幸运（含原生幸运与其它来源）换算暴击，动态派生仍走功能通道。
-        double effectiveLuck = active ? Math.max(0.0D, entity.getAttributeValue(AttributeHelper.LUCK)) : 0.0D;
         double critChance = chancePerLuck == null ? 0.0D : chancePerLuck.getAsDouble() * effectiveLuck;
         double critDamage = damagePerLuck == null ? 0.0D : damagePerLuck.getAsDouble() * effectiveLuck;
-        AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_CHANCE, critChance,
-                uuidFor(profile.variantId(), AttributeHelper.CRIT_CHANCE),
-                nameOf(profile, "crit_chance"), AttributeModifier.Operation.ADDITION);
-        AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_DAMAGE, critDamage,
-                uuidFor(profile.variantId(), AttributeHelper.CRIT_DAMAGE),
-                nameOf(profile, "crit_damage"), AttributeModifier.Operation.ADDITION);
+        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_CRIT_CHANCE, critChance);
+        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_CRIT_DAMAGE, critDamage);
+    }
+
+    public static double storedBoundCritChance(ItemStack stack) {
+        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_CRIT_CHANCE);
+    }
+
+    public static double storedBoundCritDamage(ItemStack stack) {
+        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_CRIT_DAMAGE);
     }
 
     /** 卸载：三个变体的三条属性 UUID 全摘。 */
@@ -210,12 +219,6 @@ public class QianjieYicheng extends XlBoundCurioItem {
 
     @Override
     public boolean isEventDriven() {
-        return true;
-    }
-
-    /** 暴击率 / 暴击伤害由幸运属性派生，属性写入顺序会影响结果，必须两遍收集。 */
-    @Override
-    public boolean dependsOnOtherAttributes() {
         return true;
     }
 
@@ -311,9 +314,9 @@ public class QianjieYicheng extends XlBoundCurioItem {
                 // T2 永劫之键（白）：幸运 + 幸运折算的暴击率 / 暴击伤害 + 幸运影响提示。
                 builder.blank();
                 builder.modifier(luck, "%.0f", AttributeHelper.LUCK.getDescriptionId(), ChatFormatting.WHITE);
-                builder.modifier(luck * profile.critChancePerLuck().getAsDouble(), "%.2f",
+                builder.modifier(storedBoundCritChance(stack), "%.2f",
                         AttributeHelper.CRIT_CHANCE.getDescriptionId(), ChatFormatting.WHITE);
-                builder.modifier(luck * profile.critDamagePerLuck().getAsDouble(), "%.2f",
+                builder.modifier(storedBoundCritDamage(stack), "%.2f",
                         AttributeHelper.CRIT_DAMAGE.getDescriptionId(), ChatFormatting.WHITE);
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_luck")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -328,12 +331,12 @@ public class QianjieYicheng extends XlBoundCurioItem {
                     LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
                     if (wearer != null) {
                         int actualLuck = (int) wearer.getAttributeValue(AttributeHelper.LUCK);
-                        critChance = actualLuck * profile.critChancePerLuck().getAsDouble();
-                        critDamage = actualLuck * profile.critDamagePerLuck().getAsDouble();
                         collapseChance = (XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
                                 + (actualLuck / 10.0D) * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get()) * 100.0D;
                     }
                 }
+                critChance = storedBoundCritChance(stack);
+                critDamage = storedBoundCritDamage(stack);
                 builder.modifier(luck, "%.0f", AttributeHelper.LUCK.getDescriptionId(), ChatFormatting.RED);
                 builder.modifier(critChance, "%.2f",
                         AttributeHelper.CRIT_CHANCE.getDescriptionId(), ChatFormatting.RED);

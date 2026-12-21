@@ -182,7 +182,11 @@ public final class XlvbRefreshEvents {
     /** 在 ServerTick END（所有实体属性/效果本 tick 结算之后）统一重建派生属性。 */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || PENDING_DERIVED.isEmpty()) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        XlvbBoundSnapshotInstaller.flush(net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
+        if (PENDING_DERIVED.isEmpty()) {
             return;
         }
         List<LivingEntity> batch = new ArrayList<>(PENDING_DERIVED);
@@ -298,4 +302,3 @@ public final class XlvbRefreshEvents {
         XlBoundCurioItem.invalidateDeclarationCache(entity);
     }
 }
-

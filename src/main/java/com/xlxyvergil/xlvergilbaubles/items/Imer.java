@@ -192,27 +192,40 @@ public class Imer extends XlBoundCurioItem {
         if (profile == null) {
             return;
         }
-        // T1 的近战攻击加成是固定配置值，交给原生通道；T2/T3 的抗性换算仍走动态通道。
+        // T1 固定配置；T2/T3 读取安装时按绑定玩家抗性换算并固化的快照，输出仍由原生通道按近战门控。
         if (profile.meleeAttackBonus() != null) {
             sink.add(Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.MULTIPLY_BASE,
                     profile.meleeAttackBonus().getAsDouble(), "attack_damage");
+        } else {
+            sink.add(Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADDITION,
+                    storedBoundAttack(self), "attack_damage");
+            sink.add(AttributeHelper.LIFE_STEAL, AttributeModifier.Operation.ADDITION,
+                    storedBoundLifeSteal(self), "life_steal");
         }
     }
 
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
-        Profile profile = xlProfileOf(stack);
+    /** 安装派生公式：只读绑定玩家当前虚数抗性，换算 T2/T3 攻伤与生命偷取并固化到根 NBT。 */
+    public static void captureBoundModifiers(ItemStack boundMod, @Nullable LivingEntity boundOwner) {
+        if (boundMod == null || boundMod.isEmpty() || boundOwner == null) {
+            return;
+        }
+        Profile profile = xlProfileOf(boundMod);
         if (profile == null || profile.meleeAttackBonus() != null) {
             return;
         }
-        // T2/T3：攻击伤害与生命偷取都按实体当前总虚数抗性实时换算，属于动态派生。
-        double resistance = resistanceOf(entity);
-        AttributeHelper.applyModifier(entity, Attributes.ATTACK_DAMAGE, attackValueFor(profile, resistance),
-                uuidFor(profile.variantId(), Attributes.ATTACK_DAMAGE), nameOf(profile, "attack_damage"),
-                AttributeModifier.Operation.ADDITION);
-        AttributeHelper.applyModifier(entity, AttributeHelper.LIFE_STEAL, lifeStealFor(profile, resistance),
-                uuidFor(profile.variantId(), AttributeHelper.LIFE_STEAL), nameOf(profile, "life_steal"),
-                AttributeModifier.Operation.ADDITION);
+        double resistance = resistanceOf(boundOwner);
+        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_ATTACK_DAMAGE,
+                attackValueFor(profile, resistance));
+        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_LIFE_STEAL,
+                lifeStealFor(profile, resistance));
+    }
+
+    public static double storedBoundAttack(ItemStack stack) {
+        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_ATTACK_DAMAGE);
+    }
+
+    public static double storedBoundLifeSteal(ItemStack stack) {
+        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_LIFE_STEAL);
     }
 
     /** 卸载钩子：摘掉本系列全部档位的两个 UUID（旧三档各自的 {@code removeModifiers}）。 */
@@ -238,16 +251,6 @@ public class Imer extends XlBoundCurioItem {
 
     @Override
     public boolean isEventDriven() {
-        return true;
-    }
-
-    /**
-     * T2/T3 的攻伤与生命偷取由「虚数抗性」这条外部属性换算，抗性变化时必须重算
-     * （旧 {@code DominanceKey} / {@code MetaMorph} 都是 {@code dependsOnOtherAttributes() = true}）。
-     * T1 本身不依赖，返回 {@code true} 只会让它在属性变化时多重算一次，无副作用。
-     */
-    @Override
-    public boolean dependsOnOtherAttributes() {
         return true;
     }
 
@@ -362,10 +365,10 @@ public class Imer extends XlBoundCurioItem {
                     LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
                     if (wearer != null) {
                         double resistance = resistanceOf(wearer);
-                        attackFromResistance = resistance * profile.attackPerResistance().getAsDouble();
                         imaginaryDamage = resistance;
                     }
                 }
+                attackFromResistance = storedBoundAttack(stack);
                 builder.blank();
                 builder.modifier(attackFromResistance, "%.1f",
                         AttributeHelper.ATTACK_DAMAGE.getDescriptionId(), ChatFormatting.WHITE);
@@ -383,13 +386,13 @@ public class Imer extends XlBoundCurioItem {
                     LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
                     if (wearer != null) {
                         double resistance = resistanceOf(wearer);
-                        attackFromResistance = attackValueFor(profile, resistance);
-                        lifeStealFromResistance = lifeStealFor(profile, resistance);
                         double attackDamage = wearer.getAttributeValue(Attributes.ATTACK_DAMAGE);
                         imaginaryDamage = (resistance / 100.0D) * attackDamage
                                 * XlvbConfig.META_MORPH_IMAGINARY_DAMAGE_SCALE.get();
                     }
                 }
+                attackFromResistance = storedBoundAttack(stack);
+                lifeStealFromResistance = storedBoundLifeSteal(stack);
                 builder.blank();
                 builder.modifier(attackFromResistance, "%.1f",
                         AttributeHelper.ATTACK_DAMAGE.getDescriptionId(), ChatFormatting.RED);

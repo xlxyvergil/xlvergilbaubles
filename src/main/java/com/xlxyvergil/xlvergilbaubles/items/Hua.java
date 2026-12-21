@@ -5,7 +5,6 @@ import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
@@ -48,6 +47,8 @@ public class Hua extends XlBoundCurioItem {
     private static final String VARIANT_HUA = "hua";
     private static final String VARIANT_DUCHEN_ZHI_YU = "duchen_zhi_yu";
     private static final String VARIANT_FUSHENG = "fusheng";
+    /** 安装时按绑定玩家抗性换算并固化的护甲/韧性比例。 */
+    public static final String TAG_BOUND_ARMOR_RATIO = "xlvb_bound_armor_ratio";
 
     // ------------------------------------------------------------------ 每变体一份档案
 
@@ -127,28 +128,36 @@ public class Hua extends XlBoundCurioItem {
         double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
-        // 固定护甲百分比档是常驻值，交给原生通道；按抗性实时换算的档仍走功能通道。
-        if (!profile.fromResistance()) {
-            double ratio = profile.armorPercent().getAsDouble();
-            sink.add(Attributes.ARMOR, AttributeModifier.Operation.MULTIPLY_TOTAL, ratio, "armor");
-            sink.add(Attributes.ARMOR_TOUGHNESS, AttributeModifier.Operation.MULTIPLY_TOTAL, ratio, "armor_toughness");
-        }
+        // T3 不读当前持有者：安装/重装时按绑定玩家换算并写入根 NBT 快照。
+        double ratio = profile.fromResistance() ? storedArmorRatio(self) : profile.armorPercent().getAsDouble();
+        sink.add(Attributes.ARMOR, AttributeModifier.Operation.MULTIPLY_TOTAL, ratio, "armor");
+        sink.add(Attributes.ARMOR_TOUGHNESS, AttributeModifier.Operation.MULTIPLY_TOTAL, ratio, "armor_toughness");
     }
 
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+    /** 是否为 T3「浮生」——唯一按绑定玩家虚数抗性快照计算护甲的变体。 */
+    public static boolean usesBoundResistanceSnapshot(ItemStack stack) {
         Profile profile = xlProfileOf(stack);
-        if (profile == null || entity == null || !profile.fromResistance()) {
-            return;
+        return profile != null && profile.fromResistance();
+    }
+
+    /** 安装/重装时只读绑定玩家当前实击虚数抗性，换算并固化护甲/韧性总乘比例到改装件根 NBT。 */
+    public static double captureBoundArmorRatio(ItemStack boundMod, @Nullable LivingEntity boundOwner) {
+        if (boundMod == null || boundMod.isEmpty() || boundOwner == null) {
+            return 0.0D;
         }
-        // 由实体当前总抗性实时换算护甲的档位属于动态派生，仍由功能通道施加。
-        double ratio = matchesRestriction(entity) ? armorRatio(profile, entity) : 0.0D;
-        AttributeHelper.applyModifier(entity, Attributes.ARMOR, ratio,
-                uuidFor(profile.variantId(), Attributes.ARMOR), nameOf(profile, "armor"),
-                AttributeModifier.Operation.MULTIPLY_TOTAL);
-        AttributeHelper.applyModifier(entity, Attributes.ARMOR_TOUGHNESS, ratio,
-                uuidFor(profile.variantId(), Attributes.ARMOR_TOUGHNESS), nameOf(profile, "armor_toughness"),
-                AttributeModifier.Operation.MULTIPLY_TOTAL);
+        Profile profile = xlProfileOf(boundMod);
+        if (profile == null || !profile.fromResistance()) {
+            return 0.0D;
+        }
+        double ratio = armorRatio(profile, boundOwner);
+        ItemNbtHelper.updateTag(boundMod, tag -> tag.putDouble(TAG_BOUND_ARMOR_RATIO, ratio));
+        return ratio;
+    }
+
+    /** 读取安装时固化的比例；旧数据没有快照时为 0，重新安装一次即可生成。 */
+    public static double storedArmorRatio(ItemStack stack) {
+        CompoundTag tag = stack == null || stack.isEmpty() ? null : ItemNbtHelper.getTag(stack);
+        return tag == null ? 0.0D : Math.max(0.0D, tag.getDouble(TAG_BOUND_ARMOR_RATIO));
     }
 
     /** 卸载：三个变体的三条属性 UUID 全摘（多摘不存在的 UUID 是空操作）。 */
@@ -167,20 +176,6 @@ public class Hua extends XlBoundCurioItem {
     /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
     private static String nameOf(Profile profile, String suffix) {
         return "xlvergilbaubles." + profile.variantId() + "." + suffix;
-    }
-
-    /**
-     * 护甲类属性随手持武器类型与（T3）虚数抗性变化，必须走事件驱动刷新，不能只在装备时算一次。
-     */
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
-    /** T3 的加成比例直接由别的属性推导，装备变更/击杀结算时要重算。 */
-    @Override
-    public boolean dependsOnOtherAttributes() {
-        return true;
     }
 
     @Override
@@ -205,15 +200,7 @@ public class Hua extends XlBoundCurioItem {
             double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
-            double ratio;
-            if (profile.fromResistance()) {
-                LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-                ratio = wearer == null
-                        ? 0.0D
-                        : Math.max(0.0D, ImaginaryResistanceHelper.getResistanceValue(wearer)) / 100.0D;
-            } else {
-                ratio = profile.armorPercent().getAsDouble();
-            }
+            double ratio = profile.fromResistance() ? storedArmorRatio(stack) : profile.armorPercent().getAsDouble();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.blank();

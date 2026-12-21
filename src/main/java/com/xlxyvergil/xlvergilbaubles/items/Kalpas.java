@@ -153,21 +153,31 @@ public class Kalpas extends XlBoundCurioItem {
         double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
+        // 最大生命是按绑定玩家抗性在安装时换算的固化快照，不再随当前持有者变化。
+        if (profile.hasHealth()) {
+            sink.add(Attributes.MAX_HEALTH, AttributeModifier.Operation.ADDITION,
+                    storedBoundHealth(self), "max_health");
+        }
     }
 
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
-        Profile profile = xlProfileOf(stack);
-        if (profile == null || entity == null || !profile.hasHealth()) {
-            return;
+    /** 安装派生公式：绑定玩家当前总虚数抗性 × 本档每点生命系数，四舍五入到四位小数；写根 NBT。 */
+    public static double captureBoundHealth(ItemStack boundMod, @Nullable LivingEntity boundOwner) {
+        if (boundMod == null || boundMod.isEmpty() || boundOwner == null) {
+            return 0.0D;
         }
-        // 最大生命值按实体当前总抗性（含其它来源）实时换算，属于动态派生，仍走功能通道。
-        double totalResistance = entity.getAttributeValue(XlAttributes.imaginaryDamageResistance());
+        Profile profile = xlProfileOf(boundMod);
+        if (profile == null || !profile.hasHealth()) {
+            return 0.0D;
+        }
+        double totalResistance = boundOwner.getAttributeValue(XlAttributes.imaginaryDamageResistance());
         double health = Math.round(totalResistance * profile.healthPerResistance().getAsDouble() * 10000.0D)
                 / 10000.0D;
-        AttributeHelper.applyModifier(entity, Attributes.MAX_HEALTH, health,
-                uuidFor(profile.variantId(), Attributes.MAX_HEALTH), nameOf(profile, "max_health"),
-                AttributeModifier.Operation.ADDITION);
+        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_MAX_HEALTH, health);
+        return health;
+    }
+
+    public static double storedBoundHealth(ItemStack stack) {
+        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_MAX_HEALTH);
     }
 
     /**
@@ -258,11 +268,6 @@ public class Kalpas extends XlBoundCurioItem {
     }
 
     @Override
-    public boolean dependsOnOtherAttributes() {
-        return true;
-    }
-
-    @Override
     public List<String> getWeaponTypeRestriction() {
         return List.of("melee");
     }
@@ -291,12 +296,7 @@ public class Kalpas extends XlBoundCurioItem {
             builder.modifier(ownResistance, "%.0f",
                     XlAttributes.imaginaryDamageResistance().getDescriptionId(), style);
             if (profile.hasHealth()) {
-                LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-                double totalResistance = wearer == null
-                        ? ownResistance
-                        : wearer.getAttributeValue(XlAttributes.imaginaryDamageResistance());
-                double health = Math.round(totalResistance
-                        * profile.healthPerResistance().getAsDouble() * 100.0D) / 100.0D;
+                double health = storedBoundHealth(stack);
                 builder.modifier(health, "%.1f", Attributes.MAX_HEALTH.getDescriptionId(), style);
             }
             int adaptPercent = (int) Math.round(profile.adaptFactor().getAsDouble() * 100.0D);
