@@ -47,7 +47,7 @@ minecraft {
 }
 
 repositories {
-    // tcclib 0.3.0 武器改装件阶段先走 mavenLocal（TCCLib 1.20.1 本地 publishToMavenLocal）。
+// tcclib 0.3.0 由下方 CurseForge（curse.maven:tcc-lib-1853695:10504835）提供。
     mavenLocal {
         content { includeGroup 'com.xlxyvergil' }
     }
@@ -135,8 +135,8 @@ dependencies {
 
     // tcclib 0.3.0：独立必需库，提供武器改装件公共运行时（WeaponModItem / tcclib_mods /
     // 动态槽组 / InstalledWeaponMods.update）及通用变体层。0.3.0 已彻底移除 Curios 依赖。
-    // 迁移期 0.3.0 从 mavenLocal 解析；正式 CI/发布前需由 tcclib 官方 maven/CurseForge 提供。
-    implementation fg.deobf("com.xlxyvergil:tcclib-${minecraft_version}:0.3.0") { transitive = false }
+    // 正式发布依赖：CurseForge（tcc-lib-1853695 / fileId 10504835）。
+    implementation fg.deobf("curse.maven:tcc-lib-1853695:10504835")
 
     // TACZ：MagazineState 的 record 组件类型是 com.tacz.guns.api.item.builder.FeedType（类型泄漏在签名上）
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
