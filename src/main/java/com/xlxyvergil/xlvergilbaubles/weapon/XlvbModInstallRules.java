@@ -111,6 +111,15 @@ public final class XlvbModInstallRules {
         if (context == null) {
             return true;
         }
+        boolean allowed = checkSeriesPair(context);
+        if (allowed) {
+            // 只入队，不在这里改物品；服务端 tick 末尾等改装件真正进入槽位后再按绑定者属性生成快照。
+            com.xlxyvergil.xlvergilbaubles.event.XlvbBoundSnapshotInstaller.queue(context);
+        }
+        return allowed;
+    }
+
+    private static boolean checkSeriesPair(WeaponModInstallContext context) {
         boolean targetFlame = isOwnGroup(context.group(), FLAME_MOTH_GROUP);
         boolean targetDivine = isOwnGroup(context.group(), DIVINE_KEY_GROUP);
         if (!targetFlame && !targetDivine) {

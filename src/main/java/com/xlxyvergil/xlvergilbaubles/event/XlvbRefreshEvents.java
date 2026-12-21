@@ -184,6 +184,7 @@ public final class XlvbRefreshEvents {
     /** 在 ServerTick END（所有实体属性/效果本 tick 结算之后）统一重建派生属性。 */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onServerTick(ServerTickEvent.Post event) {
+        XlvbBoundSnapshotInstaller.flush(event.getServer());
         if (PENDING_DERIVED.isEmpty()) {
             return;
         }
@@ -300,4 +301,3 @@ public final class XlvbRefreshEvents {
         XlBoundCurioItem.invalidateDeclarationCache(entity);
     }
 }
-

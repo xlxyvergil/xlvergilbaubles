@@ -147,24 +147,30 @@ public class Griseo extends XlBoundCurioItem {
         double resistance = 1.0D;
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
                 resistance, "imaginary_resistance");
+        // 幸运是安装时按绑定玩家抗性换算的固化快照；主手限制由库对物品属性统一门控。
+        if (profile.hasLuck()) {
+            sink.add(Attributes.LUCK, AttributeModifier.Operation.ADD_VALUE, storedBoundLuck(self), "luck");
+        }
     }
 
-    @Override
-    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
-        Profile profile = xlProfileOf(stack);
-        if (profile == null || entity == null || !profile.hasLuck()) {
-            return;
+    /** 安装派生公式：绑定玩家当前总虚数抗性 × 本档系数，向下取整为幸运；写根 NBT 并返回。 */
+    public static double captureBoundLuck(ItemStack boundMod, @Nullable LivingEntity boundOwner) {
+        if (boundMod == null || boundMod.isEmpty() || boundOwner == null) {
+            return 0.0D;
         }
-        // 幸运由实体当前总虚数抗性换算（含其它来源），属于动态派生，仍走功能通道。
-        double luck = 0.0D;
-        if (matchesRestriction(entity)) {
-            double x = entity.getAttributeValue(XlAttributes.imaginaryDamageResistance())
-                    * profile.luckPerResistance().getAsDouble();
-            luck = (int) Math.floor(x);
+        Profile profile = xlProfileOf(boundMod);
+        if (profile == null || !profile.hasLuck()) {
+            return 0.0D;
         }
-        AttributeHelper.applyModifier(entity, Attributes.LUCK, luck,
-                uuidFor(profile.variantId(), Attributes.LUCK), nameOf(profile, "luck"),
-                AttributeModifier.Operation.ADD_VALUE);
+        double x = boundOwner.getAttributeValue(XlAttributes.imaginaryDamageResistance())
+                * profile.luckPerResistance().getAsDouble();
+        double luck = (int) Math.floor(x);
+        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_LUCK, luck);
+        return luck;
+    }
+
+    public static double storedBoundLuck(ItemStack stack) {
+        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_LUCK);
     }
 
     /** 卸载：三个变体的 UUID 全摘（多摘不存在的 UUID 是空操作）。 */
@@ -221,15 +227,6 @@ public class Griseo extends XlBoundCurioItem {
         return Math.min(cooldown, profile.maxCooldown().getAsInt());
     }
 
-    /**
-     * T3（繁星）的幸运值依赖虚数抗性，需要在属性刷新事件里重算；
-     * 无参钩子拿不到实体，本类统一返回 {@code true}（多刷一次无害，少刷会卡住幸运值）。
-     */
-    @Override
-    public boolean dependsOnOtherAttributes() {
-        return true;
-    }
-
     @Override
     public List<String> getWeaponTypeRestriction() {
         return List.of("smg");
@@ -250,11 +247,8 @@ public class Griseo extends XlBoundCurioItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            // 旧实现用 TaczCuriosClientTooltip.resolveWearer 解析佩戴者后实时算；这里用 tcclib 等价入口。
             LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-            double resistance = wearer != null
-                    ? wearer.getAttributeValue(XlAttributes.imaginaryDamageResistance())
-                    : 1.0D;
+            double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
@@ -266,11 +260,7 @@ public class Griseo extends XlBoundCurioItem {
                     : profile.baseCooldown().getAsInt();
             builder.line(Component.translatable(profile.cooldownLangKey(), cooldown).withStyle(style));
             if (profile.hasLuck()) {
-                int luck = 0;
-                if (wearer != null) {
-                    luck = (int) Math.floor(Math.max(0.0D, wearer.getAttributeValue(Attributes.LUCK))
-                            * profile.luckPerResistance().getAsDouble());
-                }
+                int luck = (int) storedBoundLuck(stack);
                 builder.modifier(luck, "%.0f", Attributes.LUCK.value().getDescriptionId(), style);
             }
             if (profile.extraLangKey() != null) {
