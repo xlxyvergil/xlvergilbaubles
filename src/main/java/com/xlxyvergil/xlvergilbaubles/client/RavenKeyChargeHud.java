@@ -24,9 +24,8 @@ import net.minecraftforge.fml.common.Mod;
  * 渡鸦神之键「开镜蓄力」伤害倍率读数（旧工程 {@code tcc/client/RavenKeyChargeHud.java} 的迁移）。
  *
  * <p>只在「戴七雷系列 + 手持狙击枪 + 开镜」时显示于准心右侧的伤害倍率区；数值按服务端
- * {@code SevenThunders#computeAimAmp} 同一公式换算：{@code 1 + aimMaxAmp × 整秒开镜时长 / timeToMax}。
- * 秒数与结算一样走整数除法，所以读数跳档的时刻就是实际伤害增幅跳档的时刻。基础为 {@code X1}，
- * 不再绘制进度条。</p>
+ * {@code SevenThunders#computeAimAmp} 同一公式换算：{@code 1 + aimMaxAmp × 连续开镜秒数 / timeToMax}。
+ * 秒数按每个 tick 连续推进，结算与读数同步平滑变化。基础为 {@code X1}，不再绘制进度条。</p>
  *
  * <p><b>与 {@code AimChargeTracker} 的关系</b>：服务端那份是权威计数（命中清零、断线清理），
  * 但它是服务端状态、不发逐 tick 包。HUD 在本地按同一条件数 tick，只在「服务端清零」时
@@ -111,8 +110,7 @@ public final class RavenKeyChargeHud implements IGuiOverlay {
 
     /**
      * 连续开镜 tick 数 → 蓄力比例（0..1），与服务端 {@code computeAimAmp} 的除法口径一致：
-     * 秒数用<b>整数除法</b> {@code ticks / 20}（每满 20 tick 才升一档），与服务端实际的
-     * 增幅保持同一阶梯，读数跳档时刻才等于实际伤害增幅跳档的时刻。
+     * 秒数用<b>连续值</b> {@code ticks / 20.0D}，每多一个 tick 都推进比例，到 {@code timeToMax} 秒封顶。
      *
      * <p>{@code timeToMax <= 0} 时服务端 {@code computeAimAmp} 返回 0 增幅（无蓄力加成），
      * 所以这里返回 0，让读数停在基础 {@code X1}。</p>
@@ -122,8 +120,8 @@ public final class RavenKeyChargeHud implements IGuiOverlay {
         if (timeToMax <= 0.0D) {
             return 0.0D;
         }
-        // 按整秒跳档：与 SevenThunders#computeAimAmp 同源，不要写成连续取值
-        int elapsedSeconds = ticks / 20;
+        // 连续进度：与 SevenThunders#computeAimAmp 同源，每个 tick 平滑推进
+        double elapsedSeconds = ticks / 20.0D;
         return Math.max(0.0D, Math.min(1.0D, elapsedSeconds / timeToMax));
     }
 
@@ -147,11 +145,14 @@ public final class RavenKeyChargeHud implements IGuiOverlay {
         return Math.max(0.0D, XlvbClientConfig.getDouble(path, fallback));
     }
 
-    /** 显示实际伤害倍率：保留一位小数，整数倍去掉 {@code .0}（基础显示 {@code X1}，中间值如 {@code X1.5}）。 */
+    /** 显示实际伤害倍率：最多保留两位小数并去掉尾随 0（基础 {@code X1}，中间值如 {@code X1.5}、{@code X1.53}）。 */
     private static String formatMultiplier(double multiplier) {
-        String value = String.format(Locale.ROOT, "%.1f", multiplier);
-        if (value.endsWith(".0")) {
-            value = value.substring(0, value.length() - 2);
+        String value = String.format(Locale.ROOT, "%.2f", multiplier);
+        while (value.endsWith("0")) {
+            value = value.substring(0, value.length() - 1);
+        }
+        if (value.endsWith(".")) {
+            value = value.substring(0, value.length() - 1);
         }
         return "X" + value;
     }
