@@ -218,6 +218,12 @@ public class Xiora extends XlBoundCurioItem {
      * 两者都不刷新、自然到期。分钟换算写成 {@code 2 * 60 * 20}（2 分钟 = 2400 tick）。</p>
      */
     @Override
+    public boolean supportsOffhandFunction() {
+        // 气息遮蔽的原版口径本来就是主/副手任一持狙击枪即可；护甲/移速原生属性仍只走主手声明。
+        return true;
+    }
+
+    @Override
     public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;

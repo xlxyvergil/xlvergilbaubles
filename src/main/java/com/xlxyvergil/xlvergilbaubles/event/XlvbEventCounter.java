@@ -3,7 +3,6 @@ package com.xlxyvergil.xlvergilbaubles.event;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
@@ -22,7 +21,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -30,8 +28,8 @@ import net.minecraft.world.item.ItemStack;
  * {@link EventCharm}。所有写入都经 {@link InstalledWeaponMods#update} 受控写回安装件自身 NBT，
  * 与饕餮之锅把击杀记录写在物品自身、下一次读栈时重新计算的模型一致。
  *
- * <p>战斗类（枪杀/爆头/击杀）只记到主手武器；探索/生活/时长类扫描玩家携带的武器
- * （背包 + 副手）。计数随改装件卸下/重装保留，不写玩家实体属性。</p>
+ * <p>所有事件只检查事件实际主体<b>主手与副手</b>的两把武器，不扫描背包或其它槽位。
+ * 计数随改装件卸下/重装保留，不写玩家实体属性。</p>
  */
 public final class XlvbEventCounter {
 
@@ -39,16 +37,6 @@ public final class XlvbEventCounter {
     public static final int MAX_COUNT = 1_000_000;
     /** 同一次重生/维度切换可能连续投递两个事件；同游戏时刻只记一次到访。 */
     private static final Map<UUID, Long> LAST_TRANSITION_TICK = new ConcurrentHashMap<>();
-
-    private static final Set<String> COMBAT_EVENTS = Set.of(
-            XlvbEventCurioEvents.EVENT_GUNKILL,
-            XlvbEventCurioEvents.EVENT_HEADSHOT,
-            XlvbEventCurioEvents.EVENT_KILL,
-            XlvbEventCurioEvents.EVENT_KILL_UNDEAD,
-            XlvbEventCurioEvents.EVENT_KILL_ARTHROPOD,
-            XlvbEventCurioEvents.EVENT_KILL_ILLAGER,
-            XlvbEventCurioEvents.EVENT_KILL_TALLER,
-            XlvbEventCurioEvents.EVENT_KILL_SHORTER);
 
     private XlvbEventCounter() {
     }
@@ -61,34 +49,22 @@ public final class XlvbEventCounter {
         }
     }
 
-    /** 玩家主手武器上安装的事件改装件（战斗计数只认这一把）。 */
-    public static List<EventSite> mainhandSites(@Nullable LivingEntity entity) {
+    /** 主手或副手武器上安装的事件改装件；所有事件计数共用这一双手入口。 */
+    public static List<EventSite> handSites(@Nullable LivingEntity entity) {
         if (entity == null) {
             return List.of();
         }
-        return sitesOn(entity.getMainHandItem());
-    }
-
-    /** 玩家携带的所有武器上的事件改装件（背包主槽 + 副手）。 */
-    public static List<EventSite> carriedSites(@Nullable LivingEntity entity) {
-        if (entity == null) {
-            return List.of();
-        }
-        List<EventSite> result = new ArrayList<>();
-        if (entity instanceof Player player) {
-            for (ItemStack weapon : player.getInventory().items) {
-                result.addAll(sitesOn(weapon));
-            }
-            for (ItemStack weapon : player.getInventory().offhand) {
-                result.addAll(sitesOn(weapon));
-            }
-            return result;
-        }
-        // 非玩家生物（例如女仆）：只读其实际装备/手持槽，不涉及主人背包。
-        for (ItemStack weapon : entity.getAllSlots()) {
-            result.addAll(sitesOn(weapon));
+        List<EventSite> result = new ArrayList<>(sitesOn(entity.getMainHandItem()));
+        ItemStack off = entity.getOffhandItem();
+        if (off != entity.getMainHandItem() && !off.isEmpty()) {
+            result.addAll(sitesOn(off));
         }
         return result;
+    }
+
+    /** 兼容旧调用名：只扫描双手，不再读取玩家背包或其它装备槽。 */
+    public static List<EventSite> carriedSites(@Nullable LivingEntity entity) {
+        return handSites(entity);
     }
 
     private static List<EventSite> sitesOn(@Nullable ItemStack weapon) {
@@ -132,16 +108,15 @@ public final class XlvbEventCounter {
     }
 
     /**
-     * 只给本次事件实际归属的武器上的事件改装件计数。gunkill/headshot/kill* 只看主手武器；
-     * 其它事件看玩家携带的全部武器。条件仍读安装件自己的事件定义/NBT。
+     * 只给本次事件实际主体双手武器上的事件改装件计数。条件仍读安装件自己的事件定义/NBT。
      */
     public static void addFiltered(@Nullable LivingEntity entity, @Nullable String eventType, int delta,
                                    @Nullable BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor) {
         if (entity == null || eventType == null || eventType.isEmpty() || delta <= 0 || entity.level().isClientSide) {
             return;
         }
-        // 战斗事件只看实际造成击杀的生物主手武器；不经主人/坐骑/宠物归属换算。
-        List<EventSite> sites = COMBAT_EVENTS.contains(eventType) ? mainhandSites(entity) : carriedSites(entity);
+        // 无论战斗、探索还是生活事件，都只检查实际主体的主手与副手武器；不解析主人、不扫背包。
+        List<EventSite> sites = handSites(entity);
         for (EventSite site : sites) {
             if (!eventType.equals(XlEventVariantDefinition.eventTypeOf(site.variantId()))) {
                 continue;

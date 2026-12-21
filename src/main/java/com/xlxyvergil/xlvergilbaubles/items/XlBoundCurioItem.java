@@ -150,6 +150,14 @@ public class XlBoundCurioItem extends WeaponModItem {
     public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
     }
 
+    /**
+     * 功能型周期/激活逻辑是否也允许由副手武器承载。默认仅主手；
+     * 只有明确白名单的宿主覆写为 {@code true}。原生属性声明始终只读主手，不受此开关影响。
+     */
+    public boolean supportsOffhandFunction() {
+        return false;
+    }
+
     /** 刚成为主手生效件时的一次性逻辑（旧 onEquip 语义；不需要绑定）。 */
     public void onWeaponModActivated(LivingEntity entity, ItemStack stack) {
     }
