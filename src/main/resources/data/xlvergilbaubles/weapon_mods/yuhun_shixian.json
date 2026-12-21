@@ -3,7 +3,7 @@
   "tier": 3,
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:dizang_yuhun",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "tcclib:rift",
   "translationKey": "item.xlvergilbaubles.yuhun_shixian"
 }

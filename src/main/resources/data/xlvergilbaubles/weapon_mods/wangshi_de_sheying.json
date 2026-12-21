@@ -3,7 +3,7 @@
   "tier": 1,
   "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:wangshi_de_sheying",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.wangshi_de_sheying",
   "evolutionTarget": "si_zhi_yi"

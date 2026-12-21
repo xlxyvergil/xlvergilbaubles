@@ -3,7 +3,7 @@
   "tier": 1,
   "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:xukong_wancang",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.xukong_wancang",
   "evolutionTarget": "qishi_zhijian"

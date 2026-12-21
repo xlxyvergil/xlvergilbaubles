@@ -3,7 +3,7 @@
   "tier": "special",
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:heaven_fire_judgment",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "tcclib:rift",
   "translationKey": "item.xlvergilbaubles.heaven_fire_apocalypse_endless"
 }

@@ -1,0 +1,14 @@
+{
+  "count": 1,
+  "columns": 1,
+  "offsetX": 44,
+  "offsetY": 56,
+  "order": 320,
+  "borderColor": "#FF4A90C2",
+  "fillColor": "#FF122430",
+  "hoverBorderColor": "#FF7CC7F2",
+  "hoverFillColor": "#FF1B3A4D",
+  "texture": "xlvergilbaubles:textures/slot/event_record.png",
+  "nameKey": "xlvergilbaubles.weapon_mod.slot.event_record",
+  "descriptionKey": "xlvergilbaubles.weapon_mod.slot.event_record.desc"
+}

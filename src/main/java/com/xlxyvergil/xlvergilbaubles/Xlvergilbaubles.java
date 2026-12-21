@@ -71,10 +71,10 @@ public class Xlvergilbaubles {
         // 否则 CurioVariantItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
         LibRarities.registerVanillaDefaults();
 
-        // tcclib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源并注册 xlvb 的两个自有槽组
-        // （逐火之蛾/神之键）；tcclib 只在 TCC 安装时自行 init，xlvb 单独安装也必须登记。
+        // tcclib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源（tcclib 只在 TCC 安装时
+        // 自行 init；xlvb 单独安装也必须登记）。槽组定义与变体归属由本模组的数据包
+        // weapon_mod_slots/*.json 与 weapon_mods/*.json 的 slotGroups 提供，不在代码里注册。
         com.xlxyvergil.tcclib.weapon.WeaponModDefinitions.init();
-        com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots.register();
 
         // 档位（tier）是每份变体 JSON 里的私有字段，由本模组自己的 XlBoundVariantDefinition
         // 从 ItemVariantDatapackSource.findRawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
@@ -169,5 +169,4 @@ public class Xlvergilbaubles {
         return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
 }
-
 

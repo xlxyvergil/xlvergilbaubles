@@ -3,7 +3,7 @@
   "tier": 3,
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:yuduchen",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "tcclib:rift",
   "translationKey": "item.xlvergilbaubles.bushi_shiwu"
 }

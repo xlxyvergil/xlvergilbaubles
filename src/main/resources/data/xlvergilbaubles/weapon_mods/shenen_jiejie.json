@@ -3,7 +3,7 @@
   "tier": "special",
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:wangshi_de_kuqiu",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "tcclib:rift",
   "translationKey": "item.xlvergilbaubles.shenen_jiejie"
 }

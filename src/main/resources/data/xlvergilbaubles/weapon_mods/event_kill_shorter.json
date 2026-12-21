@@ -1,6 +1,6 @@
 {
   "series": "event",
-  "slot": "tcc_event",
+  "slotGroups": ["xlvergilbaubles:event_record"],
   "icon": "xlvergilbaubles:event_charm",
   "modelPredicateValue": 18,
   "translationKey": "item.xlvergilbaubles.event_kill_shorter",

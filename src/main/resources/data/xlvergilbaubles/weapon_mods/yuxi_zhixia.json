@@ -3,7 +3,7 @@
   "tier": 2,
   "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:vill_v",
-  "slot": "xlvergilbaubles:flame_moth",
+  "slotGroups": ["xlvergilbaubles:flame_moth"],
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.yuxi_zhixia",
   "evolutionTarget": "luoxuan"

@@ -3,7 +3,7 @@
   "tier": 1,
   "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:kalpas",
-  "slot": "xlvergilbaubles:flame_moth",
+  "slotGroups": ["xlvergilbaubles:flame_moth"],
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.kalpas",
   "evolutionTarget": "huajie_zhiyan"

@@ -3,7 +3,7 @@
   "tier": 1,
   "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:eden_star",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.eden_star",
   "evolutionTarget": "tuntian_zhijian"

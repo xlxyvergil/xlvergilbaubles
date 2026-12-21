@@ -3,7 +3,7 @@
   "tier": "special",
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:zhen_wo",
-  "slot": "xlvergilbaubles:flame_moth",
+  "slotGroups": ["xlvergilbaubles:flame_moth"],
   "rarity": "tcclib:rift",
   "translationKey": "item.xlvergilbaubles.zhen_wo"
 }

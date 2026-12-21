@@ -3,7 +3,7 @@
   "tier": 2,
   "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:qianjie_yicheng",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.yongjie_zhijian",
   "evolutionTarget": "shijie_fanyan"
