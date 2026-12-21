@@ -1,7 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "xlvergilbaubles:item/kongbai_zhijian",
-    "layer1": "xlvergilbaubles:item/border_rift"
-  }
-}

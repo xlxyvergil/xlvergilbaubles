@@ -12,7 +12,6 @@ import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem;
-import com.xlxyvergil.xlvergilbaubles.items.KongbaiZhijian;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -71,8 +70,6 @@ public final class XlvbRefreshEvents {
         if (event.getSlot() == EquipmentSlot.MAINHAND) {
             resync(entity);
         }
-        // 空白之键是主手武器里的改装件：换武器或换任意护甲/手持装备后，按当前实际装备重算联动规则。
-        KongbaiZhijian.refreshOnEquipmentChange(entity);
     }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
@@ -271,3 +268,5 @@ public final class XlvbRefreshEvents {
         XlBoundCurioItem.invalidateDeclarationCache(entity);
     }
 }
+
+

@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
  * 拿它去查成就表，同宿主的所有变体会命中同一份索引（现场缺陷：希奥拉与渡鸦显示同一段
  * 「夜袭强敌 0/10」）。因此凡是「按 id 认出这件饰品是谁」的地方都必须走本类。</p>
  *
- * <p><b>回落是有意的</b>：{@code kongbai_zhijian} / {@code collapse_crystal} /
+ * <p><b>回落是有意的</b>：{@code collapse_crystal} /
  * {@code altar_blueprint} 这类没有变体定义的物品，变体 NBT 不存在，其身份就是物品注册名；
  * 给它们造特殊分支只会让调用方到处写 {@code if (是变体物品)}。两种情形在这里统一。</p>
  *

@@ -81,14 +81,13 @@ repositories {
 
 dependencies {
     // tcclib：独立必需模组（neoforge.mods.toml required）。0.1.7 起走自有 maven（Pages），
-    // POM 带 Photon/LDLib2/curios/tacz compile 依赖；NeoForge mojmap 无 deobf 问题，
+    // POM 带 Photon/LDLib2/tacz 等 compile 依赖；NeoForge mojmap 无 deobf 问题，
     // transitive=true 让它们传递进编译类路径，Photon/LDLib2 不再各自显式声明（版本单点钉死）。
     // 0.3.0：武器改装件公共运行时与通用变体层；已移除 Curios 依赖。
     // 迁移期由 mavenLocal 提供，正式 CI/发布前需由 tcclib 官方 maven/CurseForge 提供。
     implementation("com.xlxyvergil:tcclib-${minecraft_version}:0.3.0")
 
     // 硬依赖的第三方模组（与 tcclib 保持同一组坐标，避免两套 API 版本同时上 classpath）
-    implementation "curse.maven:curios-309927:${curios_cf}"
     compileOnly "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
     compileOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。

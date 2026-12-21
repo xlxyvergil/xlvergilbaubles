@@ -57,8 +57,6 @@ public final class XlvbNet {
                 SyncXlvbConfigS2CPacket.STREAM_CODEC, SyncXlvbConfigS2CPacket::handle);
         registrar.playToClient(SyncZhenWoBarrierS2CPacket.TYPE,
                 SyncZhenWoBarrierS2CPacket.STREAM_CODEC, SyncZhenWoBarrierS2CPacket::handle);
-        registrar.playToClient(SyncCurioLinksS2CPacket.TYPE,
-                SyncCurioLinksS2CPacket.STREAM_CODEC, SyncCurioLinksS2CPacket::handle);
         registrar.playToClient(SyncRecordFragmentsS2CPacket.TYPE,
                 SyncRecordFragmentsS2CPacket.STREAM_CODEC, SyncRecordFragmentsS2CPacket::handle);
         registrar.playToClient(ResetRavenChargeS2CPacket.TYPE,
@@ -114,27 +112,6 @@ public final class XlvbNet {
         }
         PacketDistributor.sendToPlayer(player,
                 new SyncXlvbConfigS2CPacket(toml, SyncXlvbConfigS2CPacket.FORMAT_VERSION));
-    }
-
-    /**
-     * 把整份「空白之键联动规则」JSON 发给单个玩家（服务端权威规则的唯一出口）。
-     *
-     * <p>空文本照样发：{@code {"links":[]}} 是合法载荷，而「服务端压根没装规则」必须让客户端
-     * 能把旧快照覆盖成空表，否则 tooltip 会一直显示上一个世界/上一个服务端的内容。</p>
-     */
-    public static void sendLinks(@Nullable ServerPlayer player, @Nullable String json) {
-        if (player == null) {
-            return;
-        }
-        String payload = json == null || json.isBlank() ? "{\"links\":[]}" : json;
-        if (payload.length() > SyncCurioLinksS2CPacket.MAX_JSON_LENGTH) {
-            Xlvergilbaubles.LOGGER.warn(
-                    "Skip blank-key link sync to {}: payload {} chars exceeds limit {}",
-                    player.getGameProfile().getName(), payload.length(), SyncCurioLinksS2CPacket.MAX_JSON_LENGTH);
-            return;
-        }
-        PacketDistributor.sendToPlayer(player,
-                new SyncCurioLinksS2CPacket(payload, SyncCurioLinksS2CPacket.FORMAT_VERSION));
     }
 
     /**

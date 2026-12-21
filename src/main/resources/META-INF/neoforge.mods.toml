@@ -45,14 +45,6 @@ versionRange="[2.6.2,)"
 ordering="AFTER"
 side="CLIENT"
 
-# Curios：可选。仅空白之键联动规则在 ModList 检测到它时查询玩家佩戴的饰品。
-[[dependencies.${mod_id}]]
-modId="curios"
-type="optional"
-versionRange="[9.0,)"
-ordering="AFTER"
-side="BOTH"
-
 # TACZ（modId 仍是 tacz）：枪械伤害事件与子弹实体，硬依赖。
 [[dependencies.${mod_id}]]
 modId="tacz"
