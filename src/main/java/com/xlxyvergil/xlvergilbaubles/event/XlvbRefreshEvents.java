@@ -50,6 +50,9 @@ public final class XlvbRefreshEvents {
     /** 当前实体主手生效的 xlvb 改装件副本。WeakHashMap 避免离线实体常驻内存。 */
     private static final WeakHashMap<LivingEntity, List<ActiveMod>> ACTIVE = new WeakHashMap<>();
 
+    /** 副手白名单功能件（目前仅 Xiora 的气息遮蔽）。只驱动周期 tick，绝不声明属性。 */
+    private static final WeakHashMap<LivingEntity, List<ActiveMod>> OFFHAND_FUNCTIONAL = new WeakHashMap<>();
+
     /** 药水效果导致派生源属性变化、待 tick 末重建的实体。 */
     private static final Set<LivingEntity> PENDING_DERIVED = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -69,6 +72,8 @@ public final class XlvbRefreshEvents {
         }
         if (event.getSlot() == EquipmentSlot.MAINHAND) {
             resync(entity);
+        } else if (event.getSlot() == EquipmentSlot.OFFHAND) {
+            resyncOffhand(entity);
         }
     }
 
@@ -112,6 +117,7 @@ public final class XlvbRefreshEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onServerStopped(ServerStoppedEvent event) {
         ACTIVE.clear();
+        OFFHAND_FUNCTIONAL.clear();
         PENDING_DERIVED.clear();
     }
 
@@ -130,21 +136,26 @@ public final class XlvbRefreshEvents {
             return;
         }
         List<ActiveMod> active = ACTIVE.get(entity);
-        if (active == null) {
+        List<ActiveMod> offhand = OFFHAND_FUNCTIONAL.get(entity);
+        if (active == null && offhand == null) {
             // 女仆生成/读档、或玩家经非装备事件拿到武器时的兜底首次同步
-            if (InstalledWeaponMods.installedOn(entity.getMainHandItem()).isEmpty()) {
+            if (InstalledWeaponMods.installedOn(entity.getMainHandItem()).isEmpty()
+                    && InstalledWeaponMods.installedOn(entity.getOffhandItem()).isEmpty()) {
                 return;
             }
-            active = resync(entity);
-            if (active.isEmpty()) {
-                // 主手武器可能有 TCC 改装件但没有 xlvb 件：缓存空列表，避免每 tick 重读安装数据；
-                // 主手变化会经 LivingEquipmentChangeEvent -> resync -> clear 移除这个缓存。
-                ACTIVE.put(entity, List.of());
-                return;
+            resync(entity);
+            active = ACTIVE.get(entity);
+            offhand = OFFHAND_FUNCTIONAL.get(entity);
+        }
+        if (active != null) {
+            for (ActiveMod mod : active) {
+                mod.item().tickWeaponMod(entity, mod.stack());
             }
         }
-        for (ActiveMod mod : active) {
-            mod.item().tickWeaponMod(entity, mod.stack());
+        if (offhand != null) {
+            for (ActiveMod mod : offhand) {
+                mod.item().tickWeaponMod(entity, mod.stack());
+            }
         }
     }
 
@@ -211,9 +222,6 @@ public final class XlvbRefreshEvents {
         }
         clear(entity);
         List<InstalledWeaponMod> installed = InstalledWeaponMods.installedOn(entity.getMainHandItem());
-        if (installed.isEmpty()) {
-            return List.of();
-        }
         List<ActiveMod> active = new ArrayList<>();
         for (InstalledWeaponMod mod : installed) {
             ItemStack stack = mod.stack();
@@ -231,11 +239,9 @@ public final class XlvbRefreshEvents {
             item.onWeaponModActivated(entity, stack);
             active.add(new ActiveMod(item, stack));
         }
-        if (active.isEmpty()) {
-            return List.of();
-        }
         List<ActiveMod> view = List.copyOf(active);
         ACTIVE.put(entity, view);
+        rebuildOffhandFunctional(entity);
         // 两遍声明（旧 CurioEffectRefresher#refreshEventDriven 同款）：
         // 第一遍已把各件静态/写方修饰符真正挂到实体上；清掉本 tick 声明缓存后，
         // 第二遍只重算 dependsOnOtherAttributes 的读方，让它们看到第一遍写入后的属性值。
@@ -248,21 +254,47 @@ public final class XlvbRefreshEvents {
         return view;
     }
 
+    /** 副手白名单重扫：只重建 OFFHAND_FUNCTIONAL；不触碰主手 ACTIVE、不声明/移除任何原生属性。 */
+    private static void rebuildOffhandFunctional(LivingEntity entity) {
+        List<ActiveMod> offhand = new ArrayList<>();
+        ItemStack off = entity.getOffhandItem();
+        if (!off.isEmpty() && off != entity.getMainHandItem()) {
+            for (InstalledWeaponMod mod : InstalledWeaponMods.installedOn(off)) {
+                ItemStack stack = mod.stack();
+                if (stack.getItem() instanceof XlBoundCurioItem item
+                        && item.supportsOffhandFunction()
+                        && item.profileOf(stack) != null) {
+                    item.onWeaponModActivated(entity, stack);
+                    offhand.add(new ActiveMod(item, stack));
+                }
+            }
+        }
+        OFFHAND_FUNCTIONAL.put(entity, List.copyOf(offhand));
+    }
+
+    /** 仅副手变化：只更新副手功能白名单，不重新应用主手属性或主手 onEquip。 */
+    public static void resyncOffhand(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        rebuildOffhandFunctional(entity);
+    }
+
     /** 撤销实体身上全部 xlvb 武器改装件属性并清掉跟踪状态。 */
     public static void clear(LivingEntity entity) {
         if (entity == null) {
             return;
         }
         List<ActiveMod> previous = ACTIVE.remove(entity);
+        OFFHAND_FUNCTIONAL.remove(entity);
         PENDING_DERIVED.remove(entity);
-        if (previous == null) {
-            return;
-        }
-        for (ActiveMod mod : previous) {
-            try {
-                mod.item().removeModifiers(entity);
-            } catch (RuntimeException ignored) {
-                // 单个宿主的清理异常不应阻止其余生效件撤销
+        if (previous != null) {
+            for (ActiveMod mod : previous) {
+                try {
+                    mod.item().removeModifiers(entity);
+                } catch (RuntimeException ignored) {
+                    // 单个宿主的清理异常不应阻止其余生效件撤销
+                }
             }
         }
         XlBoundCurioItem.invalidateDeclarationCache(entity);
