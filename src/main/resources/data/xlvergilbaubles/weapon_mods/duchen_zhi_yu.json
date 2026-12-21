@@ -3,7 +3,7 @@
   "tier": 2,
   "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:hua",
-  "slot": "xlvergilbaubles:flame_moth",
+  "slotGroups": ["xlvergilbaubles:flame_moth"],
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.duchen_zhi_yu",
   "evolutionTarget": "fusheng"

@@ -1,6 +1,6 @@
 {
   "series": "event",
-  "slot": "tcc_event",
+  "slotGroups": ["xlvergilbaubles:event_record"],
   "translationKey": "item.xlvergilbaubles.event_gunkill_pistol",
   "rarity": "minecraft:rare",
   "icon": "xlvergilbaubles:event_charm",

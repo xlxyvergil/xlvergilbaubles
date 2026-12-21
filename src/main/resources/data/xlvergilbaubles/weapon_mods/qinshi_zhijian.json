@@ -3,7 +3,7 @@
   "tier": 2,
   "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:dizang_yuhun",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.qinshi_zhijian",
   "evolutionTarget": "yuhun_shixian"

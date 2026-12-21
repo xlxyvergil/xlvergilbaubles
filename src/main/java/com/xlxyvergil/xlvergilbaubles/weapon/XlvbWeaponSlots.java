@@ -5,22 +5,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.xlxyvergil.tcclib.weapon.WeaponModRules;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlotGroup;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlots;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * xlvb 在 tcclib 武器改装引擎里注册的两个自有槽组（一把武器各 1 格）：
+ * xlvb 的三个武器改装槽组只读标识与变体索引工具。槽组定义与归属全部由数据包提供，
+ * 这里不再向 tcclib 注册任何槽组或解析器：
  * <ul>
  *   <li>{@code xlvergilbaubles:flame_moth} ← 逐火之蛾系列（原 Curios 槽 tcc_3rd）</li>
  *   <li>{@code xlvergilbaubles:divine_key} ← 神之键系列（原 Curios 槽 tcc_tdk）</li>
+ *   <li>{@code xlvergilbaubles:event_record} ← 事件/计数改装件系列</li>
  * </ul>
- * 槽位内布局坐标相对普通槽网格左上角；两格横向并排放在面板右上方（标注红框位置），
- * 不与普通 2×4 网格及 TCC 的 special/arcane 槽冲突。框内底图沿用旧 TCC 时代的两张槽位底图
- * （逐火之蛾 {@code tcc_3rd.png}、神之键 {@code tcc_tdk.png}），纯色只作底图加载失败时的兜底。
+ * 实际坐标、颜色、贴图和文案键见 {@code data/xlvergilbaubles/weapon_mod_slots/*.json}；
+ * 每件改装件的可安装槽见 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 {@code slotGroups}。
  */
 public final class XlvbWeaponSlots {
 
@@ -80,43 +78,7 @@ public final class XlvbWeaponSlots {
     private XlvbWeaponSlots() {
     }
 
-    /** 公共入口调用一次：注册两个槽组 + 槽组解析器（幂等，客户端/服务端都需要）。 */
-    public static void register() {
-        WeaponModSlots.register(WeaponModSlotGroup.builder(FLAME_MOTH, 1)
-                .columns(1)
-                .offset(0, 56)
-                .order(FLAME_MOTH_ORDER)
-                .colors(0xFFC85A2E, 0xFF3A1A12, 0xFFFF8A5B, 0xFF5A2418)
-                .texture(FLAME_MOTH_TEXTURE)
-                .tooltip("xlvergilbaubles.weapon_mod.slot.flame_moth",
-                        "xlvergilbaubles.weapon_mod.slot.flame_moth.desc")
-                .build());
-        WeaponModSlots.register(WeaponModSlotGroup.builder(DIVINE_KEY, 1)
-                .columns(1)
-                .offset(22, 56)
-                .order(DIVINE_KEY_ORDER)
-                .colors(0xFF8A6BE8, 0xFF1E1836, 0xFFB39BFF, 0xFF2C2350)
-                .texture(DIVINE_KEY_TEXTURE)
-                .tooltip("xlvergilbaubles.weapon_mod.slot.divine_key",
-                        "xlvergilbaubles.weapon_mod.slot.divine_key.desc")
-                .build());
-        // 事件/计数改装件独立槽（原 Curios tcc_event 的改装件形态）：每把武器 1 格。
-        WeaponModSlots.register(WeaponModSlotGroup.builder(EVENT_RECORD, 1)
-                .columns(1)
-                .offset(44, 56)
-                .order(EVENT_RECORD_ORDER)
-                .colors(0xFF4A90C2, 0xFF122430, 0xFF7CC7F2, 0xFF1B3A4D)
-                .texture(EVENT_RECORD_TEXTURE)
-                .tooltip("xlvergilbaubles.weapon_mod.slot.event_record",
-                        "xlvergilbaubles.weapon_mod.slot.event_record.desc")
-                .build());
-        WeaponModRules.registerSlotGroupResolver(100, variantId ->
-                variantId == null ? null
-                        : variantId.startsWith("event_") ? Set.of(EVENT_RECORD)
-                        : (VARIANT_GROUP.containsKey(variantId) ? Set.of(VARIANT_GROUP.get(variantId)) : null));
-    }
-
-    /** 该变体是否由 xlvb 的两个自有槽组承载。 */
+    /** 该变体是否由 xlvb 的两个系列槽组承载（只读查询，不参与安装判定）。 */
     public static boolean isXlvbVariant(String variantId) {
         return variantId != null && VARIANT_GROUP.containsKey(variantId);
     }

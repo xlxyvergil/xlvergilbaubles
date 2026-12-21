@@ -3,7 +3,7 @@
   "tier": 1,
   "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:aponia",
-  "slot": "xlvergilbaubles:flame_moth",
+  "slotGroups": ["xlvergilbaubles:flame_moth"],
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.aponia",
   "evolutionTarget": "shenzui_zhijian"

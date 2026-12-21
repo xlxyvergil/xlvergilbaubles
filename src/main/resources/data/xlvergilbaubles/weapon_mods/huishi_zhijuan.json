@@ -3,7 +3,7 @@
   "tier": 2,
   "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:griseo",
-  "slot": "xlvergilbaubles:flame_moth",
+  "slotGroups": ["xlvergilbaubles:flame_moth"],
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.huishi_zhijuan",
   "evolutionTarget": "fanxing"

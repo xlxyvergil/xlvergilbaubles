@@ -3,7 +3,7 @@
   "tier": 2,
   "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:imer",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.dominance_key",
   "evolutionTarget": "meta_morph"

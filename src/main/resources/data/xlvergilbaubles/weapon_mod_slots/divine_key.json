@@ -1,0 +1,14 @@
+{
+  "count": 1,
+  "columns": 1,
+  "offsetX": 22,
+  "offsetY": 56,
+  "order": 310,
+  "borderColor": "#FF8A6BE8",
+  "fillColor": "#FF1E1836",
+  "hoverBorderColor": "#FFB39BFF",
+  "hoverFillColor": "#FF2C2350",
+  "texture": "xlvergilbaubles:textures/slot/tcc_tdk.png",
+  "nameKey": "xlvergilbaubles.weapon_mod.slot.divine_key",
+  "descriptionKey": "xlvergilbaubles.weapon_mod.slot.divine_key.desc"
+}

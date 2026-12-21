@@ -3,7 +3,7 @@
   "tier": 2,
   "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:wanwu_xiumian",
-  "slot": "xlvergilbaubles:divine_key",
+  "slotGroups": ["xlvergilbaubles:divine_key"],
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.tingzhi_zhijian",
   "evolutionTarget": "yinguo_zhuanlun"

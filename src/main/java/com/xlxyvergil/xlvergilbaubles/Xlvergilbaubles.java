@@ -67,10 +67,10 @@ public class Xlvergilbaubles {
         LibRarities.declare();
 
         // tcclib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源（tcclib 只在 TCC 安装时
-        // 自行 init；xlvb 单独安装也必须登记，否则 definitionOf 全为空），并注册 xlvb 的两个
-        // 自有改装槽组 + 槽组解析器。都在构造期完成，客户端/服务端一致。
+        // 自行 init；xlvb 单独安装也必须登记，否则 definitionOf 全为空）。槽组定义与变体归属
+        // 由本模组的数据包 weapon_mod_slots/*.json 与 weapon_mods/*.json 的 slotGroups 提供，
+        // 不再在代码里注册槽组或解析器。
         com.xlxyvergil.tcclib.weapon.WeaponModDefinitions.init();
-        com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots.register();
 
         // 档位（tier）是每份变体 JSON 里的私有字段，由本模组自己的 XlBoundVariantDefinition
         // 从 ItemVariantDatapackSource.findRawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
@@ -156,5 +156,4 @@ public class Xlvergilbaubles {
         return new ResourceLocation(MODID, path);
     }
 }
-
 
