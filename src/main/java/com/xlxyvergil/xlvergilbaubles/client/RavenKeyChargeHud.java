@@ -1,11 +1,14 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
+import java.util.Locale;
+
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.SevenThunders;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -17,11 +20,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * 渡鸦神之键「开镜蓄力」进度条（旧工程 {@code tcc/client/RavenKeyChargeHud.java} 的迁移）。
+ * 渡鸦神之键「开镜蓄力」伤害倍率读数（旧工程 {@code tcc/client/RavenKeyChargeHud.java} 的迁移）。
  *
- * <p>只在「戴七雷系列 + 手持狙击枪 + 开镜」时显示于准心正下方；比例按与服务端
- * {@code SevenThunders#computeAimAmp} 完全相同的公式换算（{@code 连续开镜秒数 / timeToMax}，
- * 连续取值而非旧实现的整秒阶梯），因此条满 = 结算增幅满。</p>
+ * <p>只在「戴七雷系列 + 手持狙击枪 + 开镜」时显示于准心右侧的伤害倍率区；数值按服务端
+ * {@code SevenThunders#computeAimAmp} 同一公式换算：{@code 1 + aimMaxAmp × 整秒开镜时长 / timeToMax}。
+ * 秒数与结算一样走整数除法，所以读数跳档的时刻就是实际伤害增幅跳档的时刻。基础为 {@code X1}，
+ * 不再绘制进度条。</p>
  *
  * <p><b>与 {@code AimChargeTracker} 的关系</b>：服务端那份是权威计数（命中清零、断线清理），
  * 但它是服务端状态、不发逐 tick 包。HUD 在本地按同一条件数 tick，只在「服务端清零」时
@@ -36,12 +40,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 @EventBusSubscriber(modid = Xlvergilbaubles.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class RavenKeyChargeHud {
 
-    private static final int BAR_WIDTH = 64;
-    private static final int BAR_HEIGHT = 4;
-    /** 准心中心到进度条的垂直距离 */
-    private static final int Y_OFFSET = 14;
+    /** 相对屏幕中心（准心）的读数位置：右侧红框区域。 */
+    private static final int READOUT_OFFSET_X = 118;
+    private static final int READOUT_OFFSET_Y = -2;
+    private static final float READOUT_SCALE = 1.5F;
 
-    private static final int BORDER = 0x60FFFFFF;
     private static final int FILL = 0xFF7A4DFF;
     private static final int FILL_FULL = 0xFFFFD54F;
 
@@ -93,20 +96,19 @@ public final class RavenKeyChargeHud {
         }
 
         double ratio = chargeRatio(player, aimTicks);
-
-        int x = (screenWidth - BAR_WIDTH) / 2;
-        int y = screenHeight / 2 + Y_OFFSET;
-
-        // 1px 白色描边，框内保持全透明，仅绘制进度填充
-        graphics.fill(x - 1, y - 1, x + BAR_WIDTH + 1, y, BORDER);
-        graphics.fill(x - 1, y + BAR_HEIGHT, x + BAR_WIDTH + 1, y + BAR_HEIGHT + 1, BORDER);
-        graphics.fill(x - 1, y, x, y + BAR_HEIGHT, BORDER);
-        graphics.fill(x + BAR_WIDTH, y, x + BAR_WIDTH + 1, y + BAR_HEIGHT, BORDER);
-
-        int filled = (int) Math.round(BAR_WIDTH * ratio);
-        if (filled > 0) {
-            graphics.fill(x, y, x + filled, y + BAR_HEIGHT, ratio >= 1.0 ? FILL_FULL : FILL);
-        }
+        double maxAmp = aimMaxAmp(player);
+        double multiplier = 1.0D + maxAmp * ratio;
+        String label = formatMultiplier(multiplier);
+        Font font = Minecraft.getInstance().font;
+        int centerX = screenWidth / 2 + READOUT_OFFSET_X;
+        int centerY = screenHeight / 2 + READOUT_OFFSET_Y;
+        boolean full = maxAmp > 0.0D && ratio >= 1.0D;
+        graphics.pose().pushPose();
+        graphics.pose().translate(centerX, centerY, 0.0D);
+        graphics.pose().scale(READOUT_SCALE, READOUT_SCALE, 1.0F);
+        graphics.drawString(font, label, -font.width(label) / 2, -font.lineHeight / 2,
+                full ? FILL_FULL : FILL, true);
+        graphics.pose().popPose();
     }
 
     /**
@@ -115,12 +117,13 @@ public final class RavenKeyChargeHud {
      * <p><b>整数除法、按整秒跳档</b>（旧 {@code RavenKeyAimHandler} 就是 {@code ticks / 20}）：
      * 不要改成 {@code / 20.0}，否则 HUD 会显示连续值而服务端仍按秒跳档，两者对不上。</p>
      *
-     * <p>{@code timeToMax <= 0} 时返回 1.0：配置成 0 秒即「一开镜就满」，旧实现同样如此。</p>
+     * <p>{@code timeToMax <= 0} 时服务端 {@code computeAimAmp} 返回 0 增幅（无蓄力加成），
+     * 所以这里返回 0，让读数停在基础 {@code X1}。</p>
      */
     private static double chargeRatio(LocalPlayer player, int ticks) {
         double timeToMax = timeToMax(player);
         if (timeToMax <= 0.0D) {
-            return 1.0D;
+            return 0.0D;
         }
         int elapsedSeconds = ticks / 20;
         return Math.max(0.0D, Math.min(1.0D, elapsedSeconds / timeToMax));
@@ -134,5 +137,24 @@ public final class RavenKeyChargeHud {
             return fallback;
         }
         return XlvbClientConfig.getDouble(path, fallback);
+    }
+
+    /** 所戴档位的 {@code aimMaxAmp}：已同步的服务端配置优先，未同步时回落本地配置。 */
+    private static double aimMaxAmp(LocalPlayer player) {
+        String path = SevenThunders.aimMaxAmpConfigPath(player);
+        double fallback = SevenThunders.aimMaxAmp(player);
+        if (path == null) {
+            return fallback;
+        }
+        return Math.max(0.0D, XlvbClientConfig.getDouble(path, fallback));
+    }
+
+    /** 显示实际伤害倍率：保留一位小数，整数倍去掉 {@code .0}（基础显示 {@code X1}，中间值如 {@code X1.5}）。 */
+    private static String formatMultiplier(double multiplier) {
+        String value = String.format(Locale.ROOT, "%.1f", multiplier);
+        if (value.endsWith(".0")) {
+            value = value.substring(0, value.length() - 2);
+        }
+        return "X" + value;
     }
 }
