@@ -158,6 +158,10 @@ public class XlBoundCurioItem extends WeaponModItem {
         return false;
     }
 
+    /** 副手白名单功能件每 tick 的独立入口；默认不执行任何效果。原生属性永远不走这里。 */
+    public void tickOffhandWeaponMod(LivingEntity entity, ItemStack stack) {
+    }
+
     /** 刚成为主手生效件时的一次性逻辑（旧 onEquip 语义；不需要绑定）。 */
     public void onWeaponModActivated(LivingEntity entity, ItemStack stack) {
     }

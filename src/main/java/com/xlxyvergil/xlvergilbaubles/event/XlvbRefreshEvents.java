@@ -152,7 +152,7 @@ public final class XlvbRefreshEvents {
         }
         if (offhand != null) {
             for (ActiveMod mod : offhand) {
-                mod.item().tickWeaponMod(entity, mod.stack());
+                mod.item().tickOffhandWeaponMod(entity, mod.stack());
             }
         }
     }
@@ -298,5 +298,4 @@ public final class XlvbRefreshEvents {
         XlBoundCurioItem.invalidateDeclarationCache(entity);
     }
 }
-
 

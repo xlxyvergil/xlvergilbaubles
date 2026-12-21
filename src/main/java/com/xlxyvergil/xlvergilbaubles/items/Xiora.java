@@ -219,8 +219,28 @@ public class Xiora extends XlBoundCurioItem {
      */
     @Override
     public boolean supportsOffhandFunction() {
-        // 气息遮蔽的原版口径本来就是主/副手任一持狙击枪即可；护甲/移速原生属性仍只走主手声明。
+        // 只把「气息遮蔽」这一项周期效果开放到副手武器；再生、护甲/移速属性均不随副手生效。
         return true;
+    }
+
+    @Override
+    public void tickOffhandWeaponMod(LivingEntity entity, ItemStack stack) {
+        if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
+            return;
+        }
+        Profile profile = xlProfileOf(stack);
+        if (profile == null || !matchesRestrictionEitherHand(entity)) {
+            return;
+        }
+        refreshShroud(entity, profile);
+    }
+
+    private static void refreshShroud(LivingEntity entity, Profile profile) {
+        int interval = Math.max(20, profile.invisRefreshInterval().getAsInt());
+        if (entity.tickCount % interval == 0) {
+            entity.addEffect(new MobEffectInstance(LibMobEffects.QI_XI_ZHE_BI.get(),
+                    profile.invisDuration().getAsInt(), 0, false, false, true));
+        }
     }
 
     @Override
@@ -239,11 +259,7 @@ public class Xiora extends XlBoundCurioItem {
         if (!matchesRestrictionEitherHand(entity)) {
             return;
         }
-        int interval = Math.max(20, profile.invisRefreshInterval().getAsInt());
-        if (entity.tickCount % interval == 0) {
-            entity.addEffect(new MobEffectInstance(LibMobEffects.QI_XI_ZHE_BI.get(),
-                    profile.invisDuration().getAsInt(), 0, false, false, true));
-        }
+        refreshShroud(entity, profile);
         if (profile.hasRegen() && entity.tickCount % 200 == 0) {
             entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 2 * 60 * 20,
                     profile.regenAmplifier().getAsInt(), false, false, true));
