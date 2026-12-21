@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
  * </ul>
  * 实际坐标、颜色、贴图和文案键见 {@code data/xlvergilbaubles/weapon_mod_slots/*.json}；
  * 每件改装件的可安装槽见 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 {@code slotGroups}。
+ * 改装页的客户端位置与绘制由 {@code client.workbench.XlvbModPanelModule} 认领这三组后自行负责。
  */
 public final class XlvbWeaponSlots {
 

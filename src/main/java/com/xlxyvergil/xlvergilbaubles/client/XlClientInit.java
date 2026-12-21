@@ -2,6 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.xlxyvergil.tcclib.client.ItemVariantModelProperties;
 import com.xlxyvergil.tcclib.client.workbench.WeaponModStats;
+import com.xlxyvergil.tcclib.weapon.api.WeaponModPanelModules;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
@@ -9,6 +10,7 @@ import com.lowdragmc.lowdraglib.LDLib;
 import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxAssets;
 import com.xlxyvergil.xlvergilbaubles.client.fx.AltarPhotonEffects;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
+import com.xlxyvergil.xlvergilbaubles.client.workbench.XlvbModPanelModule;
 import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
 import com.xlxyvergil.xlvergilbaubles.particle.XlParticles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
@@ -35,6 +37,8 @@ import net.minecraftforge.registries.RegistryObject;
  *   <li>tooltip 扩展：把「服务端同步数值」行挂到 tcclib 的扩展点（幂等）。</li>
  *   <li>祭坛 Photon 特效：首次生成 {@code .fx}/{@code .fxproj} 到 {@code ldlib/}，
  *       并把「切世界/退服时复位特效状态」挂到游戏总线。</li>
+ *   <li>xlvb 自有武器改装槽位面板模块：向 TCCLib 注册只认领逐火之蛾、神之键、事件计数三组的
+ *       客户端模块，槽框/背景/物品由模块自绘，原生槽位交互仍走 TCCLib 菜单。</li>
  * </ol>
  *
  * <p><b>为什么放在 {@code Dist.CLIENT} 的独立类里：</b>{@code ItemProperties}、
@@ -57,6 +61,8 @@ public final class XlClientInit {
         // 泰辛商店界面：1.20.1 没有 RegisterMenuScreensEvent，必须自己 enqueueWork，
         // 否则 MenuScreens 在屏幕构建时查不到 counting_bench 会抛 "Unknown menu type"。
         event.enqueueWork(() -> MenuScreens.register(XlMenus.COUNTING_BENCH.get(), XlCountingShopScreen::new));
+        // 改装页自有槽位面板模块：只认领 xlvb 三个槽组，注册必须在客户端 setup 的工作线程完成。
+        event.enqueueWork(() -> WeaponModPanelModules.register(XlvbModPanelModule.INSTANCE));
         // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
         XlvbTooltipExtension.register();
         // 虚数抗性是平值点数（原生值 1.0 = 一点），不是 0..1 的比例；登记给 tcclib 面板按 +1 显示。
