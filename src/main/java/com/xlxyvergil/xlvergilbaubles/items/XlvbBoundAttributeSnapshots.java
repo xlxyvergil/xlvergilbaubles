@@ -26,6 +26,11 @@ public final class XlvbBoundAttributeSnapshots {
     public static final String TAG_MAX_HEALTH = TAG_PREFIX + "max_health";
     public static final String TAG_CRIT_CHANCE = TAG_PREFIX + "crit_chance";
     public static final String TAG_CRIT_DAMAGE = TAG_PREFIX + "crit_damage";
+    public static final String TAG_INPUT_RESISTANCE = TAG_PREFIX + "input_resistance";
+    public static final String TAG_INPUT_ARMOR = TAG_PREFIX + "input_armor";
+    public static final String TAG_INPUT_LUCK = TAG_PREFIX + "input_luck";
+    public static final String TAG_INPUT_ATTACK_DAMAGE = TAG_PREFIX + "input_attack_damage";
+    public static final String TAG_INPUT_MAX_HEALTH = TAG_PREFIX + "input_max_health";
 
     private XlvbBoundAttributeSnapshots() {
     }
@@ -39,6 +44,17 @@ public final class XlvbBoundAttributeSnapshots {
                 || stack.getItem() instanceof Imer
                 || stack.getItem() instanceof Kalpas
                 || stack.getItem() instanceof QianjieYicheng
+                || stack.getItem() instanceof Yuduchen
+                || stack.getItem() instanceof DizangYuhun
+                || stack.getItem() instanceof HeavenFireJudgment
+                || stack.getItem() instanceof HeiyuanBaihua
+                || stack.getItem() instanceof PadoPhilipis
+                || stack.getItem() instanceof Su
+                || stack.getItem() instanceof WangshiDeHuanmeng
+                || stack.getItem() instanceof WangshiDeSheying
+                || stack.getItem() instanceof WanwuXiumian
+                || stack.getItem() instanceof XukongWancang
+                || stack.getItem() instanceof ZhenWo
                 || (stack.getItem() instanceof Hua && Hua.usesBoundResistanceSnapshot(stack));
     }
 
@@ -47,6 +63,17 @@ public final class XlvbBoundAttributeSnapshots {
         if (installedMod == null || installedMod.isEmpty() || boundOwner == null) {
             return;
         }
+        // 通用输入快照：供属性换算与战斗触发效果/tooltip 共用，避免各类再去读当前持有者。
+        putDouble(installedMod, TAG_INPUT_RESISTANCE,
+                Math.max(0.0D, boundOwner.getAttributeValue(com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes.imaginaryDamageResistance())));
+        putDouble(installedMod, TAG_INPUT_ARMOR,
+                Math.max(0.0D, boundOwner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)));
+        putDouble(installedMod, TAG_INPUT_LUCK,
+                Math.max(0.0D, boundOwner.getAttributeValue(com.xlxyvergil.tcclib.util.AttributeHelper.LUCK)));
+        putDouble(installedMod, TAG_INPUT_ATTACK_DAMAGE,
+                boundOwner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE));
+        putDouble(installedMod, TAG_INPUT_MAX_HEALTH,
+                boundOwner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH));
         if (installedMod.getItem() instanceof Griseo) {
             Griseo.captureBoundLuck(installedMod, boundOwner);
         } else if (installedMod.getItem() instanceof Imer) {
@@ -76,5 +103,50 @@ public final class XlvbBoundAttributeSnapshots {
     public static int getInt(ItemStack stack, String key) {
         CompoundTag tag = stack == null || stack.isEmpty() ? null : ItemNbtHelper.getTag(stack);
         return tag == null ? 0 : tag.getInt(key);
+    }
+
+    public static double inputResistance(ItemStack stack) {
+        return getDouble(stack, TAG_INPUT_RESISTANCE);
+    }
+
+    public static double inputArmor(ItemStack stack) {
+        return getDouble(stack, TAG_INPUT_ARMOR);
+    }
+
+    public static double inputLuck(ItemStack stack) {
+        return getDouble(stack, TAG_INPUT_LUCK);
+    }
+
+    public static double inputAttackDamage(ItemStack stack) {
+        return getDouble(stack, TAG_INPUT_ATTACK_DAMAGE);
+    }
+
+    public static double inputMaxHealth(ItemStack stack) {
+        return getDouble(stack, TAG_INPUT_MAX_HEALTH);
+    }
+
+    /** 找到实体当前装备武器里指定宿主物品的已安装改装件栈（含根 NBT 快照）；找不到返回空栈。 */
+    public static ItemStack findEquippedBoundStack(LivingEntity holder, Class<?> itemType) {
+        if (holder == null || itemType == null) {
+            return ItemStack.EMPTY;
+        }
+        return com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup.findFirstEquippedStack(holder,
+                s -> s != null && !s.isEmpty() && itemType.isInstance(s.getItem()));
+    }
+
+    public static double equippedResistance(LivingEntity holder, Class<?> itemType) {
+        return inputResistance(findEquippedBoundStack(holder, itemType));
+    }
+
+    public static double equippedArmor(LivingEntity holder, Class<?> itemType) {
+        return inputArmor(findEquippedBoundStack(holder, itemType));
+    }
+
+    public static double equippedLuck(LivingEntity holder, Class<?> itemType) {
+        return inputLuck(findEquippedBoundStack(holder, itemType));
+    }
+
+    public static double equippedAttackDamage(LivingEntity holder, Class<?> itemType) {
+        return inputAttackDamage(findEquippedBoundStack(holder, itemType));
     }
 }

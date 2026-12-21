@@ -280,7 +280,7 @@ public class QianjieYicheng extends XlBoundCurioItem {
         if (!GunTypeChecker.isHoldingAnyGun(attacker)) {
             return;
         }
-        double luck = Math.max(0.0D, attacker.getAttributeValue(AttributeHelper.LUCK));
+        double luck = XlvbBoundAttributeSnapshots.equippedLuck(attacker, QianjieYicheng.class);
         double chance = Math.round((XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
                 + (luck / 10.0D) * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get()) * 10000.0D) / 10000.0D;
         if (chance <= 0.0D) {
@@ -326,15 +326,9 @@ public class QianjieYicheng extends XlBoundCurioItem {
                 builder.blank();
                 double critChance = 0.0D;
                 double critDamage = 0.0D;
-                double collapseChance = 0.0D;
-                if (level != null && level.isClientSide()) {
-                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-                    if (wearer != null) {
-                        int actualLuck = (int) wearer.getAttributeValue(AttributeHelper.LUCK);
-                        collapseChance = (XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
-                                + (actualLuck / 10.0D) * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get()) * 100.0D;
-                    }
-                }
+                int actualLuck = (int) XlvbBoundAttributeSnapshots.inputLuck(stack);
+                double collapseChance = (XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
+                        + (actualLuck / 10.0D) * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get()) * 100.0D;
                 critChance = storedBoundCritChance(stack);
                 critDamage = storedBoundCritDamage(stack);
                 builder.modifier(luck, "%.0f", AttributeHelper.LUCK.getDescriptionId(), ChatFormatting.RED);

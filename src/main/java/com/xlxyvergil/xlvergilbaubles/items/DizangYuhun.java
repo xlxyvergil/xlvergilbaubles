@@ -205,7 +205,7 @@ public class DizangYuhun extends XlBoundCurioItem {
         if (configured != null) {
             return Math.max(0.0D, Math.min(1.0D, configured.getAsDouble()));
         }
-        double resistance = ImaginaryResistanceHelper.getResistanceValue(attacker);
+        double resistance = XlvbBoundAttributeSnapshots.equippedResistance(attacker, DizangYuhun.class);
         return Math.max(0.0D, Math.min(1.0D, resistance / 100.0D));
     }
 

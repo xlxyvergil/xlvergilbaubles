@@ -235,7 +235,7 @@ public class Su extends XlBoundCurioItem {
         if (!profile.scaledMitigation()) {
             return (float) (1.0D - profile.damageTakenFactor().getAsDouble());
         }
-        double totalResistance = wearer.getAttributeValue(XlAttributes.imaginaryDamageResistance());
+        double totalResistance = XlvbBoundAttributeSnapshots.inputResistance(stack);
         double baseFactor = 1.0D;
         double factor = Math.round((baseFactor
                 - totalResistance * profile.resistanceScale().getAsDouble()) * 10000.0D) / 10000.0D;

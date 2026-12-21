@@ -205,7 +205,8 @@ public class PadoPhilipis extends XlBoundCurioItem {
         if (!item.matchesRestriction(attacker)) {
             return 0;
         }
-        double chance = ImaginaryResistanceHelper.getResistanceProbability(attacker);
+        double chance = Math.max(0.0D, Math.min(1.0D,
+                XlvbBoundAttributeSnapshots.inputResistance(equipped) / 100.0D));
         if (attacker.getRandom().nextDouble() >= chance) {
             return 0;
         }

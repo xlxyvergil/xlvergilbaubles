@@ -289,8 +289,9 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
      * 结界本体的绘制在客户端 {@code ZhenWoBarrierRenderer}，与本方法无关。</p>
      */
     private static void strikeTarget(LivingEntity owner, LivingEntity target) {
-        float imaginaryResistance = (float) owner.getAttributeValue(XlAttributes.imaginaryDamageResistance());
-        float damage = (imaginaryResistance / 100.0F) * owner.getMaxHealth();
+        ItemStack bound = XlvbBoundAttributeSnapshots.findEquippedBoundStack(owner, ZhenWo.class);
+        float imaginaryResistance = (float) XlvbBoundAttributeSnapshots.inputResistance(bound);
+        float damage = (imaginaryResistance / 100.0F) * (float) XlvbBoundAttributeSnapshots.inputMaxHealth(bound);
         XlvbImaginaryHandler.applyImaginaryDamage(target,
                 XlDamageSources.imaginaryDamageMelee(owner.level(), owner), damage);
     }
@@ -499,11 +500,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
      * 服务端永远不会触碰那个类。</p>
      */
     private static double resolveImaginaryDamage(ItemStack stack, @Nullable Level level) {
-        if (level == null || !level.isClientSide()) {
-            return 0.0D;
-        }
-        return DistExecutor.unsafeRunForDist(
-                () -> () -> com.xlxyvergil.xlvergilbaubles.client.ZhenWoTooltipPreview.imaginaryDamage(),
-                () -> () -> 0.0D);
+        return (XlvbBoundAttributeSnapshots.inputResistance(stack) / 100.0D)
+                * XlvbBoundAttributeSnapshots.inputMaxHealth(stack);
     }
 }

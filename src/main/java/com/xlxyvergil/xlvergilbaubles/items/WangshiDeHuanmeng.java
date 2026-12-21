@@ -183,7 +183,8 @@ public class WangshiDeHuanmeng extends XlBoundCurioItem {
         if (profileOfWearer(attacker) == null) {
             return 0.0D;
         }
-        return ImaginaryResistanceHelper.getResistanceProbability(attacker);
+        return Math.max(0.0D, Math.min(1.0D,
+                XlvbBoundAttributeSnapshots.equippedResistance(attacker, WangshiDeHuanmeng.class) / 100.0D));
     }
 
     /** 本档触发时的伤害倍率；未佩戴返回 1.0（不放大）。 */
