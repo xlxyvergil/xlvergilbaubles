@@ -6,6 +6,7 @@ import com.xlxyvergil.tcclib.weapon.api.WeaponModPanelModules;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
 import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxEffects;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
 import com.xlxyvergil.xlvergilbaubles.client.workbench.XlvbModPanelModule;
@@ -71,11 +72,16 @@ public final class XlClientInit {
         event.enqueueWork(() -> {
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                     (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e)
-                            -> AltarFxEffects.clearAll());
+                            -> {
+                                AltarFxEffects.clearAll();
+                                // 世界渲染通路的宿主登记（模型 / 法阵 / 环境音）随退服一起清空。
+                                AltarSigilClient.clearAll();
+                            });
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                     (net.minecraftforge.event.level.LevelEvent.Unload e) -> {
                         if (e.getLevel().isClientSide()) {
                             AltarFxEffects.clearAll();
+                            AltarSigilClient.clearAll();
                         }
                     });
         });

@@ -26,7 +26,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -1270,20 +1269,4 @@ public class AltarStructureBlockEntity extends BlockEntity
         }
     }
 
-    /**
-     * 渲染包围盒：整座结构的 269 格都报同一个大盒子。
-     *
-     * <p>整座 13×5×13 的大模型由渲染宿主格的 BER 一次画完，{@code LevelRenderer#setupRender} 会用
-     * {@link net.minecraftforge.common.extensions.IForgeBlockEntity#getRenderBoundingBox()} 过视锥；
-     * 默认只覆盖方块自己那一格，视线一偏整块模型就会被剔掉。这里对每一格都返回同一个
-     * 18×11×18 的大盒子，所有结构格统一使用大盒子并关闭该模型的视锥剔除。</p>
-     *
-     * <p>纵向要盖住悬在 {@link #CORE_HEIGHT} 格高处的金色核心。</p>
-     */
-    @Override
-    public AABB getRenderBoundingBox() {
-        return new AABB(
-                worldPosition.offset(-9, -5, -9),
-                worldPosition.offset(9, (int) Math.ceil(CORE_HEIGHT) + 1, 9));
-    }
 }

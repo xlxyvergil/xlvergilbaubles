@@ -166,18 +166,21 @@ public class CollapseCrystalItemRenderer extends BlockEntityWithoutLevelRenderer
         }
     }
 
-    /** 局部坐标中心在原点的四边形面板，白色满亮顶点。 */
+    /**
+     * 局部坐标中心在原点的四边形面板，白色满亮顶点。
+     * 辉光面板走 {@link SigilRenderTypes#sigilGlow} 的 {@code POSITION_TEX_COLOR}
+     * （Position → UV0 → Color），1.20.1 的 {@code BufferBuilder} 对元素顺序敏感，
+     * 必须按 位置 → UV0 → 颜色 写入；该格式不含 UV2 / overlay / 法线，不再写那几项。
+     * （球面 {@link #renderSphere} 用的是 {@code entityTranslucent}，顺序不同，保持原样。）
+     */
     private static void drawQuad(PoseStack pose, VertexConsumer vc, float half, int alpha, int overlay) {
         Matrix4f m = pose.last().pose();
         float[][] uv = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
         float[][] local = {{-half, half}, {-half, -half}, {half, -half}, {half, half}};
         for (int i = 0; i < 4; i++) {
             vc.vertex(m, local[i][0], local[i][1], 0.0F)
-                    .color(255, 255, 255, alpha)
                     .uv(uv[i][0], uv[i][1])
-                    .overlayCoords(overlay)
-                    .uv2(LightTexture.FULL_BRIGHT)
-                    .normal(pose.last().normal(), 0.0F, 0.0F, 1.0F)
+                    .color(255, 255, 255, alpha)
                     .endVertex();
         }
     }

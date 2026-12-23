@@ -9,23 +9,26 @@ import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.client.sound.AltarAmbientSound;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import org.joml.Matrix4f;
 
 /**
- * 祭坛上方悬浮的金色自旋核心：一条体对角线竖直、绕这条轴自转的立方体，只在仪式进行时出现。
+ * 祭坛整座结构与金色核心的客户端绘制入口。
+ *
+ * <p>不再是 {@code BlockEntityRenderer}：整座祭坛有 269 个占位方块实体，而模型只挂在宿主那一格。
+ * RuOK 等模组会按「距离相机最近的 N 个方块实体」限额跳过渲染器，宿主可能被跳过、整座模型随之消失。
+ * 现在由 {@link AltarSigilClient} 在 {@code RenderLevelStageEvent.AFTER_BLOCK_ENTITIES} 里对已加载宿主
+ * 每帧至多调用一次 {@link #renderHost}，不经过方块实体渲染调度，也不存在第二条绘制路径会双画。</p>
+ *
+ * <p>金色核心：一条体对角线竖直、绕这条轴自转的立方体，只在仪式进行时出现。
  * 用 {@code entityTranslucent}（写深度）而不是 emissive 版本，核心才能挡住背后的方块模型；
- * 亮度靠顶点里写死的满亮度 {@code uv2}，与光照无关。
+ * 亮度靠顶点里写死的满亮度 {@code uv2}，与光照无关。</p>
  */
-public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBlockEntity> {
+public final class AltarCoreRenderer {
 
     /** 核心贴图。 */
     public static final ResourceLocation TEXTURE =
@@ -48,30 +51,6 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
 
     /** 半边长 0.1875 格，即 6/16 的立方体。 */
     private static final float HALF = 0.1875F;
-
-    /**
-     * 结构模型在宿主方块空间里的偏移（格）。
-     *
-     * <p>这三个数只跟 {@code altar.geo.json} 的原点位置有关，与库的坐标系转换无关 ——
-     * 库已经把 Bedrock 的左手系翻成 MC 右手系、也不再套实体的 24 单位约定。模型按
-     * 「1 单位 = 1 方块」建（x/z 为 -13..0、根骨骼 pivotY 全 0），所以先把原点挪到
-     * 方块中心（-6 抵消 x/z 的 -13..0 区间），y 用 -3 让模型底面贴在宿主格下方三格。</p>
-     *
-     * <p>模型在 Blockbench 里按标准尺度（16 单位 = 1 方块）重建后，这组常量连同
-     * {@link #MODEL_SCALE} 应当整体换成官方示例的 {@code translate(0.5, 0, 0.5)}。</p>
-     */
-    private static final double MODEL_OFFSET_X = -6.0D;
-    private static final double MODEL_OFFSET_Y = -3.0D;
-    private static final double MODEL_OFFSET_Z = -6.0D;
-
-    /**
-     * 模型尺度补偿。
-     *
-     * <p>{@code altar.geo.json} 是按「1 单位 = 1 方块」建的，而 Bedrock 规范是
-     * 「16 单位 = 1 方块」，库按规范把每个坐标都除以 16，模型因此小了 16 倍，这里乘回去。
-     * 标准尺度重建后应为 1（删除这个缩放）。</p>
-     */
-    private static final float MODEL_SCALE = 16.0F;
 
     /** 每 tick 旋转角度，静息一圈约 3.75 秒。 */
     private static final float DEGREES_PER_TICK = 1.6F;
@@ -118,22 +97,44 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
     /** 每面四个顶点的 UV。 */
     private static final float[][] UVS = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
 
-    public AltarCoreRenderer(BlockEntityRendererProvider.Context context) {
+    private AltarCoreRenderer() {
     }
 
-    @Override
-    public void render(AltarStructureBlockEntity altar, float partialTick, PoseStack pose, MultiBufferSource buffers,
-                       int light, int overlay) {
-        // 成型后整座结构由这里一次画完：方块自己全是 ENTITYBLOCK_ANIMATED，不渲染。
-        if (altar.isRenderModel()) {
-            // 环境音跟着渲染帧同步：音量曲线在 AltarAmbientSound 内部推，这里只报状态。
-            // 只由宿主格驱动 —— 其余 268 格的渲染器不再每帧重复调它。
-            AltarAmbientSound.update(altar);
-            renderStructure(altar, pose, buffers, light, overlay);
+    /**
+     * 世界渲染事件入口：由 {@link AltarSigilClient} 对每个「已加载、仍是宿主、本帧可见」的祭坛
+     * 每帧调用一次。
+     *
+     * <p>{@code pose} 已由调用方平移到「相机为原点」的世界坐标，这里再平移到宿主方块原点，
+     * 之后模型与核心的局部变换与旧 {@code BlockEntityRenderer#render} 收到的坐标系完全一致；
+     * {@code light} 由调用方用 {@code LevelRenderer.getLightColor(level, hostPos)} 取得，也与旧
+     * {@code BlockEntityRenderDispatcher} 的取法一致。</p>
+     */
+    public static void renderHost(AltarStructureBlockEntity altar, float partialTick, PoseStack pose,
+                                  MultiBufferSource buffers, int light, int overlay) {
+        // 世界事件循环已按宿主过滤；这里再守一道，保证误传非宿主时也不会多画一座模型。
+        if (!altar.isRenderModel()) {
+            return;
         }
+        BlockPos pos = altar.getBlockPos();
+        pose.pushPose();
+        try {
+            pose.translate(pos.getX(), pos.getY(), pos.getZ());
+            // 成型后整座结构由这里一次画完：方块自己全是 ENTITYBLOCK_ANIMATED，不渲染。
+            // 环境音跟着渲染帧同步：音量曲线在 AltarAmbientSound 内部推，这里只报状态。
+            // 只由宿主格驱动 —— 其余 268 格不参与这条渲染通路。
+            AltarAmbientSound.update(altar);
+            renderStructure(pose, buffers, light, overlay);
+            renderCore(altar, partialTick, pose, buffers, overlay);
+        } finally {
+            pose.popPose();
+        }
+    }
 
-        // 金色核心画在**宿主格**上（timer 只在那格），不能放进 isRenderModel 分支之后；
-        // currentAlpha() 自带门槛：没跑仪式、非宿主格都返回 0，等于不画。
+    /**
+     * 金色核心（宿主的仪式计时器驱动）。{@code currentAlpha()} 自带门槛：没跑仪式时返回 0，整个核心不画。
+     */
+    private static void renderCore(AltarStructureBlockEntity altar, float partialTick, PoseStack pose,
+                                   MultiBufferSource buffers, int overlay) {
         float alpha = currentAlpha(altar, partialTick);
         if (alpha <= 0.0F) {
             return;
@@ -176,7 +177,9 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
         pose.mulPose(Axis.YP.rotationDegrees(-angle * 0.55F));
         pose.mulPose(Axis.XP.rotationDegrees(DIAGONAL_TILT));
         pose.mulPose(Axis.YP.rotationDegrees(45.0F));
-        renderCube(pose, buffers.getBuffer(SigilRenderTypes.sigilGlow(TEXTURE)),
+        // 外壳走 sigilGlow（POSITION_TEX_COLOR：Position → UV0 → Color），与内核的 entityTranslucent
+        // 格式不同，不能共用按 NEW_ENTITY 顺序写顶点的 renderCube，改用同序的 renderGlowCube。
+        renderGlowCube(pose, buffers.getBuffer(SigilRenderTypes.sigilGlow(TEXTURE)),
                 CORE_RED, CORE_GREEN, CORE_BLUE,
                 Math.round((60.0F * breathe + 90.0F * flash) * alpha), overlay);
         pose.popPose();
@@ -226,13 +229,11 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
                                    float x2, float y2, float z2, float x3, float y3, float z3, int a) {
         float[][] uv = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
         float[][] p = {{x0, y0, z0}, {x1, y1, z1}, {x2, y2, z2}, {x3, y3, z3}};
+        // sigilGlow 用 POSITION_TEX_COLOR：顶点必须按 Position → UV0 → Color 写入。
         for (int i = 0; i < 4; i++) {
             vc.vertex(m, p[i][0], p[i][1], p[i][2])
-                    .color(CORE_RED, CORE_GREEN, CORE_BLUE, a)
                     .uv(uv[i][0], uv[i][1])
-                    .overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(LightTexture.FULL_BRIGHT)
-                    .normal(0.0F, 1.0F, 0.0F)
+                    .color(CORE_RED, CORE_GREEN, CORE_BLUE, a)
                     .endVertex();
         }
     }
@@ -248,13 +249,11 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
         Matrix4f m = pose.last().pose();
         float[][] uv = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
         float[][] local = {{-half, half}, {-half, -half}, {half, -half}, {half, half}};
+        // sigilGlow 用 POSITION_TEX_COLOR：顶点必须按 Position → UV0 → Color 写入。
         for (int i = 0; i < 4; i++) {
             vc.vertex(m, local[i][0], local[i][1], 0.0F)
-                    .color(r, g, b, a)
                     .uv(uv[i][0], uv[i][1])
-                    .overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(LightTexture.FULL_BRIGHT)
-                    .normal(pose.last().normal(), 0.0F, 0.0F, 1.0F)
+                    .color(r, g, b, a)
                     .endVertex();
         }
     }
@@ -273,40 +272,25 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
      * 库按规范除以 16 之后模型只有 13/16 格宽，必须乘回来。等模型在 Blockbench 里
      * 按标准尺度重建后，这三行连同常量一起删掉即可（官方示例只写 {@code translate(0.5, 0, 0.5)}）。</p>
      */
-    private static void renderStructure(AltarStructureBlockEntity altar, PoseStack pose, MultiBufferSource buffers,
-                                        int light, int overlay) {
+    private static void renderStructure(PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         BedrockModel model = AltarBedrockModels.get();
         if (model == null) {
             return;
         }
         pose.pushPose();
-        pose.translate(MODEL_OFFSET_X, MODEL_OFFSET_Y, MODEL_OFFSET_Z);
-        pose.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
-        // 方块光照垫到 8：祭坛是魔法造物，夜里金块/钻石块不该糊成一团黑。
-        int lit = LightTexture.pack(Math.max(LightTexture.block(light), 8), LightTexture.sky(light));
-        // 四边形面走 entityCutoutNoCull（双面、不半透明排序；用 entityTranslucent 反而会因为
-        // 排序抖动出现面闪烁）；per-face UV 的三角形面需要库自带的 polyMesh 渲染类型，两者分别提交。
-        RenderType quadType = RenderType.entityCutoutNoCull(MODEL_TEXTURE);
-        RenderType triType = BedrockModelRenderTypes.polyMeshCutout(MODEL_TEXTURE);
-        model.renderToBuffer(pose, buffers, quadType, triType, lit, overlay);
-        pose.popPose();
-    }
-
-    /**
-     * 成型后必须关掉视锥剔除：模型跨 13 格、5 层高，而 BE 只挂在核心那一格，1.20.1 的 BER 用
-     * 单方块包围盒判定，离远一点整座祭坛就被剔掉。{@code getRenderBoundingBox} 是 1.21 才有的接口。
-     */
-    @Override
-    public boolean shouldRenderOffScreen(AltarStructureBlockEntity altar) {
-        // 恒 true：isFormed() 是服务端同步过来的字段，刚进区块、丢包或重载时可能还是 false，
-        // 那一瞬间整座模型会被剔掉。画不画由 render() 里的 isRenderModel() 决定。
-        return true;
-    }
-
-    /** 模型渲染范围提升到 128 格（默认 64），与法阵/常驻特效的可见范围一致。 */
-    @Override
-    public int getViewDistance() {
-        return 128;
+        try {
+            // 模型偏移与 16 倍尺度补偿：常量与旧 BER 路径逐字相同，统一收在 AltarWorldRenderPlan。
+            AltarWorldRenderPlan.applyModelTransform(pose);
+            // 方块光照垫到 8：祭坛是魔法造物，夜里金块/钻石块不该糊成一团黑。
+            int lit = AltarWorldRenderPlan.modelLight(light);
+            // 四边形面走 entityCutoutNoCull（双面、不半透明排序；用 entityTranslucent 反而会因为
+            // 排序抖动出现面闪烁）；per-face UV 的三角形面需要库自带的 polyMesh 渲染类型，两者分别提交。
+            RenderType quadType = RenderType.entityCutoutNoCull(MODEL_TEXTURE);
+            RenderType triType = BedrockModelRenderTypes.polyMeshCutout(MODEL_TEXTURE);
+            model.renderToBuffer(pose, buffers, quadType, triType, lit, overlay);
+        } finally {
+            pose.popPose();
+        }
     }
 
 
@@ -348,6 +332,28 @@ public class AltarCoreRenderer implements BlockEntityRenderer<AltarStructureBloc
                         .overlayCoords(overlay)
                         .uv2(FULL_LIGHT)
                         .normal(pose.last().normal(), normal[0], normal[1], normal[2])
+                        .endVertex();
+            }
+        }
+    }
+
+    /**
+     * 加法辉光能量壳的立方体：目标消费者是 {@link SigilRenderTypes#sigilGlow} 的
+     * {@code POSITION_TEX_COLOR}（Position → UV0 → Color），与上面 {@link #renderCube} 面向的
+     * {@code entityTranslucent}（Position → Color → UV0 → UV1 → UV2 → Normal）元素顺序不同。
+     * 1.20.1 的 {@code BufferBuilder} 按格式顺序收顶点，乱序会抛
+     * {@code Not filled all elements of the vertex}，所以单独成方法并按 位置 → UV0 → 颜色 写入。
+     * 该格式不含 UV2 / overlay / 法线，不再写那几项。
+     */
+    private static void renderGlowCube(PoseStack pose, VertexConsumer consumer,
+                                       int red, int green, int blue, int alpha, int overlay) {
+        Matrix4f matrix = pose.last().pose();
+        for (int face = 0; face < FACES.length; face++) {
+            for (int corner = 0; corner < 4; corner++) {
+                float[] offset = CORNERS[FACES[face][corner]];
+                consumer.vertex(matrix, offset[0], offset[1], offset[2])
+                        .uv(UVS[corner][0], UVS[corner][1])
+                        .color(red, green, blue, alpha)
                         .endVertex();
             }
         }

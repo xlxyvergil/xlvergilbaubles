@@ -5,14 +5,17 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
+import com.xlxyvergil.xlvergilbaubles.client.sound.AltarAmbientSound;
 
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +27,7 @@ import net.minecraftforge.fml.common.Mod;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -131,15 +135,49 @@ public final class AltarSigilClient {
     }
 
     public static void track(AltarStructureBlockEntity be) {
-        ACTIVE.add(be);
+        // 只登记模型宿主；其余 268 个占位 BE 从不进入渲染集合。
+        if (be != null && be.isRenderModel()) {
+            ACTIVE.add(be);
+        }
     }
 
     public static void untrack(AltarStructureBlockEntity be) {
-        ACTIVE.remove(be);
+        if (be != null) {
+            ACTIVE.remove(be);
+        }
+    }
+
+    /**
+     * 退服 / 客户端世界卸载时清空宿主登记与祭坛环境音，避免旧世界的条目残留。
+     * 区块卸载 / 单座祭坛被拆由 {@link AltarStructureBlockEntity#setRemoved()} 逐条 untrack。
+     */
+    public static void clearAll() {
+        ACTIVE.clear();
+        AltarAmbientSound.clearAll();
+    }
+
+    /** 世界事件里逐帧复核的宿主资格：已移除 / 旧世界 / 非宿主 / 未加载 / 已被替换的一律不画。 */
+    static boolean isEligibleHost(AltarStructureBlockEntity be, ClientLevel level) {
+        if (be == null || level == null || be.isRemoved() || be.getLevel() != level || !be.isRenderModel()) {
+            return false;
+        }
+        BlockPos pos = be.getBlockPos();
+        boolean loaded = level.isLoaded(pos);
+        // 只有已加载时才取 BE：level.getBlockEntity 对未加载坐标不应触发任何区块加载。
+        boolean attached = loaded && level.getBlockEntity(pos) == be;
+        return AltarWorldRenderPlan.eligibleHost(be.isRemoved(), be.getLevel() == level,
+                be.isRenderModel(), loaded, attached);
     }
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
+        // ① 整座模型 + 金色核心：走 AFTER_BLOCK_ENTITIES —— 与旧 BER 同一个绘制时机（不透明阶段之后、
+        //    半透明地形之前），只是绕开了 BlockEntityRenderer 调度/视锥，不再受 RuOK 的 BE 数量限额影响。
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
+            renderModels(event);
+            return;
+        }
+        // ② 原有发光法阵 / 悬浮物品 / 冲击波：保持在 AFTER_PARTICLES，规则与绘制顺序不变。
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             return;
         }
@@ -154,25 +192,72 @@ public final class AltarSigilClient {
         Vec3 cam = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
         MultiBufferSource.BufferSource buffer = mc.renderBuffers().bufferSource();
+        float partialTick = event.getPartialTick();
 
         pose.pushPose();
-        pose.translate(-cam.x, -cam.y, -cam.z);
+        try {
+            pose.translate(-cam.x, -cam.y, -cam.z);
 
-        for (AltarStructureBlockEntity be : ACTIVE) {
-            if (be.isRemoved() || be.getLevel() != mc.level) {
-                continue;
+            // 原有发光法阵 / 悬浮物品 / 冲击波：规则保持不变（128 格水平距离），
+            // 不用模型包围盒裁剪，避免法阵大天幕在视野边缘被误剔。
+            for (AltarStructureBlockEntity be : ACTIVE) {
+                if (!isEligibleHost(be, mc.level)) {
+                    continue;
+                }
+                double dx = be.getBlockPos().getX() + 0.5 - cam.x;
+                double dz = be.getBlockPos().getZ() + 0.5 - cam.z;
+                if (dx * dx + dz * dz > AltarWorldRenderPlan.MAX_RENDER_DISTANCE * AltarWorldRenderPlan.MAX_RENDER_DISTANCE) {
+                    continue;
+                }
+                renderSigil(pose, buffer, be);
+                renderItems(pose, buffer, be, partialTick);
+                renderShockwave(pose, buffer, be, partialTick);
             }
-            double dx = be.getBlockPos().getX() + 0.5 - cam.x;
-            double dz = be.getBlockPos().getZ() + 0.5 - cam.z;
-            if (dx * dx + dz * dz > 128.0 * 128.0) {
-                continue;
-            }
-            renderSigil(pose, buffer, be);
-            renderItems(pose, buffer, be, event.getPartialTick());
-            renderShockwave(pose, buffer, be, event.getPartialTick());
+        } finally {
+            pose.popPose();
+        }
+        buffer.endBatch();
+    }
+
+    /**
+     * 模型绘制阶段（世界渲染事件的 AFTER_BLOCK_ENTITIES）：对每个已加载宿主，按完整 AABB 做视锥 + 128 格
+     * 距离裁剪，每帧至多绘制一次整座祭坛模型与金色核心。资格每帧现查，不跨帧缓存；
+     * 已拆除 / 未加载 / 非宿主 / 旧世界的条目在 {@link #isEligibleHost} 里就被剔除。
+     */
+    private static void renderModels(RenderLevelStageEvent event) {
+        if (ACTIVE.isEmpty()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        Vec3 cam = event.getCamera().getPosition();
+        PoseStack pose = event.getPoseStack();
+        MultiBufferSource.BufferSource buffer = mc.renderBuffers().bufferSource();
+        float partialTick = event.getPartialTick();
+
+        List<AltarStructureBlockEntity> modelHosts = AltarWorldRenderPlan.visibleHosts(
+                ACTIVE,
+                be -> isEligibleHost(be, mc.level),
+                be -> AltarWorldRenderPlan.renderBounds(be.getBlockPos()),
+                cam,
+                event.getFrustum());
+        if (modelHosts.isEmpty()) {
+            return;
         }
 
-        pose.popPose();
+        pose.pushPose();
+        try {
+            pose.translate(-cam.x, -cam.y, -cam.z);
+            for (AltarStructureBlockEntity be : modelHosts) {
+                // 与旧 BlockEntityRenderDispatcher 相同的取光方式（宿主格坐标），保留模型原有明暗。
+                int light = LevelRenderer.getLightColor(mc.level, be.getBlockPos());
+                AltarCoreRenderer.renderHost(be, partialTick, pose, buffer, light, OverlayTexture.NO_OVERLAY);
+            }
+        } finally {
+            pose.popPose();
+        }
         buffer.endBatch();
     }
 
@@ -586,6 +671,10 @@ public final class AltarSigilClient {
         drawQuadInternal(buffer, texture, pose, cx, cy, half, rgb, alpha, true);
     }
 
+    /**
+     * 主纹样 / 加法辉光共用。两条 RenderType 都用 {@code POSITION_TEX_COLOR}（Position → UV0 → Color），
+     * 所以顶点按 位置 → UV0 → 颜色 写入；该格式不含 UV2 / overlay / 法线，不再写那几项。
+     */
     private static void drawQuadInternal(MultiBufferSource buffer, ResourceLocation texture, PoseStack pose,
                                          float cx, float cy, float half, int rgb, float alpha, boolean glow) {
         int a = Math.round(alpha * 255.0F);
@@ -601,13 +690,13 @@ public final class AltarSigilClient {
         float[][] uv = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
         float[][] local = {{-half, +half}, {-half, -half}, {+half, -half}, {+half, +half}};
 
+        // POSITION_TEX_COLOR 的元素顺序是 Position → UV0 → Color：BufferBuilder 只接受与格式
+        // 同序的写入（乱序会被 BufferVertexConsumer 静默忽略并抛 Not filled all elements of the vertex）；
+        // Oculus 把 position_tex_color 重定向到按该顺序绑属性的着色器，顺序错了 UV 与颜色会互换。
         for (int i = 0; i < 4; i++) {
             vc.vertex(pose.last().pose(), cx + local[i][0], cy + local[i][1], 0.0F)
-                    .color(r, g, b, a)
                     .uv(uv[i][0], uv[i][1])
-                    .overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(LightTexture.FULL_BRIGHT)
-                    .normal(pose.last().normal(), 0.0F, 0.0F, 1.0F)
+                    .color(r, g, b, a)
                     .endVertex();
         }
     }

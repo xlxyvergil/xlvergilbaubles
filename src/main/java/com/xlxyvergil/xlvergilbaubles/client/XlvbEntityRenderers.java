@@ -1,8 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.client.block.AltarCoreRenderer;
-import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -22,7 +20,9 @@ public final class XlvbEntityRenderers {
 
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(XlBlocks.ALTAR_STRUCTURE_BE.get(), AltarCoreRenderer::new);
-        // 法阵改由 AltarSigilClient 在世界坐标渲染，这里不再注册法阵的 BlockEntityRenderer
+        // 祭坛整座模型 + 金色核心已改由 AltarSigilClient 在 RenderLevelStageEvent 世界渲染通路直绘
+        //（AltarCoreRenderer.renderHost）。这里刻意不再为 ALTAR_STRUCTURE_BE 注册 BlockEntityRenderer：
+        //  · 269 个占位 BE 不再占用 BE 渲染调度/配额，RuOK 的按数量跳过渲染器影响不到整座模型；
+        //  · 也不存在第二条 BER 绘制路径，不会与模型世界渲染双画。
     }
 }

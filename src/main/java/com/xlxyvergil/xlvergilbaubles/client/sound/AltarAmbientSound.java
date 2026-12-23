@@ -21,7 +21,7 @@ import java.util.Map;
  * <p>音量曲线：仪式开头 {@link #FADE_TICKS} 拍内从 0 推到满，结尾 {@link #FADE_TICKS} 拍内推回 0；
  * 中途目标值恒为 1。仪式中断时把目标值直接置 0，声音自己淡出去，不会硬切。</p>
  *
- * <p>由 {@code AltarCoreRenderer#render} 每帧调用 {@link #update(AltarStructureBlockEntity)} 驱动 ——
+ * <p>由 {@code AltarCoreRenderer#renderHost} 每帧调用 {@link #update(AltarStructureBlockEntity)} 驱动 ——
  * 渲染器本来就在逐帧跑，不需要额外的客户端 tick 钩子。</p>
  */
 public class AltarAmbientSound extends AbstractTickableSoundInstance {
@@ -97,6 +97,14 @@ public class AltarAmbientSound extends AbstractTickableSoundInstance {
         } else if (sound != null) {
             sound.fadingOut = true;
         }
+    }
+
+    /** 退服 / 客户端世界卸载时停掉并清空全部实例，避免静态表跨世界残留。 */
+    public static void clearAll() {
+        for (AltarAmbientSound sound : ACTIVE.values()) {
+            sound.stop();
+        }
+        ACTIVE.clear();
     }
 
     /** 仪式音量曲线：头尾各 {@link #FADE_TICKS} 拍线性淡入淡出，中间满值。 */
