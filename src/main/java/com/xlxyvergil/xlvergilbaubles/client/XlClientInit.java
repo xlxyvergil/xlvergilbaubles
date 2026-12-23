@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import com.lowdragmc.lowdraglib2.LDLib2;
 import com.xlxyvergil.tcclib.client.ItemVariantModelProperties;
 import com.xlxyvergil.tcclib.client.workbench.WeaponModStats;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModPanelModules;
@@ -8,8 +7,7 @@ import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
-import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxAssets;
-import com.xlxyvergil.xlvergilbaubles.client.fx.AltarPhotonEffects;
+import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxEffects;
 import com.xlxyvergil.xlvergilbaubles.client.menu.XlCountingShopScreen;
 import com.xlxyvergil.xlvergilbaubles.client.particles.AltarShardParticle;
 import com.xlxyvergil.xlvergilbaubles.client.workbench.XlvbModPanelModule;
@@ -80,19 +78,14 @@ public final class XlClientInit {
         // 法阵走世界坐标渲染：没有 BE、没有视锥剔除，挂游戏总线（不是 MOD 总线）。
         NeoForge.EVENT_BUS.addListener(AltarSigilClient::onRenderLevel);
 
-        // 祭坛特效 .fx 资源：首次启动生成默认参数到 ldlib2/ 目录（已存在不覆盖，
-        // 玩家用 /photon_editor 调参导出的文件不会被冲掉）。
-        event.enqueueWork(() -> AltarFxAssets.ensureAll(LDLib2.getAssetsDir()));
-
-        // 祭坛特效的跨世界复位。ACTIVE 按 BlockPos 索引、跨世界不会自己归零，
-        // 旧 FXRuntime 又绑在已卸载的 Level 上；不显式清，下次进入世界时
-        // ensureAmbient 会因「ambient 非空」直接返回，常驻法阵光效就再也不出现。
+        // 祭坛特效的跨世界复位。ACTIVE 按 BlockPos 索引、跨世界不会自己归零，而常驻层若不显式
+        // 清掉，下次进入世界时 ensureAmbient 会因「ambient 非空」直接返回，常驻法阵光效就再也不出现。
         // 两个入口各管一半：LoggingOut 覆盖「返回标题 / 退服」，Level 卸载覆盖「跨维度 / 换存档」。
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) ->
-                AltarPhotonEffects.clearAll());
+                AltarFxEffects.clearAll());
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload e) -> {
             if (e.getLevel().isClientSide()) {
-                AltarPhotonEffects.clearAll();
+                            AltarFxEffects.clearAll();
             }
         });
     }
