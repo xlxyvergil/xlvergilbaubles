@@ -46,11 +46,9 @@ minecraft {
     }
 }
 
+// TAA 1.4.10 官方 CurseForge 发布件（MC 1.20.1 Forge，fileId 10550785）。
+
 repositories {
-// tcclib 0.3.0 由下方 CurseForge（curse.maven:tcc-lib-1853695:10504835）提供。
-    mavenLocal {
-        content { includeGroup 'com.xlxyvergil' }
-    }
     // Patchouli（手册）：与女仆同源，BlameJared 是 Patchouli 的发布仓库
     maven {
         name = 'BlameJared'
@@ -71,7 +69,7 @@ repositories {
             includeGroup 'maven.modrinth'
         }
     }
-    // CurseForge 产物（TAA / TACZ 等）
+    // CurseForge 产物（TACZ、TAA 1.4.10 等正式发布件）
     maven {
         name = 'CurseMaven'
         url = 'https://www.cursemaven.com'
@@ -112,36 +110,30 @@ repositories {
         url = 'https://jitpack.io'
         content { includeGroup 'com.github.mcmodderanchor' }
     }
-    // tcclib 自有 maven（GitHub Pages，maven 分支）：0.1.7 起 POM 带依赖。
-    maven {
-        name = 'TcclibMaven'
-        url = 'https://xlxyvergil.github.io/tcclib/'
-        content { includeGroup 'com.xlxyvergil' }
-    }
-    // FirstDark：Photon / LDLib 官方仓。Forge 线 fg.deobf 不自动 deobf 传递依赖，
-    // 故 Photon/LDLib 编译期仍显式声明（运行期在场经 tcclib required 保证）。
-    maven {
-        name = 'FirstDark'
-        url = 'https://maven.firstdark.dev/snapshots'
-        content {
-            includeGroup 'com.lowdragmc.photon'
-            includeGroup 'com.lowdragmc.ldlib'
-        }
-    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // tcclib 0.3.0：独立必需库，提供武器改装件公共运行时（WeaponModItem / tcclib_mods /
-    // 动态槽组 / InstalledWeaponMods.update）及通用变体层。0.3.0 已彻底移除 Curios 依赖。
-    // 正式发布依赖：CurseForge（tcc-lib-1853695 / fileId 10504835）。
-    implementation fg.deobf("curse.maven:tcc-lib-1853695:10504835")
+    // TCCLib 0.4.0：独立必需库（自有 fx 运行时与自有 gui-paint）。0.4.0 尚未发布到远端，
+    // 不伪造 Curse fileId，也不把 mavenLocal 当依赖源：本地开发直接消费已构建的 official
+    // 映射开发构件（TCCLib build/devlibs，含 refmap 与 jarJar 内嵌件）。
+    // 可用 -PxlvbLocalTcclibJar=<绝对路径>（或 -PlocalTcclibJar=...）显式选择其他已构建 jar；
+    // 未指定时使用同级 TCCLib 工程刚构建的 0.4.0 dev jar。缺件时直接报错并提示先构建库。
+    def xlvbLocalTcclibJar = project.findProperty('xlvbLocalTcclibJar') ?: project.findProperty('localTcclibJar')
+    def defaultTcclibJar = new File(projectDir, '../../../TCCLib/TCCLib 1.20.1/tcclib/build/devlibs/tcclib-0.4.0-1.20.1.jar')
+    def resolvedTcclibJar = xlvbLocalTcclibJar != null ? project.file(xlvbLocalTcclibJar.toString()) : defaultTcclibJar
+    if (!resolvedTcclibJar.isFile()) {
+        throw new GradleException("TCCLib 0.4.0 dev jar not found: ${resolvedTcclibJar}. Build TCCLib 1.20.1 (mc_gradle task=build then task=devJar) or pass -PxlvbLocalTcclibJar=<path>.")
+    }
+    implementation files(resolvedTcclibJar)
+    logger.lifecycle("[xlvb-deps] TCCLib local dev jar = ${resolvedTcclibJar.canonicalPath}")
 
     // TACZ：MagazineState 的 record 组件类型是 com.tacz.guns.api.item.builder.FeedType（类型泄漏在签名上）
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
-    // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat
-    implementation fg.deobf("curse.maven:taczattributeadd-1393583:8996993")
+    // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat。
+    // 官方 1.4.10，经 fg.deobf 反混淆为 official 名；固定 fileId 避免命中旧 1.4.9。
+    implementation fg.deobf("curse.maven:taczattributeadd-1393583:10550785")
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组从不 import fusedcrit-core 的类（只有 tcclib 的 AttributeHelper 引用它），
     // 业务侧只用字符串 "fusedcritical:crit_chance"，不需要它的编译期类型。
@@ -186,12 +178,6 @@ dependencies {
     // rhino 显式声明，避免传递解析漏掉（KubeJS 的 POM 里它是 compile 依赖）。
     compileOnly fg.deobf("dev.latvian.mods:kubejs-forge:2001.6.5-build.16")
     compileOnly fg.deobf("dev.latvian.mods:rhino-forge:2001.2.3-build.10")
-
-    // Photon + LDLib：编译期显式 deobf（FG6 不自动 deobf 传递依赖，纯传递编译缺包）。
-    // 版本与 tcclib 0.1.7 POM 传递坐标对齐（photon 1.1.17 / ldlib 1.0.52）；
-    // 运行期在场由 tcclib mods.toml required photon/ldlib 保证（xlvb 清单只 required tcclib）。
-    implementation fg.deobf("com.lowdragmc.photon:photon-forge-${minecraft_version}:${photon_version}") { transitive = false }
-    implementation fg.deobf("com.lowdragmc.ldlib:ldlib-forge-${minecraft_version}:${ldlib_version}") { transitive = false }
 
     // MixinExtras：当前 mixin 未用，但保持与 tcclib 一致，避免下游扩展时缺类
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))
@@ -274,3 +260,96 @@ jar {
 // jarJar 只能嵌一层（Forge 的依赖定位器只处理顶层 mod 的内嵌清单），tcclib 自己还要内嵌
 // fusedcrit-core；若本模组再内嵌 tcclib，内层永远不会被加载。
 // 因此这里没有 jarJar.enable()，jar 直接落在 build/libs，reobf 后就是唯一可发布产物。
+
+// B 阶段（R2）：把零依赖骨架冒烟类接入 Gradle check/build 实际执行，使用真实 test runtimeClasspath 与 Java 17 toolchain。
+// 保留既有 SkeletonSmokeTest 并让它也真正运行；新契约 marker smoke 同样执行。后续 C/D 测试接入同一 check 链。
+tasks.register('fxContractSmokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs the zero-dependency B contract marker smoke test.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.xlxyvergil.xlvergilbaubles.fx.contract.FxContractSkeletonTest'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+tasks.register('skeletonSmokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs the existing zero-dependency SkeletonSmokeTest.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.xlxyvergil.xlvergilbaubles.SkeletonSmokeTest'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+tasks.named('check').configure {
+    dependsOn tasks.named('fxContractSmokeTest'), tasks.named('skeletonSmokeTest')
+}
+
+// C5 first slice (XLVB altar-ambient): seven ambient definition assertions + canonical snapshot
+// regression + real fx-kernel registration/tick smoke. Pure CPU verification against the same
+// TCCLib 0.4.0 dev jar selected for implementation (override with -PxlvbLocalTcclibJar=<path>).
+// Optional golden refresh (writes the canonical snapshot to the given absolute path):
+//   -PaltarAmbientSnapshotOut=<project>/src/test/resources/com/xlxyvergil/xlvergilbaubles/fx/contract/shard/altarambient/altar-ambient-legacy-1.20.1.snapshot.txt
+tasks.register('altarAmbientTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs C5 XLVB altar-ambient seven-definition assertions/snapshot and real-kernel smoke (legacy 1.20.1).'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarambient.AltarAmbientRegressionTest'
+    systemProperty 'altarambient.profile', 'legacy-1.20.1'
+    def altarSnapshotOut = project.findProperty('altarAmbientSnapshotOut')
+    if (altarSnapshotOut != null) {
+        systemProperty 'altarambient.snapshotOut', altarSnapshotOut.toString()
+    }
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+tasks.named('check').configure {
+    dependsOn tasks.named('altarAmbientTest')
+}
+
+// C5 second slice (XLVB altar-ritual): ten ritual definition assertions + canonical snapshot
+// regression + real fx-kernel registration/dormant/start/frame and isolated emitter-capacity
+// diagnostics. Definitions only: no facade/controller/event wiring and no default-path change.
+// Uses the same selected TCCLib 0.4.0 dev jar as implementation.
+// Optional golden refresh (writes the canonical snapshot to the given absolute path):
+//   -PaltarRitualSnapshotOut=<project>/src/test/resources/com/xlxyvergil/xlvergilbaubles/fx/contract/shard/altarritual/altar-ritual-legacy-1.20.1.snapshot.txt
+tasks.register('altarRitualTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs C5 XLVB altar-ritual ten-definition assertions/snapshot and real-kernel frame smoke (legacy 1.20.1).'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarritual.AltarRitualRegressionTest'
+    systemProperty 'altarritual.profile', 'legacy-1.20.1'
+    def altarRitualSnapshotOut = project.findProperty('altarRitualSnapshotOut')
+    if (altarRitualSnapshotOut != null) {
+        systemProperty 'altarritual.snapshotOut', altarRitualSnapshotOut.toString()
+    }
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+tasks.named('check').configure {
+    dependsOn tasks.named('altarRitualTest')
+}
+
+// Altar glue regression: pure-Java real FxClientService/module/kernel run of the only altar path
+// (AltarGlueController + AltarCandidateDefinitions: 7 ambient + 10 ritual ids; pillar stream).
+// The class/package names keep their historical "candidate" spelling; behaviour is now the default.
+tasks.register('altarGlueTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs the altar-glue candidate controller/timing regression on the real shared FX service (legacy 1.20.1).'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.xlxyvergil.xlvergilbaubles.altarglue.AltarGlueRegressionTest'
+    systemProperty 'altarglue.profile', 'legacy-1.20.1'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+tasks.named('check').configure {
+    dependsOn tasks.named('altarGlueTest')
+}

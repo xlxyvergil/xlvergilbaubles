@@ -1,7 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.client.fx;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -14,11 +13,9 @@ import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 /**
  * 客户端特效命令：{@code /xlvb fx reload}。
  *
- * <p>清 {@code FXHelper} 的 .fx 缓存并停掉全部活动祭坛效果 —— 下一拍 clientTick
- * 会用新资源重建。配合 {@code /photon_editor} 调参导出后使用，改参数不用重启游戏。</p>
- *
- * <p>恢复某个效果的默认参数：删掉 {@code ldlib/assets/xlvergilbaubles/fx/<name>.fx}
- * 与 {@code ldlib/projects/fxproj/<name>.fxproj}，再 reload（启动时会自动补生成）。</p>
+ * <p>调用祭坛自有 FX 重载：停掉本模块的祭坛宿主，并按当前自有定义表重建、重新发布祭坛效果定义
+ * （不全局重载、不重置工作台模块）；下一拍 clientTick 用新定义重建。命令仍位于客户端命令总线，
+ * 不加载外置 {@code .fx} 资源包，也不需要外部编辑器。</p>
  */
 @Mod.EventBusSubscriber(modid = Xlvergilbaubles.MODID, value = Dist.CLIENT)
 public final class XlvbFxCommands {
@@ -31,13 +28,10 @@ public final class XlvbFxCommands {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("xlvb")
                 .then(Commands.literal("fx")
                         .then(Commands.literal("reload").executes(ctx -> {
-                            int cleared = AltarPhotonEffects.reload();
-                            // 资源管理器也要重载：.fx 走 ResourceManager.open，
-                            // 不重载的话读到的还是旧文件内容（F3+T 同理但会卡一下）。
-                            Minecraft.getInstance().reloadResourcePacks();
+                            int reloaded = AltarFxEffects.reload();
                             ctx.getSource().sendSuccess(() -> Component.literal(
-                                    "已清空 " + cleared + " 条 FX 缓存并重载资源；祭坛效果下一拍重建。"), true);
-                            return cleared;
+                                    "已重载 " + reloaded + " 条祭坛 FX 定义；祭坛效果下一拍重建。"), true);
+                            return reloaded;
                         })));
         event.getDispatcher().register(root);
     }

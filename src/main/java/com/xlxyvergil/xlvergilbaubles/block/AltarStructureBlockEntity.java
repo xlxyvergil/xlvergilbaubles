@@ -7,7 +7,7 @@ import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
 import com.xlxyvergil.xlvergilbaubles.altar.multiblock.AltarMultiBlock;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.client.block.AltarSigilClient;
-import com.xlxyvergil.xlvergilbaubles.client.fx.AltarPhotonEffects;
+import com.xlxyvergil.xlvergilbaubles.client.fx.AltarFxEffects;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -872,30 +872,30 @@ public class AltarStructureBlockEntity extends BlockEntity
             return;
         }
         // 模型渲染范围 128 格：超出则模型不渲染，常驻特效也一并停（避免远处孤儿粒子）
-        if (!AltarPhotonEffects.inRenderRange(worldPosition)) {
-            AltarPhotonEffects.stopAll(worldPosition);
+        if (!AltarFxEffects.inRenderRange(worldPosition)) {
+            AltarFxEffects.stopAll(worldPosition);
             prevClientTimer = timer;
             return;
         }
         // 法阵常驻：成型后一直显示常驻光效（贴图/符文全亮旋转/环流/光柱等）
-        AltarPhotonEffects.ensureAmbient(level, worldPosition);
+        AltarFxEffects.ensureAmbient(level, worldPosition);
         if (timer < 0) {
             // 没在合成：仅停仪式特效，保留常驻法阵
             if (prevClientTimer >= 0) {
-                AltarPhotonEffects.stopRitual(worldPosition);
+                AltarFxEffects.stopRitual(worldPosition);
             }
             prevClientTimer = timer;
             return;
         }
         // 合成中：额外叠加向外扩散的脉冲波纹 + 仪式特效
-        AltarPhotonEffects.setPulse(level, worldPosition, true);
+        AltarFxEffects.setPulse(level, worldPosition, true);
         double coreX = worldPosition.getX() + 0.5D;
         double coreY = worldPosition.getY() + CORE_HEIGHT;
         double coreZ = worldPosition.getZ() + 0.5D;
 
         // ① 符文字流：基座 → 核心，由 Photon 螺旋拖尾能量流渲染（每 tick 驱动）。
         //    效果参数在 ldlib/assets/xlvergilbaubles/fx/altar_stream.fx，编辑器可调。
-        AltarPhotonEffects.tickStreams(level, worldPosition, timer);
+        AltarFxEffects.tickStreams(level, worldPosition, timer);
 
         // ② 法阵边缘火花：随机钟位、缓缓下飘，整段仪式都有。
         // 半径/高度读 AltarSigilClient 的公开常量 —— 法阵放大到 32 格后这里自动跟着走。
@@ -913,7 +913,7 @@ public class AltarStructureBlockEntity extends BlockEntity
 
         // ③a 吸收收尾：核心一圈白色火花向外迸开 + Photon 全向拖尾爆发
         if (prevClientTimer < ABSORB_END && timer >= ABSORB_END) {
-            AltarPhotonEffects.burstAbsorb(level, worldPosition);
+            AltarFxEffects.burstAbsorb(level, worldPosition);
             for (int i = 0; i < 12; i++) {
                 double th = i / 12.0D * Math.PI * 2.0D;
                 level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
@@ -924,7 +924,7 @@ public class AltarStructureBlockEntity extends BlockEntity
 
         // ③b 成品落定：祭坛上方一圈火花 + 几枚归巢符文，配合冲击波环
         if (prevClientTimer < OUTPUT_TICK && timer >= OUTPUT_TICK) {
-            AltarPhotonEffects.burstOutput(level, worldPosition);
+            AltarFxEffects.burstOutput(level, worldPosition);
             double iy = worldPosition.getY() + ALTAR_ITEM_HEIGHT;
             for (int i = 0; i < 24; i++) {
                 double th = i / 24.0D * Math.PI * 2.0D;
@@ -1170,7 +1170,7 @@ public class AltarStructureBlockEntity extends BlockEntity
         if (level != null && level.isClientSide) {
             AltarSigilClient.untrack(this);
             // 方块被拆 / 区块卸载：Photon 常驻层跟着清掉，不留孤儿粒子
-            AltarPhotonEffects.stopAll(worldPosition);
+            AltarFxEffects.stopAll(worldPosition);
         }
         if (level != null && !level.isClientSide) {
             if (timer < 0) {
