@@ -196,6 +196,7 @@ public final class AltarSigilClient {
                     continue;
                 }
                 renderSigil(pose, buffer, be);
+                AltarLightColumns.render(pose, buffer, be, partialTick, cam);
                 renderItems(pose, buffer, be, partialTick);
                 renderShockwave(pose, buffer, be, partialTick);
             }
@@ -357,8 +358,8 @@ public final class AltarSigilClient {
         pose.popPose();
     }
 
-    // 吸收期能量光束由自有效果运行时承担（altar_beam / altar_target_beam 定义）：
-    // UV 流动 + 宽度脉动。
+    // 吸收期的横向材料光束（altar_beam）由自有效果运行时承担：UV 流动 + 宽度脉动。
+    // 竖直光柱由本渲染 pass 内的 AltarLightColumns 绘制为连续竖直柔边光带，不再走粒子 / 光束定义。
 
     /**
      * 成品落定那一拍的冲击波：一圈金环从祭坛向外扩散并淡出，垫一层软光。
@@ -443,7 +444,7 @@ public final class AltarSigilClient {
 
     /**
      * 基座材料的缩放：第 {@code ghostIndex} 座基座的幽灵在它的消耗拍（{@code RUNE_START + k × RUNE_STEP}，
-     * 与基座光柱 {@code rune_beam_k} 同序）前 {@link #PEDESTAL_SHRINK_TICKS} 拍内缩到 0，其余保持满尺寸。
+     * 与对应外圈竖直光带的点亮拍同序）前 {@link #PEDESTAL_SHRINK_TICKS} 拍内缩到 0，其余保持满尺寸。
      */
     private static float pedestalShrinkScale(int timer, float partialTick, int ghostIndex) {
         if (timer < 0 || ghostIndex < 0) {

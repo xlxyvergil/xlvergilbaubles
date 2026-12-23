@@ -17,9 +17,10 @@ import java.util.List;
 
 /**
  * Altar FX facade with stable static entry signatures. This is the only path:
- * the seven ambient and ten ritual definitions of this project are driven through the ONE shared
- * {@link FxClientRuntime} client service/backend (module {@code xlvb:altar}); the vertical pillar
- * uses the {@code FxColumnStream} look. No second tick owner, backend, world identity or Bloom pass
+ * the seven ambient and seven remaining ritual definitions of this project are driven through the
+ * ONE shared {@link FxClientRuntime} client service/backend (module {@code xlvb:altar}). The
+ * vertical light columns are not FX definitions: they are continuous straight client-side ribbons
+ * drawn by {@code AltarLightColumns} in the existing sigil pass. No second tick owner, backend, world identity or Bloom pass
  * is created here: this class only forwards host anchors, timers and start/stop calls on the
  * client thread via {@link AltarGlueController}.
  *
@@ -106,7 +107,7 @@ public final class AltarFxEffects {
         c.setPulse(world, hostPos.getX(), hostPos.getY(), hostPos.getZ(), active);
     }
 
-    /** Ritual streams/beams/runes/pillar/halo/outflow driven by the original client timer. */
+    /** Ritual streams/beams/halo/outflow driven by the original client timer. */
     public static void tickStreams(Level level, BlockPos hostPos, int timer) {
         AltarGlueController c = controller();
         FxWorldId world = bind(controllerRuntime, level);
@@ -156,7 +157,7 @@ public final class AltarFxEffects {
     /**
      * {@code /xlvb fx reload}: stop this module's altar hosts and republish the rebuilt altar
      * definitions through the shared module (no global runtime reload, no workbench reset).
-     * Returns the number of republished own altar definitions (17), no longer an external cache count.
+     * Returns the number of republished own altar definitions (14), no longer an external cache count.
      */
     public static int reload() {
         AltarGlueController c = controller();

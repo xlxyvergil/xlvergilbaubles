@@ -45,7 +45,7 @@ public final class AltarCoreRenderer {
     private static final ResourceLocation MODEL_TEXTURE =
             Xlvergilbaubles.id("textures/block/altar_model.png");
 
-    /** 径向软辉光：光晕、光柱用。与法阵共用同一张，不属于任何材质图案。 */
+    /** 径向软辉光：核心光晕用。与法阵共用同一张，不属于任何材质图案。 */
     private static final ResourceLocation GLOW_TEX =
             Xlvergilbaubles.id("textures/block/altar/glow.png");
 
@@ -189,10 +189,7 @@ public final class AltarCoreRenderer {
             flash = Math.max(0.0F, 1.0F - d / 8.0F);
         }
 
-        // ① 光柱：祭坛上方到核心上方的一束软光，两片正交，任何视角都有体积
-        renderPillar(pose, buffers, coreHeight, alpha * breathe);
-
-        // ② 内核：原图案、原姿态，只加一层脉动缩放
+        // ① 内核：原图案、原姿态，只加一层脉动缩放
         pose.pushPose();
         pose.translate(0.5D, coreHeight, 0.5D);
         pose.scale(pulse, pulse, pulse);
@@ -204,7 +201,7 @@ public final class AltarCoreRenderer {
                 CORE_RED, CORE_GREEN, CORE_BLUE, Math.round(MAX_ALPHA * alpha), overlay);
         pose.popPose();
 
-        // ③ 外层能量壳：同一图案放大 1.45 倍、反向慢转、加法叠光 —— 核心自带一圈能量回声
+        // ② 外层能量壳：同一图案放大 1.45 倍、反向慢转、加法叠光 —— 核心自带一圈能量回声
         pose.pushPose();
         pose.translate(0.5D, coreHeight, 0.5D);
         float shell = 1.45F * pulse;
@@ -217,7 +214,7 @@ public final class AltarCoreRenderer {
                 Math.round((60.0F * breathe + 90.0F * flash) * alpha), overlay);
         pose.popPose();
 
-        // ④ 光晕：永远正对相机的径向软光，闪光时变白变大
+        // ③ 光晕：永远正对相机的径向软光，闪光时变白变大
         pose.pushPose();
         pose.translate(0.5D, coreHeight, 0.5D);
         pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
@@ -227,7 +224,7 @@ public final class AltarCoreRenderer {
                 CORE_RED, haloG, haloB, (0.30F * breathe + 0.5F * flash) * alpha);
         pose.popPose();
 
-        // ⑤ 双轨道环：复用外框圆环图案，两条不同倾角、反向进动
+        // ④ 双轨道环：复用外框圆环图案，两条不同倾角、反向进动
         renderRing(pose, buffers, coreHeight, angle, 0.62F, 65.0F, 1.0F, alpha * 0.5F * breathe);
         renderRing(pose, buffers, coreHeight, angle, 0.80F, 115.0F, -1.0F, alpha * 0.4F * breathe);
     }
@@ -242,34 +239,6 @@ public final class AltarCoreRenderer {
         pose.mulPose(Axis.ZP.rotationDegrees(angle * dir));
         drawGlowQuad(buffers, FRAME_TEX, pose, radius, CORE_RED, CORE_GREEN, CORE_BLUE, alpha);
         pose.popPose();
-    }
-
-    /** 祭坛 → 核心的竖直光柱：两片正交的拉伸辉光，中段最亮、两端淡出。 */
-    private static void renderPillar(PoseStack pose, MultiBufferSource buffers, double coreHeight, float strength) {
-        int a = Math.round(0.10F * strength * 255.0F);
-        if (a <= 0) {
-            return;
-        }
-        VertexConsumer vc = buffers.getBuffer(SigilRenderTypes.sigilGlow(GLOW_TEX));
-        Matrix4f m = pose.last().pose();
-        float x = 0.5F, z = 0.5F, w = 0.22F;
-        float y0 = (float) coreHeight - 2.2F, y1 = (float) coreHeight + 0.9F;
-        pillarQuad(vc, m, x - w, y0, z, x + w, y0, z, x + w, y1, z, x - w, y1, z, a);
-        pillarQuad(vc, m, x, y0, z - w, x, y0, z + w, x, y1, z + w, x, y1, z - w, a);
-    }
-
-    private static void pillarQuad(VertexConsumer vc, Matrix4f m,
-                                   float x0, float y0, float z0, float x1, float y1, float z1,
-                                   float x2, float y2, float z2, float x3, float y3, float z3, int a) {
-        float[][] uv = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
-        float[][] p = {{x0, y0, z0}, {x1, y1, z1}, {x2, y2, z2}, {x3, y3, z3}};
-        for (int i = 0; i < 4; i++) {
-            vc.addVertex(m, p[i][0], p[i][1], p[i][2])
-                    .setColor(CORE_RED, CORE_GREEN, CORE_BLUE, a)
-                    .setUv(uv[i][0], uv[i][1])
-                    .setOverlay(OverlayTexture.NO_OVERLAY)
-                    .setUv2(FULL_LIGHT & 0xFFFF, FULL_LIGHT >>> 16);
-        }
     }
 
     /** 加法辉光四边形（局部坐标，中心在原点）。 */
