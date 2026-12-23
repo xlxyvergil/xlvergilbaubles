@@ -26,12 +26,12 @@ side="BOTH"
 # tcclib：属性 / 伤害 / 工具助手来源于它，硬依赖。
 # 自 1.0.0 起不再 jarJar 内嵌，改由玩家安装独立 tcclib（库自身再内嵌 fusedcrit-core，
 # 而 jarJar 只处理一层，本模组再嵌会导致内层永不加载）。
-# 区间钉在 [0.3.1,1.0.0)：本版使用 TCCLib 0.3.1 的公共 fx.api/FxClientRuntime 与自有 fx/gui 实现；
+# 区间钉在 [0.4.0,1.0.0)：本版使用 TCCLib 0.4.0 的公共 fx.api/FxClientRuntime 与自有 fx/gui 实现；
 # 0.3.x 仍依赖已移除的第三方 VFX/GUI 前置，不兼容本版。
 [[dependencies.xlvergilbaubles]]
 modId="tcclib"
 mandatory=true
-versionRange="[0.3.1,1.0.0)"
+versionRange="[0.4.0,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 
