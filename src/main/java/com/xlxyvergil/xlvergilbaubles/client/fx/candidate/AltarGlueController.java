@@ -18,7 +18,6 @@ import com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarambient.AltarAmbien
 import com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarritual.AltarRitualDefinitions;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -43,7 +42,7 @@ import java.util.function.Supplier;
  * <p>Host keys (all owned by this module; none collides with the workbench host kinds):</p>
  * <ul>
  *   <li>{@code xlvb_altar_structure} at the actual altar structure origin: the seven ambient
- *       layers, pulse ring, pillar stream, halo, rune beams and target beam. Its host
+ *       layers, pulse ring and core halo. Its host
  *       transform is the reference root frame at the host block centre/bottom, which is what all LOCAL
  *       layers and the anchored WORLD layers expect;</li>
  *   <li>{@code xlvb_altar_pedestal} at the real pedestal block position: that pedestal's
@@ -57,14 +56,16 @@ import java.util.function.Supplier;
  *       core and at the altar item height.</li>
  * </ul>
  *
- * <p>Timing follows the altar binding: ambient
- * always; ritual only while timer >= 0; pulse while ritual; pillar/halo created on the first
- * ritual tick; rune beam k lights at RUNE_START + k*RUNE_STEP; pedestal streams only while
- * RUNE_START <= timer <= SHARD_END for ghosts still filled; outflow only for ABSORB_END <= timer
- * <= OUTFLOW_END; absorb/target beams only for ABSORB_START <= timer < ABSORB_END (the target
- * beam and any per-pedestal beams are intentionally left alone after the original early return at
- * timer > SHARD_END until stopRitual/restart, as in the original binding); bursts are fired once by
- * the existing client edge detector. Nothing dormant is force-started.</p>
+ * <p>Timing follows the altar binding: ambient always; ritual only while timer >= 0; pulse while
+ * ritual; halo created on the first ritual tick; pedestal streams only while RUNE_START <= timer
+ * <= SHARD_END for ghosts still filled; outflow only for ABSORB_END <= timer <= OUTFLOW_END;
+ * horizontal absorb beams only for ABSORB_START <= timer < ABSORB_END (per-pedestal beams are
+ * intentionally left alone after the original early return at timer > SHARD_END until
+ * stopRitual/restart, as in the original binding); bursts are fired once by the existing client
+ * edge detector. Nothing dormant is force-started. The vertical light columns are not emission
+ * definitions any more: the client-side {@code AltarLightColumns} draws them statelessly from the
+ * synced ritual timer, so this controller owns no pillar, target-beam or rune-beam instance,
+ * state or anchor.</p>
  *
  * <p>Legacy keep-alive: on the 1.20.1 profile {@code altar_stream}/{@code altar_outflow} are authored
  * duration=1, looping=false and the emitter is reset every active tick. The shared
@@ -142,14 +143,10 @@ public final class AltarGlueController {
         final LinkedHashMap<Pos, FxHostKey> pedestalKeys = new LinkedHashMap<>();
         final LinkedHashMap<Pos, FxHostKey> activeStreams = new LinkedHashMap<>();
         final LinkedHashMap<Pos, FxHostKey> activeBeams = new LinkedHashMap<>();
-        final boolean[] runeLit = new boolean[AltarRitualDefinitions.RUNE_BEAM_COUNT];
         int lastTick = -1;
         boolean pulse;
-        boolean pillar;
         boolean halo;
-        boolean runes;
         boolean outflow;
-        boolean targetBeam;
         long burstAbsorbCount;
         long burstOutputCount;
 
@@ -219,22 +216,13 @@ public final class AltarGlueController {
             if (st == null) return;
         }
         if (timer < st.lastTick) {
-            // Old timer < lastTick reset: destroy(true) streams/beams/target/outflow/pillar/halo/runes; pulse untouched.
+            // Old timer < lastTick reset: hard-discard active pedestal streams/beams plus outflow and halo; pulse untouched.
             hardResetRitual(st);
         }
         st.lastTick = timer;
         module.setHostTransform(st.origin, root(hx, hy, hz));
 
         FxVec3 core = center(hx, hy, hz, CORE_HEIGHT);
-        FxEffectId pillarId = AltarRitualDefinitions.id(AltarRitualDefinitions.PILLAR);
-
-        // ── rising vertical pillar (candidate: shared continuous stream, core -> sigil top) ──
-        if (!st.pillar) {
-            module.ensure(st.origin, pillarId);
-            module.setAnchor(st.origin, AltarCandidateDefinitions.PILLAR_STREAM_ANCHOR, core);
-            module.startEffect(st.origin, pillarId);
-            st.pillar = true;
-        }
 
         // ── core halo: only during crafting ──
         FxEffectId haloId = AltarRitualDefinitions.id(AltarRitualDefinitions.HALO);
@@ -242,29 +230,6 @@ public final class AltarGlueController {
             module.ensure(st.origin, haloId);
             module.startEffect(st.origin, haloId);
             st.halo = true;
-        }
-
-        // ── twelve independent pedestal rune beams, lit clockwise at the authored beat ──
-        FxEffectId runeId = AltarRitualDefinitions.id(AltarRitualDefinitions.RUNE_BEAMS);
-        if (!st.runes) {
-            module.ensure(st.origin, runeId);
-            FxVec3 rootOrigin = new FxVec3(hx + 0.5F, (float) hy, hz + 0.5F);
-            for (int k = 0; k < AltarRitualDefinitions.RUNE_BEAM_COUNT; k++) {
-                FxVec3 so = AltarRitualDefinitions.runeBeamSourceOffset(k);
-                FxVec3 de = AltarRitualDefinitions.runeBeamDestinationOffset(k);
-                module.setAnchor(st.origin, AltarRitualDefinitions.runeBeamSourceAnchor(k),
-                        new FxVec3(rootOrigin.x() + so.x(), rootOrigin.y() + so.y(), rootOrigin.z() + so.z()));
-                module.setAnchor(st.origin, AltarRitualDefinitions.runeBeamDestinationAnchor(k),
-                        new FxVec3(rootOrigin.x() + de.x(), rootOrigin.y() + de.y(), rootOrigin.z() + de.z()));
-            }
-            st.runes = true;
-        }
-        for (int k = 0; k < AltarRitualDefinitions.RUNE_BEAM_COUNT; k++) {
-            if (!st.runeLit[k] && timer >= RUNE_START + k * RUNE_STEP) {
-                module.ensure(st.origin, runeId);
-                module.startComponent(st.origin, runeId, AltarRitualDefinitions.RUNE_BEAM_COMPONENT_PREFIX + k);
-                st.runeLit[k] = true;
-            }
         }
 
         // ── reverse output stream: core -> altar, ABSORB_END .. OUTFLOW_END, aimed+scaled root ──
@@ -328,9 +293,8 @@ public final class AltarGlueController {
             st.activeStreams.put(slot, pk);
         }
 
-        // ── absorb beams: ABSORB_START .. ABSORB_END, per still-visible ghost plus the target beam ──
+        // ── horizontal absorb beams: ABSORB_START .. ABSORB_END, one per still-visible ghost ──
         FxEffectId beamId = AltarRitualDefinitions.id(AltarRitualDefinitions.BEAM);
-        FxEffectId targetId = AltarRitualDefinitions.id(AltarRitualDefinitions.TARGET_BEAM);
         if (timer >= ABSORB_START && timer < ABSORB_END) {
             for (Map.Entry<Pos, FxHostKey> entry : new ArrayList<>(st.activeBeams.entrySet())) {
                 if (!filled.contains(entry.getKey())) {
@@ -349,22 +313,11 @@ public final class AltarGlueController {
                     st.activeBeams.put(slot, pk);
                 }
             }
-            if (!st.targetBeam) {
-                module.ensure(st.origin, targetId);
-                module.setAnchor(st.origin, AltarRitualDefinitions.ANCHOR_TARGET_BEAM_SOURCE, center(hx, hy, hz, 1.0D));
-                module.setAnchor(st.origin, AltarRitualDefinitions.ANCHOR_TARGET_BEAM_DESTINATION, core);
-                module.startEffect(st.origin, targetId);
-                st.targetBeam = true;
-            }
         } else {
             for (FxHostKey pk : st.activeBeams.values()) {
                 module.stopEffect(pk, beamId, FxStopMode.RESIDUAL_FADE);
             }
             st.activeBeams.clear();
-            if (st.targetBeam) {
-                module.stopEffect(st.origin, targetId, FxStopMode.RESIDUAL_FADE);
-                st.targetBeam = false;
-            }
         }
     }
 
@@ -483,10 +436,6 @@ public final class AltarGlueController {
             module.stopEffect(pk, beamId, FxStopMode.RESIDUAL_FADE);
         }
         st.activeBeams.clear();
-        if (st.targetBeam) {
-            module.stopEffect(st.origin, AltarRitualDefinitions.id(AltarRitualDefinitions.TARGET_BEAM), FxStopMode.RESIDUAL_FADE);
-            st.targetBeam = false;
-        }
         if (st.outflow) {
             module.stopEffect(st.outflowKey, AltarRitualDefinitions.id(AltarRitualDefinitions.OUTFLOW), FxStopMode.RESIDUAL_FADE);
             st.outflow = false;
@@ -495,19 +444,10 @@ public final class AltarGlueController {
             module.stopEffect(st.origin, AltarRitualDefinitions.id(AltarRitualDefinitions.PULSE_RING), FxStopMode.RESIDUAL_FADE);
             st.pulse = false;
         }
-        if (st.pillar) {
-            module.stopEffect(st.origin, AltarRitualDefinitions.id(AltarRitualDefinitions.PILLAR), FxStopMode.RESIDUAL_FADE);
-            st.pillar = false;
-        }
         if (st.halo) {
             module.stopEffect(st.origin, AltarRitualDefinitions.id(AltarRitualDefinitions.HALO), FxStopMode.RESIDUAL_FADE);
             st.halo = false;
         }
-        if (st.runes) {
-            module.stopEffect(st.origin, AltarRitualDefinitions.id(AltarRitualDefinitions.RUNE_BEAMS), FxStopMode.RESIDUAL_FADE);
-            st.runes = false;
-        }
-        Arrays.fill(st.runeLit, false);
     }
 
     /** Old timer<lastTick restart: hard-discard every ritual layer (not pulse, not ambient, not bursts). */
@@ -522,27 +462,14 @@ public final class AltarGlueController {
             module.stopEffect(pk, beamId, FxStopMode.HARD_DISCARD);
         }
         st.activeBeams.clear();
-        if (st.targetBeam) {
-            module.stopEffect(st.origin, AltarRitualDefinitions.id(AltarRitualDefinitions.TARGET_BEAM), FxStopMode.HARD_DISCARD);
-            st.targetBeam = false;
-        }
         if (st.outflow) {
             module.stopEffect(st.outflowKey, AltarRitualDefinitions.id(AltarRitualDefinitions.OUTFLOW), FxStopMode.HARD_DISCARD);
             st.outflow = false;
-        }
-        if (st.pillar) {
-            module.stopEffect(st.origin, AltarRitualDefinitions.id(AltarRitualDefinitions.PILLAR), FxStopMode.HARD_DISCARD);
-            st.pillar = false;
         }
         if (st.halo) {
             module.stopEffect(st.origin, AltarRitualDefinitions.id(AltarRitualDefinitions.HALO), FxStopMode.HARD_DISCARD);
             st.halo = false;
         }
-        if (st.runes) {
-            module.stopEffect(st.origin, AltarRitualDefinitions.id(AltarRitualDefinitions.RUNE_BEAMS), FxStopMode.HARD_DISCARD);
-            st.runes = false;
-        }
-        Arrays.fill(st.runeLit, false);
     }
 
     private void hardStopAll(AltarState st) {
