@@ -54,20 +54,14 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * XLVB altar ambient slice C5 (first slice): immutable, authored definitions for the seven
- * resident altar effects of this Minecraft line, built only on the public {@code fx.api} port.
+ * Immutable, authored definitions for the seven resident altar effects of this Minecraft line,
+ * built only on the public {@code fx.api} port.
  *
  * <p>This class is the 1.20.1 Forge build: {@link #PROFILE} is
  * {@link FxKernelProfile#LEGACY_1_20_1}, {@code SIGIL_HALF} is 16.0F and per-emitter Bloom
- * bindings carry the authored 1.x switch/tint ({@code #E7C0FF}). Every value below is transcribed
- * from this project's own {@code client.fx.AltarFxAssets} (GEN_VERSION 14) and was cross-checked
- * against the real generated resources under
- * {@code baseline/resources/X20/run-client/ldlib/assets/xlvergilbaubles/fx/}. It does NOT read,
- * parse or copy Photon/LDLib resources or classes at runtime.</p>
- *
- * <p>Scope of this slice: definitions only. No facade/controller/adapter, no client event, no
- * renderer, no default-path change; the existing Photon generator and {@code AltarPhotonEffects}
- * stay untouched and remain the default. {@code altar_sigil_glow} is deliberately not defined.</p>
+ * bindings carry the authored 1.x switch/tint ({@code #E7C0FF}). Values follow the project's
+ * altar FX palette and the 1.20.1 profile; the class does not read, parse or copy external
+ * effect-library resources at runtime.</p>
  *
  * <p>One runtime/profile/backend per version: {@link #sharedVersionBloomProfile()} returns the
  * canonical single version-level Bloom profile (record-equal to the TCCLib workbench profile of
@@ -76,15 +70,12 @@ import java.util.Optional;
  * uses one {@code GLOBAL_POST} channel ({@code tcclib_wb_global}) with neutral per-layer
  * bindings and never opens a second whole-frame Bloom pass for the altar.</p>
  *
- * <p>Not authored by Photon and therefore our own deterministic inputs (locked by the regression
- * snapshot, never claimed to equal Photon's RNG sequence): the per-definition base {@code seed}s,
- * the random-gradient owner salt {@code 0x77C1B0A5D0EE} (same candidate convention as C3), the
- * material mapping of the authored {@code minecraft:textures/particle/glow.png} sprite onto the
+ * <p>Deterministic runtime inputs: the per-definition base {@code seed}s, the random-gradient
+ * owner salt {@code 0x77C1B0A5D0EE}, the material mapping of the authored glow sprite onto the
  * own procedural {@code tcclib:fx/spark_star} sprite, and the trail residual-fade flag. Values
- * authored in the resource but not representable in the frozen port (texture discard threshold,
- * lights block/sky values, renderer shade) are retained verbatim in the definition
- * {@code parameters} map for migration/diagnostics; the kernel does not simulate those fields.
- * See C5-ALTAR-AMBIENT-HANDOFF.md for the complete gap table.</p>
+ * not representable in the port (texture discard threshold, lights block/sky values, renderer
+ * shade) are retained verbatim in the definition {@code parameters} map for diagnostics; the
+ * kernel does not simulate those fields.</p>
  */
 public final class AltarAmbientDefinitions implements AltarAmbientService {
 
@@ -130,16 +121,16 @@ public final class AltarAmbientDefinitions implements AltarAmbientService {
     private static final long SEED_VEIL = 0x584C564200000006L;
     private static final long SEED_EDGE_OVERFLOW = 0x584C564200000007L;
 
-    /** Candidate owner salt matching the C3 random-gradient convention (not a Photon RNG oracle). */
+    /** Owner salt for the random-gradient convention (not an RNG profile). */
     private static final long RANDOM_GRADIENT_SALT = 0x77C1B0A5D0EEL;
 
-    /** Canonical ids of the single version-wide Bloom profile, identical to the TCCLib C3 workbench profile. */
+    /** Canonical ids of the single version-wide Bloom profile, identical to the TCCLib workbench profile. */
     private static final String SHARED_LEGACY_PROFILE_ID = "tcclib-wb-1.20.1-per-emitter";
     private static final String SHARED_MODERN_PROFILE_ID = "tcclib-wb-1.21.1-global-post";
     private static final String SHARED_MODERN_CHANNEL_ID = "tcclib_wb_global";
 
     // Own assets only (fx-render FxOwnAssets registry): the authored glow.png is a crisp 8x8
-    // four-point sprite; C3b already mapped that authored asset to our own spark_star + NEAREST.
+    // four-point sprite; the authored asset maps to our own spark_star + NEAREST.
     private static final FxAssetId OWN_PARTICLE_SPRITE = new FxAssetId("tcclib", "fx/spark_star");
     private static final FxAssetId OWN_SHADER = new FxAssetId("tcclib", "fx/builtin_world");
 
@@ -185,14 +176,14 @@ public final class AltarAmbientDefinitions implements AltarAmbientService {
                     + ": each MC line keeps its own radii/space/colour profile");
         }
         if (profile.isLegacy()) {
-            // Canonical TCCLib C3 legacy profile (1.7 strength / 3 RGBA8 stages / no HDR). Values
+            // Canonical TCCLib legacy profile (1.7 strength / 3 RGBA8 stages / no HDR). Values
             // are inherited verbatim so both definition sets are accepted by one FxKernelRuntime.
             return new FxBloomProfile(SHARED_LEGACY_PROFILE_ID, FxBloomControl.PER_EMITTER, true, List.of(),
                     bloomParams(1.7f, 0.0f, 0.5f, 1.0f, 1.0f, 3f, 0f));
         }
-        // Canonical TCCLib C3 modern profile: one shared GLOBAL_POST channel. Numbers remain the
-        // C3 candidate calibration inputs (Photon 2.2.12 real config: mip 5, threshold 1.001,
-        // intensity 0.7), not re-tuned by the altar slice and not a verified visual parameter set.
+        // Canonical TCCLib modern profile: one shared GLOBAL_POST channel. Numbers remain the
+        // Modern-profile inputs (mip 5, threshold 1.001,
+        // intensity 0.7), kept aligned with the workbench profile.
         FxBloomChannel channel = new FxBloomChannel(SHARED_MODERN_CHANNEL_ID, true, new FxColor(1f, 1f, 1f, 1f),
                 bloomParams(1.0f, 0.55f, 0.5f, 1.0f, 1.0f, 5f, 0f));
         return new FxBloomProfile(SHARED_MODERN_PROFILE_ID, FxBloomControl.GLOBAL_POST, true, List.of(channel),

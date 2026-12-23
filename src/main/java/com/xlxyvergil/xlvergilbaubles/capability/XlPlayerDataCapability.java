@@ -23,7 +23,7 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 import net.minecraftforge.common.util.LazyOptional;
 
 /**
- * 玩家持久数据能力（S13 从旧 {@code TccPlayerDataCapability} 搬来的玩家级账本）。
+ * 玩家持久数据能力（玩家级账本）。
  *
  * <p><b>存什么</b>：只存「玩家级、跨存档事件、不属于原版 stats」的东西 —— 成就进度（按
  * advancement id 记）、模组自定义计数器、到访过的群系 / 维度集合。原版已有的统计
@@ -37,7 +37,7 @@ import net.minecraftforge.common.util.LazyOptional;
  * {@link Player} 挂 provider。这份账本只有玩家需要，挂到所有
  * {@code LivingEntity} 上是过度挂载。</p>
  *
- * <p><b>旧数据迁移</b>：S13 之前本工程把成就进度写在 {@code player.getPersistentData()} 的
+ * <p><b>旧数据迁移</b>：早期版本把成就进度写在 {@code player.getPersistentData()} 的
  * {@code XlvbAchProgress} / {@code XlvbAchCounters} / {@code XlvbVisitedBiomes} /
  * {@code XlvbVisitedDimensions} 四个键里。首次取用本能力时会把它们导入并<b>删掉旧键</b>
  * （{@link #migrateFromPersistentData}），导入后本能力是唯一数据源，不会出现两套并存。</p>

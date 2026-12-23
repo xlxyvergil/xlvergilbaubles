@@ -57,48 +57,39 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * XLVB altar ritual slice C5 (second slice): immutable, authored definitions for the ten
- * one-shot/ritual altar effects of this Minecraft line, built only on the public {@code fx.api}
- * port. Definitions only: this class is NOT wired to any facade, controller, client event,
- * renderer or default path. The existing Photon generator and {@code AltarPhotonEffects} remain
- * untouched and default; starting a component is always an explicit host action.
+ * Immutable, authored definitions for the ten one-shot/ritual altar effects of this Minecraft
+ * line, built only on the public {@code fx.api} port. Starting a component is always an explicit
+ * host action; the facade drives these definitions through the shared FX runtime.
  *
  * <p>This class is the 1.20.1 Forge build: {@link #PROFILE} is
  * {@link FxKernelProfile#LEGACY_1_20_1}, {@code SIGIL_HALF} is 16.0F, {@code PULSE_RING_GROW_UPPER}
  * is 13.0F, legacy RandomConstant flags are carried explicitly and per-emitter Bloom bindings use
- * the authored 1.x switch/tint ({@code #E7C0FF}). Every value below is transcribed from this
- * project's own {@code client.fx.AltarFxAssets} (GEN_VERSION 14) and was cross-checked against
- * the real generated resources of this line (archived baseline and live run-client copy are
- * byte-identical). It does NOT read, parse or copy Photon/LDLib resources or classes at runtime.</p>
+ * the authored 1.x switch/tint ({@code #E7C0FF}). Values follow the project's altar FX palette
+ * and the 1.20.1 profile; the class does not read, parse or copy external effect-library
+ * resources at runtime.</p>
  *
  * <p>Version differences kept explicit: legacy stream/outflow author {@code duration=1,
- * looping=false}; modern 1.21.1 authors {@code duration=1, looping=true} because Photon 2.x
- * clears live particles on reset. Both are stored exactly as that line authored them. Whether and
- * when a ritual window starts, keeps alive or destroys a component is business/host timing and is
- * intentionally not implemented here: in particular {@code altar_beam} may be dormant in the
- * existing host logic and is never started by this definition class.</p>
+ * looping=false}; modern 1.21.1 authors {@code duration=1, looping=true} because the modern
+ * runtime clears live particles on reset. Both are stored exactly as that line authored them.
+ * The host decides when a ritual window starts, keeps alive or destroys a component; in
+ * particular {@code altar_beam} may be dormant in host logic and is never started here.</p>
  *
  * <p>Host-binding data that {@code FxBeamSpec} deliberately does not carry (there is no transform
  * field on a beam spec): the two single-beam resources place their root at the origin and have
- * their {@code end} overwritten by the old host binding, so their targets are represented only by
+ * their {@code end} supplied by the host binding, so their targets are represented only by
  * named anchors. {@code altar_rune_beams} authors twelve separate beam objects at per-beam local
  * positions with local end {@code (0,15,0)}; those positions/ends are exposed through
  * {@link #runeBeamSourceOffset(int)} / {@link #runeBeamDestinationOffset(int)} and retained as
- * {@code authored.runeBeam.<k>.*} diagnostic parameters for the later glue slice. Parameters are
- * never consumed by the kernel as behaviour.</p>
+ * {@code authored.runeBeam.<k>.*} diagnostic parameters. Parameters are never consumed by the
+ * kernel as behaviour.</p>
  *
- * <p>Not authored by Photon and therefore our own deterministic inputs (locked by the regression
- * snapshot, never claimed to equal Photon's RNG sequence): per-definition base seeds, the
- * random-gradient owner salt {@code 0x77C1B0A5D0EE} (same candidate convention as C3/ambient), the
- * mapping of authored {@code minecraft:textures/particle/glow.png} to own {@code
- * tcclib:fx/spark_star}, of authored {@code photon:textures/particle/ring.png} to own
- * {@code tcclib:fx/ring_soft}, and of authored {@code photon:textures/particle/laser.png} to own
- * {@code tcclib:fx/beam_streak}; and the trail residual-fade flag. These mappings are materials
- * decisions, not measured visual equivalence. Values authored in the resources but not
- * representable in the frozen port (texture discard threshold, lights block/sky, renderer shade)
- * are retained verbatim in {@code parameters} for migration/diagnostics only; the kernel/renderer
- * does not simulate them. The renderer's own additive alpha factor and unlit choice are the same
- * documented candidate differences recorded by ambient. See C5-ALTAR-RITUAL-HANDOFF.md.</p>
+ * <p>Deterministic runtime inputs: per-definition base seeds, the random-gradient owner salt
+ * {@code 0x77C1B0A5D0EE}, the mapping of the authored glow sprite to own
+ * {@code tcclib:fx/spark_star}, of the authored ring sprite to own {@code tcclib:fx/ring_soft},
+ * and of the authored laser sprite to own {@code tcclib:fx/beam_streak}; and the trail
+ * residual-fade flag. Values not representable in the port (texture discard threshold, lights
+ * block/sky, renderer shade) are retained verbatim in {@code parameters} for diagnostics only;
+ * the kernel/renderer does not simulate them.</p>
  */
 public final class AltarRitualDefinitions implements AltarRitualService {
 
@@ -170,10 +161,10 @@ public final class AltarRitualDefinitions implements AltarRitualService {
     private static final long SEED_BURST_ABSORB = 0x584C564200000109L;
     private static final long SEED_BURST_OUTPUT = 0x584C56420000010AL;
 
-    /** Candidate owner salt matching the C3/ambient random-gradient convention (not a Photon RNG oracle). */
+    /** Owner salt for the random-gradient convention (not an RNG profile). */
     private static final long RANDOM_GRADIENT_SALT = 0x77C1B0A5D0EEL;
 
-    /** Canonical ids of the single version-wide Bloom profile, identical to TCCLib C3 workbench and ambient. */
+    /** Canonical ids of the single version-wide Bloom profile, identical to the TCCLib workbench and ambient profiles. */
     private static final String SHARED_LEGACY_PROFILE_ID = "tcclib-wb-1.20.1-per-emitter";
     private static final String SHARED_MODERN_PROFILE_ID = "tcclib-wb-1.21.1-global-post";
     private static final String SHARED_MODERN_CHANNEL_ID = "tcclib_wb_global";
@@ -410,7 +401,7 @@ public final class AltarRitualDefinitions implements AltarRitualService {
                 new FxNumber.CurveValue(pulseRingGrowCurve()), pulseRingFade(), c(0f));
         FxMotion motion = motion(p, Optional.empty(), Optional.empty(), Optional.empty());
         FxBloomBinding bind = layerBloom(p, PULSE_RING);
-        // Authored texture photon ring.png, Horizontal ground quad, cull=false (double-sided), additive.
+        // Authored ring texture, horizontal ground quad, cull=false (double-sided), additive.
         FxParticleEmitter emitter = new FxParticleEmitter("pulse_ring", true, FxSimulationSpace.LOCAL,
                 Optional.empty(), identityTransform(), emission, birth, over, motion, Optional.empty(), ringMaterial(), bind);
         return new FxEffectDefinition(id(PULSE_RING), SEED_PULSE_RING, bloom, List.of(emitter), List.of(), freeze(particleParams()));
@@ -450,7 +441,7 @@ public final class AltarRitualDefinitions implements AltarRitualService {
         FxBloomBinding bind = layerBloom(p, PILLAR);
         FxMaterial mat = glowMaterial();
         // trails: ratio .85, lifetime const .5, time 10; minVertexDistance was not set by the generator
-        // and the resource carries the Photon default .05; taper(.025,.002), white opaque trail colours.
+        // and the trail uses the default start speed .05; taper(.025,.002), white opaque trail colours.
         FxTrailSpec trail = trail(p, 0.85F, 0.5F, 10, 0.05F, taperCurve(0.025F, 0.002F), whiteOpaqueGradient(), bind);
         FxParticleEmitter emitter = new FxParticleEmitter("pillar", true, FxSimulationSpace.WORLD,
                 Optional.empty(), identityTransform(), emission, birth, over, motion, Optional.of(trail), mat, bind);
@@ -602,9 +593,9 @@ public final class AltarRitualDefinitions implements AltarRitualService {
     }
 
     /**
-     * Beam layer material: own coloured azure-sheath/warm-core beam texture (modelled by C3b on the
-     * authored Photon laser profile, not copied), LINEAR, additive, depth-tested/no depth write, cull on.
-     * This is our material mapping decision; actual GPU appearance of warm altar beams is unverified.
+     * Beam layer material: own coloured azure-sheath/warm-core beam texture, LINEAR, additive,
+     * depth-tested/no depth write, cull on. This is the material mapping chosen for the altar
+     * beams.
      */
     private static FxMaterial beamMaterial() {
         return new FxMaterial(OWN_BEAM_STREAK, FxTextureFilter.LINEAR, FxBlendMode.ADDITIVE,

@@ -132,7 +132,7 @@ dependencies {
     // TACZ：MagazineState 的 record 组件类型是 com.tacz.guns.api.item.builder.FeedType（类型泄漏在签名上）
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
     // TAA（TaczAttributeAdd）：属性创建走 com.xlxyvergil.taa.compat.attributeslib.AttributesLibCompat。
-    // 官方 1.4.10，经 fg.deobf 反混淆为 official 名；固定 fileId 避免命中旧 1.4.9。
+    // 官方 1.4.10，经 fg.deobf 反混淆为 official 名；固定 fileId。
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:10550785")
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
     // 本模组从不 import fusedcrit-core 的类（只有 tcclib 的 AttributeHelper 引用它），
@@ -146,7 +146,7 @@ dependencies {
     // 直接把发布 jar 丢进 run/mods 会炸 Attribute.m_22084_ 的 NoSuchMethodError。
     //
     // 坐标走 CurseForge（slug: fused-critical，projectId 1859610）。
-    // 旧的本地 maven 坐标 com.xlxyvergil:fusedcrit-core-* 公网不存在，CI 上会把 runtimeClasspath 直接解析失败。
+    // 旧本地 maven 坐标 com.xlxyvergil:fusedcrit-core-* 公网不存在，CI 上会让 runtimeClasspath 解析失败。
     runtimeOnly fg.deobf("curse.maven:fused-critical-1859610:${fusedcrit_file}")
 
     // Patchouli：可选前置（mods.toml 里 mandatory=false）。
@@ -214,7 +214,7 @@ mixin {
 // Java 源码里含中文注释，必须显式 UTF-8，否则中文 Windows 下按 GBK 读会报 illegal character。
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    // 迁移期错误列表不被大量既有 removal/deprecation 警告淹没
+    // 屏蔽大量既有 removal/deprecation 警告，保留真正的编译错误。
     options.compilerArgs += ['-nowarn']
 }
 
@@ -261,8 +261,8 @@ jar {
 // fusedcrit-core；若本模组再内嵌 tcclib，内层永远不会被加载。
 // 因此这里没有 jarJar.enable()，jar 直接落在 build/libs，reobf 后就是唯一可发布产物。
 
-// B 阶段（R2）：把零依赖骨架冒烟类接入 Gradle check/build 实际执行，使用真实 test runtimeClasspath 与 Java 17 toolchain。
-// 保留既有 SkeletonSmokeTest 并让它也真正运行；新契约 marker smoke 同样执行。后续 C/D 测试接入同一 check 链。
+// 零依赖冒烟类接入 Gradle check/build 实际执行，使用真实 test runtimeClasspath 与 Java 17 toolchain。
+// SkeletonSmokeTest 与契约 marker smoke 都真正执行；数值回归接入同一 check 链。
 tasks.register('fxContractSmokeTest', JavaExec) {
     group = 'verification'
     description = 'Runs the zero-dependency B contract marker smoke test.'
@@ -287,7 +287,7 @@ tasks.named('check').configure {
     dependsOn tasks.named('fxContractSmokeTest'), tasks.named('skeletonSmokeTest')
 }
 
-// C5 first slice (XLVB altar-ambient): seven ambient definition assertions + canonical snapshot
+// first slice (XLVB altar-ambient): seven ambient definition assertions + canonical snapshot
 // regression + real fx-kernel registration/tick smoke. Pure CPU verification against the same
 // TCCLib 0.4.0 dev jar selected for implementation (override with -PxlvbLocalTcclibJar=<path>).
 // Optional golden refresh (writes the canonical snapshot to the given absolute path):
@@ -311,7 +311,7 @@ tasks.named('check').configure {
     dependsOn tasks.named('altarAmbientTest')
 }
 
-// C5 second slice (XLVB altar-ritual): ten ritual definition assertions + canonical snapshot
+// second slice (XLVB altar-ritual): ten ritual definition assertions + canonical snapshot
 // regression + real fx-kernel registration/dormant/start/frame and isolated emitter-capacity
 // diagnostics. Definitions only: no facade/controller/event wiring and no default-path change.
 // Uses the same selected TCCLib 0.4.0 dev jar as implementation.

@@ -11,7 +11,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * 气息遮蔽的客户端表现（旧工程 {@code tcc/client/QiXiZheBiRenderHandler.java} 的迁移）。
+ * 气息遮蔽的客户端表现。
  *
  * <p>取消整个 {@code RenderLivingEvent}，模型 / 盔甲 / 手持物一起不画。
  * 原版隐身对玩家只让皮肤半透明，盔甲与手持物仍然「飘」在半空 —— 那正是旧实现要整个取消的原因，

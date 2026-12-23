@@ -18,7 +18,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * 「气息遮蔽」的服务端逻辑（旧工程 {@code tcc/event/QiXiZheBiHandler.java} 的迁移）。
+ * 「气息遮蔽」的服务端逻辑。
  *
  * <p>三档渡鸦（{@code xiora} / {@code raven} / {@code island_boom_raven}，见
  * {@code items/Xiora.java}）的核心卖点不是「隐身图标」，而是<b>脱战</b>：

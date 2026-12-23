@@ -27,11 +27,10 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * S5 的近战 / 通用受击事件分派器。
+ * 近战 / 通用受击事件分派器。
  *
- * <p><b>为什么分两档（HIGH + NORMAL）</b>：{@code WORKBREAKDOWN.md} §2.0 把
- * {@code LivingHurtEvent} 的 LOW 与 LOWEST 都分给了别人（LOW = 虚数抗性，
- * {@link XlvbImaginaryHandler}；LOWEST = tcclib 的吸血/溢疗只读层）。按 §2.0 的
+ * <p><b>为什么分两档（HIGH + NORMAL）</b>：{@code LivingHurtEvent} 的 LOW 与 LOWEST 已分别由
+ * 虚数抗性（{@link XlvbImaginaryHandler}）与 tcclib 的吸血/溢疗只读层处理。按
  * 「改写 amount 的一律上移」规则，本类拿到两档：</p>
  * <ul>
  *   <li>{@code HIGH} = <b>观察组</b>：HeiyuanBaihua / DizangYuhun / Imer / Yuduchen 的

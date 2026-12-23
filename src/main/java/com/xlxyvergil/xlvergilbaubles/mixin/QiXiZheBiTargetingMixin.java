@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 「气息遮蔽」的主动索敌拦截（旧工程 {@code tcc/mixin/QiXiZheBiTargetingMixin.java} 的迁移）。
+ * 「气息遮蔽」的主动索敌拦截。
  *
  * <p>原版所有「怪物挑目标」的判定最终都汇到 {@code TargetingConditions#test(LivingEntity, LivingEntity)}：
  * 近战/远程攻击目标、{@code NearestAttackableTargetGoal}、灾厄村民的复仇目标都在这里收敛。

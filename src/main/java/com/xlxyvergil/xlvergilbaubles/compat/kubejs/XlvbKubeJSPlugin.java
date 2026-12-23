@@ -65,7 +65,7 @@ public class XlvbKubeJSPlugin extends KubeJSPlugin {
                         .constructor(INGREDIENTS, RESULT, TARGET, ADVANCEMENT, REQUIRE_OWNER));
     }
 
-    /** 注册自定义组件类型：让 KubeJS 的组件表认识祭坛产物（probe/类型描述用）。 */
+    /** 注册自定义组件类型：让 KubeJS 的组件表认识祭坛产物（类型描述/检查用）。 */
     @Override
     public void registerRecipeComponents(RecipeComponentFactoryRegistryEvent event) {
         event.register("xlvergilbaubles:altar_result", AltarResultComponent.INSTANCE);

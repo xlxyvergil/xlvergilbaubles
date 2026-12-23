@@ -28,11 +28,11 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Pure-Java candidate glue between XLVB's existing altar FX facade calls and TCCLib's shared
+ * Pure-Java glue between XLVB's existing altar FX facade calls and TCCLib's shared
  * client FX service. No Minecraft/GL class is referenced here, so the exact same source drives
  * both MC lines and is exercised by a real-service CPU regression. The Minecraft facade
  * ({@code AltarFxEffects}) only resolves the actual client world/level identity, reads the same
- * ghost snapshot the old binding read, and forwards here on the client thread.
+ * ghost snapshot and forwards here on the client thread.
  *
  * <p>Ownership: everything lives in the single {@code xlvb:altar} {@link FxClientModule} on the
  * shared {@code FxClientRuntime}/{@code FxClientService}; this class never ticks or reloads the
@@ -43,13 +43,13 @@ import java.util.function.Supplier;
  * <p>Host keys (all owned by this module; none collides with the workbench host kinds):</p>
  * <ul>
  *   <li>{@code xlvb_altar_structure} at the actual altar structure origin: the seven ambient
- *       layers, pulse ring, candidate pillar stream, halo, rune beams and target beam. Its host
- *       transform is the old Photon root at the host block centre/bottom, which is what all LOCAL
+ *       layers, pulse ring, pillar stream, halo, rune beams and target beam. Its host
+ *       transform is the reference root frame at the host block centre/bottom, which is what all LOCAL
  *       layers and the anchored WORLD layers expect;</li>
  *   <li>{@code xlvb_altar_pedestal} at the real pedestal block position: that pedestal's
  *       {@code altar_stream} and {@code altar_beam}. One key per pedestal is required because the
- *       shared service owns one instance per (host key, effect id) and the old binding had one
- *       stream/beam runtime per occupied pedestal;</li>
+ *       shared service owns one instance per (host key, effect id) and each occupied pedestal needs its own
+ *       stream/beam runtime;</li>
  *   <li>{@code xlvb_altar_outflow} at the altar origin: the reverse outflow needs its own
  *       root translation/rotation/scale (deep-space aim + distance/6 scale) and must not move the
  *       LOCAL ambient layers sharing the origin key;</li>
@@ -57,17 +57,17 @@ import java.util.function.Supplier;
  *       core and at the altar item height.</li>
  * </ul>
  *
- * <p>Timing is a literal transcription of the old {@code AltarPhotonEffects} binding: ambient
+ * <p>Timing follows the altar binding: ambient
  * always; ritual only while timer >= 0; pulse while ritual; pillar/halo created on the first
  * ritual tick; rune beam k lights at RUNE_START + k*RUNE_STEP; pedestal streams only while
  * RUNE_START <= timer <= SHARD_END for ghosts still filled; outflow only for ABSORB_END <= timer
  * <= OUTFLOW_END; absorb/target beams only for ABSORB_START <= timer < ABSORB_END (the target
  * beam and any per-pedestal beams are intentionally left alone after the original early return at
- * timer > SHARD_END until stopRitual/restart, exactly like the old code); bursts are fired once by
+ * timer > SHARD_END until stopRitual/restart, as in the original binding); bursts are fired once by
  * the existing client edge detector. Nothing dormant is force-started.</p>
  *
- * <p>Legacy keep-alive: Photon 1.x {@code altar_stream}/{@code altar_outflow} are authored
- * duration=1, looping=false and the old binding reset the emitter every active tick. The shared
+ * <p>Legacy keep-alive: on the 1.20.1 profile {@code altar_stream}/{@code altar_outflow} are authored
+ * duration=1, looping=false and the emitter is reset every active tick. The shared
  * kernel exposes no age-reset call, so the same public lifecycle is expressed with
  * {@code component.stop(RESIDUAL_FADE); component.start();} in the same tick before the single
  * service tick: start() re-runs the emitter's start reset (age/t/motion accumulator) without
@@ -99,7 +99,7 @@ public final class AltarGlueController {
     public static final double CORE_HEIGHT = 4.5D;
     public static final double PEDESTAL_ITEM_HEIGHT = 1.05D;
     public static final double ALTAR_ITEM_HEIGHT = 2.55D;
-    /** Old Photon energy-stream calibration distance: root scale = actual distance / 6. */
+    /** Legacy energy-stream distance convention: root scale = actual distance / 6. */
     public static final float STREAM_CALIBRATION_DIST = 6.0F;
 
     private static final FxVec3 ONE = new FxVec3(1f, 1f, 1f);

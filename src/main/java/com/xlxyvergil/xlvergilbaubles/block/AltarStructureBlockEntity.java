@@ -94,7 +94,7 @@ public class AltarStructureBlockEntity extends BlockEntity
     public static final int SHARD_END = ABSORB_START + ABSORB_TICKS;
 
     /**
-     * 流光飞行时长（tick）：Photon 能量流从基座到核心的标定寿命。
+     * 流光飞行时长（tick）：能量流特效从基座到核心的标定寿命。
      * 与 altar_stream.fx 的 startLifetime（14~20，中值 17）对齐 ——
      * 时序常量用它保证「流光还在飞、物品不能先消失」。
      */
@@ -157,7 +157,7 @@ public class AltarStructureBlockEntity extends BlockEntity
      * 祭坛主槽上方物品的渲染高度（相对<b>渲染宿主</b>方块底面，即祭坛方块底面 + 1 格）。
      *
      * <p>吸收期被吸的正是这件东西，流光终点必须和它重合，否则会看到「物品还在、
-     * 流光却落在别处」。Photon 绑定层和渲染器都读这一个数。</p>
+     * 流光却落在别处」。特效运行时和渲染器都读这一个数。</p>
      *
      * <p>为什么是 2.55 而不是 1.55：多方块改成「祭坛方块上方一格 = 渲染宿主」之后，
      * 渲染宿主比祭坛方块低了一层，常量跟着 +1 才对得上。</p>
@@ -219,8 +219,8 @@ public class AltarStructureBlockEntity extends BlockEntity
     /**
      * 启动时被真实取走的 12 座基座材料快照（第 k 座对应第 k 个基座位）。
      *
-     * <p>它们只是动画幽灵：{@link #consumeAt} 按节拍逐个清空，客户端渲染器与 Photon 流光
-     * 都读这份快照（见 {@code AltarPedestals#ghostFilled}），不再读基座槽里的真实物品。
+     * <p>它们只是动画幽灵：{@link #consumeAt} 按节拍逐个清空，客户端渲染器与特效流光
+     * 都读这份快照（见 {@code AltarPedestals#ghostFilled}），不读基座槽里的真实物品。
      * 随存档与数据包同步，否则动画会整段消失。</p>
      */
     private final List<ItemStack> ritualGhosts =
@@ -969,8 +969,8 @@ public class AltarStructureBlockEntity extends BlockEntity
         double coreY = worldPosition.getY() + CORE_HEIGHT;
         double coreZ = worldPosition.getZ() + 0.5D;
 
-        // ① 符文字流：基座 → 核心，由 Photon 螺旋拖尾能量流渲染（每 tick 驱动）。
-        //    效果参数在 ldlib/assets/xlvergilbaubles/fx/altar_stream.fx，编辑器可调。
+        // ① 符文字流：基座 → 核心，由螺旋拖尾能量流特效渲染（每 tick 驱动）。
+        //    效果参数定义在 {@code AltarAmbientDefinitions}。
         AltarFxEffects.tickStreams(level, worldPosition, timer);
 
         // ② 法阵边缘火花：随机钟位、缓缓下飘，整段仪式都有。
@@ -987,7 +987,7 @@ public class AltarStructureBlockEntity extends BlockEntity
                     (level.random.nextDouble() - 0.5D) * 0.02D);
         }
 
-        // ③a 吸收收尾：核心一圈白色火花向外迸开 + Photon 全向拖尾爆发
+        // ③a 吸收收尾：核心一圈白色火花向外迸开 + 全向拖尾爆发特效
         if (prevClientTimer < ABSORB_END && timer >= ABSORB_END) {
             AltarFxEffects.burstAbsorb(level, worldPosition);
             for (int i = 0; i < 12; i++) {
@@ -1025,13 +1025,13 @@ public class AltarStructureBlockEntity extends BlockEntity
      * <p><b>材料已在 {@link #start} 真实消耗</b>：这里只读幽灵快照判断「基座材料是否已清空」。
      * 仪式期间基座的取放已由 {@code AltarStructureBlock} 的 {@code isRunning()} 守卫拒绝。</p>
      *
-     * <p><b>视觉全部交给 Photon</b>：基座→核心的多彩流光拖尾（altar_stream.fx）、
-     * 核心→祭坛的成品凝聚流光（altar_outflow.fx）都在客户端 {@link #clientTick()} 里
-     * 由 {@link AltarPhotonEffects} 驱动。服务端这里只管记吸收起点 ——
-     * 不再发任何碎屑粒子包（旧的 AltarShardParticleOption 路径已废弃）。</p>
+     * <p><b>视觉全部由自有效果运行时承担</b>：基座→核心的多彩流光拖尾（altar_stream）、
+     * 核心→祭坛的成品凝聚流光（altar_outflow）都在客户端 {@link #clientTick()} 里
+     * 由 {@link AltarFxEffects} 驱动。服务端这里只管记吸收起点 ——
+     * 不发送碎屑粒子包。</p>
      *
      * <p>时序常量（{@link #SHARD_END} / {@link #ABSORB_END} / {@link #OUTFLOW_END}）
-     * 保持不变：它们现在约束的是 Photon 流光的发射窗口与成品落盘节拍。</p>
+     * 保持不变：它们现在约束的是特效流光的发射窗口与成品落盘节拍。</p>
      */
     private void auraTick(int tick) {
         boolean ghostsEmpty = true;
@@ -1245,7 +1245,7 @@ public class AltarStructureBlockEntity extends BlockEntity
         super.setRemoved();
         if (level != null && level.isClientSide) {
             AltarSigilClient.untrack(this);
-            // 方块被拆 / 区块卸载：Photon 常驻层跟着清掉，不留孤儿粒子
+            // 方块被拆 / 区块卸载：特效常驻层跟着清掉，不留孤儿粒子
             AltarFxEffects.stopAll(worldPosition);
         }
         if (level != null && !level.isClientSide) {
