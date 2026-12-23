@@ -10,6 +10,12 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.2.0-1.21.1
+
+适用于 NeoForge 1.21.1，需要 TCCLib 0.4.0。祭坛改用自研特效，中央与外围绘制连续蓝色光带。修复祭坛材料匹配、拆解时的物品退还与仪式中断处理；安装快照按实际安装者属性生成，不再绑定玩家。
+
+For NeoForge 1.21.1; requires TCCLib 0.4.0. The altar uses the new effect runtime and continuous blue columns. Fixed ingredient matching, dismantling refunds, and interrupted ritual handling. Installation snapshots use the installing player's attributes without permanently binding the item to that player.
+
 ## v1.1.2-1.21.1
 
 ### 中文
