@@ -71,16 +71,16 @@ repositories {
 }
 
 dependencies {
-    // TCCLib 0.3.1：独立必需库（自有 fx 运行时与自有 gui-paint）。0.3.1 尚未发布到远端，
+    // TCCLib 0.4.0：独立必需库（自有 fx 运行时与自有 gui-paint）。0.4.0 尚未发布到远端，
     // 不伪造 Curse fileId，也不把 mavenLocal 当依赖源：本地开发直接消费 TCCLib 工程刚构建的
     // 1.21.1 mojmap jar（build/libs，NeoForge 无需 deobf）。
     // 可用 -PxlvbLocalTcclibJar=<绝对路径>（或 -PlocalTcclibJar=...）显式选择其他已构建 jar；
-    // 未指定时使用同级 TCCLib 工程的 0.3.1 构件。缺件时直接报错并提示先构建库。
+    // 未指定时使用同级 TCCLib 工程的 0.4.0 构件。缺件时直接报错并提示先构建库。
     def xlvbLocalTcclibJar = project.findProperty('xlvbLocalTcclibJar') ?: project.findProperty('localTcclibJar')
-    def defaultTcclibJar = new File(projectDir, '../../../TCCLib/TCCLib 1.21.1/tcclib/build/libs/tcclib-0.3.1-1.21.1.jar')
+    def defaultTcclibJar = new File(projectDir, '../../../TCCLib/TCCLib 1.21.1/tcclib/build/libs/tcclib-0.4.0-1.21.1.jar')
     def resolvedTcclibJar = xlvbLocalTcclibJar != null ? project.file(xlvbLocalTcclibJar.toString()) : defaultTcclibJar
     if (!resolvedTcclibJar.isFile()) {
-        throw new GradleException("TCCLib 0.3.1 jar not found: ${resolvedTcclibJar}. Build TCCLib 1.21.1 first (mc_gradle task=build) or pass -PxlvbLocalTcclibJar=<path>.")
+        throw new GradleException("TCCLib 0.4.0 jar not found: ${resolvedTcclibJar}. Build TCCLib 1.21.1 first (mc_gradle task=build) or pass -PxlvbLocalTcclibJar=<path>.")
     }
     implementation files(resolvedTcclibJar)
     logger.lifecycle("[xlvb-deps] TCCLib local jar = ${resolvedTcclibJar.canonicalPath}")
