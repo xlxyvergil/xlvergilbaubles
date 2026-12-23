@@ -81,11 +81,15 @@ public final class XlClientInit {
         // 祭坛特效的跨世界复位。ACTIVE 按 BlockPos 索引、跨世界不会自己归零，而常驻层若不显式
         // 清掉，下次进入世界时 ensureAmbient 会因「ambient 非空」直接返回，常驻法阵光效就再也不出现。
         // 两个入口各管一半：LoggingOut 覆盖「返回标题 / 退服」，Level 卸载覆盖「跨维度 / 换存档」。
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) ->
-                AltarFxEffects.clearAll());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
+            AltarFxEffects.clearAll();
+            // 世界渲染通路的宿主登记（模型 / 法阵 / 环境音）随退服一起清空。
+            AltarSigilClient.clearAll();
+        });
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload e) -> {
             if (e.getLevel().isClientSide()) {
-                            AltarFxEffects.clearAll();
+                AltarFxEffects.clearAll();
+                AltarSigilClient.clearAll();
             }
         });
     }

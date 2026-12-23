@@ -13,24 +13,26 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 
 /**
- * 祭坛渲染：成型后整座 Bedrock 模型由这里一次画完，外加悬浮的金色自旋核心。
+ * 祭坛整座结构与金色核心的客户端绘制入口。
+ *
+ * <p>不再是 {@code BlockEntityRenderer}：整座祭坛有 269 个占位方块实体，而模型只挂在宿主那一格。
+ * RuOK 等模组会按「距离相机最近的 N 个方块实体」限额跳过渲染器，宿主可能被跳过、整座模型随之消失；
+ * 1.21.1 里 BER 的包围盒又要挂在渲染器上，同样受 BE 调度与视锥影响。现在由 {@link AltarSigilClient}
+ * 在 {@code RenderLevelStageEvent.AFTER_BLOCK_ENTITIES} 里对已加载宿主每帧至多调用一次 {@link #renderHost}，
+ * 不经过方块实体渲染调度，也不存在第二条绘制路径会双画。与 1.20.1 行为一致。</p>
  *
  * <p>金色核心用 {@code entityTranslucent}（写深度）而不是 emissive 版本，才能挡住背后的模型；
  * 亮度靠顶点里写死的满亮度 {@code uv2}，与光照无关。整座模型用 {@code entityCutoutNoCull}：
  * 全是不透明方块贴图，半透明反而会排序抖动，保留双面才不至于背面视角消失。</p>
  */
-public class AltarCoreRenderer<T extends BlockEntity> implements BlockEntityRenderer<T> {
+public final class AltarCoreRenderer {
 
     /** 核心贴图。 */
     public static final ResourceLocation TEXTURE =
@@ -53,30 +55,6 @@ public class AltarCoreRenderer<T extends BlockEntity> implements BlockEntityRend
 
     /** 半边长 0.1875 格，即 6/16 的立方体。 */
     private static final float HALF = 0.1875F;
-
-    /**
-     * 结构模型在宿主方块空间里的偏移（格）。
-     *
-     * <p>这三个数只跟 {@code altar.geo.json} 的原点位置有关，与库的坐标系转换无关 ——
-     * 库已经把 Bedrock 的左手系翻成 MC 右手系、也不再套实体的 24 单位约定。模型按
-     * 「1 单位 = 1 方块」建（x/z 为 -13..0、根骨骼 pivotY 全 0），所以先把原点挪到
-     * 方块中心（-6 抵消 x/z 的 -13..0 区间），y 用 -3 让模型底面贴在宿主格下方三格。</p>
-     *
-     * <p>模型在 Blockbench 里按标准尺度（16 单位 = 1 方块）重建后，这组常量连同
-     * {@link #MODEL_SCALE} 应当整体换成官方示例的 {@code translate(0.5, 0, 0.5)}。</p>
-     */
-    private static final double MODEL_OFFSET_X = -6.0D;
-    private static final double MODEL_OFFSET_Y = -3.0D;
-    private static final double MODEL_OFFSET_Z = -6.0D;
-
-    /**
-     * 模型尺度补偿。
-     *
-     * <p>{@code altar.geo.json} 是按「1 单位 = 1 方块」建的，而 Bedrock 规范是
-     * 「16 单位 = 1 方块」，库按规范把每个坐标都除以 16，模型因此小了 16 倍，这里乘回去。
-     * 标准尺度重建后应为 1（删除这个缩放）。</p>
-     */
-    private static final float MODEL_SCALE = 16.0F;
 
     /** 每 tick 旋转角度，静息一圈约 3.75 秒。 */
     private static final float DEGREES_PER_TICK = 1.6F;
@@ -117,49 +95,38 @@ public class AltarCoreRenderer<T extends BlockEntity> implements BlockEntityRend
     /** 每面四个顶点的 UV。 */
     private static final float[][] UVS = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
 
-    public AltarCoreRenderer(BlockEntityRendererProvider.Context context) {
+    private AltarCoreRenderer() {
     }
 
     /**
-     * 占位方块实体的绘制：成型后的宿主格画整座模型，每格都补金色核心。
+     * 世界渲染事件入口：由 {@link AltarSigilClient} 对每个「已加载、仍是宿主、本帧可见」的祭坛
+     * 每帧调用一次。
+     *
+     * <p>{@code pose} 已由调用方平移到「相机为原点」的世界坐标，这里再平移到宿主方块原点，
+     * 之后模型与核心的局部变换与旧 {@code BlockEntityRenderer} 收到的坐标系完全一致；
+     * {@code light} 由调用方用 {@code LevelRenderer.getLightColor(level, hostPos)} 取得，也与旧
+     * {@code BlockEntityRenderDispatcher} 的取法一致。</p>
      */
-    @Override
-    public void render(T be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (be instanceof AltarStructureBlockEntity altar) {
-            if (altar.isRenderModel()) {
-                // 环境音只在渲染宿主那格驱动：timer 只在那里推进
-                AltarAmbientSound.update(altar);
-                renderStructure(pose, buffers, light, overlay);
-            }
+    public static void renderHost(AltarStructureBlockEntity altar, float partialTick, PoseStack pose,
+                                  MultiBufferSource buffers, int light, int overlay) {
+        // 世界事件循环已按宿主过滤；这里再守一道，保证误传非宿主时也不会多画一座模型。
+        if (!altar.isRenderModel()) {
+            return;
+        }
+        BlockPos pos = altar.getBlockPos();
+        pose.pushPose();
+        try {
+            pose.translate(pos.getX(), pos.getY(), pos.getZ());
+            // 环境音只在渲染宿主那格驱动：timer 只在那里推进。
+            AltarAmbientSound.update(altar);
+            renderStructure(pose, buffers, light, overlay);
+            // 金色核心画在宿主格上：currentAlpha() 自带门槛，没跑仪式时整个核心不画。
             renderCore(altar.getLevel(), partialTick, altar.isRunning(), altar.getTimer(),
                     AltarStructureBlockEntity.TOTAL_TICKS, AltarStructureBlockEntity.FADE_TICKS,
                     AltarStructureBlockEntity.CORE_HEIGHT, pose, buffers, overlay);
+        } finally {
+            pose.popPose();
         }
-    }
-
-    /**
-     * 视锥包围盒：整座结构的 269 格都报同一个大盒子。
-     *
-     * <p>1.21.1 的 {@code BlockEntity} 没有这个入口，包围盒改由渲染器声明：BER 默认只给 1×1×1，
-     * 而整座结构跨 13×5×13，不扩的话视角一偏整座模型就被剔掉、选中框却还在。
-     * 所有格统一返回同一个 18×11×18 的大盒子（纵向要盖住悬在 {@code CORE_HEIGHT} 格高处的核心），
-     * 不做逐格判断；整座大模型由单中心格的方块实体渲染器一次画完。</p>
-     */
-    @Override
-    public AABB getRenderBoundingBox(T be) {
-        if (be instanceof AltarStructureBlockEntity altar) {
-            BlockPos pos = altar.getBlockPos();
-            return new AABB(pos.getX() - 9, pos.getY() - 5, pos.getZ() - 9,
-                    pos.getX() + 9, pos.getY() + Math.ceil(AltarStructureBlockEntity.CORE_HEIGHT) + 1,
-                    pos.getZ() + 9);
-        }
-        return new AABB(be.getBlockPos());
-    }
-
-    /** 模型渲染范围提升到 128 格（默认 64），与法阵/常驻特效的可见范围一致（与 1.20.1 同源）。 */
-    @Override
-    public int getViewDistance() {
-        return 128;
     }
 
     /**
@@ -183,16 +150,19 @@ public class AltarCoreRenderer<T extends BlockEntity> implements BlockEntityRend
             return;
         }
         pose.pushPose();
-        pose.translate(MODEL_OFFSET_X, MODEL_OFFSET_Y, MODEL_OFFSET_Z);
-        pose.scale(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
-        // 方块光照垫到 8：祭坛是魔法造物，夜里金块/钻石块不该糊成一团黑。
-        int lit = LightTexture.pack(Math.max(LightTexture.block(light), 8), LightTexture.sky(light));
-        // 四边形面走 entityCutoutNoCull（双面、不半透明排序）；per-face UV 的三角形面需要
-        // 库自带的 polyMesh 渲染类型，两者由 renderToBuffer 分别提交。
-        RenderType quadType = RenderType.entityCutoutNoCull(MODEL_TEXTURE);
-        RenderType triType = BedrockModelRenderTypes.polyMeshCutout(MODEL_TEXTURE);
-        model.renderToBuffer(pose, buffers, quadType, triType, lit, overlay);
-        pose.popPose();
+        try {
+            // 模型偏移与 16 倍尺度补偿：常量与旧 BER 路径逐字相同，统一收在 AltarWorldRenderPlan。
+            AltarWorldRenderPlan.applyModelTransform(pose);
+            // 方块光照垫到 8：祭坛是魔法造物，夜里金块/钻石块不该糊成一团黑。
+            int lit = AltarWorldRenderPlan.modelLight(light);
+            // 四边形面走 entityCutoutNoCull（双面、不半透明排序）；per-face UV 的三角形面需要
+            // 库自带的 polyMesh 渲染类型，两者由 renderToBuffer 分别提交。
+            RenderType quadType = RenderType.entityCutoutNoCull(MODEL_TEXTURE);
+            RenderType triType = BedrockModelRenderTypes.polyMeshCutout(MODEL_TEXTURE);
+            model.renderToBuffer(pose, buffers, quadType, triType, lit, overlay);
+        } finally {
+            pose.popPose();
+        }
     }
 
     /**

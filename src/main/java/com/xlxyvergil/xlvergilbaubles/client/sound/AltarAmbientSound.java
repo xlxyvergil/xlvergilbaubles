@@ -20,7 +20,7 @@ import java.util.Map;
  * 所以这里自己持有一个循环的 {@link AbstractTickableSoundInstance}，由客户端每 tick 把音量朝目标值推。
  * 音量曲线：仪式头尾各 {@link #FADE_TICKS} 拍线性淡入淡出，中途恒为满值；中断时目标值直接置 0，声音自己淡出去。</p>
  *
- * <p>由 {@code AltarCoreRenderer#render} 每帧调用 {@link #update(AltarStructureBlockEntity)} 驱动 ——
+ * <p>由 {@code AltarCoreRenderer#renderHost} 每帧调用 {@link #update(AltarStructureBlockEntity)} 驱动 ——
  * 渲染器本来就在逐帧跑，不需要额外的客户端 tick 钩子。</p>
  */
 public class AltarAmbientSound extends AbstractTickableSoundInstance {
@@ -88,6 +88,14 @@ public class AltarAmbientSound extends AbstractTickableSoundInstance {
         } else if (sound != null) {
             sound.fadingOut = true;
         }
+    }
+
+    /** 退服 / 客户端世界卸载时停掉并清空全部实例，避免静态表跨世界残留。 */
+    public static void clearAll() {
+        for (AltarAmbientSound sound : ACTIVE.values()) {
+            sound.stop();
+        }
+        ACTIVE.clear();
     }
 
     /** 仪式音量曲线：头尾各 {@link #FADE_TICKS} 拍线性淡入淡出，中间满值。 */
