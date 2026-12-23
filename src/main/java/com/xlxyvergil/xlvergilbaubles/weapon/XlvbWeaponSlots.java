@@ -6,19 +6,22 @@ import java.util.Map;
 import java.util.Set;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.tcclib.weapon.WeaponModSlotGroup;
+import com.xlxyvergil.tcclib.weapon.WeaponModSlots;
 
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * xlvb 的三个武器改装槽组只读标识与变体索引工具。槽组定义与归属全部由数据包提供，
- * 这里不再向 tcclib 注册任何槽组或解析器：
+ * xlvb 的三个武器改装槽组标识、代码注册定义与变体索引工具。槽组不再由数据包提供：
+ * {@link #registerGroups()} 在模组 common 构造期（双端）把三组的数量、位置、颜色、贴图与文案键
+ * 注册进 TCCLib 的代码注册表；每件改装件的可安装槽仍由 {@code data/xlvergilbaubles/weapon_mods/*.json}
+ * 的 {@code slotGroups} 声明（只写槽组 id，不写几何/格数）：
  * <ul>
  *   <li>{@code xlvergilbaubles:flame_moth} ← 逐火之蛾系列（原 Curios 槽 tcc_3rd）</li>
  *   <li>{@code xlvergilbaubles:divine_key} ← 神之键系列（原 Curios 槽 tcc_tdk）</li>
  *   <li>{@code xlvergilbaubles:event_record} ← 事件/计数改装件系列</li>
  * </ul>
- * 实际坐标、颜色、贴图和文案键见 {@code data/xlvergilbaubles/weapon_mod_slots/*.json}；
- * 每件改装件的可安装槽见 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 {@code slotGroups}。
+ * 三组的实际坐标、颜色、贴图和文案键在下方 {@link #registerGroups()} 中按原数据包定义逐字段保留。
  * 改装页的客户端位置与绘制由 {@code client.workbench.XlvbModPanelModule} 认领这三组后自行负责。
  */
 public final class XlvbWeaponSlots {
@@ -38,6 +41,40 @@ public final class XlvbWeaponSlots {
             new ResourceLocation(Xlvergilbaubles.MODID, "textures/slot/tcc_tdk.png");
     public static final ResourceLocation EVENT_RECORD_TEXTURE =
             new ResourceLocation(Xlvergilbaubles.MODID, "textures/slot/event_record.png");
+
+    /**
+     * common 构造期（服务端与客户端都执行）调用：向 TCCLib 代码注册 xlvb 三个槽组。
+     * 各字段与此前 {@code data/xlvergilbaubles/weapon_mod_slots/*.json} 完全一致；同定义重复调用幂等。
+     */
+    public static void registerGroups() {
+        WeaponModSlots.register(WeaponModSlotGroup.builder(FLAME_MOTH, 1)
+                .columns(1)
+                .offset(0, 56)
+                .order(FLAME_MOTH_ORDER)
+                .colors(0xFFC85A2E, 0xFF3A1A12, 0xFFFF8A5B, 0xFF5A2418)
+                .texture(FLAME_MOTH_TEXTURE)
+                .tooltip("xlvergilbaubles.weapon_mod.slot.flame_moth",
+                        "xlvergilbaubles.weapon_mod.slot.flame_moth.desc")
+                .build());
+        WeaponModSlots.register(WeaponModSlotGroup.builder(DIVINE_KEY, 1)
+                .columns(1)
+                .offset(22, 56)
+                .order(DIVINE_KEY_ORDER)
+                .colors(0xFF8A6BE8, 0xFF1E1836, 0xFFB39BFF, 0xFF2C2350)
+                .texture(DIVINE_KEY_TEXTURE)
+                .tooltip("xlvergilbaubles.weapon_mod.slot.divine_key",
+                        "xlvergilbaubles.weapon_mod.slot.divine_key.desc")
+                .build());
+        WeaponModSlots.register(WeaponModSlotGroup.builder(EVENT_RECORD, 1)
+                .columns(1)
+                .offset(44, 56)
+                .order(EVENT_RECORD_ORDER)
+                .colors(0xFF4A90C2, 0xFF122430, 0xFF7CC7F2, 0xFF1B3A4D)
+                .texture(EVENT_RECORD_TEXTURE)
+                .tooltip("xlvergilbaubles.weapon_mod.slot.event_record",
+                        "xlvergilbaubles.weapon_mod.slot.event_record.desc")
+                .build());
+    }
 
     private static final List<String> FLAME_MOTH_VARIANTS = List.of(
             "aomie", "aponia", "brahma_beasts", "cuiyao_zhi_ge",

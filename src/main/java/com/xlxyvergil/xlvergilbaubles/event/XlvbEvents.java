@@ -39,6 +39,8 @@ public final class XlvbEvents {
             return;
         }
         registered = true;
+        // 安装成功快照钩子（读取实际安装者属性；不在准入试探/绑定玩家处采样）
+        XlvbBoundSnapshotInstaller.register();
 
         // 枪械域：EntityHurtByGunEvent.Pre / .Post、EntityKillByGunEvent
         gameBus.register(XlvbGunEvents.class);
@@ -52,7 +54,6 @@ public final class XlvbEvents {
         // 仅在原版 tooltip 收集期间隐藏真我/梅比乌斯全属性生成的逐属性原生修饰符行。
         gameBus.register(com.xlxyvergil.xlvergilbaubles.attribute.XlvbHiddenFullAttributeTooltips.class);
         // 配方产出的武器改装件绑定到触发合成的玩家（祭坛自定义配方在成品算出时另行绑定）。
-        gameBus.register(XlvbBindingEvents.class);
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
         gameBus.register(XlvbMiscEvents.class);
         // 事件饰品域：CurioChangeEvent（survival_time 起表/结算）+ PlayerLoggedIn/Out（离线对账）。

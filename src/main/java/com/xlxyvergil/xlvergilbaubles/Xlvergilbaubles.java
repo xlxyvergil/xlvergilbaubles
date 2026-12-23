@@ -67,10 +67,11 @@ public class Xlvergilbaubles {
         LibRarities.declare();
 
         // tcclib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源（tcclib 只在 TCC 安装时
-        // 自行 init；xlvb 单独安装也必须登记，否则 definitionOf 全为空）。槽组定义与变体归属
-        // 由本模组的数据包 weapon_mod_slots/*.json 与 weapon_mods/*.json 的 slotGroups 提供，
-        // 不再在代码里注册槽组或解析器。
+        // 自行 init；xlvb 单独安装也必须登记，否则 definitionOf 全为空）。卡牌可安装槽仍由本模组
+        // 数据包 weapon_mods/*.json 的 slotGroups 声明；槽组本身改为 common 代码注册（双端同口径）。
         com.xlxyvergil.tcclib.weapon.WeaponModDefinitions.init();
+        // xlvb 自有三个槽组的数量/位置/视觉定义：common 构造期代码注册（不再读取 weapon_mod_slots 数据包）。
+        com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots.registerGroups();
         // xlvb 自己的逐火之蛾 ↔ 神之键系列配对规则：双端注册通用安装校验器（不改库）。
         com.xlxyvergil.xlvergilbaubles.weapon.XlvbModInstallRules.register();
 

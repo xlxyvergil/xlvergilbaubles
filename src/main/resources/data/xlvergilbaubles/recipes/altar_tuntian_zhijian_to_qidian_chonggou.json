@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:eden_star_to_tuntian_zhijian",
   "target": {
     "item": "xlvergilbaubles:eden_star",

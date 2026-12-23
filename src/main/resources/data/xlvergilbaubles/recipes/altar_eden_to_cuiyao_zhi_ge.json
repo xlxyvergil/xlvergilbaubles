@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:eden_grant",
   "target": {
     "item": "xlvergilbaubles:eden",

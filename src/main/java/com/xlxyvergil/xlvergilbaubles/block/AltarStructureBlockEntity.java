@@ -52,7 +52,8 @@ import java.util.List;
  * <p><b>启动即消耗</b>：{@link #start} 那一拍就把 12 座基座和核心槽真实取空，材料与目标物
  * 快照成 {@link #ritualGhosts} / {@link #absorbedTarget} 只作动画用（随存档与数据包同步）。
  * 之后的节拍（{@link #consumeAt}）只清幽灵，不再碰任何物品槽。仪式中断时已经被消耗的
- * 材料与目标物<b>不返还</b>；已算好的成品（{@link #pendingResult}，或落盘后的槽内成品）还回玩家。</p>
+ * 材料与目标物<b>不返还</b>；已算好的成品（{@link #pendingResult}，或落盘后的槽内成品）
+ * 同样<b>不返还</b>、直接作废。</p>
  *
  * <h3>时序（tick，20/s）</h3>
  * <pre>
@@ -494,10 +495,17 @@ public class AltarStructureBlockEntity extends BlockEntity
 
 
     /**
-     * 把除自己以外的每一格还原成各自 {@code storedState} 里记的原方块。
+     * 把除自己以外的每一格还原成各自 {@code storedState} 里记的原方块，并结清整座结构的物品。
      *
      * <p>用自身 BE 里的 posList 而不是回头找模型宿主：269 格每一格都是
      * {@code altar_structure} 方块实体，都带完整 posList，所以挖任意一格都能就地解散整座结构。</p>
+     *
+     * <p><b>物品结算（空闲未开始仪式）</b>：宿主目标物槽里的物品连同 12 座基座上的材料各掉落一次；
+     * 自己这一格的 storedItem / 目标物槽也在这里一并结清。每份物品取出后立刻清空对应槽位，
+     * 因此之后还原方块触发的 {@code setRemoved()}、或重复调用本方法，都不会再掉落同一份。</p>
+     *
+     * <p><b>仪式进行中（宿主 timer >= 0，含任意阶段）</b>：材料、目标物与已算好的成品均不返还，
+     * 这里只清空槽位、不产生任何掉落物 —— 与中断规则一致。</p>
      *
      * <p>自己那格<b>故意不还原</b>：它正被玩家挖掉，由 {@link
      * com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlock#playerWillDestroy}
@@ -507,22 +515,11 @@ public class AltarStructureBlockEntity extends BlockEntity
         if (level == null || level.isClientSide) {
             return;
         }
-        for (BlockPos pos : posList) {
-            if (pos.equals(worldPosition)) {
-                continue;
-            }
-            if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity other) {
-                BlockState restore = other.getStoredState();
-                if (restore != null && !restore.isAir()) {
-                    level.setBlock(pos, restore, Block.UPDATE_ALL);
-                }
-            }
-        }
-        // 物品栏里的东西往外吐，别跟着占位方块一起消失
-        if (!storedItem.isEmpty()) {
-            Block.popResource(level, worldPosition.above(), storedItem);
-            storedItem = ItemStack.EMPTY;
-        }
+        // 仪式是否进行中必须在还原任何一格之前判定：宿主 BE 会在还原过程中被移除。
+        final boolean ritualRunning = isAnyRitualRunning();
+        restoreOtherBlocksAndReturnItems(ritualRunning);
+        // 自己这一格的物品也要按同一规则结清：self 的 storedItem，或（宿主时）target 槽。
+        releaseOwnItemsForTeardown(ritualRunning);
         this.formed = false;
         this.renderModel = false;
         AltarMultiBlock.removeLight(level, hostPos.above());
@@ -533,29 +530,20 @@ public class AltarStructureBlockEntity extends BlockEntity
     /**
      * 解散成型：把 269 格全部还原成原方块，包括自己这一格。
      *
-     * <p>玩家手动解散（蓝图右键）走这里；正在跑的仪式按中断处理（已吃掉的料不退）。</p>
+     * <p>玩家手动解散（蓝图右键）走这里。物品结算与 {@link #restoreAllExceptSelf()} 同一套：
+     * 空闲未开始仪式时，宿主目标物槽与 12 座基座材料各掉落一次；仪式进行中（timer >= 0）
+     * 按中断处理，材料、目标物与成品均不返还，也不产生任何掉落物。</p>
      */
     public void disband() {
         if (level == null || level.isClientSide) {
             return;
         }
+        // 仪式是否进行中必须在还原任何一格之前判定：宿主 BE 会在还原过程中被移除。
+        final boolean ritualRunning = isAnyRitualRunning();
         // 自己那格的原方块先取出来 —— 一旦 setBlock 换掉自己，这个 BE 就被移除了。
         BlockState selfState = this.storedState;
-        for (BlockPos pos : posList) {
-            if (pos.equals(worldPosition)) {
-                continue;
-            }
-            if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity other) {
-                BlockState restore = other.getStoredState();
-                if (restore != null && !restore.isAir()) {
-                    level.setBlock(pos, restore, Block.UPDATE_ALL);
-                }
-            }
-        }
-        if (!storedItem.isEmpty()) {
-            Block.popResource(level, worldPosition.above(), storedItem);
-            storedItem = ItemStack.EMPTY;
-        }
+        restoreOtherBlocksAndReturnItems(ritualRunning);
+        releaseOwnItemsForTeardown(ritualRunning);
         this.formed = false;
         this.renderModel = false;
         AltarMultiBlock.removeLight(level, hostPos.above());
@@ -566,6 +554,96 @@ public class AltarStructureBlockEntity extends BlockEntity
         if (selfState != null && !selfState.isAir()) {
             level.setBlock(worldPosition, selfState, Block.UPDATE_ALL);
         }
+    }
+
+    /**
+     * 这座结构上是否有仪式正在进行（宿主 timer >= 0）。
+     *
+     * <p>基座格自己的 timer 恒为 -1，所以先看自己，再查 hostPos 指向的宿主，
+     * 最后扫一遍 posList 兜底（宿主被提前还原 / hostPos 对不上时也能判对）。</p>
+     */
+    private boolean isAnyRitualRunning() {
+        if (isRunning()) {
+            return true;
+        }
+        if (level == null) {
+            return false;
+        }
+        if (level.getBlockEntity(hostPos) instanceof AltarStructureBlockEntity host && host.isRunning()) {
+            return true;
+        }
+        for (BlockPos pos : posList) {
+            if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity be && be.isRunning()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 还原除自己以外的所有结构格，并在替换每一格之前结清它暂存的物品。
+     *
+     * <p>必须先取出物品再 {@code setBlock}：替换会让旧 BE 被移除，之后再找不到它，
+     * 其 storedItem / target 槽就会跟着方块实体一起被吞掉。</p>
+     *
+     * @param ritualRunning 拆结构开始时整座结构的仪式是否进行中（进行中则不归还任何物品）
+     */
+    private void restoreOtherBlocksAndReturnItems(boolean ritualRunning) {
+        for (BlockPos pos : posList) {
+            if (pos.equals(worldPosition)) {
+                continue;
+            }
+            if (level.getBlockEntity(pos) instanceof AltarStructureBlockEntity other) {
+                other.returnStoredItemToWorld(ritualRunning);
+                other.returnTargetToWorld(ritualRunning);
+                BlockState restore = other.getStoredState();
+                if (restore != null && !restore.isAir()) {
+                    level.setBlock(pos, restore, Block.UPDATE_ALL);
+                }
+            }
+        }
+    }
+
+    /** 结清本格自己的 storedItem 与 target 槽：空闲归还，仪式进行中只清空。 */
+    private void releaseOwnItemsForTeardown(boolean ritualRunning) {
+        returnStoredItemToWorld(ritualRunning);
+        returnTargetToWorld(ritualRunning);
+    }
+
+    /**
+     * 拆结构时结清本格的 storedItem（基座材料）：空闲则掉落在本格上方，仪式进行中直接作废。
+     * 无论是否归还都先清空字段，保证同一份物品只结算一次。
+     */
+    private void returnStoredItemToWorld(boolean ritualRunning) {
+        ItemStack stack = this.storedItem;
+        this.storedItem = ItemStack.EMPTY;
+        if (!ritualRunning && !stack.isEmpty()) {
+            dropReturnedItem(stack, worldPosition.above());
+        }
+    }
+
+    /**
+     * 拆结构时结清本格的 target 槽（宿主的祭坛目标物 / 已落盘成品）：空闲则掉落在本格上方，
+     * 仪式进行中只清空、不返还。取出后立即清槽，之后 {@code setRemoved()} 里的兜底掉落
+     * 看到的是空槽，不会重复掉落。
+     */
+    private void returnTargetToWorld(boolean ritualRunning) {
+        ItemStack stack = getTarget();
+        if (stack.isEmpty()) {
+            return;
+        }
+        target.setStackInSlot(0, ItemStack.EMPTY);
+        if (!ritualRunning) {
+            dropReturnedItem(stack, worldPosition.above());
+        }
+    }
+
+    /**
+     * 拆结构归还物品时的实际掉落入口（12 座基座材料 / 宿主目标物 / 已落盘成品统一走这里）。
+     * 实际游戏就是 {@link Block#popResource}；单独成法便于隔离测试记录掉落，不改变行为。
+     */
+    protected void dropReturnedItem(ItemStack stack, BlockPos pos) {
+        Block.popResource(level, pos, stack);
     }
 
     private void refreshCap() {
@@ -740,8 +818,7 @@ public class AltarStructureBlockEntity extends BlockEntity
     }
 
     /**
-     * @param crafter 触发本次祭坛配方的玩家；产物若是可绑定宿主且尚未绑定，则绑定到此玩家
-     *                （进化产物已继承目标物的绑定 NBT，不会被覆盖）
+     * @param crafter 触发本次祭坛配方的玩家（祭坛产物不再绑定玩家）
      */
     public boolean start(ServerLevel server, ResourceLocation id, AltarRecipe recipe, ItemStack targetStack,
                          Player crafter) {
@@ -749,7 +826,6 @@ public class AltarStructureBlockEntity extends BlockEntity
         if (result.isEmpty()) {
             return false;
         }
-        com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem.bindIfNeeded(result, crafter);
         this.timer = 0;
         this.recipeId = id == null ? "" : id.toString();
         this.absorbStartTick = -1;
@@ -778,10 +854,10 @@ public class AltarStructureBlockEntity extends BlockEntity
     /**
      * 中断仪式（结构缺格 / 玩家解散等）。
      *
-     * <p>材料与目标物在 {@link #start} 就已经真实消耗，所以这里只把<b>成品</b>交还给玩家：
-     * {@link #pendingResult} 还没落盘就放进目标槽，然后交给 {@link #dropTarget()} 统一掉落
-     * （{@link #OUTPUT_TICK} 之后槽里本来就是成品）。幽灵与 absorbedTarget 直接清掉 ——
-     * 它们已被真正消耗，不返还。</p>
+     * <p><b>中断不返还任何物品</b>：材料与目标物在 {@link #start} 就已经真实消耗；成品
+     * （{@link #pendingResult}，以及已落盘在目标槽里的成品）也直接作废、不返还玩家。
+     * 这里只清空计时、成品、幽灵与目标槽并同步客户端，不会掉落任何东西。空闲未开始仪式时的
+     * 物品归还由结构还原流程（{@link #restoreAllExceptSelf()} / {@link #disband()}）负责，与这里无关。</p>
      */
     public void abort() {
         if (timer < 0 && pendingResult.isEmpty()) {
@@ -1174,10 +1250,18 @@ public class AltarStructureBlockEntity extends BlockEntity
         }
         if (level != null && !level.isClientSide) {
             if (timer < 0) {
-                // 空闲时被拆：槽里的目标物 / 成品还给玩家（原有行为）
+                // 空闲时被移除的兜底：正常的结构还原（restoreAllExceptSelf / disband）已经清空并归还过
+                // 目标槽与 storedItem，这里看到空槽不会重复掉落；只有绕过还原流程的单格移除才会由这里归还。
                 dropTarget();
+                if (!isHostRunning()) {
+                    returnStoredItemToWorld(false);
+                }
+            } else {
+                // 仪式进行中被移除：目标物与成品均不返还，只清空槽位 —— 不留下任何可被误读的残影物品。
+                target.setStackInSlot(0, ItemStack.EMPTY);
             }
             // 仪式进行中被拆：材料与目标物已在 start 真正消耗，成品也不返还 —— 没了就没了
+            this.storedItem = ItemStack.EMPTY;
             this.pendingResult = ItemStack.EMPTY;
             this.absorbedTarget = ItemStack.EMPTY;
             for (int i = 0; i < ritualGhosts.size(); i++) {

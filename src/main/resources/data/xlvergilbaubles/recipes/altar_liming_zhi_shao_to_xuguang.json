@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:kosma_to_liming_zhi_shao",
   "target": {
     "item": "xlvergilbaubles:kosma",

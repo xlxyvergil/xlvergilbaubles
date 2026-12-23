@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.altar;
 
-import com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -24,10 +23,12 @@ import java.util.Map;
  * 共用的目标物，随便挑一条会指错方向。所以这里对每条目标物吻合的配方都算一次差异分
  * （缺的 + 多的，平手再比谁的缺失更少），取最接近的一条来报。</p>
  *
- * <p><b>为什么差异用两遍贪心</b>：{@link AltarRecipe#matchesPedestals} 本身就是「按要求顺序、
- * 每项找第一个能匹配的基座」。这里第一遍先让严格匹配的占位（行为与匹配器完全一致），
- * 第二遍才把「同物品、数据不符」的基座指出来 —— 否则可能先被一条错误数据占掉后面的名额，
- * 报出来的「缺失」就不准了。</p>
+ * <p><b>为什么差异复用最大匹配</b>：{@link AltarRecipe#matchesPedestals} 判定的是
+ * 「材料需求 ↔ 基座」是否存在完美匹配。这里直接调用同一个
+ * {@link AltarRecipe.PedestalMatcher#maximumMatching(boolean[][])} 得到最大匹配映射：
+ * 匹配上的需求与基座先占位，没匹配上的需求才算缺失；第二遍再把「同物品、数据不符」的
+ * 剩余基座指出来 —— 失败提示里的缺失/多余与匹配判定同源，不会因为贪心抢占名额把实际
+ * 能成立的摆放报成缺材料。</p>
  *
  * <p>消息走聊天栏而不是 action bar：action bar 只显示一行，多行诊断会被截断。</p>
  */
@@ -55,13 +56,6 @@ public final class AltarDiagnostics {
         if (targetMatched.isEmpty()) {
             return targetMismatch(held, all);
         }
-        // 材料其实齐了，只是目标物没绑在本人身上（require_owner 配方）
-        for (AltarRecipe recipe : targetMatched) {
-            if (recipe.requireOwner() && recipe.matchesPedestals(filled) && !ownerMatches(held, player)) {
-                return Component.translatable(KEY + "need_owner", itemName(held))
-                        .withStyle(ChatFormatting.RED);
-            }
-        }
         AltarRecipe bestRecipe = null;
         Diff bestDiff = null;
         for (AltarRecipe recipe : targetMatched) {
@@ -72,18 +66,6 @@ public final class AltarDiagnostics {
             }
         }
         return render(bestRecipe, bestDiff);
-    }
-
-    /**
-     * 目标物是否绑在「这个人」身上。与 AltarBlock 里的判断同口径，挪到这里方便诊断复用。
-     */
-    public static boolean ownerMatches(ItemStack targetStack, @Nullable Player player) {
-        if (player == null || targetStack.isEmpty()) {
-            return false;
-        }
-        // 武器改装件在配方产出时绑定触发玩家；祭坛 require_owner  Evolution 只允许归属玩家操作。
-        String bound = XlBoundCurioItem.boundPlayerId(targetStack);
-        return bound != null && !bound.isEmpty() && bound.equals(player.getStringUUID());
     }
 
     // ------------------------------------------------------------------ 目标物层
@@ -126,31 +108,36 @@ public final class AltarDiagnostics {
     // ------------------------------------------------------------------ 材料层
 
     private static Diff diff(AltarRecipe recipe, List<AltarPedestals.Slot> filled) {
-        boolean[] used = new boolean[filled.size()];
         List<ItemReq> reqs = recipe.rawIngredients();
-        boolean[] matched = new boolean[reqs.size()];
-
-        // 第一遍：严格匹配，顺序与 AltarRecipe#matchesPedestals 的贪心完全一致
-        for (int r = 0; r < reqs.size(); r++) {
+        int reqCount = reqs.size();
+        int slotCount = filled.size();
+        boolean[][] canUse = new boolean[reqCount][slotCount];
+        for (int r = 0; r < reqCount; r++) {
             ItemReq req = reqs.get(r);
-            for (int i = 0; i < filled.size(); i++) {
-                if (!used[i] && req.test(filled.get(i).stack())) {
-                    used[i] = true;
-                    matched[r] = true;
-                    break;
-                }
+            for (int s = 0; s < slotCount; s++) {
+                canUse[r][s] = req.test(filled.get(s).stack());
             }
         }
-        // 第二遍：第一遍没匹配上的要求，如果基座上有「同物品但数据不符」的，单独指出来
+        // 第一遍：与 AltarRecipe#matchesPedestals 共用同一个最大匹配映射。
+        int[] reqToSlot = AltarRecipe.PedestalMatcher.maximumMatching(canUse);
+        boolean[] used = new boolean[slotCount];
+        boolean[] matched = new boolean[reqCount];
+        for (int r = 0; r < reqCount; r++) {
+            if (reqToSlot[r] != -1) {
+                matched[r] = true;
+                used[reqToSlot[r]] = true;
+            }
+        }
+        // 第二遍：最大匹配没覆盖到的需求，如果剩余基座上有「同物品但数据不符」的，单独指出来
         List<ItemReq> missing = new ArrayList<>();
         List<WrongData> wrong = new ArrayList<>();
-        for (int r = 0; r < reqs.size(); r++) {
+        for (int r = 0; r < reqCount; r++) {
             if (matched[r]) {
                 continue;
             }
             ItemReq req = reqs.get(r);
             missing.add(req);
-            for (int i = 0; i < filled.size(); i++) {
+            for (int i = 0; i < slotCount; i++) {
                 if (!used[i] && req.matchesItem(filled.get(i).stack())) {
                     used[i] = true;
                     wrong.add(new WrongData(filled.get(i), req));
@@ -160,7 +147,7 @@ public final class AltarDiagnostics {
         }
 
         List<AltarPedestals.Slot> surplus = new ArrayList<>();
-        for (int i = 0; i < filled.size(); i++) {
+        for (int i = 0; i < slotCount; i++) {
             if (!used[i]) {
                 surplus.add(filled.get(i));
             }

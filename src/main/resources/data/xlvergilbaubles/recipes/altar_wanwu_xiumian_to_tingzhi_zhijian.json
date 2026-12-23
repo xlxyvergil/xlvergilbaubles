@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:wanwu_xiumian_grant",
   "target": {
     "item": "xlvergilbaubles:wanwu_xiumian",

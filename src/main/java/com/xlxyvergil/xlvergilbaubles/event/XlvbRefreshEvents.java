@@ -185,7 +185,6 @@ public final class XlvbRefreshEvents {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        XlvbBoundSnapshotInstaller.flush(net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
         if (PENDING_DERIVED.isEmpty()) {
             return;
         }

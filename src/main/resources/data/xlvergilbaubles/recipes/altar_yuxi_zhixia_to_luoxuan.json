@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:yuxi_zhixia_grant",
   "target": {
     "item": "xlvergilbaubles:vill_v",

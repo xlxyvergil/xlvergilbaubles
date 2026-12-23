@@ -5,6 +5,7 @@ import com.xlxyvergil.xlvergilbaubles.altar.AltarLayout;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
+import com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -76,6 +77,13 @@ public class AltarStructureBlock extends Block implements EntityBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+        // 设计图要自己处理右键（解散整座），必须在下面接管交互之前让行：
+        // Forge 1.20.1 先调方块 use，只有返回 PASS（不消费）才会轮到物品的 useOn；
+        // 若走到下面，点核心会被 useCore 当成「没有匹配配方的核心物」当场 CONSUME，
+        // 点空基座则会把设计图当材料收走，物品的 useOn 永远轮不到。
+        if (player.getItemInHand(hand).getItem() instanceof AltarBlueprintItem) {
             return InteractionResult.PASS;
         }
         if (!(level.getBlockEntity(pos) instanceof AltarStructureBlockEntity be) || !be.canPlaceItem()) {
@@ -190,12 +198,6 @@ public class AltarStructureBlock extends Block implements EntityBlock {
                                 Component.translatable("advancement.xlvergilbaubles."
                                         + recipe.getId().getPath()))
                         .withStyle(ChatFormatting.YELLOW), true);
-                return InteractionResult.CONSUME;
-            }
-            if (recipe.requireOwner() && !AltarDiagnostics.ownerMatches(held, player)) {
-                player.displayClientMessage(Component.translatable(
-                        "message.xlvergilbaubles.altar.no_match.need_owner", held.getHoverName())
-                        .withStyle(ChatFormatting.RED), true);
                 return InteractionResult.CONSUME;
             }
             if (!(level instanceof ServerLevel server)) {
