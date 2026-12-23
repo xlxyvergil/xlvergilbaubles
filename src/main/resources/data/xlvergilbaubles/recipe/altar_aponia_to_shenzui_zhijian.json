@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:aponia_grant",
   "target": {
     "item": "xlvergilbaubles:aponia",

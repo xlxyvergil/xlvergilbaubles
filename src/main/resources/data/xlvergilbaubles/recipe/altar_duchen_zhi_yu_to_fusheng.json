@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:hua_to_duchen_zhi_yu",
   "target": {
     "item": "xlvergilbaubles:hua",

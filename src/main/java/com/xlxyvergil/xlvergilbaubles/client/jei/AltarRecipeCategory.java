@@ -57,6 +57,13 @@ import java.util.Optional;
  * <p><b>NBT 怎么显示</b>：{@link ItemReq} 带 NBT 时，那一格摆的是带该 NBT 的示例 stack，
  * 玩家能看见变体名与 tooltip。T1/T2/T3 是同一个物品 id，不显示 NBT 的话三个档位看起来一模一样。</p>
  *
+ * <p><b>铭刻类配方为什么输入/产物同步轮播多个变体</b>：target 只写 {@code item: event_charm}
+ * （不写 {@code tcc_variant}）时，所有合法底符变体都能投入，产物保留投入的那个变体、只追加
+ * 铭刻条件；旧预览只放一个兜底的 {@code event_kill}，会误导持有 {@code event_gunkill} 等
+ * 底符的玩家。现在目标槽与产物格分别写入等长、同序的「真实有效输入表」与「真实
+ * assembleWithTarget 产物表」，并 {@code createFocusLink} 联动（见
+ * {@link AltarVariantPreview}）。数据拿不到完整配对时回退旧展示。</p>
+ *
  * <p><b>1.21.1 / JEI 19.21 迁移点</b>：{@code IRecipeCategory} 不再有 {@code getBackground()}
  * 与 {@code getRegistryName(T)} —— 背景大小改由 {@link #getWidth()}/{@link #getHeight()} 声明，
  * 面板全部在 {@link #draw} 里自绘；配方 id 由 JEI 侧从 {@code RecipeType} 与注册顺序分配。
@@ -81,9 +88,16 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
     private static final int RESULT_CY = 51;
 
     private static final int WIDTH = 180;
-    private static final int HEIGHT = 126;
+    /** 比旧版高 30px：给「变体保留 / 仅铭刻条件」两行说明留出空间，不压到最下面的基座格。 */
+    private static final int HEIGHT = 156;
 
     private final IDrawable icon;
+    /**
+     * 最近一次 setRecipe 中成功启用「变体输入 ↔ 对应产物」配对预览的配方。
+     * 只用于 draw 决定是否画说明行，避免每帧重算 62 组真实栈；同一配方重排布局时刷新。
+     */
+    private final java.util.Set<AltarRecipe> variantPreviewRecipes =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     public AltarRecipeCategory(IGuiHelper helper) {
         this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK,
@@ -117,13 +131,31 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, AltarRecipe recipe, IFocusGroup focuses) {
+        // 开放变体目标（如铭刻配方只写 item: event_charm、不写 tcc_variant）：
+        // 按 WeaponModItem.variantIds + 实际加载定义 + target.test 构造全部真实有效输入，
+        // 再用真实 assembleWithTarget 逐个组装出产物。两表等长同序，交给 JEI 同一个 ticker 轮播。
+        AltarVariantPreview.Preview variantPreview = AltarVariantPreview.build(recipe, recipe.getTarget());
+        if (variantPreview.isPaired()) {
+            variantPreviewRecipes.add(recipe);
+        } else {
+            variantPreviewRecipes.remove(recipe);
+        }
+
         // 目标物：画在祭坛图标上方一格，视觉上就是「放在祭坛顶上」。
         // 没有 target 的配方（纯材料合成）不占这一格。
         ItemReq target = recipe.getTarget();
+        IRecipeSlotBuilder targetSlot = null;
         if (target != null) {
-            builder.addSlot(RecipeIngredientRole.INPUT, CX - 8, TARGET_CY - 8)
-                    .addIngredients(toIngredient(target))
+            targetSlot = builder.addSlot(RecipeIngredientRole.INPUT, CX - 8, TARGET_CY - 8)
                     .setSlotName("target");
+            if (variantPreview.isPaired()) {
+                targetSlot.addIngredients(VanillaTypes.ITEM_STACK, variantPreview.inputs());
+                targetSlot.addTooltipCallback((slotView, tooltip) -> tooltip.add(
+                        Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.variants.target.tooltip")
+                                .withStyle(ChatFormatting.GRAY)));
+            } else {
+                targetSlot.addIngredients(toIngredient(target));
+            }
         }
 
         // 12 个基座：按角度均匀分布（30° 一格）。AltarLayout 的格点表相邻间距在 2.83~3.16 格
@@ -143,7 +175,21 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
         // JEI 对多栈 Ingredient 自动轮播 —— 玩家看出「任意剑都能进、产物是对应那把+附魔」。
         IRecipeSlotBuilder resultSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, RESULT_CX - 8, RESULT_CY - 8)
                 .setSlotName("result");
-        if (recipe.isCopyTarget()) {
+        if (variantPreview.isPaired()) {
+            resultSlot.addIngredients(VanillaTypes.ITEM_STACK, variantPreview.outputs());
+            resultSlot.addTooltipCallback((slotView, tooltip) -> tooltip.add(
+                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.variants.result.tooltip")
+                            .withStyle(ChatFormatting.GRAY)));
+            if (recipe.isCopyTarget()) {
+                resultSlot.addTooltipCallback((slotView, tooltip) -> tooltip.add(
+                        Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.copy_target.tooltip")
+                                .withStyle(ChatFormatting.GRAY)));
+            }
+            if (targetSlot != null) {
+                // 两表等长同序：焦点命中任一格的若干变体下标时，JEI 取并集过滤后两格仍一一对应。
+                builder.createFocusLink(targetSlot, resultSlot);
+            }
+        } else if (recipe.isCopyTarget()) {
             resultSlot.addIngredients(copyTargetDisplay(recipe));
             // hover 说明：这是动态产物，产出随投入的目标物变化。
             resultSlot.addTooltipCallback((slotView, tooltip) -> tooltip.add(
@@ -203,6 +249,18 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
             graphics.drawString(font,
                     Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.copy_target"),
                     6, HEIGHT - 32, 0x7A9ABF, false);
+        }
+
+        // 变体配对预览的固定说明：两行都短到能放进 180px 面板。
+        // 第一行点明产物保留投入底符的变体；第二行点明配方只追加铭刻条件、不限定变体种类。
+        // 完整说明（含「可投入变体不限于当前显示的一项」）在目标槽/产物格的 hover tooltip 里。
+        if (variantPreviewRecipes.contains(recipe)) {
+            graphics.drawString(font,
+                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.variants.keep"),
+                    6, HEIGHT - 42, 0x9AD0A0, false);
+            graphics.drawString(font,
+                    Component.translatable("jei." + Xlvergilbaubles.MODID + ".altar.variants.only"),
+                    6, HEIGHT - 52, 0x9A9A9A, false);
         }
 
         // 「基座材料 12 / 11」这类提示由空位虚框自己说明，不再画文字

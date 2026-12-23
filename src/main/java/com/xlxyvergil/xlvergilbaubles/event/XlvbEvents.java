@@ -50,6 +50,8 @@ public final class XlvbEvents {
             return;
         }
         registered = true;
+        // 安装成功快照钩子（读取实际安装者属性；不在准入试探/绑定玩家处采样）
+        XlvbBoundSnapshotInstaller.register();
 
         // 枪械域：EntityHurtByGunEvent.Pre / .Post、EntityKillByGunEvent
         gameBus.register(XlvbGunEvents.class);
@@ -61,7 +63,6 @@ public final class XlvbEvents {
         // → 脏标记 → ServerTickEvent(END) 冲销，补齐「派生属性随底层属性变化重算」的接线缺口。
         gameBus.register(XlvbRefreshEvents.class);
         // 配方产出的武器改装件绑定到触发合成的玩家（祭坛自定义配方在成品算出时另行绑定）。
-        gameBus.register(XlvbBindingEvents.class);
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
         gameBus.register(XlvbMiscEvents.class);
         // 气息遮蔽域：MobEffectEvent.Added（三档渡鸦的脱战）+ LivingIncomingDamageEvent（出手即压时长）。

@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:yuduchen_grant",
   "target": {
     "item": "xlvergilbaubles:yuduchen",

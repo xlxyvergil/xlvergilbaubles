@@ -127,8 +127,9 @@ public class AltarRecipe implements Recipe<RecipeInput> {
         this.copyTarget = copyTarget;
     }
 
+    /** 玩家绑定已移除：祭坛合成不再要求目标物绑定到操作者（旧 require_owner 字段仅保留网络/数据占位，始终视为 false）。 */
     public boolean requireOwner() {
-        return requireOwner;
+        return false;
     }
 
     /** 是否 copy_target 动态产物（产物物品 = 实际目标槽物品）。 */
@@ -188,27 +189,97 @@ public class AltarRecipe implements Recipe<RecipeInput> {
     /**
      * 真正的匹配：基座上非空的物品必须和材料表一一对应。
      *
+     * <p>用增广路求最大二分匹配：只要「材料需求 ↔ 已放基座」之间存在一个一一对应的
+     * 完美匹配就接受，因此结果与材料顺序、基座摆放顺序无关，每个基座最多分配给一条需求。
+     * 不处理「材料完全相同但产物不同」的配方之间的歧义（那由配方选择逻辑决定）。</p>
+     *
      * @param filled 已放物品的基座
      */
     public boolean matchesPedestals(List<AltarPedestals.Slot> filled) {
         if (filled.size() != ingredients.size()) {
             return false;
         }
-        boolean[] used = new boolean[filled.size()];
-        for (ItemReq req : ingredients) {
-            boolean hit = false;
-            for (int i = 0; i < filled.size(); i++) {
-                if (!used[i] && req.test(filled.get(i).stack())) {
-                    used[i] = true;
-                    hit = true;
-                    break;
-                }
-            }
-            if (!hit) {
-                return false;
+        int count = filled.size();
+        boolean[][] canUse = new boolean[count][count];
+        for (int reqIndex = 0; reqIndex < count; reqIndex++) {
+            ItemReq req = ingredients.get(reqIndex);
+            for (int slot = 0; slot < count; slot++) {
+                canUse[reqIndex][slot] = req.test(filled.get(slot).stack());
             }
         }
-        return true;
+        return PedestalMatcher.hasPerfectMatching(canUse);
+    }
+
+    /**
+     * 纯 Java 的二分图匹配核心：左侧是材料需求，右侧是基座，{@code canUse[r][s]} 表示
+     * 第 r 条需求能接受第 s 个基座上的物品。用 Kuhn 增广路求最大匹配 —— 匹配是否存在与
+     * 行/列枚举顺序无关，每个基座在匹配里最多占用一次。
+     *
+     * <p>{@link AltarDiagnostics} 复用同一个 {@link #maximumMatching(boolean[][])} 结果来
+     * 判断哪些需求缺失、哪些基座多余，保证「匹配判定」与「失败提示」不会各说各话。</p>
+     *
+     * <p>故意做成不引用任何 Minecraft 类型的静态嵌套类：零依赖自测可以在没有游戏运行时的
+     * 测试 classpath 上直接验证算法本身；真实 JSON / ItemReq 的端到端验证由测试类在
+     * Minecraft bootstrap 下完成。</p>
+     */
+    static final class PedestalMatcher {
+
+        private PedestalMatcher() {
+        }
+
+        /**
+         * 对任意 {@code reqCount × slotCount} 兼容矩阵求最大匹配，返回每条需求分到的基座下标；
+         * 没匹配上的需求为 {@code -1}。同一个基座至多分配给一条需求。
+         */
+        static int[] maximumMatching(boolean[][] canUse) {
+            int reqCount = canUse.length;
+            int slotCount = reqCount == 0 ? 0 : canUse[0].length;
+            int[] slotOwner = new int[slotCount];
+            java.util.Arrays.fill(slotOwner, -1);
+            for (int reqIndex = 0; reqIndex < reqCount; reqIndex++) {
+                // 每条需求各找一次增广路：已占用的基座可通过重排让给更合适的需求。
+                augment(reqIndex, new boolean[slotCount], slotOwner, canUse, slotCount);
+            }
+            int[] reqToSlot = new int[reqCount];
+            java.util.Arrays.fill(reqToSlot, -1);
+            for (int slot = 0; slot < slotCount; slot++) {
+                if (slotOwner[slot] != -1) {
+                    reqToSlot[slotOwner[slot]] = slot;
+                }
+            }
+            return reqToSlot;
+        }
+
+        static boolean hasPerfectMatching(boolean[][] canUse) {
+            int[] reqToSlot = maximumMatching(canUse);
+            for (int slot : reqToSlot) {
+                if (slot == -1) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /**
+         * 为 {@code reqIndex} 找一条到达空闲基座的交错路，沿途把已占用的基座改派给原先
+         * 占用它的需求。{@code visited} 防止同一次搜索里重复访问基座。
+         */
+        private static boolean augment(int reqIndex, boolean[] visited, int[] slotOwner,
+                                       boolean[][] canUse, int slotCount) {
+            boolean[] accepts = canUse[reqIndex];
+            for (int slot = 0; slot < slotCount; slot++) {
+                if (visited[slot] || !accepts[slot]) {
+                    continue;
+                }
+                visited[slot] = true;
+                if (slotOwner[slot] == -1
+                        || augment(slotOwner[slot], visited, slotOwner, canUse, slotCount)) {
+                    slotOwner[slot] = reqIndex;
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     /** 进阶门：需要玩家已达成指定成就。没写 advancement 的配方不受限。 */

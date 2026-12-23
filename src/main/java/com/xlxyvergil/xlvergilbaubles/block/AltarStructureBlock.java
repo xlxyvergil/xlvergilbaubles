@@ -223,12 +223,6 @@ public class AltarStructureBlock extends Block implements EntityBlock {
                         .withStyle(ChatFormatting.YELLOW), true);
                 return ItemInteractionResult.CONSUME;
             }
-            if (recipe.requireOwner() && !AltarDiagnostics.ownerMatches(held, player)) {
-                player.displayClientMessage(Component.translatable(
-                        "message.xlvergilbaubles.altar.no_match.need_owner", held.getHoverName())
-                        .withStyle(ChatFormatting.RED), true);
-                return ItemInteractionResult.CONSUME;
-            }
             if (!(level instanceof ServerLevel server)) {
                 return ItemInteractionResult.CONSUME;
             }

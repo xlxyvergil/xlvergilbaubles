@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:xukong_wancang_grant",
   "target": {
     "item": "xlvergilbaubles:xukong_wancang",

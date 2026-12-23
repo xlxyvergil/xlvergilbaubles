@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:my_island",
   "target": {
     "item": "xlvergilbaubles:seven_thunders",

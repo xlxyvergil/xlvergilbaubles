@@ -56,64 +56,8 @@ import net.neoforged.fml.loading.FMLEnvironment;
  */
 public class XlBoundCurioItem extends WeaponModItem {
 
-    /** 绑定归属标记（键名沿用旧 Curios 实现，数据包/需求匹配与旧存档可继续识别）。 */
-    public static final String TAG_BOUND = "IsBound";
-    public static final String TAG_BOUND_PLAYER = "BoundPlayer";
-    public static final String TAG_BOUND_PLAYER_NAME = "BoundPlayerName";
-
     public XlBoundCurioItem(Properties properties, String... allowedVariantIds) {
         super(properties, allowedVariantIds);
-    }
-
-    // ================================================================== 配方绑定归属
-
-    /** 未绑定的宿主产物绑定给触发配方的玩家；已绑定（祭坛进化继承）不覆盖。 */
-    public static boolean bindIfNeeded(ItemStack stack, @Nullable Player player) {
-        if (player == null || stack == null || stack.isEmpty() || !(stack.getItem() instanceof XlBoundCurioItem)) {
-            return false;
-        }
-        if (isBound(stack)) {
-            return false;
-        }
-        String uuid = player.getStringUUID();
-        String name = player.getGameProfile().getName();
-        ItemNbtHelper.updateTag(stack, tag -> {
-            if (tag.getBoolean(TAG_BOUND)) {
-                return;
-            }
-            tag.putBoolean(TAG_BOUND, true);
-            tag.putString(TAG_BOUND_PLAYER, uuid);
-            tag.putString(TAG_BOUND_PLAYER_NAME, name);
-        });
-        return true;
-    }
-
-    public static boolean isBound(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            return false;
-        }
-        CompoundTag tag = ItemNbtHelper.getTag(stack);
-        return tag != null && tag.getBoolean(TAG_BOUND);
-    }
-
-    public static String boundPlayerId(ItemStack stack) {
-        CompoundTag tag = stack == null || stack.isEmpty() ? null : ItemNbtHelper.getTag(stack);
-        return tag == null ? "" : tag.getString(TAG_BOUND_PLAYER);
-    }
-
-    public static String boundPlayerName(ItemStack stack) {
-        CompoundTag tag = stack == null || stack.isEmpty() ? null : ItemNbtHelper.getTag(stack);
-        return tag == null ? "" : tag.getString(TAG_BOUND_PLAYER_NAME);
-    }
-
-    /** 安装资格：未绑定放行；已绑定只允许归属玩家安装进武器。 */
-    @Override
-    public boolean canBeInstalledBy(ItemStack self, @Nullable Player player) {
-        if (!isBound(self)) {
-            return true;
-        }
-        String owner = boundPlayerId(self);
-        return owner.isEmpty() || (player != null && owner.equals(player.getStringUUID()));
     }
 
     // ================================================================== 属性声明通道
@@ -309,7 +253,8 @@ public class XlBoundCurioItem extends WeaponModItem {
             return WeaponRestriction.meleeOnly();
         }
         if (restriction.equals(GunTypeChecker.ALL_GUN_TYPES_LIST)) {
-            return WeaponRestriction.any();
+            // 全枪仅指已注册类型的枪械（与 isHoldingAnyGun 同口径）；不再用 any() 放行剑/弓/其他装备/未知枪型
+            return WeaponRestriction.gunOnly();
         }
         return WeaponRestriction.gunTypes(restriction.toArray(new String[0]));
     }
@@ -337,13 +282,6 @@ public class XlBoundCurioItem extends WeaponModItem {
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
-        if (isBound(stack)) {
-            String name = boundPlayerName(stack);
-            MutableComponent boundLine = name.isEmpty()
-                    ? Component.translatable("tooltip.xlvergilbaubles.bound_unknown")
-                    : Component.translatable("tooltip.xlvergilbaubles.bound", name);
-            tooltip.add(boundLine.withStyle(ChatFormatting.RED));
-        }
         if (level != null && level.isClientSide()) {
             if (FMLEnvironment.dist.isClient()) {
                 LibClientTooltip.extraLines(stack, TooltipBuilder.of(stack, tooltip));

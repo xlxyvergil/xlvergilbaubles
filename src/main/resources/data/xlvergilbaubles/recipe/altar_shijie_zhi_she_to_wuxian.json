@@ -1,6 +1,5 @@
 {
   "type": "xlvergilbaubles:altar",
-  "require_owner": true,
   "advancement": "xlvergilbaubles:mebius_to_shijie_zhi_she",
   "target": {
     "item": "xlvergilbaubles:mebius",

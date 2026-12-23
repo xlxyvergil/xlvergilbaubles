@@ -111,12 +111,8 @@ public final class XlvbModInstallRules {
         if (context == null) {
             return true;
         }
-        boolean allowed = checkSeriesPair(context);
-        if (allowed) {
-            // 只入队，不在这里改物品；服务端 tick 末尾等改装件真正进入槽位后再按绑定者属性生成快照。
-            com.xlxyvergil.xlvergilbaubles.event.XlvbBoundSnapshotInstaller.queue(context);
-        }
-        return allowed;
+        // 安装成功快照由 TCCLib 安装成功钩子在真实落入槽位时触发；本校验器只做系列配对判定，不在 mayPlace 试探时采样。
+        return checkSeriesPair(context);
     }
 
     private static boolean checkSeriesPair(WeaponModInstallContext context) {
