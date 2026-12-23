@@ -115,19 +115,17 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // TCCLib 0.4.0：独立必需库（自有 fx 运行时与自有 gui-paint）。0.4.0 尚未发布到远端，
-    // 不伪造 Curse fileId，也不把 mavenLocal 当依赖源：本地开发直接消费已构建的 official
-    // 映射开发构件（TCCLib build/devlibs，含 refmap 与 jarJar 内嵌件）。
-    // 可用 -PxlvbLocalTcclibJar=<绝对路径>（或 -PlocalTcclibJar=...）显式选择其他已构建 jar；
-    // 未指定时使用同级 TCCLib 工程刚构建的 0.4.0 dev jar。缺件时直接报错并提示先构建库。
+    // 默认解析正式发行的 SRG 构件；本地 override 须使用 official 映射 dev jar。
     def xlvbLocalTcclibJar = project.findProperty('xlvbLocalTcclibJar') ?: project.findProperty('localTcclibJar')
-    def defaultTcclibJar = new File(projectDir, '../../../TCCLib/TCCLib 1.20.1/tcclib/build/devlibs/tcclib-0.4.0-1.20.1.jar')
-    def resolvedTcclibJar = xlvbLocalTcclibJar != null ? project.file(xlvbLocalTcclibJar.toString()) : defaultTcclibJar
-    if (!resolvedTcclibJar.isFile()) {
-        throw new GradleException("TCCLib 0.4.0 dev jar not found: ${resolvedTcclibJar}. Build TCCLib 1.20.1 (mc_gradle task=build then task=devJar) or pass -PxlvbLocalTcclibJar=<path>.")
+    if (xlvbLocalTcclibJar != null) {
+        def resolvedTcclibJar = project.file(xlvbLocalTcclibJar.toString())
+        if (!resolvedTcclibJar.isFile()) {
+            throw new GradleException("TCCLib official-mapped dev jar not found: ${resolvedTcclibJar}")
+        }
+        implementation files(resolvedTcclibJar)
+    } else {
+        implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_cf}")
     }
-    implementation files(resolvedTcclibJar)
-    logger.lifecycle("[xlvb-deps] TCCLib local dev jar = ${resolvedTcclibJar.canonicalPath}")
 
     // TACZ：MagazineState 的 record 组件类型是 com.tacz.guns.api.item.builder.FeedType（类型泄漏在签名上）
     implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9454481")
