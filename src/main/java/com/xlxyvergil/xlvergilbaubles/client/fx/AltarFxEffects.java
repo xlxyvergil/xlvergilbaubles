@@ -16,8 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Altar FX facade with the exact original static entry signatures. Since the 0.4.0 zero-dependency
- * switch this is the only path (there is no external VFX fallback and no mode property needed):
+ * Altar FX facade with stable static entry signatures. This is the only path:
  * the seven ambient and ten ritual definitions of this project are driven through the ONE shared
  * {@link FxClientRuntime} client service/backend (module {@code xlvb:altar}); the vertical pillar
  * uses the {@code FxColumnStream} look. No second tick owner, backend, world identity or Bloom pass
@@ -25,13 +24,12 @@ import java.util.List;
  * client thread via {@link AltarGlueController}.
  *
  * <p>Business logic, native auxiliary particles, BER/sigil self-rendering and saved data are
- * untouched; the block entity only calls these facade symbols. The historical
- * {@code MODE_PROPERTY}/{@code candidateSelected()} names remain only for existing dev-probe
+ * untouched; the block entity only calls these facade symbols. The {@code MODE_PROPERTY}/{@code candidateSelected()} names remain only for existing
  * diagnostics and always report the sole path.</p>
  */
 public final class AltarFxEffects {
 
-    /** Former dev opt-in property name; retained as a diagnostic constant only. */
+    /** Diagnostic property name; retained as a constant only. */
     public static final String MODE_PROPERTY = "xlvb.fxAltar.mode";
     public static final String CANDIDATE = "candidate";
 
@@ -41,14 +39,14 @@ public final class AltarFxEffects {
     private AltarFxEffects() {
     }
 
-    /** Always true: the altar glue below is the sole FX path; kept so existing probes still link. */
+    /** Always true: the altar glue below is the sole FX path; kept so existing diagnostics still link. */
     public static boolean candidateSelected() {
         return true;
     }
 
     /**
-     * Horizontal render range of the model/sigil (128 blocks, same formula as the old binding).
-     * Shared by both paths because it is pure camera geometry, not an effect backend call.
+     * Horizontal render range of the model/sigil (128 blocks).
+     * Shared by the renderer and effects because it is pure camera geometry, not an effect backend call.
      */
     public static boolean inRenderRange(BlockPos pos) {
         var cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
@@ -166,7 +164,7 @@ public final class AltarFxEffects {
         return c.reload(AltarCandidateDefinitions.definitions());
     }
 
-    /** Diagnostics only (probe/tests): currently tracked altar hosts on the candidate path, -1 when inactive. */
+    /** Diagnostics only (checks/tests): currently tracked altar hosts on the active path, -1 when inactive. */
     public static int trackedHosts() {
         return runtimeOpen() ? controller.trackedHosts() : -1;
     }

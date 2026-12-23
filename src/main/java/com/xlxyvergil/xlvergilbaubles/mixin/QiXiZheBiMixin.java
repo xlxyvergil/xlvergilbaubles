@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 「气息遮蔽」的可见度与盔甲暴露面（旧工程 {@code tcc/mixin/QiXiZheBiMixin.java} 的迁移）。
+ * 「气息遮蔽」的可见度与盔甲暴露面。
  *
  * <p><b>为什么必须用 mixin 而不是事件</b>：原版 {@code LivingEntity#updateInvisibilityStatus()}
  * 每 tick 按「最近是否有生物看见自己」自行改写 {@code invisible} 标记，效果本身只是一条标记

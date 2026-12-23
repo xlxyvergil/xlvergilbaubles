@@ -10,16 +10,14 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 菜单类型注册（阶段 1 只搭骨架，泰辛商店菜单由阶段 3 填入）。
+ * 菜单类型注册。
  *
- * <p><b>本阶段状态</b>：{@link #MENU_TYPES} 已建好并挂上 mod 总线，<b>没有任何条目</b>。
- * 阶段 3 补 {@code counting_bench}：{@code MenuType} 必须走
+ * <p>{@link #MENU_TYPES} 已挂上 mod 总线，登记 {@code counting_bench}（计数台商店菜单）。{@code MenuType} 必须走
  * {@code IMenuTypeExtension.create(XlShopMenu::new)}（{@code net.neoforged.neoforge.common.extensions.IMenuTypeExtension}），
  * 因为开屏时服务端要把方块坐标与商店目录写进 extra data，原版 {@code MenuType} 的三参构造
  * 走 {@code create(int, Inventory)} 读不到这些字节。</p>
  *
- * <p>注册表 id 用 {@link Registries#MENU}（{@code minecraft:menu}），不是 1.20.1 的
- * {@code ForgeRegistries.MENU_TYPES}。</p>
+ * <p>注册表 id 用 {@link Registries#MENU}（{@code minecraft:menu}）。</p>
  */
 public final class XlMenus {
 

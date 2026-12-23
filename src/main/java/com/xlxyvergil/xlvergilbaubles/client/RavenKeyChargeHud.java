@@ -20,7 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 /**
- * 渡鸦神之键「开镜蓄力」伤害倍率读数（旧工程 {@code tcc/client/RavenKeyChargeHud.java} 的迁移）。
+ * 渡鸦神之键「开镜蓄力」伤害倍率读数。
  *
  * <p>只在「戴七雷系列 + 手持狙击枪 + 开镜」时显示于准心右侧的伤害倍率区；数值按服务端
  * {@code SevenThunders#computeAimAmp} 同一公式换算：{@code 1 + aimMaxAmp × 连续开镜秒数 / timeToMax}。

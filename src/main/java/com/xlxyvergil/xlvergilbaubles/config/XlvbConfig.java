@@ -9,25 +9,14 @@ import java.util.List;
 /**
  * 本 mod 的 COMMON 配置。
  *
- * <p><b>只承载 xlvb（神之键 / 虚数机制）自己的配置</b>：按 {@code WORKBREAKDOWN.md} §11 的切分结果，
- * 旧工程 {@code TaczCuriosConfig} 中归本 mod 的 76 个段、214 个键并入这一个 {@link ModConfigSpec}；
- * 旧工程其余 96 个段、159 个键（枪械、祝福、商店、方块、融合、Riven 等）归 tcc，不在本类。
- * 段名沿用旧叶子段名，并去掉了旧 TOML 的 {@code tcc_curios.} 与 {@code vill_v.} 两层前缀；
- * 键名统一改为短驼峰（如 {@code xiora.armorMultiplier}），其中 23 个键相对旧名做了改写
- * （19 处改键名、4 处仅换段），完整对照见 {@code _split-analysis/config-audit.md}。</p>
+ * <p><b>只承载 xlvb（神之键 / 虚数机制）自己的配置</b>：共 76 个段、214 个键，集中在这一个 {@link ForgeConfigSpec}。
+ * 枪械、祝福、商店、方块、融合、Riven 等配置归 TCC，不在本类。
+ * 段名使用叶子段名，不带宽前缀；键名统一为短驼峰（如 {@code xiora.armorMultiplier}）。</p>
  *
- * <p><b>不要在本类之外新建第二个 spec</b>：同一 mod 出现两份 common 配置会让迁移与键数校验失效。</p>
+ * <p><b>不要在本类之外新建第二个 spec</b>：同一 mod 出现两份 common 配置会让配置同步与键数校验失效。</p>
  *
- * <p>旧 {@code tcc_curios-common.toml} <b>不能</b>按键名 1:1 迁移：需按审计报告 §9 的映射规则去掉前缀、
- * 套用 23 条改名、丢弃 3 个死键、把 {@code heaven_fire_bleeding.damagePerLevel} 留给 tcclib，
- * 并为新增键补默认值。另需注意旧源码 {@code TaczCuriosConfig.java:1599} 的 {@code push("vill_v")}
- * 没有配对的 {@code pop()}，旧 TOML 里 {@code griseo} 起的 59 个段实际位于 {@code vill_v.} 之下。</p>
- *
- * <p><b>补键说明</b>：{@code kikaku_ichijin} 与 {@code pado_door_easter_egg} 两段共 6 个键自旧工程
- * 原样迁入（类型、默认值、上下界、注释均照旧），段名与键名都保持旧工程的短驼峰形式。这 6 个键
- * <b>目前没有 Java 读取点</b>：配置键已就位，消费点见 TODO 由事件切片补齐
- * （{@code kikaku_ichijin} 的宿主类尚未迁入本工程；{@code pado_door_easter_egg} 属纯事件监听逻辑）。
- * 请勿把它们当成死键删除——它们是对外承诺的 TOML 契约。</p>
+ * <p><b>兼容键</b>：{@code kikaku_ichijin} 与 {@code pado_door_easter_egg} 两段共 6 个键（类型、默认值、
+ * 上下界、注释与原配置一致）目前没有 Java 读取点，但属于对外承诺的 TOML 契约，请勿当成死键删除。</p>
  */
 public final class XlvbConfig {
 
@@ -48,7 +37,7 @@ public final class XlvbConfig {
 
     /** 虚数侵染的最大等级上限。 */
     public static final ModConfigSpec.IntValue INFECTION_MAX_LEVEL;
-    /** 虚数侵染 / 虚数崩解的持续时间（秒）。旧工程两个效果共用这一个键。 */
+    /** 虚数侵染 / 虚数崩解的持续时间（秒）。虚数侵染与虚数崩解共用这一个键。 */
     public static final ModConfigSpec.IntValue INFECTION_DURATION;
 
     // ---------------------------------------------------------- imaginary_collapse
@@ -422,9 +411,8 @@ public final class XlvbConfig {
     /**
      * T3「虚空万藏·终」：枪伤转虚数后命中施加的侵染持续秒数。
      *
-     * <p>这一条是**该变体专属**的（旧 {@code xukong_wancang_yzth.infectionDuration}，默认 10 秒），
-     * 与全局 {@link #INFECTION_DURATION}（默认 15 秒）分开：其余转虚数饰品仍用全局值。
-     * 审计报告 {@code §6.1} 记录过这条曾在迁移中丢失、导致侵染时长从 10 秒变成 15 秒。</p>
+     * <p>这一条是**该变体专属**的（默认 10 秒），与全局 {@link #INFECTION_DURATION}（默认 15 秒）分开：
+     * 其余转虚数饰品仍用全局值。</p>
      */
     public static final ModConfigSpec.IntValue XUKONG_WANCANG_YZTH_INFECTION_DURATION;
 

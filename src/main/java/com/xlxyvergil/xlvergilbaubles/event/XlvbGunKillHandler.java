@@ -19,7 +19,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 /**
  * 枪械击杀计数：{@code gunkill}。
  *
- * <p>对应旧版的 {@code GunKillEventHandler}。入口是 {@link LivingDeathEvent}，
+ * <p>入口是 {@link LivingDeathEvent}，
  * <b>不是</b> TACZ 的 {@code EntityKillByGunEvent}：原版末影龙在飞行阶段被打到 0 血时，
  * {@code EnderDragon#hurt(DragonPart, …)} 会在同一次调用里 {@code setHealth(1.0F)}
  * 并切到 DYING，TACZ 结算完再判 {@code isDeadOrDying()} 得 false，击杀事件永远不发 ——

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 效果保护的「按名移除」那一层（旧工程 {@code tcc/mixin/LivingEntityEffectProtectionMixin.java} 的迁移）。
+ * 效果保护的「按名移除」那一层。
  *
  * <p><b>为什么本工程仍然缺这一层</b>：tcclib 的 {@code GuardedEffectMap} +
  * {@code LivingEntityActiveEffectsGuardMixin} 只兜住「取到 effects 表再删」这一条路径；

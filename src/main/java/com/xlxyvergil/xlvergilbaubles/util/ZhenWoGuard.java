@@ -5,7 +5,7 @@ import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * 「真我结界」的 mixin 安全入口（旧工程 {@code util\ZhenWoGuard} 的等价迁移）。
+ * 「真我结界」的 mixin 安全入口。
  *
  * <p><b>为什么不直接引用 {@link ZhenWo}</b>：mixin 类若在自己的 {@code static} 引用里
  * 直接写 {@code ZhenWo.xxx(...)}，Mixin 的类加载会顺着继承链加载 {@code Item} 及其

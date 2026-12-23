@@ -16,8 +16,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * 武器改装件的「当前生效件」查询入口：只读实体主手武器上的 {@code tcclib_mods} 安装列表。
  *
- * <p>方法形状沿用旧 tcclib {@code CurioSearchHelper}，让事件分派层从「查佩戴的 Curios」
- * 机械迁移为「查主手武器上已安装的 xlvb 改装件」。返回的栈是反序列化副本，只读；
+ * <p>事件分派层统一通过本类查询主手武器上已安装的 xlvb 改装件。返回的栈是反序列化副本，只读；
  * 要改安装件 NBT 必须走 {@link InstalledWeaponMods#update}。</p>
  */
 public final class XlvbModLookup {

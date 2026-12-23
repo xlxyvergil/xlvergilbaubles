@@ -35,7 +35,7 @@ import java.util.WeakHashMap;
  *
  * <h3>常驻全亮 + 旋转</h3>
  * <p>成型后法阵一直显示：符文全亮、整体旋转，不再按仪式节拍逐个点亮/淡出。
- * 合成时额外叠加 Photon 脉冲波纹与仪式特效（见 clientTick / AltarPhotonEffects）。
+ * 合成时额外叠加特效运行时脉冲波纹与仪式特效（见 clientTick / AltarFxEffects）。
  * 基座符文牌仅合成时按节拍点亮。悬浮花已删除。</p>
  */
 public final class AltarSigilClient {
@@ -55,7 +55,7 @@ public final class AltarSigilClient {
     public static final float SIGIL_Y = 16.0F;
     public static final float SIGIL_HALF = 32.0F;
     private static final float PX_TO_BLOCK = SIGIL_HALF / 234.0F;
-    /** 符文环半径（格）。公开给 Photon 环流发射器与 clientTick 边缘火花同源使用。 */
+    /** 符文环半径（格）。公开给环流特效发射器与 clientTick 边缘火花同源使用。 */
     public static final float RUNE_RING_R = 160.2F * PX_TO_BLOCK;
     // ×0.84：预览 1.2 基础上再缩 30%（实测 12 符文环上太挤）。符文随外框整体自转保留。
     private static final float RUNE_HALF = (78.0F * 0.5F * 0.84F) * PX_TO_BLOCK;
@@ -273,8 +273,8 @@ public final class AltarSigilClient {
         pose.popPose();
     }
 
-    // 吸收期能量光束已移交 Photon（altar_beam.fx / altar_target_beam.fx）：
-    // UV 流动 + 宽度脉动，/photon_editor 可视化调参。手绘四边形路径删除。
+    // 吸收期能量光束由自有效果运行时承担（altar_beam / altar_target_beam 定义）：
+    // UV 流动 + 宽度脉动。
 
     /**
      * 成品落定那一拍的冲击波：一圈金环从祭坛向外扩散并淡出，垫一层软光。
@@ -372,7 +372,7 @@ public final class AltarSigilClient {
 
     private static void renderSigil(PoseStack pose, MultiBufferSource buffer, AltarStructureBlockEntity be) {
         // 法阵常驻：成型后一直显示，符文全亮 + 整体旋转，不再按仪式节拍逐个点亮/淡出。
-        // 合成时额外叠加脉冲波纹与仪式特效（见 clientTick / AltarPhotonEffects）。
+        // 合成时额外叠加脉冲波纹与仪式特效（见 clientTick / AltarFxEffects）。
         float t = (Util.getMillis() % 1_000_000L) / 1000.0F;
         float frameSpin = t * 9.0F;
         float coreSpin = -t * 25.7F;
@@ -391,13 +391,13 @@ public final class AltarSigilClient {
         pose.translate(be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + SIGIL_Y, be.getBlockPos().getZ() + 0.5);
         pose.mulPose(Axis.XP.rotationDegrees(-90.0F));
 
-        // 底晕：一层径向软金光垫底（Photon 环流负责边缘的「活」感，这里不再叠多层）。
+        // 底晕：一层径向软金光垫底（环流特效负责边缘的「活」感，这里不再叠多层）。
         if (ringP > 0.01F) {
             drawQuadGlow(buffer, GLOW_TEX, pose, 0, 0, SIGIL_HALF * 0.95F, C_GOLD_CORE, ringP * 0.10F * breathe);
         }
 
         // 外框 + 12 符文：整体同速自转。只画单层本体 —— 旧版「同图案放大再叠画」在大尺度下
-        // 偏移被放大成肉眼可见的重影，已删除；发光感由 Photon 环流 + 泛光承担。
+        // 偏移被放大成肉眼可见的重影，已删除；发光感由环流特效 + 泛光承担。
         pose.pushPose();
         pose.mulPose(Axis.ZP.rotationDegrees(frameSpin));
 

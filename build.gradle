@@ -236,23 +236,23 @@ jar {
 
 // Java 源码含中文注释与中文字面量，必须显式 UTF-8：
 // 中文 Windows 下 javac 默认按 GBK 解码，会把中文读成乱码且**不报错**（只悄悄损坏 lang/tooltip 文本）。
-// 这条与 1.20.1 蓝本 build.gradle 的同名块一致（蓝本第 209-212 行）。
+// Java 编译统一使用 UTF-8 编码。
 // -Xmaxerrs 400：一次看到更多编译错误，少跑几轮收敛。
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs.addAll(['-Xmaxerrs', '400'])
-    // 迁移期屏蔽既有 removal 警告，保留完整错误列表
+    // 屏蔽既有 removal 警告，保留完整错误列表。
     options.compilerArgs.addAll(['-nowarn'])
 }
 
-// B 阶段：本工程没有 JUnit 依赖，只新增了零依赖的骨架冒烟类（main 方法，由 compileTestJava 编译，可直接 java -cp 运行）。
-// Gradle 9 的 test 任务会把“有测试源码但未发现 JUnit 测试”当成失败；保留这些 stub，真正的测试留给 C/D。
+// 本工程没有 JUnit 依赖；零依赖的骨架冒烟类（main 方法，由 compileTestJava 编译，可直接 java -cp 运行）负责构造与数值回归。
+// Gradle 9 的 test 任务会把“有测试源码但未发现 JUnit 测试”当成失败，因此关闭该检查；实际测试由下方 JavaExec 任务执行。
 tasks.named('test').configure {
     failOnNoDiscoveredTests = false
 }
 
-// B 阶段（R2）：零依赖契约 marker 冒烟测试必须由 Gradle 真正执行，并接入 check/build；
-// 使用工程真实 test runtimeClasspath 与 Java 21 toolchain，不是仅 compileTestJava。后续 C/D 测试接入同一 check 链。
+// 零依赖契约 marker 冒烟测试由 Gradle 真正执行，并接入 check/build；
+// 使用工程真实 test runtimeClasspath 与 Java 21 toolchain，不是仅 compileTestJava。数值与回归测试接入同一 check 链。
 tasks.register('fxContractSmokeTest', JavaExec) {
     group = 'verification'
     description = 'Runs the zero-dependency B contract marker smoke test.'
@@ -267,7 +267,7 @@ tasks.named('check').configure {
     dependsOn tasks.named('fxContractSmokeTest')
 }
 
-// C5 first slice (XLVB altar-ambient): seven ambient definition assertions + canonical snapshot
+// XLVB altar-ambient: seven ambient definition assertions + canonical snapshot
 // regression + real fx-kernel registration/tick smoke. Pure CPU verification against the same
 // TCCLib 0.4.0 jar selected for implementation (override with -PxlvbLocalTcclibJar=<path>).
 // Optional golden refresh (writes the canonical snapshot to the given absolute path):
@@ -291,7 +291,7 @@ tasks.named('check').configure {
     dependsOn tasks.named('altarAmbientTest')
 }
 
-// C5 second slice (XLVB altar-ritual): ten ritual definition assertions + canonical snapshot
+// XLVB altar-ritual: ten ritual definition assertions + canonical snapshot
 // regression + real fx-kernel registration/dormant/start/frame and isolated emitter-capacity
 // diagnostics. Definitions only: no facade/controller/event wiring and no default-path change.
 // Uses the same selected TCCLib 0.4.0 jar as implementation.

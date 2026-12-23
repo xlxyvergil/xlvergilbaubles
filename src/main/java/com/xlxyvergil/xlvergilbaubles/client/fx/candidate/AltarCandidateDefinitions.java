@@ -26,27 +26,25 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * DEV-CANDIDATE altar definition table used only by the explicit
- * {@code -Dxlvb.fxAltar.mode=candidate} glue (the default Photon path never reads this class).
+ * Altar definition table used only by the explicit
+ * {@code -Dxlvb.fxAltar.mode=candidate} glue.
  *
- * <p>Seven ambient definitions and nine ritual definitions are taken verbatim from the audited
- * immutable tables in {@link AltarAmbientDefinitions} and {@link AltarRitualDefinitions}. The one
- * deliberate difference is the original vertical altar pillar ({@code altar_pillar}): as approved
- * for the candidate's new original look, it is re-authored here with TCCLib's shared
- * {@link FxColumnStream} continuous particle-stream factory (the same builder the accepted
- * workbench corner flows use). The authored definitions classes, their snapshots and the old
- * Photon generator/bindings are NOT modified; {@code altar_sigil_glow} stays absent.</p>
+ * <p>Seven ambient definitions and nine ritual definitions are taken verbatim from the immutable
+ * tables in {@link AltarAmbientDefinitions} and {@link AltarRitualDefinitions}. The one
+ * deliberate difference is the vertical altar pillar ({@code altar_pillar}): it is re-authored here
+ * with TCCLib's shared {@link FxColumnStream} continuous particle-stream factory (the same
+ * builder the workbench corner flows use). {@code altar_sigil_glow} stays absent.</p>
  *
  * <p>Pillar geometry is derived from the altar's own authored heights: the column rises straight
  * up from the golden core ({@code CORE_HEIGHT = 4.5}) to the sigil top ({@code SIGIL_Y = 16}),
- * travel 11.5 blocks. The accepted workbench ambient stream has travel 0.85225 blocks, lifetime
+ * travel 11.5 blocks. The workbench ambient stream has travel 0.85225 blocks, lifetime
  * 18 ticks, rate 7/tick, cap 144 and half-size 0.036. Keeping the same lifetime, half-size,
- * birth speed, cone angle, duration and alpha plane preserves the accepted look per particle,
+ * birth speed, cone angle, duration and alpha plane preserves the look per particle,
  * while the budget is scaled with the altar's column height so linear particle density stays
  * equal: rate 7 * (11.5 / 0.85225) = 94.46 -> authored 94.5/tick; cap 144 * 13.5 = 1944.
  * Steady-state live request is 94.5 * 18 = 1701 with 243 headroom. The palette is an altar-owned
- * warm ramp (white-gold at the core -> gold -> rose -> violet at the sigil top), never a warm
- * Riven-red copy, and it feeds the existing single shared Bloom profile/mask only.</p>
+ * warm ramp (white-gold at the core -> gold -> rose -> violet at the sigil top), not a Riven-red
+ * copy, and it feeds the existing single shared Bloom profile/mask only.</p>
  */
 public final class AltarCandidateDefinitions {
 

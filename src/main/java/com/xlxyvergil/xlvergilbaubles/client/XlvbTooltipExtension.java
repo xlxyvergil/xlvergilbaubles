@@ -31,7 +31,7 @@ public final class XlvbTooltipExtension implements LibClientTooltip.TooltipExten
     private XlvbTooltipExtension() {
     }
 
-    /** 由 {@code XlClientInit} 在客户端初始化阶段调用一次。 */
+    /** 由 {@code XlClientInit} 在客户端初始化时调用一次。 */
     public static void register() {
         if (registered) {
             return;

@@ -45,8 +45,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 /**
  * xlvb 武器改装件基类（逐火之蛾 / 神之键 26 个宿主共用）。
  *
- * <p>从旧 Curios 基类迁移：不再实现 {@code ICurioItem}、不再有装备槽与绑定语义，改为继承
- * tcclib 0.3.0 的 {@link WeaponModItem}。物品只安装进武器 {@code tcclib_mods}；是否生效由
+ * <p>本类继承 tcclib 0.3.0 的 {@link WeaponModItem}。物品只安装进武器 {@code tcclib_mods}；是否生效由
  * xlvb 的主手生命周期分派器决定。</p>
  *
  * <p>各宿主既有的 {@code declareVariantModifiers} / {@code removeVariantModifiers} 原样保留：

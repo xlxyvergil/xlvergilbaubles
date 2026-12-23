@@ -10,12 +10,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 /**
  * 探索高亮的落地视觉（仅客户端）：把服务端下发的三组目标画成描边盒。
  *
- * <p>旧工程是三个类（{@code LootrHighlightsRenderer} + {@code SpawnerHighlightsRenderer}
- * + 公共的 {@code HighlightOutlineRenderer}）；这里合成一个阶段订阅，因为三者共用
- * 同一个 {@link RenderLevelStageEvent.Stage#AFTER_ENTITIES} 判定与同一套渲染状态开关，
- * 拆成两个订阅只会让 {@code setShader}/状态恢复写两遍。</p>
+ * <p>三组目标共用一个阶段订阅：它们共用同一个 {@link RenderLevelStageEvent.Stage#AFTER_ENTITIES}
+ * 判定与同一套渲染状态开关，拆成多个订阅只会让 {@code setShader}/状态恢复重复编写。</p>
  *
- * <p>颜色沿用旧工程：箱子绿 {@code (0.22, 0.95, 0.35)}、矿车蓝 {@code (0.30, 0.60, 1.00)}、
+ * <p>颜色：箱子绿 {@code (0.22, 0.95, 0.35)}、矿车蓝 {@code (0.30, 0.60, 1.00)}、
  * 刷怪笼红 {@code (0.95, 0.20, 0.20)}。</p>
  */
 @EventBusSubscriber(modid = Xlvergilbaubles.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.GAME)
