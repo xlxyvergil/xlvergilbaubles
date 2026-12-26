@@ -1,4 +1,8 @@
 {
+  "item.xlvergilbaubles.event_kill_blank": "Kill Record Blank",
+  "item.xlvergilbaubles.event_gunkill_blank": "Gun Kill Record Blank",
+  "item.xlvergilbaubles.event_headshot_blank": "Headshot Record Blank",
+  "item.xlvergilbaubles.event_dimension_visit_blank": "Dimension Visit Record Blank",
   "attribute.name.xlvergilbaubles.imaginary_damage_resistance": "Imaginary Damage Resistance",
   "attribute.name.xlvergilbaubles.imaginary_damage_resistance.desc": "Percentage reduction of incoming imaginary damage",
   "death.attack.imaginary_damage": "%1$s was consumed by the imaginary",

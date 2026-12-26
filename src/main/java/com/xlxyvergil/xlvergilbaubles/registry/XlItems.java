@@ -132,6 +132,16 @@ public final class XlItems {
     public static final RegistryObject<Item> EVENT_CHARM =
             ITEMS.register("event_charm", () -> new EventCharm(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> EVENT_KILL_BLANK = registerEventBlank("event_kill");
+    public static final RegistryObject<Item> EVENT_GUNKILL_BLANK = registerEventBlank("event_gunkill");
+    public static final RegistryObject<Item> EVENT_HEADSHOT_BLANK = registerEventBlank("event_headshot");
+    public static final RegistryObject<Item> EVENT_DIMENSION_VISIT_BLANK = registerEventBlank("event_dimension_visit");
+
+    private static RegistryObject<Item> registerEventBlank(String variant) {
+        return ITEMS.register(variant + "_blank", () -> new com.xlxyvergil.xlvergilbaubles.items.EventRecordBlank(
+                new Item.Properties(), variant));
+    }
+
     // ---------------------------------------------------------------- 消耗品（不是变体宿主）
 
     /**
@@ -203,4 +213,3 @@ public final class XlItems {
                 EVENT_CHARM);
     }
 }
-

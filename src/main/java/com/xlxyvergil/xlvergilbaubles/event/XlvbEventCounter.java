@@ -15,6 +15,7 @@ import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
+import com.xlxyvergil.xlvergilbaubles.items.EventRecordBlank;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 
 import net.minecraft.nbt.CompoundTag;
@@ -90,7 +91,7 @@ public final class XlvbEventCounter {
                 continue;
             }
             XlEventVariantDefinition def = XlEventVariantDefinition.of(variantId);
-            if (def != null) {
+            if (def != null && EventRecordBlank.isReady(variantId, def, stack)) {
                 result.add(new EventSite(weapon, mod.group(), mod.index(), stack, variantId, def));
             }
         }

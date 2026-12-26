@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -57,6 +58,20 @@ public final class AltarVariantPreview {
     public static Preview build(AltarRecipe recipe, ItemReq target) {
         if (recipe == null || target == null) {
             return Preview.NONE;
+        }
+        if (recipe.isEventInscription()) {
+            RegistryAccess access = Minecraft.getInstance().level == null
+                    ? null : Minecraft.getInstance().level.registryAccess();
+            List<ItemStack> inputs = new ArrayList<>();
+            List<ItemStack> outputs = new ArrayList<>();
+            for (ItemStack input : target.exampleStacks()) {
+                ItemStack output = recipe.assembleWithTarget(input, access);
+                if (!output.isEmpty()) {
+                    inputs.add(input);
+                    outputs.add(output);
+                }
+            }
+            return inputs.isEmpty() ? Preview.NONE : new Preview(inputs, outputs);
         }
         Item targetItem = target.item();
         if (!(targetItem instanceof WeaponModItem host)) {
