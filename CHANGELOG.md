@@ -12,9 +12,9 @@
 
 ## v1.2.1-1.20.1
 
-适用于 Forge 1.20.1。修复祭坛在卸载区块或停服存档时重新加载宿主区块的问题。卸载不再掉落或清空物品；只有方块实际被替换时才结算。宿主未加载时，自动化暂不取放材料。
+适用于 Forge 1.20.1。修复祭坛在卸载区块或停服存档时重新加载宿主区块的问题。卸载不再掉落或清空物品；只有方块实际被替换时才结算。宿主未加载时，自动化暂不取放材料。帕朵系改装件的钓鱼加速现在也支持副手武器，双手不叠加。
 
-For Forge 1.20.1. Fixed altar host chunk loads during chunk unload and server shutdown. Unloading no longer drops or clears items; item settlement runs only when the block is replaced. Automated item handling pauses while the host is unavailable.
+For Forge 1.20.1. Fixed altar host chunk loads during chunk unload and server shutdown. Unloading no longer drops or clears items; item settlement runs only when the block is replaced. Automated item handling pauses while the host is unavailable. Pado fishing acceleration now also works from the off hand, without stacking between hands.
 
 ## v1.2.0-1.20.1
 
