@@ -72,7 +72,7 @@ public final class XlvbMeleeEvents {
      * <p><b>耐久 / 冷却</b>：旧版结界<b>没有</b>耐久条，也<b>没有</b>冷却 ——
      * {@code OLD/items/curios/bound/ZhenWo.java:186-188} 明写「没有任何自动触发、没有冷却、也没有按键关闭，
      * 结束只靠计时走完」，{@code :355-366} 的 {@code activateBarrier} 也只写 {@code BARRIER_KEY}。
-     * 新工程 {@code items/ZhenWo.java:226-231} 的 {@code curioTick} 逐 tick 递减同一个键，语义一致，
+     * 新工程 {@code items/ZhenWo.java:226-231} 的 {@code tickWeaponMod} 逐 tick 递减同一个键，语义一致，
      * 因此这里不需要补任何扣减逻辑，本监听器只读状态、不写 NBT。</p>
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)

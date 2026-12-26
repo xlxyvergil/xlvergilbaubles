@@ -51,7 +51,7 @@ public abstract class RaidMixin {
         for (UUID uuid : heroesOfTheVillage) {
             Entity entity = level.getEntity(uuid);
             if (entity instanceof ServerPlayer player && !player.isSpectator()) {
-                com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents.onRaidVictory(player);
+                com.xlxyvergil.xlvergilbaubles.event.XlvbEventHandlers.onRaidVictory(player);
             }
         }
     }

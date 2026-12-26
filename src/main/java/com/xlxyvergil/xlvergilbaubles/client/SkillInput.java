@@ -2,7 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.client;
 
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.highlight.HighlightSkillCurios;
+import com.xlxyvergil.xlvergilbaubles.highlight.HighlightSkillMod;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;

@@ -46,9 +46,9 @@ import net.minecraft.world.level.Level;
  * {@code ADD_MULTIPLIED_TOTAL × -1.0} 的 {@code addPermanentModifier}，重复命中不叠加；
  * 配置里的限时缓速两项（{@code *_stop_slowness_*}）已不再读取。</p>
  */
-public class Yuduchen extends XlBoundCurioItem {
+public class Yuduchen extends XlBoundModItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "yuduchen_tdk";
 
     /** 旧 {@code SpeedZeroHelper} 的固定修饰符 id：羽渡尘/凡尘难渡/不识时务共用，重复命中不叠加。 */

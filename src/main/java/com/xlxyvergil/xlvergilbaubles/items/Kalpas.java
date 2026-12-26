@@ -50,10 +50,10 @@ import net.minecraft.world.level.Level;
  * ——族 id 就是当前档位的 {@link Profile#variantId()}，三档各自独立
  * ——由 S5 的伤害分派器在受击时写入、节拍分派器做衰减。</p>
  */
-public class Kalpas extends XlBoundCurioItem {
+public class Kalpas extends XlBoundModItem {
 
     /**
-     * 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。
+     * 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。
      *
      * <p>注意：适应状态的族 id <b>不是</b>这里的系列 id，而是每档各自的 {@link Profile#variantId()}。</p>
      */
@@ -64,7 +64,7 @@ public class Kalpas extends XlBoundCurioItem {
     private static final String VARIANT_AOMIE = "aomie";
 
     // ------------------------------------------------------------------ 属性 UUID
-    // 一律由 XlBoundCurioItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
+    // 一律由 XlBoundModItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
 
     // ------------------------------------------------------------------ 每变体一份档案
 
@@ -184,7 +184,7 @@ public class Kalpas extends XlBoundCurioItem {
      * 卸载：三档虚数抗性全摘，T2/T3 的最大生命值一并摘掉，<b>并注销三族的适应状态</b>。
      *
      * <p>注销这一步是旧行为：{@code Kalpas} / {@code HuajieZhiyan} / {@code AoMie} 的
-     * {@code removeModifiers} 里各有一次 {@code CurioAdaptationCapability.unregister(ADAPT_ID)}。
+     * {@code removeModifiers} 里各有一次 {@code XlAdaptationCapability.unregister(ADAPT_ID)}。
      * 不注销的话「卸下 → 20 秒内重戴」会继承旧的层数，等于把「卸下即重新适应」整条规则废掉。</p>
      *
      * <p>三族一起注销是安全的：注销不存在的族是空操作（{@code Map#remove} 语义，见
@@ -256,7 +256,7 @@ public class Kalpas extends XlBoundCurioItem {
     /**
      * 已叠 {@code stackCount} 层时的伤害保留比例（{@code 1.0} = 不减伤）。
      *
-     * <p>旧 {@code CurioAdaptationCapability} 的公式原样搬运：
+     * <p>旧饰品适应能力的公式原样搬运：
      * {@code factor = pow(1 - adaptFactor, count - 1)}；第一层不生效，即「第一次挨打只是记住类型，
      * 从第二次开始才减伤」。层数 ≤ 1 时恒为 1.0。</p>
      */

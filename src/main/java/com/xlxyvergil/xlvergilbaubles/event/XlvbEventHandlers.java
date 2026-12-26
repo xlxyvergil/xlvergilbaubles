@@ -70,7 +70,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * {@code new ResourceLocation(...)} → {@link ResourceLocation#tryParse} /
  * {@link ResourceLocation#fromNamespaceAndPath}。</p>
  */
-public final class XlvbEventCurioEvents {
+public final class XlvbEventHandlers {
 
     /** TACZ 枪杀。 */
     public static final String EVENT_GUNKILL = "gunkill";
@@ -154,7 +154,7 @@ public final class XlvbEventCurioEvents {
      */
     private static final Map<UUID, Map<SiteKey, PendingSurvival>> PENDING = new ConcurrentHashMap<>();
 
-    private XlvbEventCurioEvents() {
+    private XlvbEventHandlers() {
     }
 
     // ------------------------------------------------------------------

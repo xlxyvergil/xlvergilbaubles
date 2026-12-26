@@ -30,7 +30,7 @@ import java.util.UUID;
  * 扫描半径、未开启判定、佩戴复核全在这里，因此客户端改包也拿不到范围外的目标。</p>
  *
  * <p>与旧实现的差别只有一处：佩戴判定从「三个物品类」改成「三个变体 id」
- * （见 {@link HighlightSkillCurios}）。其余语义（半径 64、持续 30 秒、开箱即时刷新、
+ * （见 {@link HighlightSkillMod}）。其余语义（半径 64、持续 30 秒、开箱即时刷新、
  * 换维度/退出清理）与旧工程一致。</p>
  */
 @EventBusSubscriber(modid = Xlvergilbaubles.MODID, bus = EventBusSubscriber.Bus.GAME)
@@ -77,7 +77,7 @@ public final class HighlightSkillHandler {
         }
         LAST_ACTIVATE.put(id, now);
 
-        if (!HighlightSkillCurios.isWorn(player)) {
+        if (!HighlightSkillMod.isWorn(player)) {
             ACTIVE_PLAYERS.remove(id);
             XlvbNet.sendLootrHighlights(player, List.of());
             XlvbNet.sendSpawnerHighlights(player, List.of());
@@ -113,7 +113,7 @@ public final class HighlightSkillHandler {
      * 一直挂到 30 秒窗口结束，看起来像高亮失效。</p>
      */
     private static void refreshActive(ServerPlayer player) {
-        if (ACTIVE_PLAYERS.contains(player.getUUID()) && HighlightSkillCurios.isWorn(player)) {
+        if (ACTIVE_PLAYERS.contains(player.getUUID()) && HighlightSkillMod.isWorn(player)) {
             refresh(player);
         }
     }

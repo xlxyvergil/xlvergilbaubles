@@ -19,7 +19,7 @@ import net.neoforged.bus.api.IEventBus;
  * {@code XlvbEvents} 里对应的 {@code addGenericListener} 调用也已移除。</p>
  *
  * <p><b>只给 Player</b>：S13 的约束是「女仆/一般生物不需要」。旧工程对所有
- * {@code LivingEntity} 挂 {@code CurioAdaptationCapability}，本工程收敛到玩家 ——
+ * {@code LivingEntity} 挂 {@code XlAdaptationCapability}，本工程收敛到玩家 ——
  * 这一约束现在由 {@link XlAdaptationCapability#get} 的 {@code instanceof Player} 守卫承担。</p>
  */
 public final class XlCapabilityEvents {

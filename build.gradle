@@ -26,7 +26,7 @@ repositories {
         name = 'NeoForged'
         url = 'https://maven.neoforged.net/releases'
     }
-    // CurseForge 的 curse.maven 坐标（Curios / TACZ / TAA / 车万女仆）
+    // CurseForge 的 curse.maven 坐标（TACZ / TAA / 车万女仆）
     exclusiveContent {
         forRepository {
             maven {

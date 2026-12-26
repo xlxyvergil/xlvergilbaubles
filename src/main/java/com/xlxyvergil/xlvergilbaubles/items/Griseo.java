@@ -36,7 +36,7 @@ import net.minecraft.world.level.Level;
  * <b>一个物品 id {@code griseo} + 变体 NBT 才是档位</b>（{@code griseo} / {@code huishi_zhijuan} /
  * {@code fanxing}，分别对应 T1 / T2 / T3）。</p>
  *
- * <p><b>属性 UUID 一律由变体 id 派生</b>（{@code XlBoundCurioItem.uuidFor}，RFC 4122 v3）：
+ * <p><b>属性 UUID 一律由变体 id 派生</b>（{@code XlBoundModItem.uuidFor}，RFC 4122 v3）：
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 虚数抗性三档各一条；幸运值只有 T3（繁星）一条，其余变体不声明。</p>
  *
@@ -44,9 +44,9 @@ import net.minecraft.world.level.Level;
  * （条件不成立时声明 0.0）；受击冷却由 S5 的 mitigation 分派器调用 {@link #hurtCooldownTicks}
  * 现算，只有手持任意枪械时才返回非 {@code null}。本类不加任何静态监听器。</p>
  */
-public class Griseo extends XlBoundCurioItem {
+public class Griseo extends XlBoundModItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "griseo_3rd";
 
     private static final String VARIANT_GRISEO = "griseo";
@@ -54,7 +54,7 @@ public class Griseo extends XlBoundCurioItem {
     private static final String VARIANT_FANXING = "fanxing";
 
     // ------------------------------------------------------------------ 属性 UUID
-    // 一律由 XlBoundCurioItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
+    // 一律由 XlBoundModItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
 
     // ------------------------------------------------------------------ 每变体一份档案
 

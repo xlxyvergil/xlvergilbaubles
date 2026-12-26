@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.mixin;
 
-import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbEventHandlers;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +28,7 @@ public abstract class MerchantResultSlotMixin {
     @Inject(method = "onTake", at = @At("HEAD"))
     private void xlvb$onTrade(Player player, ItemStack stack, CallbackInfo ci) {
         if (player instanceof ServerPlayer serverPlayer) {
-            XlvbEventCurioEvents.onTrade(serverPlayer);
+            XlvbEventHandlers.onTrade(serverPlayer);
         }
     }
 }

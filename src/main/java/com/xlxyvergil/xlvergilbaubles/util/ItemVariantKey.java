@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p><b>为什么需要它</b>：本工程是「26 个宿主物品 + NBT 变体」的模型（例如
  * {@code xiora} 与 {@code raven} 共用宿主物品 {@code xlvergilbaubles:xiora}）。成就定义、
- * 进化链、{@code equippedCurios}、JEI 展示里写的都是<b>变体 id</b>（旧工程的物品 id 空间），
+ * 进化链、{@code equippedMods}、JEI 展示里写的都是<b>变体 id</b>（旧工程的物品 id 空间），
  * 而 {@code BuiltInRegistries.ITEM.getKey(stack.getItem())} 只能拿到宿主物品 id ——
  * 拿它去查成就表，同宿主的所有变体会命中同一份索引（现场缺陷：希奥拉与渡鸦显示同一段
  * 「夜袭强敌 0/10」）。因此凡是「按 id 认出这件饰品是谁」的地方都必须走本类。</p>

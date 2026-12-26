@@ -13,7 +13,7 @@ import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
-import com.xlxyvergil.xlvergilbaubles.items.XlBoundCurioItem;
+import com.xlxyvergil.xlvergilbaubles.items.XlBoundModItem;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,14 +31,14 @@ import net.neoforged.bus.api.SubscribeEvent;
 /**
  * xlvb 武器改装件的功能型属性分派器。
  *
- * <p>旧的 Curios 属性声明由 tcclib 负责「佩戴 → 声明/移除」；0.3.0 去 Curios 后，
+ * <p>旧的饰品属性声明由 tcclib 负责「佩戴 → 声明/移除」；0.3.0 去除饰品框架后，
  * 逐火之蛾/神之键的成长型属性（真我固定 +50% 全属性、梅比乌斯按击杀类型成长等）改由
  * 本类按<b>主手武器的已安装改装件</b>施加：</p>
  * <ul>
  *   <li>主手切换（LivingEquipmentChangeEvent）是唯一常规触发点；</li>
  *   <li>登录/重生/换维度主动同步一次，覆盖主手未变化的场景；</li>
  *   <li>服务器每 tick 只巡检「玩家或女仆」：首次见到（女仆新生成/读档）时补一次同步，
- *       并为已激活改装件执行周期效果（旧 curioTick）；</li>
+ *       并为已激活改装件执行周期效果（旧周期回调）；</li>
  *   <li>死亡/退出/移除时撤销全部 xlvb 修饰符，避免残留；</li>
  *   <li>药水效果增减只对当前确有生效件的实体在 tick 末重建一次属性。</li>
  * </ul>
@@ -64,7 +64,7 @@ public final class XlvbRefreshEvents {
     private XlvbRefreshEvents() {
     }
 
-    private record ActiveMod(XlBoundCurioItem item, ItemStack stack) {
+    private record ActiveMod(XlBoundModItem item, ItemStack stack) {
     }
 
     /**
@@ -242,9 +242,9 @@ public final class XlvbRefreshEvents {
             if (active == null || active.isEmpty()) {
                 continue;
             }
-            // 与旧 CurioEffectRefresher#refreshDerivedAttributes 等价：只重算依赖其它属性当前值的派生件，
+            // 与旧周期刷新的派生属性重算等价：只重算依赖其它属性当前值的派生件，
             // 不做 removeModifiers，避免误触发真我结界/卡路帕斯适应层数等清理副作用。
-            XlBoundCurioItem.invalidateDeclarationCache(entity);
+            XlBoundModItem.invalidateDeclarationCache(entity);
             for (ActiveMod mod : active) {
                 if (mod.item().dependsOnOtherAttributes()) {
                     mod.item().reapplyEffects(entity, mod.stack());
@@ -270,7 +270,7 @@ public final class XlvbRefreshEvents {
         List<ActiveMod> active = new ArrayList<>();
         for (InstalledWeaponMod mod : installed) {
             ItemStack stack = mod.stack();
-            if (!(stack.getItem() instanceof XlBoundCurioItem item)) {
+            if (!(stack.getItem() instanceof XlBoundModItem item)) {
                 continue;
             }
             WeaponModProfile profile = item.profileOf(stack);
@@ -279,7 +279,7 @@ public final class XlvbRefreshEvents {
             }
             // 每个宿主自己的 declareVariantModifiers 已按 profile.variantId() 分支；
             // 副本栈只读，周期/重建复用同一副本即可（变体 NBT 不会变化）。
-            XlBoundCurioItem.invalidateDeclarationCache(entity);
+            XlBoundModItem.invalidateDeclarationCache(entity);
             item.applyDeclaredEffects(entity, stack);
             item.onWeaponModActivated(entity, stack);
             active.add(new ActiveMod(item, stack));
@@ -287,10 +287,10 @@ public final class XlvbRefreshEvents {
         List<ActiveMod> view = List.copyOf(active);
         ACTIVE.put(entity, view);
         rebuildOffhandFunctional(entity);
-        // 两遍声明（旧 CurioEffectRefresher#refreshEventDriven 同款）：
+        // 两遍声明（沿用旧周期刷新的做法）：
         // 第一遍已把各件静态/写方修饰符真正挂到实体上；清掉本 tick 声明缓存后，
         // 第二遍只重算 dependsOnOtherAttributes 的读方，让它们看到第一遍写入后的属性值。
-        XlBoundCurioItem.invalidateDeclarationCache(entity);
+        XlBoundModItem.invalidateDeclarationCache(entity);
         for (ActiveMod mod : view) {
             if (mod.item().dependsOnOtherAttributes()) {
                 mod.item().reapplyEffects(entity, mod.stack());
@@ -307,7 +307,7 @@ public final class XlvbRefreshEvents {
         if (!off.isEmpty() && off != entity.getMainHandItem()) {
             for (InstalledWeaponMod mod : InstalledWeaponMods.installedOn(off)) {
                 ItemStack stack = mod.stack();
-                if (stack.getItem() instanceof XlBoundCurioItem item
+                if (stack.getItem() instanceof XlBoundModItem item
                         && item.supportsOffhandFunction()
                         && item.profileOf(stack) != null) {
                     item.onWeaponModActivated(entity, stack);
@@ -360,7 +360,7 @@ public final class XlvbRefreshEvents {
                 }
             }
         }
-        XlBoundCurioItem.invalidateDeclarationCache(entity);
+        XlBoundModItem.invalidateDeclarationCache(entity);
     }
 
     /** 撤销实体身上全部 xlvb 武器改装件属性并清掉跟踪状态（登出、死亡、实体移除）。 */

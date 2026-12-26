@@ -39,8 +39,8 @@ public final class XlvbEvents {
     /**
      * 把 S5 的四个分派类与 S6 的铁砧分派类注册到 Forge 游戏总线。
      *
-     * <p>必须在 curios 槽位注册（IMC）之后调用：分派器里用
-     * {@code CurioSearchHelper} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
+     * <p>必须在 武器改装槽组注册之后调用：分派器里用
+     * {@code XlvbModLookup} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
      * {@code Xlvergilbaubles} 里注册于本方法之后：重载只读物品注册表，紧随其后即可。</p>
      *
      * @param gameBus Forge 游戏总线，通常是 {@code NeoForge.EVENT_BUS}
@@ -59,7 +59,7 @@ public final class XlvbEvents {
         gameBus.register(XlvbMeleeEvents.class);
         // 节拍域：PlayerTickEvent / ServerTickEvent
         gameBus.register(XlvbTickEvents.class);
-        // 刷新域：CurioChange/Equip/Unequip、LivingEquipmentChange、MobEffect Added/Remove/Expired
+        // 刷新域：LivingEquipmentChange、MobEffect Added/Remove/Expired
         // → 脏标记 → ServerTickEvent(END) 冲销，补齐「派生属性随底层属性变化重算」的接线缺口。
         gameBus.register(XlvbRefreshEvents.class);
         // 配方产出的武器改装件绑定到触发合成的玩家（祭坛自定义配方在成品算出时另行绑定）。
@@ -74,7 +74,7 @@ public final class XlvbEvents {
         gameBus.register(XlvbImmunityEvents.class);
         // 事件饰品域（阶段 4）：渔获 / 吃鱼 / 佩戴计时 / 破坏 / 合成 / 繁殖 / 登录对账。
         // 击杀类不在这里 —— 它们按「通用击杀」与「枪杀」拆成两个独立处理器，各自持去重表。
-        gameBus.register(XlvbEventCurioEvents.class);
+        gameBus.register(XlvbEventHandlers.class);
         // 事件饰品·通用击杀：LivingDeathEvent(LOWEST) → kill / kill_undead / kill_arthropod
         // / kill_illager / kill_taller / kill_shorter
         gameBus.register(XlvbLivingDeathHandler.class);

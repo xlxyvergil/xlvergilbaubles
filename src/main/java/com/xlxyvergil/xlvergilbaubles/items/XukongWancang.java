@@ -55,9 +55,9 @@ import net.minecraft.world.level.Level;
  * {@link #shouldConvert(EntityHurtByGunEvent.Pre)} 并登记为转伤门；{@code Post}
  * （追加魔法伤害 + T3 侵染）折叠成 {@link #onGunHurtPost(LivingEntity, LivingEntity)} 交给 S5 分派器。</p>
  */
-public class XukongWancang extends XlBoundCurioItem {
+public class XukongWancang extends XlBoundModItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "xukong_tdk";
 
     private static final String VARIANT_XUKONG_WANCANG = "xukong_wancang";
@@ -239,7 +239,7 @@ public class XukongWancang extends XlBoundCurioItem {
 
     // ================================================================== 周期补弹
 
-    /** 每 20 tick 给手持重武器补一次弹；口径与旧三档 {@code curioTick} 一致。 */
+    /** 每 20 tick 给手持重武器补一次弹；口径与旧三档 {@code tickWeaponMod} 一致。 */
     @Override
     public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {

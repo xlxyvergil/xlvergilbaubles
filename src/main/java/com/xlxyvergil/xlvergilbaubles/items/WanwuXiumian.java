@@ -45,15 +45,15 @@ import net.minecraft.world.level.Level;
  *
  * <p><b>全档兜底声明</b>：{@code OVERHEAL} 在三档都声明，不持步枪（或未满足档位条件）时声明
  * {@code 0.0}；绝不使用 {@code removeModifier} 表达「这一档没有」。补弹比例每次进入
- * {@code curioTick} 时重新计算，本身就无残留问题。</p>
+ * {@code tickWeaponMod} 时重新计算，本身就无残留问题。</p>
  *
  * <p><b>事件折叠</b>：T3 旧实现的 {@code EntityHurtByGunEvent.Pre}（步枪伤害转虚数）折叠成
  * {@link #shouldConvert(EntityHurtByGunEvent.Pre)} 并登记为转伤门；{@code Post}
  * （按抗性追加虚数伤害 + 崩解）折叠成 {@link #onGunHurtPost(LivingEntity, LivingEntity)}，由 S5 分派器调用。</p>
  */
-public class WanwuXiumian extends XlBoundCurioItem {
+public class WanwuXiumian extends XlBoundModItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "wanwu_tdk";
 
     private static final String VARIANT_WANWU_XIUMIAN = "wanwu_xiumian";
@@ -213,7 +213,7 @@ public class WanwuXiumian extends XlBoundCurioItem {
     // ================================================================== 周期补弹
 
     /**
-     * 每 20 tick 给手持步枪补一次弹 —— 与旧三档的 {@code curioTick} 逐条一致
+     * 每 20 tick 给手持步枪补一次弹 —— 与旧三档的 {@code tickWeaponMod} 逐条一致
      * （服务端 → 未死亡 → 持步枪 → 到达刻度）。
      *
      * <p>实际回补交给 tcclib {@link AmmoRegenHelper#regenAmmo}：

@@ -30,7 +30,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
  * 不查伤害类型 tag：三阶神之键会把子弹伤害转成虚数伤害，tag 会变，直接实体不会。</p>
  *
  * <p>本类与 {@link XlvbLivingDeathHandler} 各自持有去重表，同一次死亡在两边都能计一次，
- * 互不干扰。爆头单独由 {@code XlvbEventCurioEvents#onGunHeadshot} 处理 ——
+ * 互不干扰。爆头单独由 {@code XlvbEventHandlers#onGunHeadshot} 处理 ——
  * 那一路必须挂 TACZ 的击杀事件，因为只有它带 {@code isHeadShot()} 标记。</p>
  *
  * <p><b>1.21.1 迁移点</b>：1.20.1 的 {@code LivingDeathEvent}（Forge 的 {@code event.entity.living} 包）
@@ -77,8 +77,8 @@ public final class XlvbGunKillHandler {
 
         String gunType = gunTypeOf(gunId);
         // 限定（枪械类型等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
-        XlvbEventCounter.addFiltered(attacker, XlvbEventCurioEvents.EVENT_GUNKILL, 1,
-                (def, tag) -> XlvbEventCurioEvents.matchesTarget(def.effectiveTarget(tag), victim)
+        XlvbEventCounter.addFiltered(attacker, XlvbEventHandlers.EVENT_GUNKILL, 1,
+                (def, tag) -> XlvbEventHandlers.matchesTarget(def.effectiveTarget(tag), victim)
                         && def.effectiveCondition(tag).matches(attacker, victim, gunType),
                 stack -> gunMatches(stack, gunId));
     }
@@ -91,7 +91,7 @@ public final class XlvbGunKillHandler {
 
     /**
      * 读枪械注册 id 的类型字符串，保留 TACZ 原始类型（8 种，见
-     * {@link XlvbEventCurioEvents#EVENT_GUN_TYPES}）。
+     * {@link XlvbEventHandlers#EVENT_GUN_TYPES}）。
      *
      * <p><b>不做 dmr → rifle 归一</b>：那是 tcclib「手持生效」的口径；事件饰品的出厂限定
      * 要能单独限定「射手步枪」，所以这里原样返回 {@code CommonGunIndex#getType}。</p>

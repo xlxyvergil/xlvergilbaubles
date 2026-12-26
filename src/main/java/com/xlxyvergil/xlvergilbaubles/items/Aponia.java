@@ -50,9 +50,9 @@ import net.minecraft.tags.FluidTags;
  * 旧实现是 {@code @SubscribeEvent} 静态监听器，这里抽成静态入口
  * {@link #applyDebuffsOnGunHit}，由 S5 的枪击命中分派器调用，本类<b>不加任何静态监听器</b>。</p>
  */
-public class Aponia extends XlBoundCurioItem implements IFluidWalk {
+public class Aponia extends XlBoundModItem implements IFluidWalk {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "aponia_3rd";
 
     private static final String VARIANT_APONIA = "aponia";
@@ -60,7 +60,7 @@ public class Aponia extends XlBoundCurioItem implements IFluidWalk {
     private static final String VARIANT_JIELV = "jielv";
 
     // ------------------------------------------------------------------ 属性 UUID
-    // 一律由 XlBoundCurioItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
+    // 一律由 XlBoundModItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
 
     // ------------------------------------------------------------------ 每变体一份档案
 
@@ -245,7 +245,7 @@ public class Aponia extends XlBoundCurioItem implements IFluidWalk {
             builder.blank();
             builder.modifier(resistance, "%.0f",
                     XlAttributes.imaginaryDamageResistance().value().getDescriptionId(), style);
-            builder.line(Component.translatable("item.xlvergilbaubles." + profile.variantId() + ".curio_effect",
+            builder.line(Component.translatable("item.xlvergilbaubles." + profile.variantId() + ".mod_effect",
                     profile.debuffCount().getAsInt()).withStyle(style));
             builder.line(Component.translatable("tooltip.xlvergilbaubles.water_walk")
                     .withStyle(ChatFormatting.AQUA));

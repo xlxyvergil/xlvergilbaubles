@@ -27,10 +27,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Xlvergil's BH3 Baubles —— 碧蓝档案（Honkai Impact 3rd）系列 Curios 饰品。
+ * Xlvergil's BH3 Baubles —— 碧蓝档案（Honkai Impact 3rd）系列武器改装件。
  *
  * <p>本类只负责注册接线：属性 DeferredRegister 与注入监听、效果注册、配置装载、物品与创造页、
- * 菜单 / 粒子 / 配方序列化器、方块与实体类型、Curios 槽位、事件分派层、玩家能力、
+ * 菜单 / 粒子 / 配方序列化器、方块与实体类型、武器改装槽组、事件分派层、玩家能力、
  *
  * <p><b>注册顺序</b>与 1.20.1 源工程逐条对齐（见构造器内的注释）：改动顺序会改变创造页排版、
  * 数据包装载时机与事件归属，不是纯风格问题。</p>
@@ -68,7 +68,7 @@ public class Xlvergilbaubles {
         LibEffectGuard.registerNamespace(Xlvergilbaubles.MODID);
 
         // 变体稀有度：minecraft:rare / minecraft:epic 需要在启用阶段之前登记进 LibRarities，
-        // 否则 CurioVariantItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
+        // 否则 WeaponModItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
         LibRarities.registerVanillaDefaults();
 
         // tcclib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源（tcclib 只在 TCC 安装时
@@ -124,8 +124,8 @@ public class Xlvergilbaubles {
         // 分派器与商店会按注册表查这些 id。阶段 1 是空注册器。
         XlBlocks.register(modBus);
 
-        // S5 事件分派层。顺序理由：① 必须在 curios 槽位 IMC 之后 —— 分派器用
-        // CurioSearchHelper 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位；
+        // S5 事件分派层。顺序理由：① 必须在 武器改装槽组注册之后 —— 分派器用
+        // XlvbModLookup 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位；
         // 分派器先接线可以保证重载期间的 tick 与伤害事件已有归属。
         XlvbEvents.register(NeoForge.EVENT_BUS);
 
@@ -161,8 +161,8 @@ public class Xlvergilbaubles {
     }
 
     /**
-     * Curios 槽位注册（IMC）。槽位 id、尺寸、是否隐藏、图标路径全部沿用旧工程，避免旧存档与
-     * 数据包里的 {@code curio_variants.slot} / 标签目录对不上。
+     * 武器改装槽组（逐火之蛾 / 神之键 / 事件记录）由 XlvbWeaponSlots.registerGroups() 在构造期注册，
+     * 槽组 id 沿用旧工程，避免旧存档与数据包里的 {@code weapon_mods} 槽组声明对不上。
      */
     
 

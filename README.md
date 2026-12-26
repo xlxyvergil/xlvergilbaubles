@@ -1,6 +1,6 @@
 # XLVerGil Baubles
 
-Curio accessories for TACZ gun builds: 74 variants across 26 host items, tier upgrades, achievements and evolution
+Accessories and weapon modification cards for TACZ gun builds: 74 variants across 26 host items, tier upgrades, achievements and evolution
 chains, themed after Honkai Impact 3rd. Runs on both client and server.
 
 ## Requirements
@@ -10,14 +10,14 @@ chains, themed after Honkai Impact 3rd. Runs on both client and server.
 | Minecraft | 1.21.1 |
 | Mod loader | NeoForge 21.1.x |
 | Java | 21 |
-| Required mods | **TCC Lib**, Curios, TACZ (Timeless and Classics Zero), TAA (TACZ Attribute Add) |
-| Optional | JEI |
+| Required mods | **TCC Lib**, TACZ (Timeless and Classics Zero), SimpleBedrockModel (client) |
+| Optional | JEI, TAA (TACZ Attribute Add) |
 
 ## Install
 
 1. Install the loader for 1.21.1.
 2. Drop `xlvergilbaubles-1.0.0.jar`, TCC Lib and the required mods above into your `mods/` folder.
-3. Launch the game; the curios appear in the Baubles tab of the creative menu.
+3. Launch the game; the accessories appear in the Baubles tab of the creative menu.
 
 The same jar works on a dedicated server; nothing is client-only.
 
@@ -49,4 +49,4 @@ GPL-3.0. See [LICENSE.md](LICENSE.md).
 
 ---
 
-XLVerGil Baubles 是从 TACZ Curios 拆出的非枪械饰品线，需与 TCC Lib 一起安装。
+XLVerGil Baubles 是从早期饰品框架拆出的非枪械饰品与武器改装件线，需与 TCC Lib 一起安装。

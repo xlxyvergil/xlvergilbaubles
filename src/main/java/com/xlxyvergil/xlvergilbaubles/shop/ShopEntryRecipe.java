@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * 客户端，于是「客户端界面显示的商品」与「服务端结算读取的商品」天然是同一份数据，不存在
  * 「看着能买、点下去被拒」；{@code /reload} 也直接生效。</p>
  *
- * <p><b>出货栈现造</b>：变体定义（{@code curio_variants/*.json}）与残片表
+ * <p><b>出货栈现造</b>：变体定义（{@code weapon_mods/*.json}）与残片表
  * （{@code record_fragments/*.json}）由各自的重载监听器加载，与配方重载的先后顺序不保证，
  * 所以 {@link #stack()} 每次现造，不在加载期缓存栈。</p>
  *

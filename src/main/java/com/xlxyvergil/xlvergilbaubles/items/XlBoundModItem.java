@@ -53,9 +53,9 @@ import net.neoforged.fml.loading.FMLEnvironment;
  * 这是面向「数值随击杀/状态实时变化」的功能型改装件通道；纯静态单属性也可以覆写新的
  * {@code collectModifiers} 走原生物品属性。</p>
  */
-public class XlBoundCurioItem extends WeaponModItem {
+public class XlBoundModItem extends WeaponModItem {
 
-    public XlBoundCurioItem(Properties properties, String... allowedVariantIds) {
+    public XlBoundModItem(Properties properties, String... allowedVariantIds) {
         super(properties, allowedVariantIds);
     }
 
@@ -87,7 +87,7 @@ public class XlBoundCurioItem extends WeaponModItem {
     protected void applySideEffects(LivingEntity entity, ItemStack stack) {
     }
 
-    /** 主手持有期间的周期逻辑（旧 curioTick 语义）。 */
+    /** 主手持有期间的周期逻辑（旧周期回调 语义）。 */
     public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
     }
 

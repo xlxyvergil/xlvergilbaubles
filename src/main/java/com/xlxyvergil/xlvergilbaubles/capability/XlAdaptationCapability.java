@@ -27,7 +27,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * 饰品适应状态能力（S13 从旧 {@code CurioAdaptationCapability} 搬来）。
+ * 饰品适应状态能力（S13 从旧饰品适应能力搬来）。
  *
  * <p><b>它解决的是「状态住在哪儿」</b>：苦痛的适应机制需要跨 tick、跨重登记住
  * 「最近在挨哪一类伤害、叠了几层、什么时候该忘了」，这份状态既不属于物品（同一个饰品 id

@@ -221,7 +221,7 @@ public final class XlvbEventCounter {
             return;
         }
         String dimension = player.level().dimension().location().toString();
-        for (EventSite site : preferredHandSites(player, XlvbEventCurioEvents.EVENT_DIMENSION_VISIT)) {
+        for (EventSite site : preferredHandSites(player, XlvbEventHandlers.EVENT_DIMENSION_VISIT)) {
             ResourceLocation required = site.definition().effectiveCondition(site.tag()).dimension();
             if (required != null && !required.toString().equals(dimension)) {
                 continue;
@@ -245,7 +245,7 @@ public final class XlvbEventCounter {
         }
         recordDimension(player);
         String current = player.level().dimension().location().toString();
-        for (EventSite site : preferredHandSites(player, XlvbEventCurioEvents.EVENT_DIMENSION_VISIT)) {
+        for (EventSite site : preferredHandSites(player, XlvbEventHandlers.EVENT_DIMENSION_VISIT)) {
             ResourceLocation required = site.definition().effectiveCondition(site.tag()).dimension();
             if (required != null && !required.toString().equals(current)) {
                 continue;

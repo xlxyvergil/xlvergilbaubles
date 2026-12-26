@@ -38,7 +38,7 @@ import net.minecraft.world.level.Level;
  * <b>一个物品 id {@code summer_beach} + 变体 NBT 才是档位</b>（{@code summer_beach} /
  * {@code brahma_beasts} / {@code salvation}，分别对应 T1 / T2 / T3）。</p>
  *
- * <p><b>属性 UUID 一律由变体 id 派生</b>（{@code XlBoundCurioItem.uuidFor}，RFC 4122 v3）：
+ * <p><b>属性 UUID 一律由变体 id 派生</b>（{@code XlBoundModItem.uuidFor}，RFC 4122 v3）：
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 虚数抗性三档各一条；击退抗性只有 T3（救世）一条，其余变体不声明。</p>
  *
@@ -49,9 +49,9 @@ import net.minecraft.world.level.Level;
  * 续期读配置 amp、<b>不看枪种</b>（旧 {@code onPlayerTick}）。减伤由 S5 的
  * mitigation 分派器调用 {@link #retainFactor} 现算。本类不加任何静态监听器。</p>
  */
-public class SummerBeach extends XlBoundCurioItem {
+public class SummerBeach extends XlBoundModItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "heaven_fire_3rd";
 
     private static final String VARIANT_SUMMER_BEACH = "summer_beach";
@@ -59,7 +59,7 @@ public class SummerBeach extends XlBoundCurioItem {
     private static final String VARIANT_SALVATION = "salvation";
 
     // ------------------------------------------------------------------ 属性 UUID
-    // 一律由 XlBoundCurioItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
+    // 一律由 XlBoundModItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
 
     // ------------------------------------------------------------------ 每变体一份档案
 
@@ -185,7 +185,7 @@ public class SummerBeach extends XlBoundCurioItem {
      * T3 的抗性提升续期：每 200 tick 给 2400 tick，amp 读 {@code salvation.resistanceLevel}
      * （装备瞬间另有一次固定 amp 2 的发放，见 {@link #onEquip}）。
      *
-     * <p>旧实现是 {@code PlayerTickEvent.END} 上的静态监听器，本轮折叠进 {@code curioTick}
+     * <p>旧实现是 {@code PlayerTickEvent.END} 上的静态监听器，本轮折叠进 {@code tickWeaponMod}
      * 以遵守「不加静态监听器」的约束；条件同为「装备中 + 服务端」，行为等价。
      * T1/T2 无周期逻辑。</p>
      */
@@ -208,7 +208,7 @@ public class SummerBeach extends XlBoundCurioItem {
      * 装备瞬间补发一次抗性提升（旧 {@code Salvation.applySideEffects}：装备 / 属性重建时下发
      * 2400 tick、amp <b>2</b>）。
      *
-     * <p>为什么必须有这一条：{@link #curioTick} 只在 {@code tickCount % 200 == 0} 时续期，
+     * <p>为什么必须有这一条：{@link #tickWeaponMod} 只在 {@code tickCount % 200 == 0} 时续期，
      * 装备瞬间到下一次续期之间最长有 10 秒完全没有抗性提升；旧实现用两条路径叠在一起
      * （装备瞬间一次 + 每 200 tick 续期），这里补齐装备那一次。</p>
      *
@@ -240,7 +240,7 @@ public class SummerBeach extends XlBoundCurioItem {
      * 抗性提升有两条路径，缺一不可，且**触发条件不同**：
      *   1. 装备瞬间（上面的 onEquip）：要求主手手枪、2400 tick、amp 2 —— 旧 Salvation.applySideEffects
      *      （外层 if (matchesRestriction(livingEntity))）；
-     *   2. 续期（curioTick）：不看枪种、每 200 tick 给 2400 tick、amp 读配置 —— 旧 Salvation.onPlayerTick。
+     *   2. 续期（tickWeaponMod）：不看枪种、每 200 tick 给 2400 tick、amp 读配置 —— 旧 Salvation.onPlayerTick。
      *
      * 这里仍然不覆盖 applySideEffects：父类那套「按 VariantModifier 声明属性」的通道已经覆盖了
      * 属性部分，本类曾在这里加过的「持手枪时额外加抗性」覆盖属于无中生有（会让持枪玩家多拿一次

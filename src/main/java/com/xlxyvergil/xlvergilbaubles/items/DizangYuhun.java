@@ -44,9 +44,9 @@ import net.minecraft.world.level.Level;
  * <p><b>事件折叠</b>：旧实现的 {@code @SubscribeEvent(LivingIncomingDamageEvent, LOWEST)} 折叠成
  * {@link #onMeleeHurt(LivingEntity, LivingEntity)}，由 S5 分派器调用（见方法 javadoc 的事件说明）。</p>
  */
-public class DizangYuhun extends XlBoundCurioItem {
+public class DizangYuhun extends XlBoundModItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "dizang_tdk";
 
     private static final String VARIANT_DIZANG_YUHUN = "dizang_yuhun";

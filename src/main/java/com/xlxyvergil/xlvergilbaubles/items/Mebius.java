@@ -47,9 +47,9 @@ import net.minecraft.world.level.Level;
  * 全属性加成实际是「同一 UUID 复制到每个属性上」，用代表属性 {@code max_health} 做盐派生一次即可，
  * 三档互不相同。旧实现的 {@code UUID.fromString} 字面量（旧 {@code Mebius.java:33-34}）不再出现。</p>
  */
-public class Mebius extends XlBoundCurioItem {
+public class Mebius extends XlBoundModItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "mebius_3rd";
 
     /** 击杀记录键前缀（沿用旧键名，语义不变：值 = 实体 id 字符串）。 */
@@ -259,9 +259,9 @@ public class Mebius extends XlBoundCurioItem {
             builder.blank();
             builder.modifier(resistance, "%.0f",
                     XlAttributes.imaginaryDamageResistance().value().getDescriptionId(), style);
-            builder.line(Component.translatable(prefix + ".curio_effect",
+            builder.line(Component.translatable(prefix + ".mod_effect",
                     String.format("%.1f", perType)).withStyle(style));
-            builder.line(Component.translatable(prefix + ".curio_effect_current",
+            builder.line(Component.translatable(prefix + ".mod_effect_current",
                     String.format("%.1f", current)).withStyle(style));
             builder.blank();
         }

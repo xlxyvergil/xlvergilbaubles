@@ -21,15 +21,15 @@ import java.util.List;
  * <p>取值链：{@link ItemVariantKey#of(ItemStack)}（带命名空间）→ 逐个比对已佩戴 stack 的变体 id。
  * 两者都是双端安全的，不带任何 {@code @OnlyIn(Dist.CLIENT)} 类型。</p>
  */
-public final class HighlightSkillCurios {
+public final class HighlightSkillMod {
 
-    /** 三档变体 id（数据包 {@code data/xlvergilbaubles/curio_variants/} 里的文件名即 id）。 */
+    /** 三档变体 id（数据包 {@code data/xlvergilbaubles/weapon_mods/} 里的文件名即 id）。 */
     public static final List<String> VARIANT_IDS = List.of(
             "xlvergilbaubles:pado_philipis",
             "xlvergilbaubles:lueji_zhi_shou",
             "xlvergilbaubles:kongmeng");
 
-    private HighlightSkillCurios() {
+    private HighlightSkillMod() {
     }
 
     /** 该变体 id 是否属于 Pado 高亮系列（容忍裸路径 / 大小写命名空间写法差异）。 */

@@ -44,11 +44,11 @@ import java.util.List;
  *
  * <p><b>为什么每个 id 只有一个物品：</b>旧工程的 74 个物品 id 收拢成 26 个「系列宿主物品」，
  * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code tcc_variant} 等）加数据包定义
- * （{@code data/xlvergilbaubles/curio_variants/}）承载。物品 id 取该链 T1 的旧 id，
+ * （{@code data/xlvergilbaubles/weapon_mods/}）承载。物品 id 取该链 T1 的旧 id，
  * 保证旧存档里的物品 id 仍可对应（变体 id 也沿用旧 id 全集）。</p>
  *
  * <p><b>Properties 里不写稀有度：</b>稀有度由变体定义的 {@code rarity} 字段决定
- * （{@code CurioVariantItem#getRarity} 走 {@code LibRarities}），写死会盖掉 T2/T3。</p>
+ * （{@code WeaponModItem#getRarity} 走 {@code LibRarities}），写死会盖掉 T2/T3。</p>
  */
 public final class XlItems {
 
@@ -123,7 +123,7 @@ public final class XlItems {
     /**
      * 事件饰品：一件物品承载全部 {@code event_*} 变体。
      *
-     * <p>它不是「进化链」的一员，而是同一物品挂 19 个变体定义（{@code curio_variants/event_*.json}），
+     * <p>它不是「进化链」的一员，而是同一物品挂 19 个变体定义（{@code weapon_mods/event_*.json}），
      * 由 {@code tcc_variant} 区分，占 {@code tcc_event} 槽位。</p>
      *
      * <p><b>stack 上限 1：</b>计数与计时都存在物品 NBT 里，堆叠会让两份进度互相覆盖。
@@ -159,7 +159,7 @@ public final class XlItems {
      * <p>右键结构核心格：模板比对通过就把整座祭坛换成多方块结构，成型后再点一次解散。
      * 规则见 {@link AltarBlueprintItem}。</p>
      *
-     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code curio_variants}
+     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code weapon_mods}
      * 定义），混进去会让创造页填充与客户端变体谓词去查不存在的变体。创造页由
      * {@link XlCreativeTab} 单独追加。</p>
      */
@@ -176,7 +176,7 @@ public final class XlItems {
      * 可叠加的消耗品；上限取 16 而不是 64，是为了让商店按「单片 6 碎片」卖货时仍显得稀有，
      * 同时不会因为玩家一次买 8 片就散成 8 个格子。</p>
      *
-     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code curio_variants}
+     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code weapon_mods}
      * 定义），混进去会让创造页填充与客户端变体谓词去查不存在的变体。创造页由
      * {@link XlCreativeTab} 按数据包里的残片表逐片追加。</p>
      */

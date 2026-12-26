@@ -106,7 +106,7 @@ public final class XlvbMiscEvents {
         }
         if (killed instanceof ServerPlayer serverPlayer) {
             // 事件饰品：survival_time 的计时清零重来（死亡即中断连续存活）。
-            XlvbEventCurioEvents.onPlayerDeath(serverPlayer);
+            XlvbEventHandlers.onPlayerDeath(serverPlayer);
         }
         if (!(event.getSource().getEntity() instanceof LivingEntity killer)) {
             return;
@@ -232,7 +232,7 @@ public final class XlvbMiscEvents {
         }
         PadoPhilipis.rollFishingBonus(player);
         // 事件饰品：钓上任何东西都算一次 fishing（含宝藏/垃圾，与帕多菲利斯的概率过滤无关）。
-        XlvbEventCurioEvents.onItemFished(player);
+        XlvbEventHandlers.onItemFished(player);
     }
 
     /**

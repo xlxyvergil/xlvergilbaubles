@@ -37,9 +37,9 @@ import net.minecraft.world.level.Level;
  * <p><b>关于「梦境内外的状态切换」</b>：旧工程这三档<b>并没有</b>任何梦境维度/状态机逻辑，
  * 只有上面这条抗性概率倍率，所以本类不实现任何梦境状态切换（该描述在旧工程里同样不成立）。</p>
  */
-public class WangshiDeHuanmeng extends XlBoundCurioItem {
+public class WangshiDeHuanmeng extends XlBoundModItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "huanmeng_tdk";
 
     private static final String VARIANT_WANGSHI_DE_HUANMENG = "wangshi_de_huanmeng";

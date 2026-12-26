@@ -35,9 +35,9 @@ import net.minecraft.world.level.Level;
  * {@code yuxi_zhixia} / {@code luoxuan}，按变体 JSON 的 {@code tier} 字段分别对应 T1 / T2 / T3。</p>
  *
  * <p><b>行为要点</b>：虚数抗性常驻；手持重武器（火箭筒/机枪）时，每 {@code intervalSeconds} 秒
- * 把黄心（{@code absorption}）<b>只抬不压</b>地补到配置值 —— 旧 {@code VillV.curioTick}（60-72 行）
+ * 把黄心（{@code absorption}）<b>只抬不压</b>地补到配置值 —— 旧 {@code VillV} 周期回调（60-72 行）
  * 就是按 {@code tickCount % interval == 0} 判定的纯周期逻辑，确实需要每 tick 参与，
- * 所以留在 {@code curioTick} 里，不事件化。</p>
+ * 所以留在 {@code tickWeaponMod} 里，不事件化。</p>
  *
  * <p>卸载时<b>只摘虚数抗性，不扣黄心</b>（旧实现注释：避免误伤金苹果/其它吸收来源的收益）。</p>
  *
@@ -45,9 +45,9 @@ import net.minecraft.world.level.Level;
  * {@code UUID.fromString} 字面量（旧 {@code VillV.java:28}）不再出现。黄心不产生属性修饰符，
  * 因此没有需要兜底声明的条件性属性。</p>
  */
-public class VillV extends XlBoundCurioItem {
+public class VillV extends XlBoundModItem {
 
-    /** 系列 id，与 {@code data/xlvergilbaubles/curio_variants/*.json} 的 series 一致。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "vill_v_3rd";
 
     private static final String VARIANT_VILL_V = "vill_v";
@@ -113,7 +113,7 @@ public class VillV extends XlBoundCurioItem {
      * <p><b>为什么必须声明 {@code MAX_ABSORPTION}</b>：1.21.1 的
      * {@code LivingEntity#setAbsorptionAmount} 会把吸收值 clamp 到
      * {@code Attributes.MAX_ABSORPTION}（默认 0）。旧版为此显式加了这条修饰符，
-     * 否则 {@link #curioTick} 里的「补满黄心」永远写不进去（写多少都被夹成 0）。
+     * 否则 {@link #tickWeaponMod} 里的「补满黄心」永远写不进去（写多少都被夹成 0）。
      * 上限取本档的吸收量，与旧 {@code VillV/YuxiZhixia/Luoxuan} 的
      * {@code MAX_ABSORPTION = absorptionAmount} 一致。</p>
      *
@@ -160,7 +160,7 @@ public class VillV extends XlBoundCurioItem {
     // ================================================================== 黄心续期
 
     /**
-     * 黄心按间隔补满：与旧 {@code VillV.curioTick}（60-72 行）逐条一致。
+     * 黄心按间隔补满：与旧 {@code VillV} 周期回调（60-72 行）逐条一致。
      *
      * <p>顺序：客户端跳过 → 必须是服务端实体且未死亡 → 主手持重武器 → 到达间隔刻度 →
      * {@code setAbsorptionAmount(max(当前, 配置值))}（只抬不压，不会把金苹果的黄心削掉）。</p>

@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 都在服务端这里重新做一遍：</p>
  * <ol>
  *   <li>存活且正在佩戴真我 —— {@link ZhenWo#activateByKey} 内部用
- *       {@code CurioSearchHelper} 现查饰品槽，不信任客户端说法；</li>
+ *       {@code XlvbModLookup} 现查饰品槽，不信任客户端说法；</li>
  *   <li>结界是否已经在生效 —— 已在生效则静默返回，覆盖「重复按 / 连点」；</li>
  *   <li>同 tick 去重 —— 一个 tick 内重复到达的包直接丢弃，避免恶意连点把服务端线程打满。</li>
  * </ol>
