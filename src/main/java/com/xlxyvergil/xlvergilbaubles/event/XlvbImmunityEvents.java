@@ -154,7 +154,7 @@ public final class XlvbImmunityEvents {
      * <ol>
      *   <li>{@code isOnFire()} 为假直接返回（绝大多数实体绝大多数 tick 都走这条）；</li>
      *   <li>{@code MaidCompat.isPlayerOrMaid} 为假返回（软依赖未安装时连类都不碰）；</li>
-     *   <li>最后才查佩戴——{@link CurioSearchHelper} 内部按 {@code tickCount} 做每实体每 tick
+     *   <li>最后才查佩戴——{@link XlvbModLookup} 内部按 {@code tickCount} 做每实体每 tick
      *       快照，同一 tick 内多次查询只算一次槽位扫描。</li>
      * </ol>
      */

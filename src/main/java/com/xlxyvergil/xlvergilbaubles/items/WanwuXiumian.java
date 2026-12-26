@@ -45,15 +45,15 @@ import net.minecraft.world.level.Level;
  *
  * <p><b>全档兜底声明</b>：{@code OVERHEAL} 在三档都声明，不持步枪（或未满足档位条件）时声明
  * {@code 0.0}；绝不使用 {@code removeModifier} 表达「这一档没有」。补弹比例每次进入
- * {@code curioTick} 时重新计算，本身就无残留问题。</p>
+ * {@code tickWeaponMod} 时重新计算，本身就无残留问题。</p>
  *
  * <p><b>事件折叠</b>：T3 旧实现的 {@code EntityHurtByGunEvent.Pre}（步枪伤害转虚数）折叠成
  * {@link #shouldConvert(EntityHurtByGunEvent.Pre)} 并登记为转伤门；{@code Post}
  * （按抗性追加虚数伤害 + 崩解）折叠成 {@link #onGunHurtPost(LivingEntity, LivingEntity)}，由 S5 分派器调用。</p>
  */
-public class WanwuXiumian extends XlBoundCurioItem {
+public class WanwuXiumian extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "wanwu_tdk";
 
     private static final String VARIANT_WANWU_XIUMIAN = "wanwu_xiumian";

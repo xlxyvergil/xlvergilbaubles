@@ -45,9 +45,9 @@ import net.minecraft.world.level.Level;
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@link #uuidFor}，RFC 4122 v3）；旧实现的
  * {@code UUID.fromString} 字面量（旧 {@code PadoPhilipis.java:33}）不再出现。</p>
  */
-public class PadoPhilipis extends XlBoundCurioItem {
+public class PadoPhilipis extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "pado_3rd";
 
     private static final String VARIANT_PADO_PHILIPIS = "pado_philipis";

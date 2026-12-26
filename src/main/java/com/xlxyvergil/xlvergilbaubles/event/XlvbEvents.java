@@ -28,8 +28,8 @@ public final class XlvbEvents {
     /**
      * 把各分派类注册到 Forge 游戏总线。
      *
-     * <p>必须在 curios 槽位注册（IMC）之后调用：分派器里用
-     * {@code CurioSearchHelper} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
+     * <p>必须在 武器改装槽组注册之后调用：分派器里用
+     * {@code XlvbModLookup} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
      * {@code Xlvergilbaubles} 里注册于本方法之后：重载只读物品注册表，紧随其后即可。</p>
      *
      * @param gameBus Forge 游戏总线，通常是 {@code MinecraftForge.EVENT_BUS}
@@ -48,7 +48,7 @@ public final class XlvbEvents {
         gameBus.register(XlvbMeleeEvents.class);
         // 节拍域：PlayerTickEvent / ServerTickEvent
         gameBus.register(XlvbTickEvents.class);
-        // 刷新域：CurioChange/Equip/Unequip、LivingEquipmentChange、MobEffect Added/Remove/Expired
+        // 刷新域：LivingEquipmentChange、MobEffect Added/Remove/Expired
         // → 脏标记 → ServerTickEvent(END) 冲销，补齐「派生属性随底层属性变化重算」的接线缺口。
         gameBus.register(XlvbRefreshEvents.class);
         // 仅在原版 tooltip 收集期间隐藏真我/梅比乌斯全属性生成的逐属性原生修饰符行。
@@ -56,10 +56,10 @@ public final class XlvbEvents {
         // 配方产出的武器改装件绑定到触发合成的玩家（祭坛自定义配方在成品算出时另行绑定）。
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
         gameBus.register(XlvbMiscEvents.class);
-        // 事件饰品域：CurioChangeEvent（survival_time 起表/结算）+ PlayerLoggedIn/Out（离线对账）。
+        // 事件饰品域：survival_time 逐 tick 结算 + PlayerLoggedIn/Out（离线对账）。
         // 击杀/枪杀/钓鱼/袭击不在这里监听 —— 分别由 XlvbMiscEvents、XlvbGunEvents、RaidMixin 转调，
         // 避免同一条事件被两个 handler 各记一次。
-        gameBus.register(XlvbEventCurioEvents.class);
+        gameBus.register(XlvbEventHandlers.class);
         gameBus.register(XlvbLivingDeathHandler.class);
         gameBus.register(XlvbGunKillHandler.class);
         // 气息遮蔽域：MobEffectEvent.Added（三档渡鸦的脱战）+ LivingHurtEvent（出手即压时长）。

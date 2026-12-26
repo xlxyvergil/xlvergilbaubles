@@ -49,9 +49,9 @@ import net.minecraft.world.level.Level;
  * 转伤接缝，不是事件订阅），崩解判定暴露为 {@link #onGunHurtPost(LivingEntity, LivingEntity)}
  * 交给 S5 分派器。</p>
  */
-public class QianjieYicheng extends XlBoundCurioItem {
+public class QianjieYicheng extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "qianjie_tdk";
 
     private static final String VARIANT_QIANJIE_YICHENG = "qianjie_yicheng";

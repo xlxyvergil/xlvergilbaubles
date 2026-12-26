@@ -39,9 +39,9 @@ import net.minecraft.world.level.Level;
  * 按「全档兜底」契约，不满足门槛时同样声明 <b>0.0</b>（而不是 {@code removeModifier}）：
  * 父类只会增改本次声明过的 UUID，从不删除未声明项，否则换档/换武器会残留旧修饰符。</p>
  */
-public class Hua extends XlBoundCurioItem {
+public class Hua extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "hua_3rd";
 
     private static final String VARIANT_HUA = "hua";

@@ -25,15 +25,15 @@ import java.util.List;
  * {@code evolution.XlAchievementMatcher} 里，而本类是成就链之外唯一的调用方（调试命令里的
  * 同名调用随成就一起删了），所以就近落在本类，不再为一个判定新开 util 类。</p>
  */
-public final class HighlightSkillCurios {
+public final class HighlightSkillMod {
 
-    /** 三档变体 id（数据包 {@code data/xlvergilbaubles/curio_variants/} 里的文件名即 id）。 */
+    /** 三档变体 id（数据包 {@code data/xlvergilbaubles/weapon_mods/} 里的文件名即 id）。 */
     public static final List<String> VARIANT_IDS = List.of(
             "xlvergilbaubles:pado_philipis",
             "xlvergilbaubles:lueji_zhi_shou",
             "xlvergilbaubles:kongmeng");
 
-    private HighlightSkillCurios() {
+    private HighlightSkillMod() {
     }
 
     /** 该变体 id 是否属于 Pado 高亮系列（容忍裸路径 / 大小写命名空间写法差异）。 */

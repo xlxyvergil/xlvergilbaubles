@@ -79,9 +79,9 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
  *       {@link #applyEndlessAftermath}：{@code Post} 后的后效，S5 按档位分派。</li>
  * </ul>
  */
-public class HeavenFireJudgment extends XlBoundCurioItem {
+public class HeavenFireJudgment extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "heaven_fire_tdk";
 
     private static final String VARIANT_JUDGMENT = "heaven_fire_judgment";
@@ -277,7 +277,7 @@ public class HeavenFireJudgment extends XlBoundCurioItem {
 
     /**
      * 仍走事件驱动刷新：本类已不声明任何属性，但槽位变更时仍要让 TAA 的 TACZ 缓存失效一次
-     * （{@code BaseCurioItem#refreshEffects} 的第二步），避免换装瞬间读到旧的枪械属性快照。
+     * （{@code WeaponModItem#refreshEffects} 的第二步），避免换装瞬间读到旧的枪械属性快照。
      */
     @Override
     public boolean isEventDriven() {

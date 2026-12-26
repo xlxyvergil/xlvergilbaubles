@@ -55,9 +55,9 @@ import net.minecraft.world.level.Level;
  * {@link #shouldConvert(EntityHurtByGunEvent.Pre)} 并登记为转伤门；{@code Post}
  * （追加魔法伤害 + T3 侵染）折叠成 {@link #onGunHurtPost(LivingEntity, LivingEntity)} 交给 S5 分派器。</p>
  */
-public class XukongWancang extends XlBoundCurioItem {
+public class XukongWancang extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "xukong_tdk";
 
     private static final String VARIANT_XUKONG_WANCANG = "xukong_wancang";

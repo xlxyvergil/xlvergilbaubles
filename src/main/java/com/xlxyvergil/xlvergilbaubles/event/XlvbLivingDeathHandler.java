@@ -61,30 +61,30 @@ public final class XlvbLivingDeathHandler {
         // 通用击杀：由每个变体自己的 eventTarget 决定收不收这一记。
         // eventTarget 为空的变体（"任意击杀"）在这里恒为 true。
         // 限定（维度等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
-        XlvbEventCounter.addFiltered(killer, XlvbEventCurioEvents.EVENT_KILL, 1,
-                (def, tag) -> XlvbEventCurioEvents.matchesTarget(def.effectiveTarget(tag), victim)
+        XlvbEventCounter.addFiltered(killer, XlvbEventHandlers.EVENT_KILL, 1,
+                (def, tag) -> XlvbEventHandlers.matchesTarget(def.effectiveTarget(tag), victim)
                         && def.effectiveCondition(tag).matches(killer, victim));
 
         // 旧类型保留为兼容别名：这些变体的 eventType 本身就带着筛选语义，不再看 eventTarget。
         MobType mobType = victim.getMobType();
         if (mobType == MobType.UNDEAD) {
-            XlvbEventCounter.add(killer, XlvbEventCurioEvents.EVENT_KILL_UNDEAD, 1);
+            XlvbEventCounter.add(killer, XlvbEventHandlers.EVENT_KILL_UNDEAD, 1);
         }
         if (mobType == MobType.ARTHROPOD) {
-            XlvbEventCounter.add(killer, XlvbEventCurioEvents.EVENT_KILL_ARTHROPOD, 1);
+            XlvbEventCounter.add(killer, XlvbEventHandlers.EVENT_KILL_ARTHROPOD, 1);
         }
         // 1.20.1 的 MobType 没有 ILLAGER 常量，用 Raider 基类判定（掠夺者/卫道士/唤魔者/幻术师/劫掠兽）。
         if (victim instanceof Raider) {
-            XlvbEventCounter.add(killer, XlvbEventCurioEvents.EVENT_KILL_ILLAGER, 1);
+            XlvbEventCounter.add(killer, XlvbEventHandlers.EVENT_KILL_ILLAGER, 1);
         }
 
         // 体型差：拿碰撞箱高度比。玩家的 1.8 格是所有生物尺寸表里的基准线，
         // 用 getBbHeight() 而不是模型 JSON，才能把蜘蛛（0.9）、末影人（2.9）这类
         // 碰撞箱与外观匹配的实体和坐着/游泳等姿态变化一起算对。
         if (victim.getBbHeight() > killer.getBbHeight() + HEIGHT_EPSILON) {
-            XlvbEventCounter.add(killer, XlvbEventCurioEvents.EVENT_KILL_TALLER, 1);
+            XlvbEventCounter.add(killer, XlvbEventHandlers.EVENT_KILL_TALLER, 1);
         } else if (victim.getBbHeight() < killer.getBbHeight() - HEIGHT_EPSILON) {
-            XlvbEventCounter.add(killer, XlvbEventCurioEvents.EVENT_KILL_SHORTER, 1);
+            XlvbEventCounter.add(killer, XlvbEventHandlers.EVENT_KILL_SHORTER, 1);
         }
     }
 

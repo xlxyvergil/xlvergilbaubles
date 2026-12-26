@@ -54,9 +54,9 @@ import net.minecraft.world.level.Level;
  *   <li>{@link #computeAimAmp}：开镜蓄力增幅的纯函数（S5 提供连续开镜 tick 数）。</li>
  * </ul>
  */
-public class SevenThunders extends XlBoundCurioItem {
+public class SevenThunders extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "seven_thunders_tdk";
 
     private static final String VARIANT_SEVEN_THUNDERS = "seven_thunders";
@@ -234,7 +234,7 @@ public class SevenThunders extends XlBoundCurioItem {
      * 其它入口（{@link #shouldConvert} / {@link #shouldProc} / {@link #computeAimAmp} 等）内部已自查档位，
      * 不走本方法。</p>
      *
-     * <p>与 {@code HeavenFireJudgment#isSeriesWorn} 同一写法：一次 {@code CurioSearchHelper} 快照查询，
+     * <p>与 {@code HeavenFireJudgment#isSeriesWorn} 同一写法：一次 {@code XlvbModLookup} 快照查询，
      * 只判「是不是本系列的物品」，不看变体是否有效（无效变体在数值入口里会返回 0）。</p>
      */
     public static boolean isSeriesWorn(@Nullable LivingEntity entity) {

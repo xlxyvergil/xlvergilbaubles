@@ -58,7 +58,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  * 所以枪杀类必须回到 {@link LivingDeathEvent} 用子弹实体反查。它和通用击杀是两个独立入口，
  * 各自持一张去重表：一次枪杀在两边各计一次是正确的（{@code kill} 与 {@code gunkill} 是两条记录）。</p>
  */
-public final class XlvbEventCurioEvents {
+public final class XlvbEventHandlers {
 
     /** TACZ 枪杀。 */
     public static final String EVENT_GUNKILL = "gunkill";
@@ -142,7 +142,7 @@ public final class XlvbEventCurioEvents {
      */
     private static final Map<UUID, Map<SiteKey, PendingSurvival>> PENDING = new ConcurrentHashMap<>();
 
-    private XlvbEventCurioEvents() {
+    private XlvbEventHandlers() {
     }
 
     // ------------------------------------------------------------------

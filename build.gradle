@@ -56,7 +56,7 @@ repositories {
         content { includeGroup 'vazkii.patchouli' }
     }
     mavenCentral()
-    // Modrinth maven：Curios 走这里（与 tcclib/build.gradle 同源）
+    // Modrinth maven（与 tcclib/build.gradle 同源；当前无依赖经此拉取）
     exclusiveContent {
         forRepository {
             maven {

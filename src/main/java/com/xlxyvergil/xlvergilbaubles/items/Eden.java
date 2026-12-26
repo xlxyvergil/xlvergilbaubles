@@ -59,11 +59,11 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；枪械伤害按配置比例削弱（默认 -80%）；
  * 手枪限制下可由按键触发的 {@link #applyAura} 给半径内玩家与非玩家佩戴者刷一层随机正面效果。
- * 本类<b>没有 {@code curioTick}</b>、不加静态监听器，也不做 tick 自动施放。</p>
+ * 本类<b>没有 {@code tickWeaponMod}</b>、不加静态监听器，也不做 tick 自动施放。</p>
  */
-public class Eden extends XlBoundCurioItem {
+public class Eden extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "eden_3rd";
 
     private static final String VARIANT_EDEN = "eden";
@@ -189,7 +189,7 @@ public class Eden extends XlBoundCurioItem {
      * 给半径内的玩家与非玩家佩戴者施加<b>同一个</b>随机正面效果，返回实际受益者数量（0 = 没触发/没佩戴）。
      *
      * <p>纯静态入口，<b>唯一调用点是按键路径</b>（{@code network/EdenSeriesSkillC2SPacket#activate}）；
-     * tick 侧不再自动调用 —— 旧 {@code Eden} 没有 {@code curioTick}，光环只由旧
+     * tick 侧不再自动调用 —— 旧 {@code Eden} 没有 {@code tickWeaponMod}，光环只由旧
      * {@code event/EdenSeriesSkillHandler} 按键触发，也没有「佩戴瞬间白送一次」的语义，
      * 所以本工程不保留任何自动首放。判定顺序：</p>
      * <ol>

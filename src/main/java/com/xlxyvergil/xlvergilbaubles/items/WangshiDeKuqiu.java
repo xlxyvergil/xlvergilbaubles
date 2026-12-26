@@ -40,9 +40,9 @@ import net.minecraft.world.phys.AABB;
  * {@code LivingDeathEvent} / {@code LivingDamageEvent} 订阅，也没有任何免死、复活、血量兜底代码
  * —— 作为 kuqiu 线终章，它只有「更大范围的光环 + 转伤」，所以本类不实现免死或复活机制。</p>
  */
-public class WangshiDeKuqiu extends XlBoundCurioItem {
+public class WangshiDeKuqiu extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "kuqiu_tdk";
 
     private static final String VARIANT_WANGSHI_DE_KUQIU = "wangshi_de_kuqiu";
@@ -159,13 +159,13 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
         return true;
     }
 
-    // ================================================================== 周期光环（Curios 驱动）
+    // ================================================================== 周期光环（周期回调驱动）
 
     /**
-     * 每 20 tick 施放一次虚数侵染光环 —— 旧 {@code WangshiDeKuqiu.curioTick} /
-     * {@code WangshiDeKuqiuMingzhiqi.curioTick} / {@code ShenenJiejie.curioTick}（三者同构）。
+     * 每 20 tick 施放一次虚数侵染光环 —— 旧 {@code WangshiDeKuqiu} 周期回调 /
+     * {@code WangshiDeKuqiuMingzhiqi} 周期回调 / {@code ShenenJiejie} 周期回调（三者同构）。
      *
-     * <p>Curios 的 {@code curioTick} 本身就是框架回调（不是 Forge 事件订阅），
+     * <p>旧饰品框架的周期回调本身就是框架回调（不是 Forge 事件订阅），
      * 这里只是把「判定 + 扫描」抽成静态入口 {@link #applyInfectionAura(LivingEntity, ItemStack)}，
      * 方便 S5 在需要时手动补一次。</p>
      */
@@ -189,7 +189,7 @@ public class WangshiDeKuqiu extends XlBoundCurioItem {
     /**
      * 虚数侵染光环（纯效果，无派发）。
      *
-     * <p><b>(调用点, 触发条件)</b>：Curios {@code curioTick} 每 20 tick 一次（本类已接）；
+     * <p><b>(调用点, 触发条件)</b>：周期回调每 20 tick 一次（本类已接）；
      * 也可由 S5 在任意「佩戴者需要补光环」的时机手动调用（服务端、佩戴者存活、手持霰弹枪）。
      * 本方法自身只做服务端与存活检查。</p>
      *

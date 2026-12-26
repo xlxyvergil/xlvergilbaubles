@@ -49,9 +49,9 @@ import net.minecraft.world.level.material.FluidState;
  * 并在 {@code aiStep} 的 {@code TAIL} 处补一次托举。因此「谁走哪种流体」仍由本类这类
  * 物品决定，库侧只提供与具体饰品无关的判定与托举实现。</p>
  */
-public class Kosma extends XlBoundCurioItem implements IFluidWalk {
+public class Kosma extends XlBoundModItem implements IFluidWalk {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "kosma_3rd";
 
     private static final String VARIANT_KOSMA = "kosma";
@@ -59,7 +59,7 @@ public class Kosma extends XlBoundCurioItem implements IFluidWalk {
     private static final String VARIANT_XUGUANG = "xuguang";
 
     // ------------------------------------------------------------------ 属性 UUID
-    // 一律由 XlBoundCurioItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
+    // 一律由 XlBoundModItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
 
     // ------------------------------------------------------------------ 每变体一份档案
 

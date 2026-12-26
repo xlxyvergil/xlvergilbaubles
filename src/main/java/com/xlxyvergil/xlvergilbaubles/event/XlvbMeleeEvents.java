@@ -73,7 +73,7 @@ public final class XlvbMeleeEvents {
      * 的硬免疫（同为 HIGHEST，但注册更晚，见 {@code XlvbEvents#register}）先跑，免疫与否都不影响结界。</p>
      *
      * <p><b>耐久 / 冷却</b>：结界没有耐久条也没有冷却，只有「计时走完」一条结束途径；
-     * {@code curioTick} 逐 tick 递减同一个键，因此本监听器只读状态、不写 NBT。</p>
+     * {@code tickWeaponMod} 逐 tick 递减同一个键，因此本监听器只读状态、不写 NBT。</p>
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLivingAttackBarrier(LivingAttackEvent event) {

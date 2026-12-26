@@ -47,9 +47,9 @@ import net.minecraft.world.level.Level;
  * {@link #declareVariantModifiers} 留空即可 —— 没有属性就不存在「未声明的 UUID 残留」问题。
  * 将来若加属性，必须三档都声明（不生效写 0.0），不能靠 {@code removeModifier}。</p>
  */
-public class WangshiDeSheying extends XlBoundCurioItem {
+public class WangshiDeSheying extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "sheying_tdk";
 
     private static final String VARIANT_WANGSHI_DE_SHEYING = "wangshi_de_sheying";

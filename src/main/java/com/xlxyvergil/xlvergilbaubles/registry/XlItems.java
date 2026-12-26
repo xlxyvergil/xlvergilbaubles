@@ -44,11 +44,11 @@ import java.util.List;
  *
  * <p><b>为什么每个 id 只有一个物品：</b>旧工程的 74 个物品 id 收拢成 26 个「系列宿主物品」，
  * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code tcc_variant} 等）加数据包定义
- * （{@code data/xlvergilbaubles/curio_variants/}）承载。物品 id 取该链 T1 的旧 id，
+ * （{@code data/xlvergilbaubles/weapon_mods/}）承载。物品 id 取该链 T1 的旧 id，
  * 保证旧存档里的物品 id 仍可对应（变体 id 也沿用旧 id 全集）。</p>
  *
  * <p><b>Properties 里不写稀有度：</b>稀有度由变体定义的 {@code rarity} 字段决定
- * （{@code CurioVariantItem#getRarity} 走 {@code LibRarities}），写死会盖掉 T2/T3。</p>
+ * （{@code WeaponModItem#getRarity} 走 {@code LibRarities}），写死会盖掉 T2/T3。</p>
  */
 public final class XlItems {
 
@@ -161,7 +161,7 @@ public final class XlItems {
      * 潜行右键单独开关 12 格基座虚影，方便摆结构时反复看。不消耗、可堆叠 1 张。</p>
      *
      * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主，混进去会让变体工具链
-     * 去查不存在的 {@code curio_variants} 定义。</p>
+     * 去查不存在的 {@code weapon_mods} 定义。</p>
      */
     public static final RegistryObject<Item> ALTAR_BLUEPRINT =
             ITEMS.register("altar_blueprint",
@@ -175,7 +175,7 @@ public final class XlItems {
      * 表见 {@code RecordFragmentTable}；在祭坛上以事件计数改装件为核心铭刻，配方见
      * {@code altar_inscribe_*.json}。</p>
      *
-     * <p><b>不进 {@link #orderedHosts()}：</b>它不是变体宿主，没有 {@code curio_variants} 定义，
+     * <p><b>不进 {@link #orderedHosts()}：</b>它不是变体宿主，没有 {@code weapon_mods} 定义，
      * 混进去会让变体工具链去查一个不存在的变体。</p>
      */
     public static final RegistryObject<Item> RECORD_FRAGMENT =

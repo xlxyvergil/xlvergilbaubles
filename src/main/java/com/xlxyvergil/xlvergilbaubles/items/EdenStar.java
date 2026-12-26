@@ -46,9 +46,9 @@ import net.minecraft.world.level.Level;
  * <p><b>属性</b>：三档都不声明修饰符（旧 {@code declareModifiers} / {@code removeModifiers} 全空）。
  * 将来若加属性，必须三档都声明（不生效写 {@code 0.0}），不能靠 {@code removeModifier}。</p>
  */
-public class EdenStar extends XlBoundCurioItem {
+public class EdenStar extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "eden_tdk";
 
     private static final String VARIANT_EDEN_STAR = "eden_star";

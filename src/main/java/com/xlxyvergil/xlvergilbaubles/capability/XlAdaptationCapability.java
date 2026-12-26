@@ -25,7 +25,7 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 import net.minecraftforge.common.util.LazyOptional;
 
 /**
- * 饰品适应状态能力（S13 从旧 {@code CurioAdaptationCapability} 搬来）。
+ * 饰品适应状态能力（S13 从旧饰品适应能力搬来）。
  *
  * <p><b>它解决的是「状态住在哪儿」</b>：苦痛的适应机制需要跨 tick、跨重登记住
  * 「最近在挨哪一类伤害、叠了几层、什么时候该忘了」，这份状态既不属于物品（同类饰品可以有两件）、也不属于某个事件（事件没有生命周期），只能挂在<b>佩戴者</b>身上。</p>

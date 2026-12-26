@@ -17,8 +17,8 @@ import net.minecraft.resources.ResourceLocation;
  * 注册进 TCCLib 的代码注册表；每件改装件的可安装槽仍由 {@code data/xlvergilbaubles/weapon_mods/*.json}
  * 的 {@code slotGroups} 声明（只写槽组 id，不写几何/格数）：
  * <ul>
- *   <li>{@code xlvergilbaubles:flame_moth} ← 逐火之蛾系列（原 Curios 槽 tcc_3rd）</li>
- *   <li>{@code xlvergilbaubles:divine_key} ← 神之键系列（原 Curios 槽 tcc_tdk）</li>
+ *   <li>{@code xlvergilbaubles:flame_moth} ← 逐火之蛾系列（原饰品槽 tcc_3rd）</li>
+ *   <li>{@code xlvergilbaubles:divine_key} ← 神之键系列（原饰品槽 tcc_tdk）</li>
  *   <li>{@code xlvergilbaubles:event_record} ← 事件/计数改装件系列</li>
  * </ul>
  * 三组的实际坐标、颜色、贴图和文案键在下方 {@link #registerGroups()} 中按原数据包定义逐字段保留。
@@ -34,7 +34,7 @@ public final class XlvbWeaponSlots {
     public static final int DIVINE_KEY_ORDER = 310;
     public static final int EVENT_RECORD_ORDER = 320;
 
-    /** 旧 TCC 时代的 Curios 槽位底图，随 xlvb 资源保留；作为新武器改装槽的框内图案。 */
+    /** 旧 TCC 时代的饰品槽底图，随 xlvb 资源保留；作为新武器改装槽的框内图案。 */
     public static final ResourceLocation FLAME_MOTH_TEXTURE =
             new ResourceLocation(Xlvergilbaubles.MODID, "textures/slot/tcc_3rd.png");
     public static final ResourceLocation DIVINE_KEY_TEXTURE =

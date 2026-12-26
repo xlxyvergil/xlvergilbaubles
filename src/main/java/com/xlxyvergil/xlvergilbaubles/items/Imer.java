@@ -56,9 +56,9 @@ import net.minecraft.world.level.Level;
  * （T1 的攻伤在非近战状态写 {@code 0.0}，T1/T2 的生命偷取恒写 {@code 0.0}）。
  * 父类声明引擎只增改、从不删除未声明的 UUID，漏声明会把上一档的加成永久留在实体身上。</p>
  */
-public class Imer extends XlBoundCurioItem {
+public class Imer extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "imer_tdk";
 
     private static final String VARIANT_IMER = "imer";

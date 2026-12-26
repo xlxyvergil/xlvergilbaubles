@@ -34,9 +34,9 @@ import net.minecraft.world.level.Level;
  * {@code yuxi_zhixia} / {@code luoxuan}，按变体 JSON 的 {@code tier} 字段分别对应 T1 / T2 / T3。</p>
  *
  * <p><b>行为要点</b>：虚数抗性常驻；手持重武器（火箭筒/机枪）时，每 {@code intervalSeconds} 秒
- * 把黄心（{@code absorption}）<b>只抬不压</b>地补到配置值 —— 旧 {@code VillV.curioTick}（60-72 行）
+ * 把黄心（{@code absorption}）<b>只抬不压</b>地补到配置值 —— 旧 {@code VillV} 周期回调（60-72 行）
  * 就是按 {@code tickCount % interval == 0} 判定的纯周期逻辑，确实需要每 tick 参与，
- * 所以留在 {@code curioTick} 里，不事件化。</p>
+ * 所以留在 {@code tickWeaponMod} 里，不事件化。</p>
  *
  * <p>卸载时<b>只摘虚数抗性，不扣黄心</b>（旧实现注释：避免误伤金苹果/其它吸收来源的收益）。</p>
  *
@@ -44,9 +44,9 @@ import net.minecraft.world.level.Level;
  * {@code UUID.fromString} 字面量（旧 {@code VillV.java:28}）不再出现。黄心不产生属性修饰符，
  * 因此没有需要兜底声明的条件性属性。</p>
  */
-public class VillV extends XlBoundCurioItem {
+public class VillV extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "vill_v_3rd";
 
     private static final String VARIANT_VILL_V = "vill_v";

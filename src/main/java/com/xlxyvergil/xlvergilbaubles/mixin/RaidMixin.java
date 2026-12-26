@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.mixin;
 
-import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbEventHandlers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -20,7 +20,7 @@ import java.util.UUID;
  *
  * <p><b>为什么必须 mixin 而不是听原版事件：</b>原版「村庄英雄」成就
  * （{@code minecraft:adventure/hero_of_the_village}）每位玩家只能拿一次，而
- * {@link XlvbEventCurioEvents#onRaidVictory(net.minecraft.server.level.ServerPlayer)}
+ * {@link XlvbEventHandlers#onRaidVictory(net.minecraft.server.level.ServerPlayer)}
  * 计的是「每次袭击胜利各 +1」（事件饰品 {@code raid} 的计数需要多次袭击累计）。用那一次性的
  * 成就当信号源，玩家第 2 次及以后的袭击永远不会计数，所以必须在每次 {@code Raid} 胜利时直接派发。</p>
  *
@@ -48,7 +48,7 @@ public abstract class RaidMixin {
             Entity entity = this.level.getEntity(uuid);
             if (entity instanceof ServerPlayer player && !player.isSpectator()) {
                 // S3：事件饰品 raid —— 每次袭击胜利给每位参战英雄各 1 点。
-                XlvbEventCurioEvents.onRaidVictory(player);
+                XlvbEventHandlers.onRaidVictory(player);
             }
         }
     }

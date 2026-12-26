@@ -38,7 +38,7 @@ import net.minecraft.world.level.Level;
  * <b>一个物品 id {@code su} + 变体 NBT 才是档位</b>（{@code su} / {@code juezhe} /
  * {@code tianhui}，分别对应 T1 / T2 / T3）。</p>
  *
- * <p><b>属性 UUID 一律由变体 id 派生</b>（{@code XlBoundCurioItem.uuidFor}，RFC 4122 v3）：
+ * <p><b>属性 UUID 一律由变体 id 派生</b>（{@code XlBoundModItem.uuidFor}，RFC 4122 v3）：
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 同一栏位只可能戴一个变体，三个变体的 UUID 互不重叠，卸载时按系列整体回收。</p>
  *
@@ -46,9 +46,9 @@ import net.minecraft.world.level.Level;
  * T3 只在手持步枪时生效；抗性提升每 200 tick 续期一次，三档都<b>不受</b>武器门槛限制；
  * 减伤由 S5 的 mitigation 分派器调用 {@link #retainFactor} 现算（本类不加任何静态监听器）。</p>
  */
-public class Su extends XlBoundCurioItem {
+public class Su extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "su_3rd";
 
     private static final String VARIANT_SU = "su";
@@ -56,7 +56,7 @@ public class Su extends XlBoundCurioItem {
     private static final String VARIANT_TIANHUI = "tianhui";
 
     // ------------------------------------------------------------------ 属性 UUID
-    // 一律由 XlBoundCurioItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
+    // 一律由 XlBoundModItem.uuidFor(变体 id, 属性) 派生，不再手写魔数。
 
     // ------------------------------------------------------------------ 每变体一份档案
 

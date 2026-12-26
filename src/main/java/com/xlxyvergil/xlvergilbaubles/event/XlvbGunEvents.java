@@ -154,7 +154,7 @@ public final class XlvbGunEvents {
         // gunkill 不在这里写：末影龙飞行阶段打死不发 EntityKillByGunEvent，
         // 那一类改由 XlvbGunKillHandler#onLivingDeath 走子弹实体反查。
         if (event.isHeadShot()) {
-            XlvbEventCurioEvents.onGunHeadshot(attacker, killed, event.getGunId());
+            XlvbEventHandlers.onGunHeadshot(attacker, killed, event.getGunId());
         }
         dispatchGunAftermath(attacker, killed, event.isHeadShot(), event.getHeadshotMultiplier());
     }

@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
-import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCurioEvents;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbEventHandlers;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 
@@ -26,7 +26,7 @@ import net.minecraft.world.level.Level;
  * <p>一件物品承载 11 个事件变体（{@code event_kill} … {@code event_kill_ender_dragon}），
  * 具体是哪一个由栈上的变体 NBT 决定；计数写在根 tag 的 {@code event_count} 上。</p>
  *
- * <p><b>为什么直接继承 {@link CurioVariantItem} 而不是 {@link XlBoundCurioItem}</b>：
+ * <p><b>为什么直接继承 {@link WeaponModItem} 而不是 {@link XlBoundModItem}</b>：
  * 事件饰品是商店货，玩家之间必须能自由交易/搬运，任何「装备即写 BoundPlayer」的逻辑
  * 都不该作用在它身上。继承绑定基类就得覆写 {@code bindIfNeeded} 把它阉掉，
  * 不如一开始就不继承 —— 少一层需要维护的空实现。</p>
@@ -118,7 +118,7 @@ public class EventCharm extends WeaponModItem {
     };
 
     public EventCharm(Properties properties) {
-        // 事件/计数改装件：不继承 XlBoundCurioItem，安装资格默认放行、不写绑定。
+        // 事件/计数改装件：不继承 XlBoundModItem，安装资格默认放行、不写绑定。
         super(properties.fireResistant(), EVENT_VARIANT_IDS);
     }
 
@@ -196,10 +196,10 @@ public class EventCharm extends WeaponModItem {
         // 只显示当前计数。计数无上限、也没有「满了就停」这回事，写 x / goal 会让玩家
         // 以为 goal 是封顶值。goal 只在商店条目里作为解锁价的门槛出现。
         String eventType = XlEventVariantDefinition.eventTypeOf(definition.id());
-        if (XlvbEventCurioEvents.EVENT_SURVIVAL_TIME.equals(eventType)) {
+        if (XlvbEventHandlers.EVENT_SURVIVAL_TIME.equals(eventType)) {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.survive",
                     formatDuration(count)).withStyle(ChatFormatting.GRAY));
-        } else if (XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(eventType)) {
+        } else if (XlvbEventHandlers.EVENT_DIMENSION_VISIT.equals(eventType)) {
             // 维度到访不计数：NBT 的 dimension 键记「最后一次佩戴时所在的维度」，每次佩戴覆盖。
             String visited = tag == null ? "" : tag.getString(TAG_DIMENSION);
             if (visited.isEmpty()) {
@@ -329,7 +329,7 @@ public class EventCharm extends WeaponModItem {
 
     /** 秒数 → {@code 12:34} / {@code 1:02:03}。 */
     public static Component recordedProgress(String eventType, int count) {
-        if (XlvbEventCurioEvents.EVENT_SURVIVAL_TIME.equals(eventType)) {
+        if (XlvbEventHandlers.EVENT_SURVIVAL_TIME.equals(eventType)) {
             return Component.translatable("tooltip.xlvergilbaubles.event.survive", formatDuration(count));
         }
         return Component.translatable("tooltip.xlvergilbaubles.event.count", count);

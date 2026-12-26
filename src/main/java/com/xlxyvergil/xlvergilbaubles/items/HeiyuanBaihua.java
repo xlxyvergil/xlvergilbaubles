@@ -46,9 +46,9 @@ import net.minecraft.world.level.Level;
  *       {@code isActiveAttackSource} 前置条件由分派器负责，见各方法 javadoc。</li>
  * </ul>
  */
-public class HeiyuanBaihua extends XlBoundCurioItem {
+public class HeiyuanBaihua extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/curio_variants/*.json 里的 series 字段。 */
+    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
     public static final String SERIES = "finale_tdk";
 
     /** 唯一变体 id。 */

@@ -50,7 +50,7 @@ import net.minecraftforge.fml.DistExecutor;
  * <p>这是全 mod 机制最重的一件：结界 + 队友治疗 + 敌对减速 + 虚数光柱伤害 + 负面效果免疫。
  * 本类只做<b>物品侧</b>，边界写在这里，避免同一件事被两处各写一半：</p>
  * <ul>
- *   <li><b>本类负责</b>：三条属性修饰符、{@code curioTick} 里的结界维护/抗性续期/伤害吸收保底、
+ *   <li><b>本类负责</b>：三条属性修饰符、{@code tickWeaponMod} 里的结界维护/抗性续期/伤害吸收保底、
  *       结界内的队友治疗与敌对减速、{@code isInsideActiveBarrier} 判定、{@code activateByKey}
  *       的「开结界」入口、tooltip；</li>
  *   <li><b>事件层负责</b>：{@code MobEffectEvent.Applicable} 的负面效果否决（{@code event.XlvbImmunityEvents}）、
@@ -65,7 +65,7 @@ import net.minecraftforge.fml.DistExecutor;
  * <p><b>NBT 键 {@code tcc_zhen_wo_barrier} 不得改名</b>：结界剩余 tick 存在物品上，
  * 改键等于让已开界的老存档在升级后瞬间失去结界。</p>
  */
-public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
+public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
     /** 系列 id：对应变体 JSON 的 series 字段。 */
     public static final String SERIES = "finale_3rd";
@@ -75,7 +75,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
     /**
      * 真我佩戴者可在水面与岩浆表面行走（旧 {@code ZhenWo.canStandOnFluid} 无条件 {@code true}）。
      *
-     * <p>这条在拆分时被漏掉了：{@code items\ZhenWo} 当时只 {@code extends XlBoundCurioItem}，
+     * <p>这条在拆分时被漏掉了：{@code items\ZhenWo} 当时只 {@code extends XlBoundModItem}，
      * 没有 {@code implements IFluidWalk}，而 {@code FluidWalkHelper} 只认这个接口，
      * 于是「行走」能力静默消失、tooltip 却仍在展示 {@code water_walk}/{@code lava_walk}。
      * 同族另外两处是对的（{@code Aponia} 水、{@code Kosma} 岩浆），只有终章这件漏了。</p>
@@ -98,7 +98,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
     private static final Set<UUID> ACTIVE_BARRIER_WEARERS = new HashSet<>();
 
     /**
-     * 结界剩余 tick（仅服务端内存态）。旧实现把这计时写进 Curios 物品 NBT；
+     * 结界剩余 tick（仅服务端内存态）。旧实现把这计时写进饰品物品 NBT；
      * 改装件安装栈在 tcclib 0.3.0 是只读副本，结界又只在主手持有期间生效，
      * 故改为按持有者 UUID 跟踪，不再每 tick 重写武器 NBT。卸下/死亡即结束。
      */

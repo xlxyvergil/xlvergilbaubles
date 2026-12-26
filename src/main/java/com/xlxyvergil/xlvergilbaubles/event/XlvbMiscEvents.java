@@ -103,9 +103,9 @@ public final class XlvbMiscEvents {
         Mebius.recordKill(killer, killed);
 
         // survival_time 是「连续存活」，玩家本人死亡就清零重来。
-        // 放在这里而不是 XlvbEventCurioEvents 单独挂监听器：全工程只能有一个 LivingDeathEvent 入口。
+        // 放在这里而不是 XlvbEventHandlers 单独挂监听器：全工程只能有一个 LivingDeathEvent 入口。
         if (killed instanceof ServerPlayer deadPlayer) {
-            XlvbEventCurioEvents.onPlayerDeath(deadPlayer);
+            XlvbEventHandlers.onPlayerDeath(deadPlayer);
         }
     }
 
@@ -228,7 +228,7 @@ public final class XlvbMiscEvents {
         }
         PadoPhilipis.rollFishingBonus(player);
         // S3：事件饰品 fishing —— ItemFishedEvent 是唯一事件源。
-        XlvbEventCurioEvents.onItemFished(player);
+        XlvbEventHandlers.onItemFished(player);
     }
 
     /**
