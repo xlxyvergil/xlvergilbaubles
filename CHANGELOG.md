@@ -14,17 +14,17 @@
 
 适用于 Forge 1.20.1。
 
-- 通用击杀、枪杀、爆头和维度到访记录改为普通底材。祭坛一次放齐条件残片后，才产出可安装的改装件；刻印不继承底材 NBT，计数从 0 开始。旧的无条件改装件不能再安装或计数。
-- 天火劫灭要求击杀亡灵 100 次，支配之键要求在下界击杀 1000 次，涤罪七雷要求用狙击枪爆头击杀 30 次。计数门槛不变。
-- 武器提示框显示已安装改装件的实际计数。存活时间只在手持时累计，每满 5 秒结算一次；未结算部分不显示。
-- 主动技能支持副手武器，并修复计数更新被误判为换装的问题。
+- 重做事件刻印：商店出售普通道具「空白刻印」与主条件记录。在祭坛用空白刻印、主条件记录和枪型等限定残片合成对应原有变体的成品；成品从 0 开始计数，主条件记录与空白刻印本身不能安装或计数。
+- 可安装标记、安装武器限制和次要条件由刻印配方写入产物。Tooltip 显示主条件、安装条件、次要条件与实际计数；事件记录与空白刻印统一使用记录纸页图标。
+- 击杀类事件只读取实际击杀者的主手，枪械击杀与爆头会核对主手武器的 TACZ 注册 id 是否与致死子弹一致。非击杀事件优先读取副手，副手没有对应记录时才回退主手；存活计时与维度到访同样遵守。
+- 进阶配方改为要求对应最终记录及其计数门槛；武器提示框继续显示已安装事件改装件的实际计数，存活时间只显示已结算时长。
 
 For Forge 1.20.1.
 
-- Generic kill, gun kill, headshot, and dimension visit records are now ordinary blanks. Combine a blank with all required fragments at the altar to make an installable mod. Inscription does not carry over the blank's NBT; the count starts at zero. Legacy unconditioned mods can no longer be installed or count events.
-- Heaven Fire Apocalypse now requires 100 undead kills, Dominance Key requires 1,000 Nether kills, and Seven Thunders requires 30 sniper headshot kills. Thresholds are unchanged.
-- Weapon tooltips show the actual counts of installed event mods. Survival time accrues while held and is recorded in completed five-second intervals.
-- Active skills support offhand weapons, and counter updates no longer falsely trigger equipment changes.
+- Event inscriptions were reworked. The shop sells a Blank Inscription and primary-condition records. Combine them at the altar with gun-type and other qualifying fragments to craft the corresponding existing event variants; new records start at zero and neither blanks nor primary-condition records can be installed or count events.
+- The recipe result supplies the installable marker, weapon restrictions, and secondary conditions. Tooltips show the primary condition, installation rule, secondary conditions, and actual count. Event records and blank inscriptions use the record-page icon.
+- Kill events read only the actual killer's main hand. Gun kills and headshots also verify that the main-hand weapon's TACZ gun id matches the killing bullet. Non-kill events prefer the off hand and fall back to the main hand only when it has no matching record; survival time and dimension visits follow the same rule.
+- Progression recipes now require the corresponding final records and count thresholds. Weapon tooltips continue to show installed event counts, with only settled survival time displayed.
 
 ## v1.2.1-1.20.1
 
