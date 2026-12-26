@@ -67,7 +67,11 @@ public final class XlvbEventCounter {
         return handSites(entity);
     }
 
-    private static List<EventSite> sitesOn(@Nullable ItemStack weapon) {
+    /**
+     * 指定武器物品栈上已安装的事件改装件。空栈 / 无改装件返回空列表；
+     * 返回的 {@code mod} 栈是反序列化副本，写回必须走 {@link #updateSite}。
+     */
+    public static List<EventSite> sitesOn(@Nullable ItemStack weapon) {
         if (weapon == null || weapon.isEmpty()) {
             return List.of();
         }

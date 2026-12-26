@@ -1,5 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -7,7 +9,6 @@ import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 
@@ -22,9 +23,9 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
@@ -36,7 +37,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * 事件饰品的「事件源」接线（S3）。
  *
  * <p>本类只做三件事：把游戏事件翻译成 {@code eventType} + 目标玩家，转交
- * {@link XlvbEventCounter} 累加；维护 {@code survival_time} 的佩戴时间戳；
+ * {@link XlvbEventCounter} 累加；维护 {@code survival_time} 的在线持有累计；
  * 对外提供 {@link #matchesTarget} 等共用判定。</p>
  *
  * <h2>去重铁律：一个 eventType 只由一个事件源写</h2>
@@ -53,7 +54,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *   <tr><td>{@code mine} / {@code craft} / {@code trade} / {@code breed} / {@code fisheaten}</td>
  *       <td>各自单一入口（{@code BreakEvent} / {@code ItemCraftedEvent} / {@code MerchantResultSlotMixin}
  *       / {@code BabyEntitySpawnEvent} / {@code LivingEntityUseItemEvent.Finish}）</td></tr>
- *   <tr><td>{@code survival_time}</td><td>不用事件，走佩戴/取下时间戳结算</td></tr>
+ *   <tr><td>{@code survival_time}</td><td>不用事件：主/副手持有且存活时逐 tick 累计，离手即停，死亡清零</td></tr>
  *   <tr><td>{@code dimension_visit}</td><td>佩戴瞬间记录（{@code XlvbEventCounter#recordDimension}）</td></tr>
  * </table>
  *
@@ -118,13 +119,11 @@ public final class XlvbEventCurioEvents {
     /** 在指定维度里戴上饰品（条件走 {@code eventCond.dimension}）。 */
     public static final String EVENT_DIMENSION_VISIT = "dimension_visit";
 
-    /** 佩戴起始时刻（毫秒时间戳）；取下时删除。 */
-    public static final String TAG_EQUIP_AT = "equip_at";
-    /** 已累计但还没折算成点数的毫秒数（余数，0..999）。 */
+    /** 已落盘但还没折算成点数的毫秒余数（0..999），跨多次持有/多次会话保留。 */
     public static final String TAG_SURVIVAL_MS = "survival_ms";
 
-    /** 离线时间容差：没有可信断点（崩溃/重启）时，超过它的陈旧时间戳整体作废。 */
-    private static final long OFFLINE_GRACE_MS = 5L * 60L * 1000L;
+    /** 每个服务端玩家 tick 记入的毫秒数：20 tick = 1000 ms，即在线持有 1 秒记 1 点。 */
+    private static final long TICK_MS = 50L;
 
     /** eventTarget 的通用标签前缀：写成 {@code #minecraft:undead} 即按原版 tag 判定。 */
     private static final String TAG_PREFIX = "#";
@@ -157,8 +156,11 @@ public final class XlvbEventCurioEvents {
     /** survival_time 折算比例：1000 ms = 1 点（1 秒 = 1 点，与 JSON 的 eventGoal 无关）。 */
     private static final long MS_PER_POINT = 1000L;
 
-    /** 玩家下线时刻，用于登录时扣除离线时长。服务器重启后为空，靠 {@link #OFFLINE_GRACE_MS} 兜底。 */
-    private static final Map<UUID, Long> LAST_LOGOUT = new ConcurrentHashMap<>();
+    /**
+     * 在线玩家的「尚未落盘增量」。只有本 tick 仍被持有的改装件才会累加，
+     * 离手/死亡/下线即移出或清理；离线玩家不在表里，因此离线时间天然不计。
+     */
+    private static final Map<UUID, Map<SiteKey, PendingSurvival>> PENDING = new ConcurrentHashMap<>();
 
     private XlvbEventCurioEvents() {
     }
@@ -209,29 +211,46 @@ public final class XlvbEventCurioEvents {
     }
 
     /**
-     * 玩家本人死亡：把身上所有 {@code survival_time} 饰品的计时清零重来。
+     * 玩家本人死亡：把背包与双手里所有 {@code survival_time} 改装件的连续存活进度清零重来。
      *
-     * <p>生存时长记的是「连续存活」，死一次就归零才符合直觉。三个键一起处理：
-     * {@code event_count → 0}、{@code equip_at → 当前 gameTime}、{@code survival_ms} 删除。</p>
+     * <p>生存时长记的是「连续存活」，死一次就归零。两个键一起处理：
+     * {@code event_count → 0}、{@code survival_ms} 删除。
+     * 清零范围覆盖整个玩家背包（含快捷栏、盔甲、副手）以及主手，避免把改装件收进背包就能保住进度。</p>
      *
-     * <p>改完必须广播一次容器变更 —— Curios 槽里的 stack 是服务端副本，
-     * 不同步的话客户端 tooltip 还停在死亡前的读数。</p>
+     * <p>改完广播一次容器变更，让客户端 tooltip 立刻回到 00:00，而不是停在死亡前的读数。</p>
      */
     public static void onPlayerDeath(ServerPlayer player) {
         if (player == null || player.level().isClientSide) {
             return;
         }
-        long now = player.level().getGameTime();
-        for (XlvbEventCounter.EventSite site : XlvbEventCounter.carriedSites(player)) {
+        // 尚未落盘的零碎增量随死亡一起作废，不能先结算再清零。
+        PENDING.remove(player.getUUID());
+        boolean changed = false;
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            changed |= resetSurvivalCharms(inventory.getItem(i));
+        }
+        changed |= resetSurvivalCharms(player.getOffhandItem());
+        changed |= resetSurvivalCharms(player.getMainHandItem());
+        if (changed) {
+            player.containerMenu.broadcastChanges();
+            player.getInventory().setChanged();
+        }
+    }
+
+    /** 清零一件武器上安装的所有 survival_time 改装件；返回是否真的写过 NBT。 */
+    private static boolean resetSurvivalCharms(ItemStack weapon) {
+        boolean changed = false;
+        for (XlvbEventCounter.EventSite site : XlvbEventCounter.sitesOn(weapon)) {
             if (!isSurvivalCharm(site.mod())) {
                 continue;
             }
-            XlvbEventCounter.updateSite(site, tag -> {
+            changed |= XlvbEventCounter.updateSite(site, tag -> {
                 tag.putInt(EventCharm.TAG_EVENT_COUNT, 0);
-                tag.putLong(TAG_EQUIP_AT, now);
                 tag.remove(TAG_SURVIVAL_MS);
             });
         }
+        return changed;
     }
 
     // ------------------------------------------------------------------
@@ -294,15 +313,13 @@ public final class XlvbEventCurioEvents {
     }
 
     // ------------------------------------------------------------------
-    // survival_time：佩戴 / 取下 / 登录对账
+    // survival_time：在线持有逐 tick 累计 / 离手即停 / 死亡清零 / 离线不计
     // ------------------------------------------------------------------
 
     /**
-     * 每 20 tick 检查「当前维度还是不是这块表的目标维度」。
-     *
-     * <p>支持维度过滤后 {@code equip_at} 的语义变成「在目标维度里的进入时刻」：离开目标维度就结算
-     * 并清掉起表点，重新进入再起一次表 —— 一次进出就是一组时间戳对，多次叠加即总时长。
-     * 目标维度为空时退化成「任意维度」，行为与以前完全一致。</p>
+     * 服务端玩家每 tick 驱动一次在线计时。只有这一 tick 仍被主手或副手持有、
+     * 且位于变体限定维度内的 survival_time 改装件才会获得 {@link #TICK_MS} 的增量；
+     * 每凑满 {@link #MS_PER_POINT} 落盘一次（约每秒写一次 NBT）。
      */
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -323,54 +340,23 @@ public final class XlvbEventCurioEvents {
     }
 
     /**
-     * Curios 槽变更：离槽的 survival 饰品结算，进槽的 survival 饰品重新起表。
-     *
-     * <p>只处理 {@link ServerPlayer}；客户端没有权威 NBT，直接忽略。</p>
+     * 下线前把在线期间尚未落盘的零碎毫秒余数写回安装件 NBT，再清掉该玩家的内存表。
+     * 不记录下线时刻、也不在下次登录补记，因此离线时间不会进入存活时长。
      */
-    
-
-    /**
-     * 登录对账：把上一次会话的在线时长补记进 {@code survival_ms}，并把 {@code equip_at} 重置到当前时刻，
-     * 从而保证离线时间不计入。
-     *
-     * <p>三种情况：</p>
-     * <ol>
-     *   <li>没有 {@code equip_at}（上次下线已结算）：直接起表；</li>
-     *   <li>有上次下线时刻且晚于起表时刻：先补记 {@code lastLogout - equip_at}，再起表；</li>
-     *   <li>没有可信断点（崩溃/服务器重启）且时间戳已超过 {@link #OFFLINE_GRACE_MS}：整段作废，重新起表。</li>
-     * </ol>
-     */
-    @SubscribeEvent
-    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        long now = System.currentTimeMillis();
-        Long lastLogout = LAST_LOGOUT.remove(player.getUUID());
-        for (XlvbEventCounter.EventSite site : XlvbEventCounter.carriedSites(player)) {
-            if (!isSurvivalCharm(site.mod())) {
-                continue;
-            }
-            CompoundTag tag = site.tag();
-            long equipAt = tag.getLong(TAG_EQUIP_AT);
-            if (!tag.contains(TAG_EQUIP_AT) || equipAt <= 0L) {
-                startSurvival(site);
-                continue;
-            }
-            if (lastLogout != null && lastLogout > equipAt) {
-                creditSurvivalMs(site, lastLogout - equipAt);
-                startSurvival(site);
-            } else if (now - equipAt > OFFLINE_GRACE_MS) {
-                startSurvival(site);
-            }
-        }
-    }
-
-    /** 记录下线时刻，供下次登录扣除离线时间。 */
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            LAST_LOGOUT.put(player.getUUID(), System.currentTimeMillis());
+            Map<SiteKey, PendingSurvival> states = PENDING.remove(player.getUUID());
+            if (states == null || states.isEmpty()) {
+                return;
+            }
+            boolean changed = false;
+            for (PendingSurvival state : states.values()) {
+                changed |= flushPending(state);
+            }
+            if (changed) {
+                player.getInventory().setChanged();
+            }
         }
     }
 
@@ -464,85 +450,141 @@ public final class XlvbEventCurioEvents {
         return false;
     }
 
-    /** 佩戴瞬间起表（覆盖旧值）。 */
-    
+    /** 某一枚当前持有的 survival 改装件尚未落盘的在线时长增量。 */
+    private static final class PendingSurvival {
+        private XlvbEventCounter.EventSite site;
+        private long pendingMs;
+        private long lastSeenTick;
+
+        private PendingSurvival(XlvbEventCounter.EventSite site) {
+            this.site = site;
+        }
+    }
 
     /**
-     * 取下瞬间结算：{@code survival_ms += now - equip_at}，折算成 {@code event_count}，
-     * 余数（&lt;1000 ms）留在 {@code survival_ms} 里跨多次佩戴累计。
+     * 已安装改装件的稳定身份：武器栈按对象身份区分（同一把武器在手中不换对象），
+     * 改装件按槽组 + 槽位 + 变体 id 区分，避免双手同款或同武器多枚互相串账。
      */
-    
+    private static final class SiteKey {
+        private final ItemStack weapon;
+        private final ResourceLocation group;
+        private final int index;
+        private final ResourceLocation variantId;
 
-    /** 把一段时长直接入账（不改变 equip_at），用于登录时补记上一段在线时长。 */
-    
+        private SiteKey(XlvbEventCounter.EventSite site) {
+            this.weapon = site.weapon();
+            this.group = site.group();
+            this.index = site.index();
+            this.variantId = site.variantId();
+        }
 
-    
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof SiteKey that)) {
+                return false;
+            }
+            return weapon == that.weapon && index == that.index
+                    && group.equals(that.group) && variantId.equals(that.variantId);
+        }
 
+        @Override
+        public int hashCode() {
+            int result = System.identityHashCode(weapon);
+            result = 31 * result + group.hashCode();
+            result = 31 * result + index;
+            result = 31 * result + variantId.hashCode();
+            return result;
+        }
+    }
+
+    /**
+     * 在线计时主循环：只有这一 tick 仍由主手或副手持有、存活且在目标维度内才累加 {@link #TICK_MS}；
+     * 凑满 1 秒立即落盘，所以 tooltip 的 {@code event_count} 在持有期间每秒增长，不再等下线或换维度。
+     */
     private static void tickSurvival(ServerPlayer player) {
-        if (player.tickCount % 20 != 0) {
+        UUID playerId = player.getUUID();
+        if (!player.isAlive()) {
+            // 死亡事件已把 NBT 清零；这里只丢弃残留的内存增量，死后既不再计时也不写回。
+            PENDING.remove(playerId);
             return;
         }
+        long nowTick = player.level().getGameTime();
         ResourceLocation dimension = player.level().dimension().location();
+        Map<SiteKey, PendingSurvival> states = PENDING.get(playerId);
+        boolean changed = false;
         for (XlvbEventCounter.EventSite site : XlvbEventCounter.carriedSites(player)) {
-            if (!isSurvivalCharm(site.mod())) {
+            if (!isSurvivalCharm(site.mod()) || !isInTargetDimension(site.mod(), dimension)) {
                 continue;
             }
-            boolean inTarget = isInTargetDimension(site.mod(), dimension);
-            boolean timing = site.tag().contains(TAG_EQUIP_AT);
-            if (inTarget && !timing) {
-                startSurvival(site);
-            } else if (!inTarget && timing) {
-                settleSurvival(site);
+            if (states == null) {
+                states = new HashMap<>();
+                PENDING.put(playerId, states);
+            }
+            SiteKey key = new SiteKey(site);
+            PendingSurvival state = states.get(key);
+            if (state == null) {
+                state = new PendingSurvival(site);
+                states.put(key, state);
+            }
+            state.site = site;
+            state.lastSeenTick = nowTick;
+            state.pendingMs += TICK_MS;
+            if (state.pendingMs >= MS_PER_POINT) {
+                changed |= flushPending(state);
             }
         }
-        // 维度到访只记录最后所在维度；计数在重生/维度变化事件里另行累加。
-        XlvbEventCounter.recordDimension(player);
+        if (states != null && !states.isEmpty()) {
+            Iterator<Map.Entry<SiteKey, PendingSurvival>> iterator = states.entrySet().iterator();
+            while (iterator.hasNext()) {
+                PendingSurvival state = iterator.next().getValue();
+                if (state.lastSeenTick != nowTick) {
+                    // 本 tick 不再被任何一只手持有（收起/换下/卸下/离开目标维度）：停表并写回零碎余数。
+                    changed |= flushPending(state);
+                    iterator.remove();
+                }
+            }
+            if (states.isEmpty()) {
+                PENDING.remove(playerId, states);
+            }
+        }
+        if (changed) {
+            player.containerMenu.broadcastChanges();
+            player.getInventory().setChanged();
+        }
+        // 维度到访只记录最后所在维度；计数在重生/维度变化事件里另行累加，每 20 tick 巡检一次。
+        if (player.tickCount % 20 == 0) {
+            XlvbEventCounter.recordDimension(player);
+        }
     }
 
-    private static void startSurvival(XlvbEventCounter.EventSite site) {
-        long now = System.currentTimeMillis();
-        XlvbEventCounter.updateSite(site, tag -> tag.putLong(TAG_EQUIP_AT, now));
-    }
-
-    private static void settleSurvival(XlvbEventCounter.EventSite site) {
-        long now = System.currentTimeMillis();
+    /**
+     * 把内存增量并入安装件 NBT：{@code survival_ms} 补足整秒的部分进 {@code event_count}，
+     * 余数写回 {@code survival_ms}。
+     *
+     * <p>无论写回成功与否都清空这次的内存增量：失败至多损失约 1 秒的在线时长，
+     * 不会在下 tick 重复入账。返回是否真的发起了 NBT 写回。</p>
+     */
+    private static boolean flushPending(PendingSurvival state) {
+        XlvbEventCounter.EventSite site = state.site;
+        long pendingMs = state.pendingMs;
+        state.pendingMs = 0L;
         CompoundTag tag = site.tag();
-        long totalMs = Math.max(0L, tag.getLong(TAG_SURVIVAL_MS));
-        if (tag.contains(TAG_EQUIP_AT)) {
-            long equipAt = tag.getLong(TAG_EQUIP_AT);
-            if (equipAt > 0L && now > equipAt) {
-                totalMs += now - equipAt;
-            }
-        }
+        long storedResidual = Math.max(0L, tag.getLong(TAG_SURVIVAL_MS));
+        long totalMs = storedResidual + pendingMs;
         long residualMs = totalMs % MS_PER_POINT;
         int points = (int) Math.min(XlvbEventCounter.MAX_COUNT, totalMs / MS_PER_POINT);
-        XlvbEventCounter.updateSite(site, mutable -> {
+        if (pendingMs <= 0L && residualMs == storedResidual) {
+            return false;
+        }
+        return XlvbEventCounter.updateSite(site, mutable -> {
             mutable.putLong(TAG_SURVIVAL_MS, residualMs);
-            mutable.remove(TAG_EQUIP_AT);
             if (points > 0) {
                 int current = Math.max(0, mutable.getInt(EventCharm.TAG_EVENT_COUNT));
                 mutable.putInt(EventCharm.TAG_EVENT_COUNT,
                         (int) Math.min(XlvbEventCounter.MAX_COUNT, (long) current + points));
-            }
-        });
-    }
-
-    private static void creditSurvivalMs(XlvbEventCounter.EventSite site, long deltaMs) {
-        if (deltaMs <= 0L) {
-            return;
-        }
-        long totalMs = Math.max(0L, site.tag().getLong(TAG_SURVIVAL_MS)) + deltaMs;
-        long residualMs = totalMs % MS_PER_POINT;
-        long seconds = totalMs / MS_PER_POINT;
-        if (residualMs == site.tag().getLong(TAG_SURVIVAL_MS) && seconds <= 0L) {
-            return;
-        }
-        XlvbEventCounter.updateSite(site, mutable -> {
-            mutable.putLong(TAG_SURVIVAL_MS, residualMs);
-            if (seconds > 0L) {
-                int current = Math.max(0, mutable.getInt(EventCharm.TAG_EVENT_COUNT));
-                mutable.putInt(EventCharm.TAG_EVENT_COUNT,
-                        (int) Math.min(XlvbEventCounter.MAX_COUNT, (long) current + seconds));
             }
         });
     }
