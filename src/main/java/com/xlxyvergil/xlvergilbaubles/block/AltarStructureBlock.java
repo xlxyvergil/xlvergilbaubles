@@ -245,6 +245,17 @@ public class AltarStructureBlock extends Block implements EntityBlock {
         return ItemInteractionResult.CONSUME;
     }
 
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) {
+            AltarStructureBlockEntity altar = AltarStructureBlockEntity.loadedAltarAt(server, pos);
+            if (altar != null) {
+                altar.settleOnBlockReplacement();
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     /**
      * 挖掉任意一格 → 整座结构就地还原成建造前的方块。每一格都可能是被挖的那格，所以不查宿主，
      * 直接用<b>这一格自己</b> BE 里的 posList 还原其它 268 格；自身那格的原方块作为掉落物还给玩家。

@@ -20,7 +20,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -409,7 +409,7 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
      *
      * <p><b>物品结算（空闲未开始仪式）</b>：宿主目标物槽里的物品连同 12 座基座上的材料各掉落一次；
      * 自己这一格的 storedItem / 目标物槽也在这里一并结清。每份物品取出后立刻清空对应槽位，
-     * 因此之后还原方块触发的 {@code setRemoved()}、或重复调用本方法，都不会再掉落同一份。</p>
+     * 因此之后还原方块触发的 {@code onRemove()}、或重复调用本方法，都不会再掉落同一份。</p>
      *
      * <p><b>仪式进行中（宿主 timer >= 0，含任意阶段）</b>：材料、目标物与已算好的成品均不返还，
      * 这里只清空槽位、不产生任何掉落物 —— 与中断规则一致。</p>
@@ -530,7 +530,7 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
 
     /**
      * 拆结构时结清本格的 target 槽（宿主的祭坛目标物 / 已落盘成品）：空闲则掉落在本格上方，
-     * 仪式进行中只清空、不返还。取出后立即清槽，之后 {@code setRemoved()} 里的兜底掉落
+     * 仪式进行中只清空、不返还。取出后立即清槽，之后方块移除时的兜底掉落
      * 看到的是空槽，不会重复掉落。
      */
     private void returnTargetToWorld(boolean ritualRunning) {
@@ -665,16 +665,14 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
         syncToClients();
     }
 
-    /** 空闲时把槽里的东西（核心物 / 成品）还给玩家。 */
-    private void dropTarget() {
-        ItemStack stack = getTarget();
-        if (stack.isEmpty() || level == null) {
+    /** 仅在方块实际被替换时结清本格；正常拆解已结清的槽位无需再查宿主。 */
+    void settleOnBlockReplacement() {
+        if (storedItem.isEmpty() && getTarget().isEmpty()) {
             return;
         }
-        setTarget(ItemStack.EMPTY);
-        Containers.dropItemStack(level,
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
-                stack.copy());
+        AltarStructureBlockEntity host = isRunning() ? null : hostEntity();
+        // 宿主不可见时只结算本格真实槽位：start 已清空投入物，幽灵与待产出物从不在此返还。
+        releaseOwnItemsForTeardown(isRunning() || (host != null && host.isRunning()));
     }
 
     /** 上一客户端 tick 的 timer：检测「跨过」某拍，爆发粒子只放一次。 */
@@ -1013,26 +1011,7 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
             // 方块被拆 / 区块卸载：特效常驻层跟着清掉，不留孤儿粒子
             AltarFxEffects.stopAll(worldPosition);
         }
-        if (level != null && !level.isClientSide) {
-            if (timer < 0) {
-                // 空闲时被移除的兜底：正常的结构还原（restoreAllExceptSelf / disband）已经清空并归还过
-                // 目标槽与 storedItem，这里看到空槽不会重复掉落；只有绕过还原流程的单格移除才会由这里归还。
-                dropTarget();
-                if (!isHostRunning()) {
-                    returnStoredItemToWorld(false);
-                }
-            } else {
-                // 仪式进行中被移除：目标物与成品均不返还，只清空槽位 —— 不留下任何可被误读的残影物品。
-                target.setStackInSlot(0, ItemStack.EMPTY);
-            }
-            // 仪式进行中被拆：材料与目标物已在 start 真正消耗，成品也不返还 —— 没了就没了
-            this.storedItem = ItemStack.EMPTY;
-            this.pendingResult = ItemStack.EMPTY;
-            this.absorbedTarget = ItemStack.EMPTY;
-            for (int i = 0; i < ritualGhosts.size(); i++) {
-                ritualGhosts.set(i, ItemStack.EMPTY);
-            }
-        }
+        // 区块卸载 / 停服也走 setRemoved：这里不能结算物品或查询世界。
     }
 
     // ---------------------------------------------------------------- 客户端登记
@@ -1078,7 +1057,7 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (stack.isEmpty() || isHostRunning() || !getStored().isEmpty()) {
+            if (stack.isEmpty() || isHostUnavailableOrRunning() || !getStored().isEmpty()) {
                 return stack;
             }
             if (!simulate) {
@@ -1089,7 +1068,7 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (amount <= 0 || isHostRunning()) {
+            if (amount <= 0 || isHostUnavailableOrRunning()) {
                 return ItemStack.EMPTY;
             }
             ItemStack stored = getStored();
@@ -1110,7 +1089,7 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return !stack.isEmpty() && !isHostRunning() && getStored().isEmpty();
+            return !stack.isEmpty() && !isHostUnavailableOrRunning() && getStored().isEmpty();
         }
     };
 
@@ -1120,14 +1099,23 @@ public class AltarStructureBlockEntity extends BlockEntity implements AltarItemH
         if (level == null || hostPos == null) {
             return null;
         }
-        return level.getBlockEntity(hostPos) instanceof AltarStructureBlockEntity host && host.isRenderModel()
-                ? host : null;
+        BlockEntity candidate = level instanceof ServerLevel server
+                ? loadedAltarAt(server, hostPos) : level.getBlockEntity(hostPos);
+        return candidate instanceof AltarStructureBlockEntity host && host.isRenderModel() ? host : null;
     }
 
-    /** 这座结构的仪式是否正在运行（基座格自己的 timer 恒为 -1，得问宿主）。 */
-    private boolean isHostRunning() {
+    /** 只查当前已实例化的方块实体；不加区块票、不等待，也不从暂存 NBT 创建 BE。 */
+    @Nullable
+    static AltarStructureBlockEntity loadedAltarAt(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        return chunk != null && chunk.getBlockEntities().get(pos) instanceof AltarStructureBlockEntity altar
+                && !altar.isRemoved() ? altar : null;
+    }
+
+    /** 自动化只有在能确认宿主空闲时才可取放，宿主不可见不能当作空闲。 */
+    private boolean isHostUnavailableOrRunning() {
         AltarStructureBlockEntity host = hostEntity();
-        return host != null && host.isRunning();
+        return host == null || host.isRunning();
     }
 
     /** 这一格是不是核心格（渲染宿主正上方那一格）；核心物槽记在宿主 BE 上。 */

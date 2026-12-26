@@ -10,6 +10,12 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.2.1-1.21.1
+
+适用于 NeoForge 1.21.1。修复祭坛在卸载区块或停服存档时重新加载宿主区块的问题。卸载不再掉落或清空物品；只有方块实际被替换时才结算。宿主未加载时，自动化暂不取放材料。
+
+For NeoForge 1.21.1. Fixed altar host chunk loads during chunk unload and server shutdown. Unloading no longer drops or clears items; item settlement runs only when the block is replaced. Automated item handling pauses while the host is unavailable.
+
 ## v1.2.0-1.21.1
 
 适用于 NeoForge 1.21.1，需要 TCCLib 0.4.0。祭坛改用自研特效，中央与外围绘制连续蓝色光带。修复祭坛材料匹配、拆解时的物品退还与仪式中断处理；安装快照按实际安装者属性生成，不再绑定玩家。
