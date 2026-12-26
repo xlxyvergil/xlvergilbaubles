@@ -452,7 +452,8 @@ public final class XlvbMiscEvents {
     }
 
     /**
-     * 钓鱼加速：佩戴帕多系任意一档时，浮标的等待咬钩时间每 tick 多扣 1 tick（等效减半）。
+     * 钓鱼加速：主手或副手持有安装帕多系任意一档改装件的武器时，
+     * 浮标的等待咬钩时间每 tick 多扣 1 tick（等效减半）。
      *
      * <p><b>旧实现 → 本处</b>：{@code OLD/event/FishingSpeedHandler.java:22-41}
      * （{@code PlayerTickEvent.Post} 仅 END 相位、只认服务端；{@code player.fishing} 为空或
@@ -489,7 +490,8 @@ public final class XlvbMiscEvents {
             if (timeUntilLured <= 1) {
                 return;
             }
-            if (!XlvbWornVariants.wears(player, PadoPhilipis.class, XlvbWornVariants.PADO_SERIES)) {
+            // 主副手均生效：任一手持有安装帕多系改装件的武器即可，两手都有也只扣一次
+            if (!XlvbWornVariants.wearsInEitherHand(player, PadoPhilipis.class, XlvbWornVariants.PADO_SERIES)) {
                 return;
             }
             // 每 tick 额外扣减 1 tick，相当于等待时间减半（旧 FishingSpeedHandler.java:39-40）

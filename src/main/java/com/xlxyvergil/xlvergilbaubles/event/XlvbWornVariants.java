@@ -2,6 +2,8 @@ package com.xlxyvergil.xlvergilbaubles.event;
 
 import java.util.Set;
 
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.util.ItemVariantKey;
 
@@ -64,22 +66,57 @@ public final class XlvbWornVariants {
             return false;
         }
         for (ItemStack stack : XlvbModLookup.equippedStacks(entity)) {
-            if (stack == null || stack.isEmpty() || !host.isInstance(stack.getItem())) {
-                continue;
-            }
-            // 变体 NBT 缺失：按基础档（T1）放行，见类 javadoc 的说明
-            if (!ItemVariantKey.hasVariant(stack)) {
-                return true;
-            }
-            String key = ItemVariantKey.of(stack);
-            if (key == null) {
-                continue;
-            }
-            String path = key.startsWith(NAMESPACE) ? key.substring(NAMESPACE.length()) : key;
-            if (variantPaths.contains(path)) {
+            if (matchesVariant(stack, host, variantPaths)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * 与 {@link #wears} 同一套宿主/变体判定，但同时检查<b>主手与副手</b>武器上已安装的改装件。
+     *
+     * <p>供明确声明「主副手均生效」的机制使用（当前为帕多系的钓鱼加速）：先判主手，未命中再判副手，
+     * 任一手命中即返回 {@code true}。两手都装有同一件也只算一次命中，不会叠加；其余只声明主手生效的
+     * 机制继续走 {@link #wears}，口径不变。</p>
+     *
+     * @param entity       被检查的生物（玩家、女仆或任意 LivingEntity）
+     * @param host         宿主物品类（{@code PadoPhilipis.class} 之类）
+     * @param variantPaths 裸变体路径集合（{@link #PADO_SERIES} 之类）
+     */
+    public static boolean wearsInEitherHand(LivingEntity entity, Class<?> host, Set<String> variantPaths) {
+        if (entity == null || host == null || variantPaths == null || variantPaths.isEmpty()) {
+            return false;
+        }
+        if (wears(entity, host, variantPaths)) {
+            return true;
+        }
+        ItemStack offhand = entity.getOffhandItem();
+        if (offhand.isEmpty() || offhand == entity.getMainHandItem()) {
+            return false;
+        }
+        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(offhand)) {
+            if (matchesVariant(installed.stack(), host, variantPaths)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 单个已安装改装件副本是否命中宿主类与变体集合。 */
+    private static boolean matchesVariant(ItemStack stack, Class<?> host, Set<String> variantPaths) {
+        if (stack == null || stack.isEmpty() || !host.isInstance(stack.getItem())) {
+            return false;
+        }
+        // 变体 NBT 缺失：按基础档（T1）放行，见类 javadoc 的说明
+        if (!ItemVariantKey.hasVariant(stack)) {
+            return true;
+        }
+        String key = ItemVariantKey.of(stack);
+        if (key == null) {
+            return false;
+        }
+        String path = key.startsWith(NAMESPACE) ? key.substring(NAMESPACE.length()) : key;
+        return variantPaths.contains(path);
     }
 }
