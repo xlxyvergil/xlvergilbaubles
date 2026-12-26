@@ -132,14 +132,9 @@ public final class XlItems {
     public static final RegistryObject<Item> EVENT_CHARM =
             ITEMS.register("event_charm", () -> new EventCharm(new Item.Properties().stacksTo(1)));
 
-    public static final RegistryObject<Item> EVENT_KILL_BLANK = registerEventBlank("event_kill");
-    public static final RegistryObject<Item> EVENT_GUNKILL_BLANK = registerEventBlank("event_gunkill");
-    public static final RegistryObject<Item> EVENT_HEADSHOT_BLANK = registerEventBlank("event_headshot");
-
-    private static RegistryObject<Item> registerEventBlank(String variant) {
-        return ITEMS.register(variant + "_blank", () -> new com.xlxyvergil.xlvergilbaubles.items.EventRecordBlank(
-                new Item.Properties(), variant));
-    }
+    /** 空白刻印：普通道具，无任务数据，不能安装或计数；与主条件记录一起参与祭坛合成。 */
+    public static final RegistryObject<Item> BLANK_INSCRIPTION =
+            ITEMS.register("blank_inscription", () -> new Item(new Item.Properties()));
 
     // ---------------------------------------------------------------- 消耗品（不是变体宿主）
 

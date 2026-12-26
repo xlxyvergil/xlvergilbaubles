@@ -140,19 +140,21 @@ public class EventCharm extends WeaponModItem {
         if (eventDef == null || !EventRecordBlank.isReady(def.id(), eventDef, self)) {
             return false;
         }
-        String eventType = XlEventVariantDefinition.eventTypeOf(def.id());
-        XlEventCondition cond = eventDef.effectiveCondition(ItemNbtHelper.getTag(self));
-        java.util.List<String> requiredGuns = cond.gunTypes();
-        boolean gunCounter = XlvbEventCurioEvents.EVENT_GUNKILL.equals(eventType)
-                || XlvbEventCurioEvents.EVENT_HEADSHOT.equals(eventType);
-        if (requiredGuns.isEmpty() && !gunCounter) {
+        EventRecordBlank.InstallRule install = EventRecordBlank.installRule(self);
+        if (install == null) {
+            return false;
+        }
+        if (install.weapon().equals("any")) {
             return true;
         }
         com.tacz.guns.api.item.IGun gun = com.tacz.guns.api.item.IGun.getIGunOrNull(weapon);
+        if (install.weapon().equals("melee")) {
+            return gun == null;
+        }
         if (gun == null) {
             return false;
         }
-        if (requiredGuns.isEmpty()) {
+        if (install.gunTypes().isEmpty()) {
             return true;
         }
         ResourceLocation gunId = gun.getGunId(weapon);
@@ -162,7 +164,7 @@ public class EventCharm extends WeaponModItem {
         String rawType = com.tacz.guns.api.TimelessAPI.getCommonGunIndex(gunId)
                 .map(com.tacz.guns.resource.index.CommonGunIndex::getType)
                 .orElse(null);
-        return rawType != null && requiredGuns.contains(rawType);
+        return rawType != null && install.gunTypes().contains(rawType);
     }
 
     /**
@@ -183,8 +185,8 @@ public class EventCharm extends WeaponModItem {
         }
         XlEventVariantDefinition gateDef = XlEventVariantDefinition.of(definition.id());
         if (gateDef == null || !EventRecordBlank.isReady(definition.id(), gateDef, stack)) {
-            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.not_inscribed")
-                    .withStyle(ChatFormatting.DARK_RED));
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.primary_record")
+                    .withStyle(ChatFormatting.GOLD));
             return;
         }
         // 计数与 eventGoal 无关：很多变体只计数、没有目标，读 goal 来判「要不要显示」会让它们一行都不出。
@@ -216,12 +218,9 @@ public class EventCharm extends WeaponModItem {
                     count).withStyle(ChatFormatting.GRAY));
         }
 
-        // 计数方式：数据包写了 eventDesc 才显示，放在计数行下面一行。
-        String desc = XlEventVariantDefinition.eventDescOf(definition.id());
-        if (desc != null) {
-            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.desc",
-                    Component.translatable(desc)).withStyle(ChatFormatting.GRAY));
-        }
+        tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.primary",
+                Component.translatableWithFallback("tooltip.xlvergilbaubles.event.primary." + eventType, eventType))
+                .withStyle(ChatFormatting.GRAY));
 
         // 判定条件：物品 NBT 的 eventCond 优先，否则用变体自带的条件。只列真正存在的约束，
         // 玩家才知道这枚护符的数要「在什么条件下」刷出来 —— JEI 里也是靠这几行看懂材料要求。
@@ -260,6 +259,7 @@ public class EventCharm extends WeaponModItem {
         }
         appendSide(tooltip, cond.attacker(), "attacker");
         appendSide(tooltip, cond.victim(), "victim");
+        appendInstall(tooltip, EventRecordBlank.installRule(stack));
 
         // 彩蛋文本：纯装饰，数据包写了才显示。用斜体暗灰，跟进度行区分开。
         String flavor = XlEventVariantDefinition.flavorOf(definition.id());
@@ -270,6 +270,31 @@ public class EventCharm extends WeaponModItem {
     }
 
     /** 单侧（击杀者/被击杀者）的数值与效果限定 → tooltip 行。 */
+    private static void appendInstall(List<Component> tooltip, @Nullable EventRecordBlank.InstallRule install) {
+        if (install == null) {
+            return;
+        }
+        if (!install.weapon().equals("gun")) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.install." + install.weapon())
+                    .withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        if (install.gunTypes().isEmpty()) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.install.gun")
+                    .withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        MutableComponent guns = Component.empty();
+        for (int i = 0; i < install.gunTypes().size(); i++) {
+            if (i > 0) {
+                guns.append(" / ");
+            }
+            guns.append(gunTypeName(install.gunTypes().get(i)));
+        }
+        tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.install.guns", guns)
+                .withStyle(ChatFormatting.GRAY));
+    }
+
     private static void appendSide(List<Component> tooltip, @Nullable XlEventCondition.Side side, String who) {
         if (side == null || side.isEmpty()) {
             return;

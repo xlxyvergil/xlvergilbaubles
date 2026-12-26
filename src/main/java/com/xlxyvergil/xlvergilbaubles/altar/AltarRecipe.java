@@ -155,9 +155,6 @@ public class AltarRecipe implements Recipe<Container> {
         if (target == null) {
             return stack.isEmpty();
         }
-        if (isEventInscription() && stack.getItem() instanceof EventCharm) {
-            return true;
-        }
         return target.test(stack);
     }
 
@@ -320,8 +317,7 @@ public class AltarRecipe implements Recipe<Container> {
             if (!matchesTarget(targetStack)) {
                 return ItemStack.EMPTY;
             }
-            ResourceLocation variant = targetStack.getItem() instanceof EventRecordBlank blank
-                    ? blank.outputVariant() : XlvbEventCounter.variantIdOf(targetStack);
+            ResourceLocation variant = XlvbEventCounter.variantIdOf(result);
             if (variant == null) {
                 return ItemStack.EMPTY;
             }

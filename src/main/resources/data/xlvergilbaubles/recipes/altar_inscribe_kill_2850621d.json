@@ -1,0 +1,25 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:blank_inscription"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\"}"
+    },
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"hp_max_10\"}"
+    },
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"target_wither\"}"
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:event_charm",
+    "count": 1,
+    "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},event_count:0,eventCond:{attacker:{healthMax:10},target:\"entity:minecraft:wither\"}}"
+  }
+}

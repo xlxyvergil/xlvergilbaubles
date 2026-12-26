@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -29,8 +30,8 @@ import net.minecraft.world.item.ItemStack;
  * {@link EventCharm}。所有写入都经 {@link InstalledWeaponMods#update} 受控写回安装件自身 NBT，
  * 与饕餮之锅把击杀记录写在物品自身、下一次读栈时重新计算的模型一致。
  *
- * <p>所有事件只检查事件实际主体<b>主手与副手</b>的两把武器，不扫描背包或其它槽位。
- * 计数随改装件卸下/重装保留，不写玩家实体属性。</p>
+ * <p>击杀类事件只读取实际击杀者的主手；非击杀类事件优先读取副手，副手没有对应事件记录时才回退主手。
+ * 不扫描背包或其它槽位，计数随改装件卸下/重装保留。</p>
  */
 public final class XlvbEventCounter {
 
@@ -66,6 +67,43 @@ public final class XlvbEventCounter {
     /** 兼容旧调用名：只扫描双手，不再读取玩家背包或其它装备槽。 */
     public static List<EventSite> carriedSites(@Nullable LivingEntity entity) {
         return handSites(entity);
+    }
+
+    /** 击杀类事件只认主手；其余事件副手优先，副手没有对应记录类型时才读主手。 */
+    public static List<EventSite> preferredHandSites(@Nullable LivingEntity entity, @Nullable String eventType) {
+        if (entity == null || eventType == null || eventType.isEmpty()) {
+            return List.of();
+        }
+        ItemStack main = entity.getMainHandItem();
+        if (isKillEvent(eventType)) {
+            return sitesOn(main);
+        }
+        ItemStack off = entity.getOffhandItem();
+        if (off != main) {
+            List<EventSite> offSites = sitesOn(off);
+            if (containsType(offSites, eventType)) {
+                return offSites;
+            }
+        }
+        List<EventSite> mainSites = sitesOn(main);
+        return containsType(mainSites, eventType) ? mainSites : List.of();
+    }
+
+    private static boolean containsType(List<EventSite> sites, String eventType) {
+        for (EventSite site : sites) {
+            if (eventType.equals(XlEventVariantDefinition.eventTypeOf(site.variantId()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isKillEvent(String eventType) {
+        return switch (eventType) {
+            case "kill", "gunkill", "headshot", "kill_taller", "kill_shorter",
+                 "kill_undead", "kill_arthropod", "kill_illager" -> true;
+            default -> false;
+        };
     }
 
     /**
@@ -133,16 +171,26 @@ public final class XlvbEventCounter {
      */
     public static void addFiltered(@Nullable LivingEntity entity, @Nullable String eventType, int delta,
                                    @Nullable BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor) {
+        addFiltered(entity, eventType, delta, acceptor, null);
+    }
+
+    /** 额外用候选物品栈核对本次事件来源，例如枪杀只允许实际持在主手且 gunId 一致的枪。 */
+    public static void addFiltered(@Nullable LivingEntity entity, @Nullable String eventType, int delta,
+                                   @Nullable BiPredicate<XlEventVariantDefinition, CompoundTag> acceptor,
+                                   @Nullable Predicate<net.minecraft.world.item.ItemStack> weaponAcceptor) {
         if (entity == null || eventType == null || eventType.isEmpty() || delta <= 0 || entity.level().isClientSide) {
             return;
         }
-        // 无论战斗、探索还是生活事件，都只检查实际主体的主手与副手武器；不解析主人、不扫背包。
-        List<EventSite> sites = handSites(entity);
+        // 击杀只读实际主体主手；非击杀优先副手，没有对应记录时才回退主手。
+        List<EventSite> sites = preferredHandSites(entity, eventType);
         for (EventSite site : sites) {
             if (!eventType.equals(XlEventVariantDefinition.eventTypeOf(site.variantId()))) {
                 continue;
             }
             if (acceptor != null && !acceptor.test(site.definition(), site.tag())) {
+                continue;
+            }
+            if (weaponAcceptor != null && !weaponAcceptor.test(site.weapon())) {
                 continue;
             }
             addToSite(site, delta);
@@ -173,10 +221,7 @@ public final class XlvbEventCounter {
             return;
         }
         String dimension = player.level().dimension().location().toString();
-        for (EventSite site : carriedSites(player)) {
-            if (!XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(XlEventVariantDefinition.eventTypeOf(site.variantId()))) {
-                continue;
-            }
+        for (EventSite site : preferredHandSites(player, XlvbEventCurioEvents.EVENT_DIMENSION_VISIT)) {
             ResourceLocation required = site.definition().effectiveCondition(site.tag()).dimension();
             if (required != null && !required.toString().equals(dimension)) {
                 continue;
@@ -200,10 +245,7 @@ public final class XlvbEventCounter {
         }
         recordDimension(player);
         String current = player.level().dimension().location().toString();
-        for (EventSite site : carriedSites(player)) {
-            if (!XlvbEventCurioEvents.EVENT_DIMENSION_VISIT.equals(XlEventVariantDefinition.eventTypeOf(site.variantId()))) {
-                continue;
-            }
+        for (EventSite site : preferredHandSites(player, XlvbEventCurioEvents.EVENT_DIMENSION_VISIT)) {
             ResourceLocation required = site.definition().effectiveCondition(site.tag()).dimension();
             if (required != null && !required.toString().equals(current)) {
                 continue;

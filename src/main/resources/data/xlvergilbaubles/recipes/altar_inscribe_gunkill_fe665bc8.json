@@ -1,0 +1,21 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:blank_inscription"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\"}"
+    },
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"height_200\"}"
+    }
+  ],
+  "result": {
+    "item": "xlvergilbaubles:event_charm",
+    "count": 1,
+    "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\"},event_count:0,eventCond:{height:{min:200}}}"
+  }
+}

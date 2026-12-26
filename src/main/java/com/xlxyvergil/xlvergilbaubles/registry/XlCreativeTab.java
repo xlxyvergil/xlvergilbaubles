@@ -126,8 +126,7 @@ public final class XlCreativeTab {
         // 泰辛工作台：方块类物品，同样给干净栈（放在基座之后）。
         TabFillingRegistry.register(key(),
                 () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
-        TabFillingRegistry.register(key(), () -> List.of(new ItemStack(XlItems.EVENT_KILL_BLANK.get()),
-                new ItemStack(XlItems.EVENT_GUNKILL_BLANK.get()), new ItemStack(XlItems.EVENT_HEADSHOT_BLANK.get())));
+        TabFillingRegistry.register(key(), () -> List.of(new ItemStack(XlItems.BLANK_INSCRIPTION.get())));
         // 记录残片：一件物品 + NBT 区分种类，逐片列一格，排在祭坛设计图之前。
         // 清单来自数据包（record_fragments/），加一片就多一格。
         TabFillingRegistry.register(key(),

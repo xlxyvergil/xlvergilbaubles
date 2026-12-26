@@ -258,7 +258,8 @@ public final class XlvbEventCurioEvents {
         // 限定（枪械类型等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
         XlvbEventCounter.addFiltered(attacker, EVENT_HEADSHOT, 1,
                 (def, tag) -> matchesTarget(def.effectiveTarget(tag), victim)
-                        && def.effectiveCondition(tag).matches(attacker, victim, gunType));
+                        && def.effectiveCondition(tag).matches(attacker, victim, gunType),
+                stack -> gunId != null && XlvbGunKillHandler.gunMatches(stack, gunId));
     }
 
     // ------------------------------------------------------------------
@@ -481,7 +482,7 @@ public final class XlvbEventCurioEvents {
             }
         }
         boolean changed = false;
-        for (XlvbEventCounter.EventSite site : XlvbEventCounter.handSites(player)) {
+        for (XlvbEventCounter.EventSite site : XlvbEventCounter.preferredHandSites(player, EVENT_SURVIVAL_TIME)) {
             if (!isSurvivalCharm(site.mod()) || !isInTargetDimension(site.mod(), dimension)) {
                 continue;
             }
