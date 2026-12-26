@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -78,7 +79,14 @@ public final class XlvbGunKillHandler {
         // 限定（枪械类型等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
         XlvbEventCounter.addFiltered(attacker, XlvbEventCurioEvents.EVENT_GUNKILL, 1,
                 (def, tag) -> XlvbEventCurioEvents.matchesTarget(def.effectiveTarget(tag), victim)
-                        && def.effectiveCondition(tag).matches(attacker, victim, gunType));
+                        && def.effectiveCondition(tag).matches(attacker, victim, gunType),
+                stack -> gunMatches(stack, gunId));
+    }
+
+    /** 候选主手武器必须是同一把注册枪械 id 的 TACZ 枪；类型限制之外再核对实际致死子弹。 */
+    public static boolean gunMatches(ItemStack stack, ResourceLocation gunId) {
+        com.tacz.guns.api.item.IGun gun = com.tacz.guns.api.item.IGun.getIGunOrNull(stack);
+        return gun != null && gunId.equals(gun.getGunId(stack));
     }
 
     /**

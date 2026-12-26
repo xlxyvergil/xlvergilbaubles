@@ -1,43 +1,78 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
-/** 普通祭坛底材，不实现武器改装件接口，不携带计数。 */
+/** 事件记录的安装规则查询。可安装标记与安装条件都来自物品自身 NBT。 */
 public final class EventRecordBlank extends Item {
-    private final ResourceLocation outputVariant;
+    public static final String TAG_INSTALL = "event_install";
+    private static final Set<String> GUN_TYPES = Set.of("pistol", "rifle", "dmr", "smg", "rpg", "mg", "sniper", "shotgun");
 
-    public EventRecordBlank(Properties properties, String variantPath) {
+    public record InstallRule(String weapon, List<String> gunTypes) {
+        public InstallRule {
+            gunTypes = List.copyOf(gunTypes);
+        }
+    }
+
+    public EventRecordBlank(Properties properties) {
         super(properties);
-        this.outputVariant = Xlvergilbaubles.id(variantPath);
     }
 
-    public ResourceLocation outputVariant() {
-        return outputVariant;
-    }
-
-    /** 只读物品自身 NBT，不推断变体或玩家状态。 */
+    /** 是否带可安装标记；主条件记录与空白刻印不带此标记。 */
     public static boolean isInscribed(@Nullable ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
         CompoundTag tag = ItemNbtHelper.getTag(stack);
-        return tag != null && tag.getCompound(com.xlxyvergil.xlvergilbaubles.event.XlEventWitness.TAG_EVENT_COND)
-                .getBoolean(EventCharm.TAG_INSCRIBED);
+        return tag != null && tag.getBoolean(EventCharm.TAG_INSCRIBED);
     }
 
-    /** 可安装、可计数：只读物品自身的可安装标记；标记由刻印产物或商店出货的 JSON 指定。 */
-    public static boolean isReady(ResourceLocation variant, XlEventVariantDefinition definition, ItemStack stack) {
-        if (variant == null || definition == null || stack == null || stack.isEmpty()) {
-            return false;
+    @Nullable
+    public static InstallRule installRule(@Nullable ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
         }
-        return isInscribed(stack);
+        CompoundTag tag = ItemNbtHelper.getTag(stack);
+        if (tag == null || !tag.contains(TAG_INSTALL, Tag.TAG_COMPOUND)) {
+            return null;
+        }
+        CompoundTag install = tag.getCompound(TAG_INSTALL);
+        String weapon = install.getString("weapon");
+        if (!weapon.equals("any") && !weapon.equals("melee") && !weapon.equals("gun")) {
+            return null;
+        }
+        List<String> guns = new ArrayList<>();
+        if (install.contains("gunTypes")) {
+            if (!weapon.equals("gun") || !install.contains("gunTypes", Tag.TAG_LIST)) {
+                return null;
+            }
+            for (String type : install.getList("gunTypes", Tag.TAG_STRING).copy().stream()
+                    .map(Tag::getAsString).toList()) {
+                if (!GUN_TYPES.contains(type)) {
+                    return null;
+                }
+                guns.add(type);
+            }
+            if (guns.isEmpty()) {
+                return null;
+            }
+        }
+        return new InstallRule(weapon, guns);
+    }
+
+    /** 可安装、可计数：必须带可安装标记和合法的安装条件声明。 */
+    public static boolean isReady(ResourceLocation variant, XlEventVariantDefinition definition, ItemStack stack) {
+        return variant != null && definition != null && stack != null && !stack.isEmpty()
+                && isInscribed(stack) && installRule(stack) != null;
     }
 }

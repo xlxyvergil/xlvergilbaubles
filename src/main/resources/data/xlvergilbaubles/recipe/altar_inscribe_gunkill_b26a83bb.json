@@ -1,0 +1,39 @@
+{
+  "type": "xlvergilbaubles:altar",
+  "target": {
+    "item": "xlvergilbaubles:blank_inscription"
+  },
+  "ingredients": [
+    {
+      "item": "xlvergilbaubles:event_charm",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\"}"
+    },
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"hp_max_8\"}"
+    },
+    {
+      "item": "xlvergilbaubles:record_fragment",
+      "nbt": "{xlvb_fragment:\"target_ender_dragon\"}"
+    }
+  ],
+  "result": {
+    "id": "xlvergilbaubles:event_charm",
+    "components": {
+      "minecraft:custom_data": {
+        "tcc_variant": "xlvergilbaubles:event_gunkill",
+        "event_inscribed": true,
+        "event_install": {
+          "weapon": "gun"
+        },
+        "event_count": 0,
+        "eventCond": {
+          "attacker": {
+            "healthMax": 8
+          },
+          "target": "entity:minecraft:ender_dragon"
+        }
+      }
+    }
+  }
+}
