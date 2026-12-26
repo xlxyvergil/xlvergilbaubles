@@ -12,6 +12,6 @@
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{eventCond:{dimension:\"minecraft:overworld\"}}"
+    "nbt": "{eventCond:{dimension:\"minecraft:overworld\",event_inscribed:1b}}"
   }
 }

@@ -3,12 +3,16 @@ package com.xlxyvergil.xlvergilbaubles.shop;
 import com.google.gson.JsonObject;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraftforge.registries.ForgeRegistries;
+
+import javax.annotation.Nullable;
 
 /**
  * 商店商品条目的序列化器（1.20.1 形态：fromJson / fromNetwork / toNetwork）。
@@ -20,7 +24,8 @@ import net.minecraftforge.registries.ForgeRegistries;
  *   "item": "xlvergilbaubles:event_charm",   // 商品物品 id（必填，任意已注册物品）
  *   "variant": "event_kill",                 // 可选：事件饰品填变体 id，记录残片填残片 id
  *   "currency": "minecraft:netherite_scrap", // 货币物品 id（必填，任意已注册物品）
- *   "price": 6                               // 单价（必填，正整数）
+ *   "price": 6,                              // 单价（必填，正整数）
+ *   "nbt": "{eventCond:{event_inscribed:1b}}" // 可选：写进出货栈的额外 NBT
  * }
  * }</pre>
  *
@@ -40,7 +45,7 @@ public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryReci
         if (price <= 0) {
             throw new IllegalArgumentException("Shop entry " + id + " 的 price 必须是正整数，实际是 " + price);
         }
-        return new ShopEntryRecipe(id, item, variant, currency, price);
+        return new ShopEntryRecipe(id, item, variant, currency, price, readNbt(id, json));
     }
 
     @Override
@@ -49,10 +54,11 @@ public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryReci
         String variant = buf.readBoolean() ? buf.readUtf() : null;
         Item currency = ForgeRegistries.ITEMS.getValue(buf.readResourceLocation());
         int price = buf.readVarInt();
+        CompoundTag extraNbt = buf.readBoolean() ? buf.readNbt() : null;
         if (item == null || item == Items.AIR || currency == null || currency == Items.AIR) {
             throw new IllegalArgumentException("Shop entry " + id + " 引用了未注册物品");
         }
-        return new ShopEntryRecipe(id, item, variant, currency, price);
+        return new ShopEntryRecipe(id, item, variant, currency, price, extraNbt);
     }
 
     @Override
@@ -65,6 +71,24 @@ public class ShopEntryRecipeSerializer implements RecipeSerializer<ShopEntryReci
         }
         buf.writeResourceLocation(ForgeRegistries.ITEMS.getKey(recipe.currency()));
         buf.writeVarInt(recipe.price());
+        CompoundTag extraNbt = recipe.extraNbt();
+        buf.writeBoolean(extraNbt != null);
+        if (extraNbt != null) {
+            buf.writeNbt(extraNbt);
+        }
+    }
+
+    @Nullable
+    private static CompoundTag readNbt(ResourceLocation id, JsonObject json) {
+        String raw = GsonHelper.getAsString(json, "nbt", null);
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return TagParser.parseTag(raw);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            throw new IllegalArgumentException("Shop entry " + id + " 的 nbt 写法有误: " + raw, e);
+        }
     }
 
     /** 读一个物品 id；缺失或未注册时抛异常（数据包写错就应该在加载日志里显眼）。 */

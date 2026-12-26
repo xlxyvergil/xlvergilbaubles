@@ -12,6 +12,6 @@
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{eventCond:{dimension:\"minecraft:the_nether\"}}"
+    "nbt": "{eventCond:{dimension:\"minecraft:the_nether\",event_inscribed:1b}}"
   }
 }

@@ -1,6 +1,8 @@
 {
   "type": "xlvergilbaubles:shop_entry",
-  "item": "xlvergilbaubles:event_dimension_visit_blank",
+  "item": "xlvergilbaubles:event_charm",
   "currency": "minecraft:netherite_scrap",
-  "price": 4
+  "price": 4,
+  "variant": "event_dimension_visit",
+  "nbt": "{eventCond:{event_inscribed:1b}}"
 }

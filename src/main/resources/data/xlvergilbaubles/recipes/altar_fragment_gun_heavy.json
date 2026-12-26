@@ -12,6 +12,6 @@
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{eventCond:{gunTypes:[\"rpg\",\"mg\"]}}"
+    "nbt": "{eventCond:{gunTypes:[\"rpg\",\"mg\"],event_inscribed:1b}}"
   }
 }

@@ -12,6 +12,6 @@
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{eventCond:{target:\"entity:minecraft:ender_dragon\"}}"
+    "nbt": "{eventCond:{target:\"entity:minecraft:ender_dragon\",event_inscribed:1b}}"
   }
 }

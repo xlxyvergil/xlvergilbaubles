@@ -102,7 +102,7 @@ public final class XlShopCatalog {
                 continue;
             }
             String key = recipe.variantId() == null ? "" : recipe.variantId();
-            built.add(new XlShopEntry(recipe.getId(), host, key, recipe.currency(), recipe.price()));
+            built.add(new XlShopEntry(recipe.getId(), host, key, recipe.currency(), recipe.price(), recipe.extraNbt()));
             if (built.size() >= MAX_ENTRIES) {
                 break;
             }

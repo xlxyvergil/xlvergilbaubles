@@ -16,6 +16,6 @@
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{eventCond:{dimension:\"minecraft:the_nether\",gunTypes:[\"sniper\"]}}"
+    "nbt": "{eventCond:{dimension:\"minecraft:the_nether\",gunTypes:[\"sniper\"],event_inscribed:1b}}"
   }
 }

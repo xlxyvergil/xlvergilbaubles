@@ -20,6 +20,6 @@
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{eventCond:{distance:{min:100},gunTypes:[\"sniper\"],target:\"entity:minecraft:ender_dragon\"}}"
+    "nbt": "{eventCond:{distance:{min:100},gunTypes:[\"sniper\"],target:\"entity:minecraft:ender_dragon\",event_inscribed:1b}}"
   }
 }

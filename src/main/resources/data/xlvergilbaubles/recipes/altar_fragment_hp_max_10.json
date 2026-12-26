@@ -12,6 +12,6 @@
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{eventCond:{attacker:{healthMax:10.0d}}}"
+    "nbt": "{eventCond:{attacker:{healthMax:10.0d},event_inscribed:1b}}"
   }
 }
