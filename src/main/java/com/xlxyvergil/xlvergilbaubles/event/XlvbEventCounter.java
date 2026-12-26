@@ -98,13 +98,29 @@ public final class XlvbEventCounter {
     }
 
     public static boolean updateSite(EventSite site, Consumer<CompoundTag> editor) {
-        if (site == null || editor == null) {
+        if (site == null || editor == null || !isSameInstalledMod(site)) {
             return false;
         }
         return InstalledWeaponMods.update(site.weapon(), site.group(), site.index(), edited -> {
             ItemNbtHelper.updateTag(edited, editor);
             return edited;
         });
+    }
+
+    /**
+     * 写回前确认目标武器上同一槽位仍是原来的那枚改装件（物品与变体 id 都没变）。
+     * 槽位被换成别的改装件时拒绝写入，避免把旧件的计时/计数余数记到新件上。
+     */
+    private static boolean isSameInstalledMod(EventSite site) {
+        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(site.weapon())) {
+            if (!installed.group().equals(site.group()) || installed.index() != site.index()) {
+                continue;
+            }
+            ItemStack current = installed.stack();
+            return current.getItem() == site.mod().getItem()
+                    && site.variantId().equals(variantIdOf(current));
+        }
+        return false;
     }
 
     public static void add(@Nullable LivingEntity entity, @Nullable String eventType, int delta) {

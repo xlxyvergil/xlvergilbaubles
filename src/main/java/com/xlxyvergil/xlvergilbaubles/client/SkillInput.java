@@ -51,7 +51,7 @@ public final class SkillInput {
         if (minecraft.level == null || player == null) {
             return;
         }
-        // 客户端只负责把点击发出去；是否安装、主手、枪型、冷却全部由对应 C2S 处理器权威复核。
+        // 客户端只负责把点击发出去；是否安装、主副手持有、枪型、冷却全部由对应 C2S 处理器权威复核。
         // 本地再判一次会在客户端缓存/同步稍有偏差时静默吞键，表现为「按键无反应」。
         if (highlightPressed) {
             XlvbNet.requestHighlight();
@@ -75,4 +75,3 @@ public final class SkillInput {
         XlvbClientConfig.clear();
     }
 }
-

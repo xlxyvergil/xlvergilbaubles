@@ -65,11 +65,7 @@ public final class HighlightSkillCurios {
         if (player == null) {
             return false;
         }
-        for (var stack : XlvbModLookup.equippedStacks(player)) {
-            if (ItemVariantKey.hasVariant(stack) && matchesVariantId(ItemVariantKey.of(stack))) {
-                return true;
-            }
-        }
-        return false;
+        return !XlvbModLookup.findFirstHeldStack(player,
+                stack -> ItemVariantKey.hasVariant(stack) && matchesVariantId(ItemVariantKey.of(stack))).isEmpty();
     }
 }

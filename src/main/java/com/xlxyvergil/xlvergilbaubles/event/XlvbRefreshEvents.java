@@ -2,8 +2,10 @@ package com.xlxyvergil.xlvergilbaubles.event;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -56,10 +58,45 @@ public final class XlvbRefreshEvents {
     /** 药水效果导致派生源属性变化、待 tick 末重建的实体。 */
     private static final Set<LivingEntity> PENDING_DERIVED = Collections.newSetFromMap(new IdentityHashMap<>());
 
+    /** 内部计数写回后的预期装备快照：用于区分同一把武器的 NBT 更新与真正的换装。 */
+    private static final WeakHashMap<LivingEntity, Map<EquipmentSlot, ItemStack>> INTERNAL_REFRESH = new WeakHashMap<>();
+
     private XlvbRefreshEvents() {
     }
 
     private record ActiveMod(XlBoundCurioItem item, ItemStack stack) {
+    }
+
+    /**
+     * 登记一次「同一把武器的内部计数写回」。下一次该槽位的装备事件若新栈与快照完全一致，
+     * 说明只是一次数据刷新（如 survival_time 每秒落盘），不是换装，跳过 resync 以免打断主手效果。
+     */
+    public static void markInternalRefresh(LivingEntity entity, ItemStack weapon) {
+        if (entity == null || weapon == null || weapon.isEmpty() || entity.level().isClientSide()) {
+            return;
+        }
+        EquipmentSlot slot;
+        if (weapon == entity.getMainHandItem()) {
+            slot = EquipmentSlot.MAINHAND;
+        } else if (weapon == entity.getOffhandItem()) {
+            slot = EquipmentSlot.OFFHAND;
+        } else {
+            return;
+        }
+        INTERNAL_REFRESH.computeIfAbsent(entity, key -> new EnumMap<>(EquipmentSlot.class))
+                .put(slot, weapon.copy());
+    }
+
+    private static boolean consumeInternalRefresh(LivingEntity entity, EquipmentSlot slot, ItemStack to) {
+        Map<EquipmentSlot, ItemStack> expected = INTERNAL_REFRESH.get(entity);
+        if (expected == null) {
+            return false;
+        }
+        ItemStack snapshot = expected.remove(slot);
+        if (expected.isEmpty()) {
+            INTERNAL_REFRESH.remove(entity);
+        }
+        return snapshot != null && ItemStack.matches(snapshot, to);
     }
 
     // ================================================================== 主手切换 / 登录
@@ -70,9 +107,16 @@ public final class XlvbRefreshEvents {
         if (entity == null || entity.level().isClientSide() || !MaidCompat.isPlayerOrMaid(entity)) {
             return;
         }
-        if (event.getSlot() == EquipmentSlot.MAINHAND) {
+        EquipmentSlot slot = event.getSlot();
+        if (slot != EquipmentSlot.MAINHAND && slot != EquipmentSlot.OFFHAND) {
+            return;
+        }
+        if (consumeInternalRefresh(entity, slot, event.getTo())) {
+            return;
+        }
+        if (slot == EquipmentSlot.MAINHAND) {
             resync(entity);
-        } else if (event.getSlot() == EquipmentSlot.OFFHAND) {
+        } else {
             resyncOffhand(entity);
         }
     }
@@ -119,6 +163,7 @@ public final class XlvbRefreshEvents {
         ACTIVE.clear();
         OFFHAND_FUNCTIONAL.clear();
         PENDING_DERIVED.clear();
+        INTERNAL_REFRESH.clear();
     }
 
     // ================================================================== 每 tick 激活 / 周期 / 派生重建
@@ -220,7 +265,7 @@ public final class XlvbRefreshEvents {
         if (entity == null || entity.level().isClientSide()) {
             return List.of();
         }
-        clear(entity);
+        clearMain(entity);
         List<InstalledWeaponMod> installed = InstalledWeaponMods.installedOn(entity.getMainHandItem());
         List<ActiveMod> active = new ArrayList<>();
         for (InstalledWeaponMod mod : installed) {
@@ -256,6 +301,7 @@ public final class XlvbRefreshEvents {
 
     /** 副手白名单重扫：只重建 OFFHAND_FUNCTIONAL；不触碰主手 ACTIVE、不声明/移除任何原生属性。 */
     private static void rebuildOffhandFunctional(LivingEntity entity) {
+        List<ActiveMod> previous = OFFHAND_FUNCTIONAL.remove(entity);
         List<ActiveMod> offhand = new ArrayList<>();
         ItemStack off = entity.getOffhandItem();
         if (!off.isEmpty() && off != entity.getMainHandItem()) {
@@ -270,6 +316,24 @@ public final class XlvbRefreshEvents {
             }
         }
         OFFHAND_FUNCTIONAL.put(entity, List.copyOf(offhand));
+        if (previous != null) {
+            for (ActiveMod old : previous) {
+                boolean retained = false;
+                for (ActiveMod current : offhand) {
+                    if (current.item() == old.item()) {
+                        retained = true;
+                        break;
+                    }
+                }
+                if (!retained) {
+                    try {
+                        old.item().onOffhandWeaponModDeactivated(entity);
+                    } catch (RuntimeException ignored) {
+                        // 单个副手功能件的清理异常不应阻止其余清理
+                    }
+                }
+            }
+        }
     }
 
     /** 仅副手变化：只更新副手功能白名单，不重新应用主手属性或主手 onEquip。 */
@@ -280,13 +344,12 @@ public final class XlvbRefreshEvents {
         rebuildOffhandFunctional(entity);
     }
 
-    /** 撤销实体身上全部 xlvb 武器改装件属性并清掉跟踪状态。 */
-    public static void clear(LivingEntity entity) {
+    /** 撤销主手生效件、重置派生状态；不触碰副手列表（由 resync 随后按新副手重建）。 */
+    private static void clearMain(LivingEntity entity) {
         if (entity == null) {
             return;
         }
         List<ActiveMod> previous = ACTIVE.remove(entity);
-        OFFHAND_FUNCTIONAL.remove(entity);
         PENDING_DERIVED.remove(entity);
         if (previous != null) {
             for (ActiveMod mod : previous) {
@@ -298,5 +361,24 @@ public final class XlvbRefreshEvents {
             }
         }
         XlBoundCurioItem.invalidateDeclarationCache(entity);
+    }
+
+    /** 撤销实体身上全部 xlvb 武器改装件属性并清掉跟踪状态（登出、死亡、实体移除）。 */
+    public static void clear(LivingEntity entity) {
+        if (entity == null) {
+            return;
+        }
+        clearMain(entity);
+        INTERNAL_REFRESH.remove(entity);
+        List<ActiveMod> previousOffhand = OFFHAND_FUNCTIONAL.remove(entity);
+        if (previousOffhand != null) {
+            for (ActiveMod mod : previousOffhand) {
+                try {
+                    mod.item().onOffhandWeaponModDeactivated(entity);
+                } catch (RuntimeException ignored) {
+                    // 单个副手功能件的清理异常不应阻止其余清理
+                }
+            }
+        }
     }
 }

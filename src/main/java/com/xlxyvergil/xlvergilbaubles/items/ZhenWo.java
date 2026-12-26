@@ -232,6 +232,51 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
     }
 
     /**
+     * 副手也允许承载真我的按键结界：主手已有真我时由 tickWeaponMod 维护，副手入口只负责
+     * 主手没有真我时的结界倒计时与展开效果，不额外叠加主手被动。
+     */
+    @Override
+    public boolean supportsOffhandFunction() {
+        return true;
+    }
+
+    @Override
+    public void tickOffhandWeaponMod(LivingEntity entity, ItemStack stack) {
+        if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
+            return;
+        }
+        if (!MaidCompat.isPlayerOrMaid(entity)) {
+            endBarrier(entity);
+            return;
+        }
+        if (!XlvbModLookup.findFirstEquippedStack(entity, s -> s.getItem() instanceof ZhenWo).isEmpty()) {
+            // 主手也持有真我：主手 tickWeaponMod 已经维护同一个结界，避免每 tick 双重扣减。
+            return;
+        }
+        int barrierTicks = BARRIER_TICKS.getOrDefault(entity.getUUID(), 0);
+        if (barrierTicks > 0) {
+            ACTIVE_BARRIER_WEARERS.add(entity.getUUID());
+            int remaining = barrierTicks - 1;
+            if (remaining <= 0) {
+                endBarrier(entity);
+                return;
+            }
+            BARRIER_TICKS.put(entity.getUUID(), remaining);
+            entity.setHealth(entity.getMaxHealth());
+            applyBarrierEffects(entity);
+        } else {
+            ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
+        }
+    }
+
+    @Override
+    public void onOffhandWeaponModDeactivated(LivingEntity entity) {
+        if (entity != null) {
+            endBarrier(entity);
+        }
+    }
+
+    /**
      * 结界内每 20 tick 结算一次：治疗友军、给敌对目标减速、并对每个敌对目标打一发虚数伤害。
      *
      * <p>整体按 20 tick 周期执行（旧实现同）：半径范围查询很贵，不能每 tick 做。
@@ -287,7 +332,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
      * 结界本体的绘制在客户端 {@code ZhenWoBarrierRenderer}，与本方法无关。</p>
      */
     private static void strikeTarget(LivingEntity owner, LivingEntity target) {
-        ItemStack bound = XlvbBoundAttributeSnapshots.findEquippedBoundStack(owner, ZhenWo.class);
+        ItemStack bound = XlvbModLookup.findFirstHeldStack(owner, s -> s.getItem() instanceof ZhenWo);
         float imaginaryResistance = (float) XlvbBoundAttributeSnapshots.inputResistance(bound);
         float damage = (imaginaryResistance / 100.0F) * (float) XlvbBoundAttributeSnapshots.inputMaxHealth(bound);
         XlvbImaginaryHandler.applyImaginaryDamage(target,
@@ -353,7 +398,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         if (wearer == null || !wearer.isAlive()) {
             return false;
         }
-        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
+        ItemStack stack = XlvbModLookup.findFirstHeldStack(wearer,
                 s -> s.getItem() instanceof ZhenWo);
         if (stack.isEmpty()) {
             return false;
@@ -376,7 +421,7 @@ public class ZhenWo extends XlBoundCurioItem implements IFluidWalk {
         if (player == null || player.isDeadOrDying()) {
             return;
         }
-        ItemStack stack = XlvbModLookup.findFirstEquippedStack(player,
+        ItemStack stack = XlvbModLookup.findFirstHeldStack(player,
                 s -> s.getItem() instanceof ZhenWo);
         if (stack.isEmpty()) {
             return;
