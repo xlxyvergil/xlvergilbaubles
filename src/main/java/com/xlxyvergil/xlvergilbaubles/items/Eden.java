@@ -194,7 +194,7 @@ public class Eden extends XlBoundCurioItem {
      * 所以本工程不保留任何自动首放。判定顺序：</p>
      * <ol>
      *   <li>佩戴者身上戴着本系列某一档；</li>
-     *   <li>佩戴者主手是手枪（{@code matchesRestriction} 的静态复刻）；</li>
+     *   <li>佩戴者主手或副手至少持有手枪（双持枪型检查）；改装件本身也按主手优先、副手次之查找；</li>
      *   <li>取一个随机正面效果（一次取、全程共用，旧实现同口径）；</li>
      *   <li>{@code getBoundingBox().inflate(range)} 取候选，再按 {@code distanceToSqr > range²} 二次筛除。</li>
      * </ol>
@@ -203,10 +203,10 @@ public class Eden extends XlBoundCurioItem {
         if (level == null || wearer == null) {
             return 0;
         }
-        if (!GunTypeChecker.isHoldingConfiguredGunTypes(wearer, List.of("pistol"))) {
+        if (!GunTypeChecker.isHoldingConfiguredGunTypesEitherHand(wearer, List.of("pistol"))) {
             return 0;
         }
-        ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer, s -> s.getItem() instanceof Eden);
+        ItemStack stack = XlvbModLookup.findFirstHeldStack(wearer, s -> s.getItem() instanceof Eden);
         if (stack.isEmpty()) {
             return 0;
         }

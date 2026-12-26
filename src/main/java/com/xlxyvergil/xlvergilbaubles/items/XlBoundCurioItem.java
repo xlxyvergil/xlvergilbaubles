@@ -102,6 +102,10 @@ public class XlBoundCurioItem extends WeaponModItem {
     public void tickOffhandWeaponMod(LivingEntity entity, ItemStack stack) {
     }
 
+    /** 副手白名单功能件离手/被替换时的清理钩子；默认无清理需求。 */
+    public void onOffhandWeaponModDeactivated(LivingEntity entity) {
+    }
+
     /** 刚成为主手生效件时的一次性逻辑（旧 onEquip 语义；不需要绑定）。 */
     public void onWeaponModActivated(LivingEntity entity, ItemStack stack) {
     }

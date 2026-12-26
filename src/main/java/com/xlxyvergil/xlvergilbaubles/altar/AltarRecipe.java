@@ -3,10 +3,18 @@ package com.xlxyvergil.xlvergilbaubles.altar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCounter;
+import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
+import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
+import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -149,7 +157,37 @@ public class AltarRecipe implements Recipe<Container> {
         if (target == null) {
             return stack.isEmpty();
         }
-        return target.test(stack);
+        return target.test(stack) && (!isEventInscription() || canInscribe(stack));
+    }
+
+    /** 有目标物、且产物声明了事件条件的配方是一次性刻印，不走目标数据继承。 */
+    private boolean isEventInscription() {
+        return target != null && result.getItem() instanceof EventCharm
+                && ItemNbtHelper.getTag(result).contains(XlEventWitness.TAG_EVENT_COND);
+    }
+
+    private boolean canInscribe(ItemStack stack) {
+        if (!(stack.getItem() instanceof EventCharm)
+                || ItemNbtHelper.getTag(stack).contains(XlEventWitness.TAG_EVENT_COND)) {
+            return false;
+        }
+        ResourceLocation variant = XlvbEventCounter.variantIdOf(stack);
+        String type = XlEventVariantDefinition.eventTypeOf(variant);
+        if (type == null || !Xlvergilbaubles.id("event_" + type).equals(variant)) {
+            return false;
+        }
+        CompoundTag conditionTag = ItemNbtHelper.getTag(result).getCompound(XlEventWitness.TAG_EVENT_COND);
+        XlEventCondition condition = XlEventCondition.fromNbt(conditionTag);
+        if (condition.isEmpty()) {
+            return false;
+        }
+        // 只让能够复核该条件的事件类型使用配方，避免给不读条件的生活事件刻印。
+        return switch (type) {
+            case "kill" -> condition.gunTypes().isEmpty();
+            case "gunkill", "headshot" -> true;
+            case "dimension_visit" -> condition.dimension() != null && conditionTag.size() == 1;
+            default -> false;
+        };
     }
 
     /**
@@ -302,6 +340,22 @@ public class AltarRecipe implements Recipe<Container> {
      * 目标槽为空时返回空栈，{@code AltarStructureBlockEntity#start} 据此拒绝开始仪式。</p>
      */
     public ItemStack assembleWithTarget(ItemStack targetStack, RegistryAccess access) {
+        if (isEventInscription()) {
+            if (!matchesTarget(targetStack)) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack fresh = ItemVariantStacks.of(result.getItem(), XlvbEventCounter.variantIdOf(targetStack));
+            if (fresh.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            fresh.setCount(result.getCount());
+            ItemNbtHelper.updateTag(fresh, tag -> {
+                tag.put(XlEventWitness.TAG_EVENT_COND,
+                        ItemNbtHelper.getTag(result).getCompound(XlEventWitness.TAG_EVENT_COND).copy());
+                tag.putInt(EventCharm.TAG_EVENT_COUNT, 0);
+            });
+            return fresh;
+        }
         // copy_target 没有目标物就没有产物：返回空栈让仪式拒绝开始（序列化期已拦过一道，
         // 这里兜住「配方合法但启动瞬间目标槽被抽空」的竞态）。
         if (copyTarget && targetStack.isEmpty()) {

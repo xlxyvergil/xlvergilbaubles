@@ -28,7 +28,33 @@ public final class XlvbModLookup {
         if (entity == null || predicate == null) {
             return ItemStack.EMPTY;
         }
-        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(entity.getMainHandItem())) {
+        return findInstalledStack(entity.getMainHandItem(), predicate);
+    }
+
+    /**
+     * 按键技能专用的双持查询：先查主手武器，再查副手武器，返回第一个命中的已安装改装件副本。
+     * 主手优先保证同款改装件同时装在两手时仍按主手档位结算；不改变其他只读主手的被动查询口径。
+     */
+    public static ItemStack findFirstHeldStack(LivingEntity entity, Predicate<ItemStack> predicate) {
+        if (entity == null || predicate == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack main = findInstalledStack(entity.getMainHandItem(), predicate);
+        if (!main.isEmpty()) {
+            return main;
+        }
+        ItemStack off = entity.getOffhandItem();
+        if (off.isEmpty() || off == entity.getMainHandItem()) {
+            return ItemStack.EMPTY;
+        }
+        return findInstalledStack(off, predicate);
+    }
+
+    private static ItemStack findInstalledStack(ItemStack weapon, Predicate<ItemStack> predicate) {
+        if (weapon == null || weapon.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(weapon)) {
             ItemStack stack = installed.stack();
             if (predicate.test(stack)) {
                 return stack;

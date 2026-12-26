@@ -76,15 +76,12 @@ public final class HighlightSkillCurios {
      */
     private static boolean hasEquipped(Player player, String variantId) {
         String expected = ItemVariantKey.normalize(variantId);
-        for (ItemStack stack : XlvbModLookup.equippedStacks(player)) {
+        return !XlvbModLookup.findFirstHeldStack(player, stack -> {
             if (!ItemVariantKey.hasVariant(stack)) {
-                continue;
+                return false;
             }
             String actual = ItemVariantKey.of(stack);
-            if (actual != null && (actual.equals(expected) || ItemVariantKey.normalize(actual).equals(expected))) {
-                return true;
-            }
-        }
-        return false;
+            return actual != null && (actual.equals(expected) || ItemVariantKey.normalize(actual).equals(expected));
+        }).isEmpty();
     }
 }

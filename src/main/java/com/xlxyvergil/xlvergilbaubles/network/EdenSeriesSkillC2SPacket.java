@@ -24,9 +24,9 @@ import java.util.function.Supplier;
  *
  * <p>服务端复核链（旧实现 event/EdenSeriesSkillHandler 的语义原样保留）：</p>
  * <ol>
- *   <li>正在佩戴伊甸 / 璀耀之歌 / 黄金之一 —— 现查饰品槽，不信客户端；</li>
+ *   <li>主手或副手武器上装有伊甸系任一档改装件 —— 服务端现查双手，不信客户端；</li>
  *   <li>冷却未到 —— 冷却记在玩家 persistentData 里的 gameTime，跨维度、跨死亡保留；</li>
- *   <li>主手必须是手枪 —— {@link GunTypeChecker#isHoldingConfiguredGunTypes} 现查；</li>
+ *   <li>主手或副手至少持有手枪 —— {@link GunTypeChecker#isHoldingConfiguredGunTypesEitherHand} 现查；</li>
  *   <li>光环真的结算成功（范围内至少给到 1 人）才扣冷却。</li>
  * </ol>
  *
@@ -82,7 +82,7 @@ public record EdenSeriesSkillC2SPacket() {
         }
         LAST_ACCEPTED_TICK.put(player.getUUID(), now);
 
-        ItemStack equipped = XlvbModLookup.findFirstEquippedStack(player, s -> s.getItem() instanceof Eden);
+        ItemStack equipped = XlvbModLookup.findFirstHeldStack(player, s -> s.getItem() instanceof Eden);
         if (equipped.isEmpty()) {
             // 客户端已按「是否佩戴」拦过一次；能走到这里说明两端饰品栏不同步，直接忽略
             return;
@@ -96,7 +96,7 @@ public record EdenSeriesSkillC2SPacket() {
             player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.get(), SoundSource.PLAYERS, 0.5F, 0.8F);
             return;
         }
-        if (!GunTypeChecker.isHoldingConfiguredGunTypes(player, List.of("pistol"))) {
+        if (!GunTypeChecker.isHoldingConfiguredGunTypesEitherHand(player, List.of("pistol"))) {
             player.displayClientMessage(message(KEY_NEED_PISTOL, FALLBACK_NEED_PISTOL), true);
             return;
         }
