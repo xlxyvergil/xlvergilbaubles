@@ -6,6 +6,7 @@ import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -50,12 +51,17 @@ public class ShopEntryRecipe implements Recipe<RecipeInput> {
     private final String variantId;
     private final Item currency;
     private final int price;
+    /** JSON {@code nbt} 字段原样写进出货栈，例如商店成品的安装标记。 */
+    @Nullable
+    private final CompoundTag extraNbt;
 
-    public ShopEntryRecipe(Item item, @Nullable String variantId, Item currency, int price) {
+    public ShopEntryRecipe(Item item, @Nullable String variantId, Item currency, int price,
+                           @Nullable CompoundTag extraNbt) {
         this.item = item;
         this.variantId = variantId;
         this.currency = currency;
         this.price = price;
+        this.extraNbt = extraNbt == null || extraNbt.isEmpty() ? null : extraNbt.copy();
     }
 
     public Item item() {
@@ -75,6 +81,11 @@ public class ShopEntryRecipe implements Recipe<RecipeInput> {
         return this.price;
     }
 
+    @Nullable
+    public CompoundTag extraNbt() {
+        return this.extraNbt == null ? null : this.extraNbt.copy();
+    }
+
     /**
      * 出货栈（数量 1）。
      *
@@ -91,6 +102,15 @@ public class ShopEntryRecipe implements Recipe<RecipeInput> {
      * 于是整条商品都造不出货。</p>
      */
     public ItemStack stack() {
+        ItemStack stack = baseStack();
+        if (!stack.isEmpty() && this.extraNbt != null && !this.extraNbt.isEmpty()) {
+            com.xlxyvergil.tcclib.util.ItemNbtHelper.updateTag(stack,
+                    tag -> tag.merge(this.extraNbt.copy()));
+        }
+        return stack;
+    }
+
+    private ItemStack baseStack() {
         if (this.variantId != null && !this.variantId.isBlank()) {
             if (this.item instanceof RecordFragment) {
                 ItemStack fragment = RecordFragmentRegistry.stack(this.variantId);

@@ -14,7 +14,8 @@
     "components": {
       "minecraft:custom_data": {
         "eventCond": {
-          "dimension": "minecraft:overworld"
+          "dimension": "minecraft:overworld",
+          "event_inscribed": true
         }
       }
     }

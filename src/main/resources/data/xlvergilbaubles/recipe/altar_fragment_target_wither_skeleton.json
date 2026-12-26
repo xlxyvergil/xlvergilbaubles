@@ -14,7 +14,8 @@
     "components": {
       "minecraft:custom_data": {
         "eventCond": {
-          "target": "entity:minecraft:wither_skeleton"
+          "target": "entity:minecraft:wither_skeleton",
+          "event_inscribed": true
         }
       }
     }

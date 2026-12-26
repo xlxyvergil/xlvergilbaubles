@@ -14,7 +14,8 @@
     "components": {
       "minecraft:custom_data": {
         "eventCond": {
-          "dimension": "minecraft:the_nether"
+          "dimension": "minecraft:the_nether",
+          "event_inscribed": true
         }
       }
     }

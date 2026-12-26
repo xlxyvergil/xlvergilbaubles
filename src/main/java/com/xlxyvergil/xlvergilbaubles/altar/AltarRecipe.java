@@ -12,11 +12,9 @@ import com.mojang.serialization.RecordBuilder;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
+import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCounter;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.items.EventRecordBlank;
-import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
-import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
@@ -189,36 +187,15 @@ public class AltarRecipe implements Recipe<RecipeInput> {
         if (target == null) {
             return stack.isEmpty();
         }
-        return target.test(stack) && (!isEventInscription() || canInscribe(stack));
+        if (isEventInscription() && stack.getItem() instanceof EventCharm) {
+            return true;
+        }
+        return target.test(stack);
     }
 
-    /** 有目标物、且产物声明了事件条件的配方是一次性刻印，不走目标数据继承。 */
+    /** 有目标物、产物为事件改装件的配方是刻印：产物新建，只写入 result 指定的数据。 */
     public boolean isEventInscription() {
-        return target != null && result.getItem() instanceof EventCharm
-                && ItemNbtHelper.getTag(result).contains(XlEventWitness.TAG_EVENT_COND);
-    }
-
-    private boolean canInscribe(ItemStack stack) {
-        if (!(stack.getItem() instanceof EventRecordBlank blank)) {
-            return false;
-        }
-        ResourceLocation variant = blank.outputVariant();
-        String type = XlEventVariantDefinition.eventTypeOf(variant);
-        if (type == null || !Xlvergilbaubles.id("event_" + type).equals(variant)) {
-            return false;
-        }
-        CompoundTag conditionTag = ItemNbtHelper.getTag(result).getCompound(XlEventWitness.TAG_EVENT_COND);
-        XlEventCondition condition = XlEventCondition.fromNbt(conditionTag);
-        if (condition.isEmpty()) {
-            return false;
-        }
-        // 只让能够复核该条件的事件类型使用配方，避免给不读条件的生活事件刻印。
-        return switch (type) {
-            case "kill" -> condition.gunTypes().isEmpty();
-            case "gunkill", "headshot" -> true;
-            case "dimension_visit" -> condition.dimension() != null && conditionTag.size() == 1;
-            default -> false;
-        };
+        return target != null && result.getItem() instanceof EventCharm;
     }
 
     /**
@@ -394,18 +371,21 @@ public class AltarRecipe implements Recipe<RecipeInput> {
             if (!matchesTarget(targetStack)) {
                 return ItemStack.EMPTY;
             }
-            EventRecordBlank blank = (EventRecordBlank) targetStack.getItem();
-            ItemStack fresh = ItemVariantStacks.of(result.getItem(), blank.outputVariant());
+            ResourceLocation variant = targetStack.getItem() instanceof EventRecordBlank blank
+                    ? blank.outputVariant() : XlvbEventCounter.variantIdOf(targetStack);
+            if (variant == null) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack fresh = ItemVariantStacks.of(result.getItem(), variant);
             if (fresh.isEmpty()) {
                 return ItemStack.EMPTY;
             }
             fresh.setCount(result.getCount());
             fresh.applyComponents(result.getComponentsPatch().forget(type -> type == DataComponents.CUSTOM_DATA));
-            ItemNbtHelper.updateTag(fresh, tag -> {
-                tag.put(XlEventWitness.TAG_EVENT_COND,
-                        ItemNbtHelper.getTag(result).getCompound(XlEventWitness.TAG_EVENT_COND).copy());
-                tag.putInt(EventCharm.TAG_EVENT_COUNT, 0);
-            });
+            CompoundTag specified = ItemNbtHelper.getTag(result);
+            if (specified != null && !specified.isEmpty()) {
+                ItemNbtHelper.updateTag(fresh, tag -> tag.merge(specified.copy()));
+            }
             return fresh;
         }
         ItemStack shell = result.copy();

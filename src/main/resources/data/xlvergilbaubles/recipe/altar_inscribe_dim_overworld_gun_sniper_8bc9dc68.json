@@ -21,7 +21,8 @@
           "dimension": "minecraft:overworld",
           "gunTypes": [
             "sniper"
-          ]
+          ],
+          "event_inscribed": true
         }
       }
     }

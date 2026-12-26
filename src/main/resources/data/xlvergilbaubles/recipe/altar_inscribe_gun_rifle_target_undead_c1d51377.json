@@ -21,7 +21,8 @@
           "gunTypes": [
             "rifle"
           ],
-          "target": "mob_type:undead"
+          "target": "mob_type:undead",
+          "event_inscribed": true
         }
       }
     }

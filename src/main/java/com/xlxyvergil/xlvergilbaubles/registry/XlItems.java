@@ -135,7 +135,6 @@ public final class XlItems {
     public static final DeferredHolder<Item, Item> EVENT_KILL_BLANK = registerEventBlank("event_kill");
     public static final DeferredHolder<Item, Item> EVENT_GUNKILL_BLANK = registerEventBlank("event_gunkill");
     public static final DeferredHolder<Item, Item> EVENT_HEADSHOT_BLANK = registerEventBlank("event_headshot");
-    public static final DeferredHolder<Item, Item> EVENT_DIMENSION_VISIT_BLANK = registerEventBlank("event_dimension_visit");
 
     private static DeferredHolder<Item, Item> registerEventBlank(String variant) {
         return ITEMS.register(variant + "_blank", () -> new com.xlxyvergil.xlvergilbaubles.items.EventRecordBlank(

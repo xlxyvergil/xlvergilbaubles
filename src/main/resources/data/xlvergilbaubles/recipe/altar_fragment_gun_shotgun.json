@@ -16,7 +16,8 @@
         "eventCond": {
           "gunTypes": [
             "shotgun"
-          ]
+          ],
+          "event_inscribed": true
         }
       }
     }

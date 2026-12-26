@@ -14,7 +14,8 @@
     "components": {
       "minecraft:custom_data": {
         "eventCond": {
-          "target": "entity:minecraft:zombie"
+          "target": "entity:minecraft:zombie",
+          "event_inscribed": true
         }
       }
     }

@@ -8,6 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
+
 /** 普通祭坛底材，不实现武器改装件接口，不携带计数。 */
 public final class EventRecordBlank extends Item {
     private final ResourceLocation outputVariant;
@@ -21,18 +23,21 @@ public final class EventRecordBlank extends Item {
         return outputVariant;
     }
 
-    /** 旧存档里的同款无条件改装件也不能继续安装或计数。 */
-    public static boolean isReady(ResourceLocation variant, XlEventVariantDefinition definition, ItemStack stack) {
-        if (!Xlvergilbaubles.MODID.equals(variant.getNamespace())) {
-            return true;
+    /** 只读物品自身 NBT，不推断变体或玩家状态。 */
+    public static boolean isInscribed(@Nullable ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
         }
-        return switch (variant.getPath()) {
-            case "event_dimension_visit" -> definition.effectiveCondition(ItemNbtHelper.getTag(stack)).dimension() != null;
-            case "event_kill", "event_gunkill", "event_headshot" -> {
-                CompoundTag tag = ItemNbtHelper.getTag(stack);
-                yield !definition.effectiveCondition(tag).isEmpty() || definition.effectiveTarget(tag) != null;
-            }
-            default -> true;
-        };
+        CompoundTag tag = ItemNbtHelper.getTag(stack);
+        return tag != null && tag.getCompound(com.xlxyvergil.xlvergilbaubles.event.XlEventWitness.TAG_EVENT_COND)
+                .getBoolean(EventCharm.TAG_INSCRIBED);
+    }
+
+    /** 可安装、可计数：只读物品自身的可安装标记；标记由刻印产物或商店出货的 JSON 指定。 */
+    public static boolean isReady(ResourceLocation variant, XlEventVariantDefinition definition, ItemStack stack) {
+        if (variant == null || definition == null || stack == null || stack.isEmpty()) {
+            return false;
+        }
+        return isInscribed(stack);
     }
 }

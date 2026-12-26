@@ -14,7 +14,8 @@
     "components": {
       "minecraft:custom_data": {
         "eventCond": {
-          "target": "entity:minecraft:wither"
+          "target": "entity:minecraft:wither",
+          "event_inscribed": true
         }
       }
     }

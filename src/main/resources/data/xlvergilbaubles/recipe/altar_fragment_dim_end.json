@@ -14,7 +14,8 @@
     "components": {
       "minecraft:custom_data": {
         "eventCond": {
-          "dimension": "minecraft:the_end"
+          "dimension": "minecraft:the_end",
+          "event_inscribed": true
         }
       }
     }

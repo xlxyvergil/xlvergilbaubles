@@ -16,7 +16,8 @@
         "eventCond": {
           "distance": {
             "min": 100
-          }
+          },
+          "event_inscribed": true
         }
       }
     }

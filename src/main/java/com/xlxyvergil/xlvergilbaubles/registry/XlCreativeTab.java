@@ -124,8 +124,7 @@ public final class XlCreativeTab {
         TabFillingRegistry.register(key(),
                 () -> List.of(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get())));
         TabFillingRegistry.register(key(), () -> List.of(new ItemStack(XlItems.EVENT_KILL_BLANK.get()),
-                new ItemStack(XlItems.EVENT_GUNKILL_BLANK.get()), new ItemStack(XlItems.EVENT_HEADSHOT_BLANK.get()),
-                new ItemStack(XlItems.EVENT_DIMENSION_VISIT_BLANK.get())));
+                new ItemStack(XlItems.EVENT_GUNKILL_BLANK.get()), new ItemStack(XlItems.EVENT_HEADSHOT_BLANK.get())));
         // 记录残片：一件物品 + NBT 区分种类，逐片列一格，排在祭坛设计图之前。
         // 清单来自数据包（record_fragments/），加一片就多一格 —— 因此走供应商而不是静态列表，
         // /reload 后新增的残片立刻出现在创造页。

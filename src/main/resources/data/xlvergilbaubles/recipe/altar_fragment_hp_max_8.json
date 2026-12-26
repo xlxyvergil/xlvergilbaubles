@@ -16,7 +16,8 @@
         "eventCond": {
           "attacker": {
             "healthMax": 8
-          }
+          },
+          "event_inscribed": true
         }
       }
     }

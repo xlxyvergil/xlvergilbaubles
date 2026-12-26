@@ -33,7 +33,8 @@ import net.minecraft.world.item.ItemStack;
  * @param currency 货币物品（逐条目）
  * @param cost     单价
  */
-public record XlShopEntry(ResourceLocation id, Item host, String key, Item currency, int cost) {
+public record XlShopEntry(ResourceLocation id, Item host, String key, Item currency, int cost,
+                          @javax.annotation.Nullable CompoundTag extraNbt) {
 
     /** 单件（商店出货固定 1 件）。 */
     public ItemStack stack() {
@@ -61,12 +62,12 @@ public record XlShopEntry(ResourceLocation id, Item host, String key, Item curre
                 return ItemStack.EMPTY;
             }
             fragment.setCount(Math.min(count, fragment.getMaxStackSize()));
-            return fragment;
+            return applyExtra(fragment);
         }
         // 普通商品（没有 variant 字段）：直接造栈
         if (rawKey.isEmpty()) {
             ItemStack plain = new ItemStack(this.host, count);
-            return plain.isEmpty() ? ItemStack.EMPTY : plain;
+            return plain.isEmpty() ? ItemStack.EMPTY : applyExtra(plain);
         }
         // 事件饰品等变体宿主：裸路径按本模组补命名空间后再造变体栈
         ResourceLocation variant = ShopEntryRecipe.qualify(rawKey);
@@ -85,7 +86,17 @@ public record XlShopEntry(ResourceLocation id, Item host, String key, Item curre
                 if (!factoryCond.isEmpty()) {
                     tag.put(XlEventWitness.TAG_EVENT_COND, factoryCond.copy());
                 }
+                if (this.extraNbt != null && !this.extraNbt.isEmpty()) {
+                    tag.merge(this.extraNbt.copy());
+                }
             });
+        }
+        return stack;
+    }
+
+    private ItemStack applyExtra(ItemStack stack) {
+        if (this.extraNbt != null && !this.extraNbt.isEmpty()) {
+            ItemNbtHelper.updateTag(stack, tag -> tag.merge(this.extraNbt.copy()));
         }
         return stack;
     }

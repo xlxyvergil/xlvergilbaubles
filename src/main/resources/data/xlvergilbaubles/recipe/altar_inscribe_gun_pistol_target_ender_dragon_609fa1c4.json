@@ -21,7 +21,8 @@
           "gunTypes": [
             "pistol"
           ],
-          "target": "entity:minecraft:ender_dragon"
+          "target": "entity:minecraft:ender_dragon",
+          "event_inscribed": true
         }
       }
     }

@@ -16,7 +16,8 @@
         "eventCond": {
           "height": {
             "min": 200
-          }
+          },
+          "event_inscribed": true
         }
       }
     }

@@ -14,7 +14,8 @@
     "components": {
       "minecraft:custom_data": {
         "eventCond": {
-          "target": "mob_type:illager"
+          "target": "mob_type:illager",
+          "event_inscribed": true
         }
       }
     }

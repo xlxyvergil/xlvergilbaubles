@@ -17,7 +17,8 @@
           "gunTypes": [
             "rpg",
             "mg"
-          ]
+          ],
+          "event_inscribed": true
         }
       }
     }

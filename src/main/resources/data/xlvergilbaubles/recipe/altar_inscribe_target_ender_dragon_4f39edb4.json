@@ -14,7 +14,8 @@
     "components": {
       "minecraft:custom_data": {
         "eventCond": {
-          "target": "entity:minecraft:ender_dragon"
+          "target": "entity:minecraft:ender_dragon",
+          "event_inscribed": true
         }
       }
     }

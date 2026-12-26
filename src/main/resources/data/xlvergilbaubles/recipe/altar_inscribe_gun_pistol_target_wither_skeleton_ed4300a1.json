@@ -21,7 +21,8 @@
           "gunTypes": [
             "pistol"
           ],
-          "target": "entity:minecraft:wither_skeleton"
+          "target": "entity:minecraft:wither_skeleton",
+          "event_inscribed": true
         }
       }
     }

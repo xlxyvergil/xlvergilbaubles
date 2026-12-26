@@ -3,5 +3,6 @@
   "item": "xlvergilbaubles:event_charm",
   "variant": "event_raid",
   "currency": "minecraft:netherite_scrap",
-  "price": 16
+  "price": 16,
+  "nbt": "{eventCond:{event_inscribed:1b}}"
 }

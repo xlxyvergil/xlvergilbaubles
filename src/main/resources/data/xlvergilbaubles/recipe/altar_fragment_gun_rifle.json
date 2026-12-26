@@ -16,7 +16,8 @@
         "eventCond": {
           "gunTypes": [
             "rifle"
-          ]
+          ],
+          "event_inscribed": true
         }
       }
     }

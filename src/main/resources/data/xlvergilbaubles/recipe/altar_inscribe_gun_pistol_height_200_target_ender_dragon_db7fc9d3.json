@@ -28,7 +28,8 @@
           "height": {
             "min": 200
           },
-          "target": "entity:minecraft:ender_dragon"
+          "target": "entity:minecraft:ender_dragon",
+          "event_inscribed": true
         }
       }
     }

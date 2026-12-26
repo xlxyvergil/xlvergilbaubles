@@ -22,7 +22,8 @@
             "rpg",
             "mg"
           ],
-          "target": "entity:minecraft:wither"
+          "target": "entity:minecraft:wither",
+          "event_inscribed": true
         }
       }
     }

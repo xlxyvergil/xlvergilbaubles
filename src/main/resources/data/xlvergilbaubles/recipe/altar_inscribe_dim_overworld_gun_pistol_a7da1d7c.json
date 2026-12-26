@@ -21,7 +21,8 @@
           "dimension": "minecraft:overworld",
           "gunTypes": [
             "pistol"
-          ]
+          ],
+          "event_inscribed": true
         }
       }
     }

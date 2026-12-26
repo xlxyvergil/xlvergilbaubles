@@ -21,7 +21,8 @@
           "attacker": {
             "healthMax": 8
           },
-          "target": "entity:minecraft:ender_dragon"
+          "target": "entity:minecraft:ender_dragon",
+          "event_inscribed": true
         }
       }
     }

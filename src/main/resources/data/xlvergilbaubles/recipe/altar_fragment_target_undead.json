@@ -14,7 +14,8 @@
     "components": {
       "minecraft:custom_data": {
         "eventCond": {
-          "target": "mob_type:undead"
+          "target": "mob_type:undead",
+          "event_inscribed": true
         }
       }
     }

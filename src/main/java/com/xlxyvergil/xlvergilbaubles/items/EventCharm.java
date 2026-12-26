@@ -40,6 +40,9 @@ public class EventCharm extends WeaponModItem {
     /** 自定义 NBT 上的事件计数键（与 {@code XlvbEventCounter#TAG_EVENT_COUNT} 同值）。 */
     public static final String TAG_EVENT_COUNT = "event_count";
 
+    /** 可安装标记（位于 eventCond 内，沿用祭坛原有 NBT 拷贝）：由刻印配方或商店 JSON 指定写入。 */
+    public static final String TAG_INSCRIBED = "event_inscribed";
+
     /** 维度到访类变体专用：最后一次佩戴时所在的维度 id。 */
     public static final String TAG_DIMENSION = "dimension";
 
@@ -172,6 +175,12 @@ public class EventCharm extends WeaponModItem {
         }
         ItemVariantDefinition definition = WeaponModItem.definitionOf(stack);
         if (definition == null) {
+            return;
+        }
+        XlEventVariantDefinition gateDef = XlEventVariantDefinition.of(definition.id());
+        if (gateDef == null || !EventRecordBlank.isReady(definition.id(), gateDef, stack)) {
+            tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.not_inscribed")
+                    .withStyle(ChatFormatting.DARK_RED));
             return;
         }
         // 计数与 eventGoal 无关：很多变体只计数、没有目标，读 goal 来判「要不要显示」会让它们一行都不出。

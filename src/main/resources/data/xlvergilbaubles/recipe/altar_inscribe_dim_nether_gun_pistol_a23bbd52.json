@@ -21,7 +21,8 @@
           "dimension": "minecraft:the_nether",
           "gunTypes": [
             "pistol"
-          ]
+          ],
+          "event_inscribed": true
         }
       }
     }
