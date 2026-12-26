@@ -129,7 +129,7 @@ public class EventCharm extends WeaponModItem {
             return false;
         }
         XlEventVariantDefinition eventDef = XlEventVariantDefinition.of(def.id());
-        if (eventDef == null) {
+        if (eventDef == null || !EventRecordBlank.isReady(def.id(), eventDef, self)) {
             return false;
         }
         String eventType = XlEventVariantDefinition.eventTypeOf(def.id());
@@ -290,6 +290,13 @@ public class EventCharm extends WeaponModItem {
     }
 
     /** 秒数 → {@code 12:34} / {@code 1:02:03}。 */
+    public static Component recordedProgress(String eventType, int count) {
+        if (XlvbEventCurioEvents.EVENT_SURVIVAL_TIME.equals(eventType)) {
+            return Component.translatable("tooltip.xlvergilbaubles.event.survive", formatDuration(count));
+        }
+        return Component.translatable("tooltip.xlvergilbaubles.event.count", count);
+    }
+
     private static String formatDuration(int seconds) {
         int safe = Math.max(0, seconds);
         int h = safe / 3600;

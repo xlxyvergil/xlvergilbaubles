@@ -24,7 +24,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_headshot\"}",
+      "nbt": "{tcc_variant:\"xlvergilbaubles:event_headshot\",eventCond:{gunTypes:[\"sniper\"]}}",
       "nbt_min": {
         "event_count": 30
       }

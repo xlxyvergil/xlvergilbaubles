@@ -13,8 +13,8 @@ import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
-import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCounter;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
+import com.xlxyvergil.xlvergilbaubles.items.EventRecordBlank;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 import net.minecraft.core.HolderLookup;
@@ -193,17 +193,16 @@ public class AltarRecipe implements Recipe<RecipeInput> {
     }
 
     /** 有目标物、且产物声明了事件条件的配方是一次性刻印，不走目标数据继承。 */
-    private boolean isEventInscription() {
+    public boolean isEventInscription() {
         return target != null && result.getItem() instanceof EventCharm
                 && ItemNbtHelper.getTag(result).contains(XlEventWitness.TAG_EVENT_COND);
     }
 
     private boolean canInscribe(ItemStack stack) {
-        if (!(stack.getItem() instanceof EventCharm)
-                || ItemNbtHelper.getTag(stack).contains(XlEventWitness.TAG_EVENT_COND)) {
+        if (!(stack.getItem() instanceof EventRecordBlank blank)) {
             return false;
         }
-        ResourceLocation variant = XlvbEventCounter.variantIdOf(stack);
+        ResourceLocation variant = blank.outputVariant();
         String type = XlEventVariantDefinition.eventTypeOf(variant);
         if (type == null || !Xlvergilbaubles.id("event_" + type).equals(variant)) {
             return false;
@@ -395,7 +394,8 @@ public class AltarRecipe implements Recipe<RecipeInput> {
             if (!matchesTarget(targetStack)) {
                 return ItemStack.EMPTY;
             }
-            ItemStack fresh = ItemVariantStacks.of(result.getItem(), XlvbEventCounter.variantIdOf(targetStack));
+            EventRecordBlank blank = (EventRecordBlank) targetStack.getItem();
+            ItemStack fresh = ItemVariantStacks.of(result.getItem(), blank.outputVariant());
             if (fresh.isEmpty()) {
                 return ItemStack.EMPTY;
             }

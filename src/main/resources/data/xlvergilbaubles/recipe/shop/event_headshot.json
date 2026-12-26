@@ -1,7 +1,6 @@
 {
   "type": "xlvergilbaubles:shop_entry",
-  "item": "xlvergilbaubles:event_charm",
-  "variant": "event_headshot",
+  "item": "xlvergilbaubles:event_headshot_blank",
   "currency": "minecraft:netherite_scrap",
   "price": 12
 }

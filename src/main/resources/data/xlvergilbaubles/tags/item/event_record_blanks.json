@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "xlvergilbaubles:event_kill_blank",
+    "xlvergilbaubles:event_gunkill_blank",
+    "xlvergilbaubles:event_headshot_blank",
+    "xlvergilbaubles:event_dimension_visit_blank"
+  ]
+}

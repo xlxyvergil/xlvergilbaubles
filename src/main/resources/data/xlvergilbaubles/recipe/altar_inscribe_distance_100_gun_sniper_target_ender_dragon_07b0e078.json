@@ -1,7 +1,7 @@
 {
   "type": "xlvergilbaubles:altar",
   "target": {
-    "item": "xlvergilbaubles:event_charm"
+    "tag": "xlvergilbaubles:event_record_blanks"
   },
   "ingredients": [
     {
