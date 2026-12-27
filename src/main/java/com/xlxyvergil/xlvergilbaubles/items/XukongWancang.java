@@ -245,9 +245,6 @@ public class XukongWancang extends XlBoundModItem {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        if (!GunTypeChecker.isHoldingHeavyWeapon(entity)) {
-            return;
-        }
         if (entity.tickCount % AMMO_REGEN_INTERVAL_TICKS != 0) {
             return;
         }
@@ -269,7 +266,7 @@ public class XukongWancang extends XlBoundModItem {
      * 转虚数判定 —— 旧 {@code XukongWancangYZTH.onGunHurtPre} 的条件。
      *
      * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者装配
-     * {@code xukong_wancang_yzth} 档、手持重武器（{@link GunTypeChecker#isHoldingHeavyWeapon}）。</p>
+     * {@code xukong_wancang_yzth} 档。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {
@@ -283,7 +280,7 @@ public class XukongWancang extends XlBoundModItem {
         if (profile == null || !profile.convertsGunDamage()) {
             return false;
         }
-        return GunTypeChecker.isHoldingHeavyWeapon(attacker);
+        return true;
     }
 
     /**
@@ -291,7 +288,7 @@ public class XukongWancang extends XlBoundModItem {
      * （{@code EventPriority.LOWEST}）。
      *
      * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者装配本系列
-     * 任一档、手持重武器、目标未濒死。</p>
+     * 任一档、目标未濒死。</p>
      *
      * <p>伤害口径：T1/T2 是配置的固定值（10 / 20）；T3 是
      * {@code 枪械基础伤害 × (虚数抗性 ÷ 100) × imaginaryDamageScale}，四舍五入到 4 位。
@@ -320,9 +317,6 @@ public class XukongWancang extends XlBoundModItem {
         if (profile == null) {
             return;
         }
-        if (!GunTypeChecker.isHoldingHeavyWeapon(attacker)) {
-            return;
-        }
 
         DoubleSupplier flat = profile.flatImaginaryDamage();
         double damage;
@@ -330,7 +324,7 @@ public class XukongWancang extends XlBoundModItem {
             damage = flat.getAsDouble();
         } else {
             double baseDamage = GunTypeChecker.getMainHandGunDamage(attacker,
-                    GunTypeChecker.HEAVY_WEAPON_TYPES);
+                    GunTypeChecker.ALL_GUN_TYPES);
         double resistance = XlvbBoundAttributeSnapshots.equippedResistance(attacker, XukongWancang.class);
             double scale = profile.imaginaryScale() == null ? 0.0D : profile.imaginaryScale().getAsDouble();
             damage = Math.round(baseDamage * (resistance / 100.0D) * scale * 10000.0D) / 10000.0D;
@@ -416,7 +410,7 @@ public class XukongWancang extends XlBoundModItem {
                     LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
                     if (wearer != null) {
             resistance = XlvbBoundAttributeSnapshots.inputResistance(stack);
-                        gunDamage = GunTypeChecker.getMainHandGunDamage(wearer, GunTypeChecker.HEAVY_WEAPON_TYPES);
+                        gunDamage = GunTypeChecker.getMainHandGunDamage(wearer, GunTypeChecker.ALL_GUN_TYPES);
                     }
                 }
                 double magicDamage = gunDamage * (resistance / 100.0D) * profile.imaginaryScale().getAsDouble();

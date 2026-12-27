@@ -200,11 +200,7 @@ public class PadoPhilipis extends XlBoundModItem {
         }
         ItemStack equipped = XlvbModLookup.findFirstEquippedStack(attacker,
                 s -> s.getItem() instanceof PadoPhilipis);
-        if (equipped.isEmpty()) {
-            return 0;
-        }
-        PadoPhilipis item = (PadoPhilipis) equipped.getItem();
-        if (!item.matchesRestriction(attacker)) {
+        if (equipped.isEmpty() || xlProfileOf(equipped) == null) {
             return 0;
         }
         double chance = Math.max(0.0D, Math.min(1.0D,

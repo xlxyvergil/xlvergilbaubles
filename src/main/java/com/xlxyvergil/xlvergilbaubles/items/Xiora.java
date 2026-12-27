@@ -42,13 +42,8 @@ import net.minecraft.world.level.Level;
  * 换运行、换机器都一样。同一栏位只可能戴一个变体，因此三个变体的 UUID 互不重叠，
  * 卸载时按系列整体回收。</p>
  *
- * <p><b>行为要点</b>：护甲与移速只在<b>主手</b>手持狙击枪时生效（{@code matchesRestriction}，
- * 与旧 {@code Xiora/Raven/IslandBoomRaven.declareModifiers} 一致），虚数抗性常驻；
- * 气息遮蔽按配置间隔刷新，门槛是<b>主手或副手任一</b>持狙击枪（{@code matchesRestrictionEitherHand}，
- * 旧周期回调就是 EitherHand）；T3 额外每 200 tick 给一次再生，
- * <b>再生同样在主副手门槛之后</b>（不持狙不回血，旧实现同）。
- * 周期逻辑写在 {@code tickWeaponMod} —— 库的
- * {@code applySideEffects} 只在装备/属性重建时跑一次，不是每 tick。</p>
+ * <p><b>行为要点</b>：主手有效安装件提供属性和周期效果；气息遮蔽按配置间隔刷新，
+ * T3 每 200 tick 刷新再生。枪型限制只用于安装准入，副手只提供气息遮蔽，不提供再生或属性。</p>
  */
 public class Xiora extends XlBoundModItem {
 
@@ -136,20 +131,7 @@ public class Xiora extends XlBoundModItem {
 
     // ================================================================== 属性（声明通道）
 
-    /**
-     * 声明三条属性修饰符。真正写入由父类 {@code applyDeclaredEffects} 统一完成。
-     *
-     * <p>护甲/移速的门槛是 {@link #matchesRestriction}（<b>仅主手</b>），与旧
-     * {@code Xiora.declareModifiers} / {@code Raven.declareModifiers} /
-     * {@code IslandBoomRaven.declareModifiers} 的 {@code matchesRestriction} 一致。
-     * 副手持有狙击枪<b>不</b>给护甲/移速（{@code tickWeaponMod} 的气息遮蔽仍用
-     * {@link #matchesRestrictionEitherHand}，那是旧周期回调的口径，两者本就不同）。</p>
-     *
-     * <p>护甲/移速在门槛不成立时声明成 <b>0.0</b> 而不是干脆不声明：
-     * {@code applyDeclaredEffects} 只做「按 UUID 加/改」，从不删除本次没声明的 UUID，
-     * 若切换武器后直接少声明一条，旧值会永远留在玩家身上。声明 0.0 对
-     * {@code MULTIPLY_TOTAL}/{@code MULTIPLY_BASE} 都是中性元，效果等于「移除」。</p>
-     */
+    /** 主手有效变体的常驻属性由原生通道提供。 */
         @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
@@ -195,9 +177,7 @@ public class Xiora extends XlBoundModItem {
      * 武器限制：狙击枪（旧 {@code Xiora.java:60-63} / {@code Raven.java:61-64} /
      * {@code IslandBoomRaven.java:62-65} 三档都是 {@code List.of("sniper")}）。
      *
-     * <p>这条限制是 {@code matchesRestriction} / {@code matchesRestrictionEitherHand} 的唯一数据源：
-     * 父类默认返回 {@code null}，判定会退化成「恒 true」。本类原来漏了这处覆盖，
-     * 等于护甲/移速/气息遮蔽/再生全部不受持狙门槛约束 —— 补上才与旧实现等价。</p>
+     * <p>此限制由 tcclib 在安装时使用；运行时不再重复检查枪型。</p>
      */
     @Override
     public List<String> getWeaponTypeRestriction() {
@@ -211,16 +191,9 @@ public class Xiora extends XlBoundModItem {
 
     // ================================================================== 周期性效果（tick 通道）
 
-    /**
-     * 周期副作用：三档都在「手持狙击枪」时按配置间隔刷新气息遮蔽；T3 另外每 200 tick 一次再生。
-     *
-     * <p>顺序：武器门槛在最前，不持狙击枪直接早退，气息遮蔽与再生都不刷新。门槛语义是
-     * 「主手或副手任一持有狙击枪，气息遮蔽与生命恢复才续期；切走后不再刷新、自然到期」。
-     * 分钟换算刻意写成 {@code 2 * 60 * 20}（2 分钟 = 2400 tick）。</p>
-     */
+    /** 保留副手气息遮蔽的白名单例外；属性和再生仍只取主手。 */
     @Override
     public boolean supportsOffhandFunction() {
-        // 只把「气息遮蔽」这一项周期效果开放到副手武器；再生、护甲/移速属性均不随副手生效。
         return true;
     }
 
@@ -230,10 +203,9 @@ public class Xiora extends XlBoundModItem {
             return;
         }
         Profile profile = xlProfileOf(stack);
-        if (profile == null || !matchesRestrictionEitherHand(entity)) {
-            return;
+        if (profile != null) {
+            refreshShroud(entity, profile);
         }
-        refreshShroud(entity, profile);
     }
 
     private static void refreshShroud(LivingEntity entity, Profile profile) {
@@ -253,11 +225,7 @@ public class Xiora extends XlBoundModItem {
         if (profile == null) {
             return;
         }
-        // 握枪门槛必须排在再生之前：旧 IslandBoomRaven 周期回调:78 不满足就直接 return，
-        // 再生在旧类:87 位于门槛之后，所以不持狙/不持枪时不回血。此处顺序与旧类逐条一致。
-        if (!matchesRestrictionEitherHand(entity)) {
-            return;
-        }
+        // 只检查当前安装件的有效变体；枪型已在安装时检查。
         refreshShroud(entity, profile);
         if (profile.hasRegen() && entity.tickCount % 200 == 0) {
             entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 2 * 60 * 20,

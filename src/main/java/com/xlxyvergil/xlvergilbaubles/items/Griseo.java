@@ -10,7 +10,6 @@ import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
@@ -42,7 +41,7 @@ import net.minecraft.world.level.Level;
  *
  * <p><b>行为要点</b>：虚数抗性常驻；T3 在手持冲锋枪时把「当前虚数抗性 × 系数」转成幸运值
  * （条件不成立时声明 0.0）；受击冷却由 S5 的 mitigation 分派器调用 {@link #hurtCooldownTicks}
- * 现算，只有手持任意枪械时才返回非 {@code null}。本类不加任何静态监听器。</p>
+ * 现算，只有主手装有有效的本系列改装件时才返回非 {@code null}。本类不加任何静态监听器。</p>
  */
 public class Griseo extends XlBoundModItem {
 
@@ -194,7 +193,7 @@ public class Griseo extends XlBoundModItem {
     // ================================================================== 受击冷却（S5 分派用）
 
     /**
-     * 手持任意枪械时的受击冷却时长（tick）；不持枪返回 {@code null}（表示「本件不参与」）。
+     * 主手本系列改装件的受击冷却时长（tick）；未生效时返回 {@code null}（表示「本件不参与」）。
      *
      * <p>旧 {@code IDamageMitigation.hurtCooldownTicks} 在 xlvb 与 tcclib 里都不存在，
      * 折叠后由 S5 的 mitigation 分派器统一调用本方法。T1 读单值配置；T2/T3 的公式为
@@ -202,7 +201,7 @@ public class Griseo extends XlBoundModItem {
      */
     @Nullable
     public static Integer hurtCooldownTicks(LivingEntity wearer) {
-        if (wearer == null || !GunTypeChecker.isHoldingAnyGun(wearer)) {
+        if (wearer == null) {
             return null;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,

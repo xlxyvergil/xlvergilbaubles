@@ -3,7 +3,6 @@ package com.xlxyvergil.xlvergilbaubles.client;
 import java.util.Locale;
 
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.SevenThunders;
 
@@ -22,7 +21,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 /**
  * 渡鸦神之键「开镜蓄力」伤害倍率读数。
  *
- * <p>只在「戴七雷系列 + 手持狙击枪 + 开镜」时显示于准心右侧的伤害倍率区；数值按服务端
+ * <p>只在「主手装配七雷系列 + 开镜」时显示于准心右侧的伤害倍率区；数值按服务端
  * {@code SevenThunders#computeAimAmp} 同一公式换算：{@code 1 + aimMaxAmp × 连续开镜秒数 / timeToMax}。
  * 秒数按每个 tick 连续推进，结算与读数同步平滑变化。基础为 {@code X1}，不再绘制进度条。</p>
  *
@@ -71,7 +70,6 @@ public final class RavenKeyChargeHud {
             return;
         }
         charging = SevenThunders.isSeriesWorn(player)
-                && GunTypeChecker.isHoldingSniper(player)
                 && IClientPlayerGunOperator.fromLocalPlayer(player).isAim();
         if (charging) {
             aimTicks++;

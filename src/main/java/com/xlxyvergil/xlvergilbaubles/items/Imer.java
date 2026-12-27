@@ -9,7 +9,6 @@ import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
@@ -301,7 +300,7 @@ public class Imer extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingIncomingDamageEvent}（{@code EventPriority.LOWEST}）
      * —— 先过 {@link #isOwnImaginarySource}、服务端、攻击者是本次伤害的主动来源、
-     * 装配 {@code dominance_key} 或 {@code meta_morph} 档、手持近战武器、目标未濒死且不是自己。
+     * 装配 {@code dominance_key} 或 {@code meta_morph} 档、目标未濒死且不是自己。
      * T3 在追加伤害之后还会施加虚数侵染（{@link ImaginaryInfectionHelper#resolveMaxLevel}）。</p>
      *
      * <p>旧实现自己 new 了一次 {@code TccDamageSources.imaginaryDamageMelee} 并调
@@ -320,9 +319,6 @@ public class Imer extends XlBoundModItem {
         }
         Profile profile = profileOfWearer(attacker);
         if (profile == null || !profile.scalesWithResistance()) {
-            return;
-        }
-        if (!GunTypeChecker.isHoldingMeleeWeapon(attacker)) {
             return;
         }
         double imaginary = imaginaryDamageBonus(attacker);

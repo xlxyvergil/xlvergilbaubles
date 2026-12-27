@@ -178,8 +178,7 @@ public class SevenThunders extends XlBoundModItem {
     /**
      * 三档都声明同样三条属性；不生效的档位声明 {@code 0.0}（见类 javadoc「属性声明全档兜底」）。
      *
-     * <p>旧工程里属性只在「手持狙击枪」时生效（{@code matchesRestriction}），这里保持同一语义：
-     * 换枪不满足限制时把三条都改写成 0.0，而不是摘掉。</p>
+     * <p>枪型在安装时验证，属性由主手安装件的生效与卸载回调维护。</p>
      */
         @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
@@ -234,16 +233,10 @@ public class SevenThunders extends XlBoundModItem {
      * 其它入口（{@link #shouldConvert} / {@link #shouldProc} / {@link #computeAimAmp} 等）内部已自查档位，
      * 不走本方法。</p>
      *
-     * <p>与 {@code HeavenFireJudgment#isSeriesWorn} 同一写法：一次 {@code XlvbModLookup} 快照查询，
-     * 只判「是不是本系列的物品」，不看变体是否有效（无效变体在数值入口里会返回 0）。</p>
+     * <p>使用与数值入口相同的主手变体查询；空栈或无效变体不启动蓄力。</p>
      */
     public static boolean isSeriesWorn(@Nullable LivingEntity entity) {
-        if (entity == null) {
-            return false;
-        }
-        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof SevenThunders);
-        return worn != null && !worn.isEmpty();
+        return profileOfWearer(entity) != null;
     }
 
     /**
@@ -298,8 +291,7 @@ public class SevenThunders extends XlBoundModItem {
      * T3 的枪伤转虚数判定 —— 旧 {@code JudgementKey.onGunHurtPre} 的条件。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
-     * {@code XlvbImaginaryHandler} 统一调用转伤门）—— 服务端、攻击者装配 {@code judgement_key} 档、
-     * 手持狙击枪。</p>
+     * {@code XlvbImaginaryHandler} 统一调用转伤门）—— 服务端、攻击者装配 {@code judgement_key} 档。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {
@@ -313,7 +305,7 @@ public class SevenThunders extends XlBoundModItem {
         if (profile == null || !VARIANT_JUDGEMENT_KEY.equals(profile.variantId())) {
             return false;
         }
-        return GunTypeChecker.isHoldingSniper(attacker);
+        return true;
     }
 
     /**
@@ -321,7 +313,7 @@ public class SevenThunders extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} 与
      * {@code EntityKillByGunEvent}（{@code EventPriority.LOWEST}）—— 服务端、攻击者装配本系列、
-     * 手持狙击枪、{@code headShot == true}、且随机数落在本档 {@code procChance} 内。
+     * {@code headShot == true}、且随机数落在本档 {@code procChance} 内。
      * T1 没有概率效果，恒返回 {@code false}。</p>
      *
      * <p>注意：本方法<b>含一次随机掷骰</b>，一次命中只应调用一次；随后用
@@ -335,9 +327,6 @@ public class SevenThunders extends XlBoundModItem {
         // 不判 isDeadOrDying：Kill 路径（EntityKillByGunEvent）传进来的目标必然已濒死，
         // 旧实现 T2/T3 都专门为 Kill 挂同一套 handleHit，致死命中同样要结算溅射。
         if (!headshot || target == null) {
-            return false;
-        }
-        if (!GunTypeChecker.isHoldingSniper(attacker)) {
             return false;
         }
         Profile profile = profileOfWearer(attacker);
@@ -383,7 +372,7 @@ public class SevenThunders extends XlBoundModItem {
             if (percent <= 0.0D) {
                 return 0.0F;
             }
-            double panel = GunTypeChecker.getMainHandGunDamage(attacker, GunTypeChecker.SNIPER_GUN_TYPES);
+            double panel = GunTypeChecker.getMainHandGunDamage(attacker, GunTypeChecker.ALL_GUN_TYPES);
             double damage = panel * headshotMultiplier * percent * (1.0D + amp);
             return (float) (Math.round(damage * 10000.0D) / 10000.0D);
         }
@@ -415,9 +404,6 @@ public class SevenThunders extends XlBoundModItem {
         if (!headshot || target == null || target.isDeadOrDying()) {
             return false;
         }
-        if (!GunTypeChecker.isHoldingSniper(attacker)) {
-            return false;
-        }
         Profile profile = profileOfWearer(attacker);
         if (profile == null || profile.collapseProcChance() == null) {
             return false;
@@ -440,9 +426,6 @@ public class SevenThunders extends XlBoundModItem {
      */
     public static double computeAimAmp(@Nullable LivingEntity attacker, int continuousAimTicks) {
         if (attacker == null || attacker.level().isClientSide() || continuousAimTicks <= 0) {
-            return 0.0D;
-        }
-        if (!GunTypeChecker.isHoldingSniper(attacker)) {
             return 0.0D;
         }
         Profile profile = profileOfWearer(attacker);
@@ -476,9 +459,6 @@ public class SevenThunders extends XlBoundModItem {
         }
         LivingEntity attacker = event.getAttacker();
         if (attacker == null || attacker.level().isClientSide()) {
-            return false;
-        }
-        if (!GunTypeChecker.isHoldingSniper(attacker)) {
             return false;
         }
         Profile profile = profileOfWearer(attacker);

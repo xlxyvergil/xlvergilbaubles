@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -248,7 +247,7 @@ public class Yuduchen extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingIncomingDamageEvent}（{@code EventPriority.LOWEST}）
      * —— 服务端、攻击者是主动攻击的真实实体（{@code getEntity()} 优先、其次 {@code getDirectEntity()}，
-     * 为 null 或等于目标则返回）、攻击者装配本系列且手持近战武器、目标未濒死。
+     * 为 null 或等于目标则返回）、攻击者装配本系列、目标未濒死。
      * S5 分派器需要在调用前用 {@link #isOwnImaginarySource} 过滤自伤。</p>
      */
     public static void onMeleeHurt(@Nullable LivingEntity attacker, @Nullable LivingEntity target) {
@@ -265,11 +264,7 @@ public class Yuduchen extends XlBoundModItem {
         if (profile == null) {
             return;
         }
-        // 旧三档（Yuduchen/FanchenNandu/BushiShiwu）的命中链都先过「手持近战武器」门，
-        // 漏了这条会让空手/持枪近战也触发定身与追加伤害。
-        if (!GunTypeChecker.isHoldingMeleeWeapon(attacker)) {
-            return;
-        }
+        // 主手安装件确定档位，近战来源由事件分派器判断。
 
         double chance = stopChance(attacker);
         if (chance > 0.0D && attacker.getRandom().nextDouble() < chance) {

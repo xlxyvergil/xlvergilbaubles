@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
@@ -162,7 +161,7 @@ public class VillV extends XlBoundModItem {
     /**
      * 黄心按间隔补满：与旧 {@code VillV} 周期回调（60-72 行）逐条一致。
      *
-     * <p>顺序：客户端跳过 → 必须是服务端实体且未死亡 → 主手持重武器 → 到达间隔刻度 →
+     * <p>顺序：客户端跳过 → 必须是服务端实体且未死亡 → 主手装有本系列 → 到达间隔刻度 →
      * {@code setAbsorptionAmount(max(当前, 配置值))}（只抬不压，不会把金苹果的黄心削掉）。</p>
      */
     @Override
@@ -172,9 +171,6 @@ public class VillV extends XlBoundModItem {
         }
         Profile profile = xlProfileOf(stack);
         if (profile == null) {
-            return;
-        }
-        if (!GunTypeChecker.isHoldingHeavyWeapon(entity)) {
             return;
         }
         int intervalTicks = Math.max(1, profile.intervalSeconds().getAsInt() * 20);

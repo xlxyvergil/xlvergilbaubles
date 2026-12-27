@@ -17,7 +17,6 @@ import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.registry.LibMobEffects;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.LibEffectValues;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -295,12 +294,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * <p><b>(调用点, 条件)</b>：各入口内部已自查，S5 只在需要「系列装备」这一独立判断时使用。</p>
      */
     public static boolean isSeriesWorn(@Nullable LivingEntity entity) {
-        if (entity == null) {
-            return false;
-        }
-        ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof HeavenFireJudgment);
-        return worn != null && !worn.isEmpty();
+        return profileOfWearer(entity) != null;
     }
 
     /**
@@ -308,7 +302,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}，
      * {@code EventPriority.LOW} —— 攻击者非空且非客户端、被命中的目标在<b>命中前</b>已经处于燃烧
-     * 状态、攻击者装配天火系列任一档且手持手枪、配置的加成 &gt; 0。</p>
+     * 状态、攻击者装配天火系列任一档、配置的加成 &gt; 0。</p>
      *
      * <p>放在 {@code Pre} 而不是 {@code Post} 的理由（沿用旧实现的判据）：{@code Pre} 在子弹点燃
      * 目标之前发布，因此只吃「命中前已存在的火」；三把天火同时装配也只结算一次，不会逐件叠乘。</p>
@@ -331,7 +325,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
         if (bonus <= 0.0D) {
             return false;
         }
-        if (!isSeriesWorn(attacker) || !GunTypeChecker.isHoldingPistol(attacker)) {
+        if (!isSeriesWorn(attacker)) {
             return false;
         }
         event.setBaseAmount(event.getBaseAmount() * (float) (1.0D + bonus));
@@ -371,7 +365,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
             return false;
         }
         Profile profile = xlProfileOf(worn);
-        if (profile == null || !item.matchesRestriction(attacker)) {
+        if (profile == null) {
             return false;
         }
         if (!healthGateSatisfied(profile, attacker)) {
@@ -437,7 +431,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
             return false;
         }
         Profile profile = xlProfileOf(worn);
-        if (profile == null || profile.explosionDamage() == null || !item.matchesRestriction(owner)) {
+        if (profile == null || profile.explosionDamage() == null) {
             return false;
         }
         if (!healthGateSatisfied(profile, owner)) {
@@ -455,7 +449,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * special 档的转伤门（旧 {@code HeavenFireApocalypseEndless.onGunHurtPre}）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}，由
-     * {@link ImaginaryConversionHelper} 的分派器调用 —— 装配 special 档、手持手枪、服务端。</p>
+     * {@link ImaginaryConversionHelper} 的分派器调用 —— 装配 special 档、服务端。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {
@@ -469,7 +463,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
         if (profile != ENDLESS) {
             return false;
         }
-        return GunTypeChecker.isHoldingPistol(attacker);
+        return true;
     }
 
     /**
@@ -477,11 +471,11 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * {@code HeavenFireJudgment.onGunHurt}）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}，默认优先级 ——
-     * 装配 T1、手持手枪、服务端、生命值比例 &gt; 40%、配置扣血比例 &lt; 0 且当前生命足够扣。</p>
+     * 装配 T1、服务端、生命值比例 &gt; 40%、配置扣血比例 &lt; 0 且当前生命足够扣。</p>
      */
     public static void applyJudgmentAftermath(LivingEntity attacker) {
         Profile profile = activeProfile(attacker, JUDGMENT);
-        if (profile == null || !GunTypeChecker.isHoldingPistol(attacker)) {
+        if (profile == null) {
             return;
         }
         if (healthRatio(attacker) <= JUDGMENT_HEALTH_GATE) {
@@ -507,11 +501,11 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * 施加天启延迟、并给近周玩家天启增益（旧 {@code HeavenFireApocalypse.onGunHurt}）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}，默认优先级 ——
-     * 装配 T2、手持手枪、服务端、<b>满血</b>。</p>
+     * 装配 T2、服务端、<b>满血</b>。</p>
      */
     public static void applyApocalypseAftermath(LivingEntity attacker) {
         Profile profile = activeProfile(attacker, APOCALYPSE);
-        if (profile == null || !GunTypeChecker.isHoldingPistol(attacker)) {
+        if (profile == null) {
             return;
         }
         if (healthRatio(attacker) < 1.0D) {
@@ -543,7 +537,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * {@code HeavenFireApocalypseEndless.onGunHurt}）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}，默认优先级 ——
-     * 装配 special 档、手持手枪、服务端、被命中实体是未濒死的 {@code LivingEntity}。</p>
+     * 装配 special 档、服务端、被命中实体是未濒死的 {@code LivingEntity}。</p>
      *
      * <p><b>与旧实现的差异</b>：旧实现由自己调 {@code applyInfection} 施加侵染，
      * 本工程由 {@code XlvbImaginaryHandler} 的 LOWEST 观察者对一切虚数伤害自动按档位施加
@@ -551,7 +545,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      */
     public static void applyEndlessAftermath(LivingEntity attacker, @Nullable Entity hurtEntity) {
         Profile profile = activeProfile(attacker, ENDLESS);
-        if (profile == null || !GunTypeChecker.isHoldingPistol(attacker)) {
+        if (profile == null) {
             return;
         }
         if (hurtEntity instanceof LivingEntity target && !target.isDeadOrDying()) {

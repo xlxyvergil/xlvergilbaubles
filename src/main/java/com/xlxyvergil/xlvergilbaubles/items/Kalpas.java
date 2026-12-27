@@ -10,7 +10,6 @@ import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
@@ -235,7 +234,7 @@ public class Kalpas extends XlBoundModItem {
      */
     @Nullable
     public static Adaptation adaptationOf(LivingEntity wearer) {
-        if (wearer == null || !GunTypeChecker.isHoldingMeleeWeapon(wearer)) {
+        if (wearer == null) {
             return null;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,

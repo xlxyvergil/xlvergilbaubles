@@ -10,7 +10,6 @@ import com.xlxyvergil.tcclib.api.items.IFluidWalk;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.util.MobEffectPoolHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
@@ -189,9 +188,6 @@ public class Aponia extends XlBoundModItem implements IFluidWalk {
      */
     public static int applyDebuffsOnGunHit(LivingEntity attacker, LivingEntity target, RandomSource random) {
         if (attacker == null || target == null || random == null) {
-            return 0;
-        }
-        if (!GunTypeChecker.isHoldingConfiguredGunTypes(attacker, List.of("shotgun"))) {
             return 0;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(attacker,

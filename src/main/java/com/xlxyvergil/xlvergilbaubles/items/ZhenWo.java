@@ -153,16 +153,17 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
      *
      * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，
      * 折叠后由 S5 的 mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，
-     * 不实现任何接口。仅对主手武器装有真我的玩家返回倍率，结界激活时返回 0。</p>
+     * 不实现任何接口。仅对主手武器装有真我的活体返回倍率，结界激活时返回 0。</p>
      */
     @Nullable
     public static Float retainFactor(LivingEntity wearer, DamageSource source, float amount) {
-        if (!(wearer instanceof Player)) {
+        if (wearer == null) {
             return null;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
                 s -> s.getItem() instanceof ZhenWo);
-        if (stack.isEmpty()) {
+        ItemVariantDefinition definition = stack.isEmpty() ? null : definitionOf(stack);
+        if (definition == null || !VARIANT_ID.equals(definition.id().getPath())) {
             return null;
         }
         if (BARRIER_TICKS.getOrDefault(wearer.getUUID(), 0) > 0) {
@@ -176,7 +177,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     /**
      * 结界维护 + 抗性续期 + 伤害吸收保底。
      *
-     * <p>顺序与旧实现逐条一致：非服务端 / 濒死返回 → 非玩家且非女仆清理残留 →
+     * <p>顺序：非服务端 / 濒死返回 →
      * 同步激活集 → 每 200 tick 续期抗性提升 → 按间隔抬伤害吸收 → 结界倒计时与结界内效果。
      * 计时归零时结束；当前卸载回调也会调用 {@code endBarrier}。</p>
      */
@@ -185,12 +186,6 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        // 收束：真我只对玩家与女仆生效；其他实体不再享有减伤与结界，并清理历史残留
-        if (!MaidCompat.isPlayerOrMaid(entity)) {
-            endBarrier(entity);
-            return;
-        }
-
         int barrierTicks = BARRIER_TICKS.getOrDefault(entity.getUUID(), 0);
         if (barrierTicks > 0) {
             ACTIVE_BARRIER_WEARERS.add(entity.getUUID());

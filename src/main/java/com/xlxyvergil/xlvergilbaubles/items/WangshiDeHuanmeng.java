@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
@@ -157,8 +156,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
      * {@link ImaginaryConversionHelper} 转伤门统一调用）—— 服务端、攻击者装配 {@code la_zhi_yan} 档。
      * 与旧实现一致，<b>不判枪种</b>（任意枪命中都转伤）。</p>
      *
-     * <p>注意：伤害倍率 {@link #amplifyDamage} 那条路径仍然要求手持霰弹枪
-     * （旧 {@code LaZhiYan.onLivingHurt} 的 {@code matchesRestriction}），与这里的转伤门槛不同。</p>
+     * <p>转伤与伤害倍率均按主手安装件判定，枪型仅在安装时检查。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {
@@ -200,7 +198,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
      * 整次伤害放大：按 {@link #triggerChance} 掷骰，命中则返回 {@code amount × 倍率}，否则原样返回。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingIncomingDamageEvent}（{@code EventPriority.LOWEST}）
-     * —— 服务端、攻击者是主动攻击的真实实体、装配本系列且手持霰弹枪。
+     * —— 服务端、攻击者是主动攻击的真实实体、装配本系列。
      * 调用点应把返回值写回 {@code event.setAmount(...)}（旧实现就是直接 setAmount）。</p>
      *
      * <p>注意：本方法<b>含一次随机掷骰</b>，一次命中只应调用一次。</p>
@@ -209,7 +207,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
         if (attacker == null || amount <= 0.0F) {
             return amount;
         }
-        if (attacker.level().isClientSide() || !GunTypeChecker.isHoldingShotgun(attacker)) {
+        if (attacker.level().isClientSide()) {
             return amount;
         }
         double chance = triggerChance(attacker);

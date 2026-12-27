@@ -3,7 +3,6 @@ package com.xlxyvergil.xlvergilbaubles.event;
 import java.util.EnumSet;
 import java.util.Set;
 
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbVariantNbt;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
@@ -131,53 +130,21 @@ public final class XlvbImmunityEvents {
         }
     }
 
-    /**
-     * 持续灭火：真我（五类全给）与火焰系（SummerBeach 三档 / Kosma 三档）持有者身上不留火。
-     *
-     * <p><b>不做全服遍历</b>：{@code LivingTickEvent} 对每个 living 实体每 tick 都触发，
-     * 因此这里按「最便宜的门槛→最贵的查询」逐级早退：</p>
-     * <ol>
-     *   <li>{@code isOnFire()} 为假直接返回（绝大多数实体绝大多数 tick 都走这条）；</li>
-     *   <li>{@code MaidCompat.isPlayerOrMaid} 为假返回（女仆兼容未安装时连类都不碰）；</li>
-     *   <li>最后通过 {@link XlvbModLookup} 查询主手武器的安装列表。</li>
-     * </ol>
-     */
+    /** 只在服务端检查着火且主手非空的生物；是否灭火由已安装改装件决定。 */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof LivingEntity entity)) {
             return;
         }
-        if (entity.level().isClientSide()) {
-            return;
-        }
-        if (!entity.isOnFire()) {
-            return;
-        }
-        if (!MaidCompat.isPlayerOrMaid(entity)) {
-            return;
-        }
-        if (extinguishesFire(entity)) {
+        if (entity != null && !entity.level().isClientSide() && entity.isOnFire()
+                && !entity.getMainHandItem().isEmpty() && extinguishesFire(entity)) {
             entity.clearFire();
         }
     }
 
-    // ------------------------------------------------------------------
-    // 装配判定
-    // ------------------------------------------------------------------
-
-    /**
-     * 旧工程所有免疫处理器的共同前置条件：只对玩家与女仆生效，且客户端不处理
-     * （{@code LivingIncomingDamageEvent} 与 {@code ProjectileImpactEvent} 在客户端也会触发，
-     * 旧实现在两端各自判定，这里统一在同一处过闸）。
-     */
+    /** 分类免疫只看服务端生物的主手安装件，不按持有者的实体类型筛选。 */
     private static boolean eligible(LivingEntity entity) {
-        if (entity == null) {
-            return false;
-        }
-        if (entity.level().isClientSide()) {
-            return false;
-        }
-        return MaidCompat.isPlayerOrMaid(entity);
+        return entity != null && !entity.level().isClientSide() && !entity.getMainHandItem().isEmpty();
     }
 
     /** 该实体当前实际拥有的免疫类别（一次槽位扫描取并集，四族各自叠加）。 */

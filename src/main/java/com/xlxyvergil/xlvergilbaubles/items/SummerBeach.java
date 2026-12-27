@@ -9,7 +9,6 @@ import javax.annotation.Nullable;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
@@ -42,12 +41,9 @@ import net.minecraft.world.level.Level;
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 虚数抗性三档各一条；击退抗性只有 T3（救世）一条，其余变体不声明。</p>
  *
- * <p><b>行为要点</b>：虚数抗性固定常驻 {@code 1.0} 点；
- * T3 的击退抗性只在手持手枪时生效（条件不成立时声明 0.0）；T3 的抗性提升是「装备瞬间一次
- * + 每 200 tick 续期」两条路径，但<b>门槛不同</b>：装备那次 2400 tick / amp 2、要求
- * {@code matchesRestriction}（主手手枪，旧 {@code Salvation.applySideEffects} 外层就是这个判断）；
- * 续期读配置 amp、<b>不看枪种</b>（旧 {@code onPlayerTick}）。减伤由 S5 的
- * mitigation 分派器调用 {@link #retainFactor} 现算。本类不加任何静态监听器。</p>
+ * <p><b>行为要点</b>：虚数抗性常驻；T3 额外提供击退抗性和减伤。
+ * T3 的抗性提升在安装激活时施加并每 200 tick 续期；枪型仅在安装时检查。
+ * 减伤由分派器调用 {@link #retainFactor} 计算。</p>
  */
 public class SummerBeach extends XlBoundModItem {
 
@@ -216,9 +212,7 @@ public class SummerBeach extends XlBoundModItem {
      * amp 固定 {@code 2}（旧装备路径传的是字面量 2；续期路径才读配置），
      * {@code false, false, true}（不显示粒子 / 不显示图标 / 显示在背包界面）。只对 T3 生效。</p>
      *
-     * <p>与续期路径的关键区别：旧 {@code applySideEffects} 外面套了
-     * {@code if (matchesRestriction(livingEntity))}，也就是<b>装备瞬间这一发要求手持手枪</b>；
-     * 而 {@code onPlayerTick} 的续期不看枪种。两者不同，别合并。</p>
+     * <p>激活和续期均不重复检查运行时枪型；枪型限制由安装准入负责。</p>
      */
     @Override
     public void onWeaponModActivated(LivingEntity entity, ItemStack stack) {
@@ -229,28 +223,16 @@ public class SummerBeach extends XlBoundModItem {
         if (profile == null || !profile.salvation()) {
             return;
         }
-        if (!matchesRestriction(entity)) {
-            return;
-        }
         entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2 * 60 * 20,
                 2, false, false, true));
     }
 
-    /*
-     * 抗性提升有两条路径，缺一不可，且**触发条件不同**：
-     *   1. 装备瞬间（上面的 onEquip）：要求主手手枪、2400 tick、amp 2 —— 旧 Salvation.applySideEffects
-     *      （外层 if (matchesRestriction(livingEntity))）；
-     *   2. 续期（tickWeaponMod）：不看枪种、每 200 tick 给 2400 tick、amp 读配置 —— 旧 Salvation.onPlayerTick。
-     *
-     * 这里仍然不覆盖 applySideEffects：父类那套「按 VariantModifier 声明属性」的通道已经覆盖了
-     * 属性部分，本类曾在这里加过的「持手枪时额外加抗性」覆盖属于无中生有（会让持枪玩家多拿一次
-     * 瞬间 buff），已删除。
-     */
+    /* 激活时持续 2400 tick、等级 2；周期续期每 200 tick，等级读取配置。 */
 
     // ================================================================== 减伤（S5 分派用）
 
     /**
-     * 手持手枪、且持有者是小玩家时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
+     * 主手装配有效救世变体时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
      *
      * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，折叠后由 S5 的
      * mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，不实现任何接口。
@@ -259,10 +241,7 @@ public class SummerBeach extends XlBoundModItem {
     @Nullable
     public static Float retainFactor(LivingEntity wearer, net.minecraft.world.damagesource.DamageSource source,
                                      float amount) {
-        if (wearer == null || !(wearer instanceof Player)) {
-            return null;
-        }
-        if (!GunTypeChecker.isHoldingPistol(wearer)) {
+        if (wearer == null) {
             return null;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
