@@ -216,7 +216,7 @@ public class Kalpas extends XlBoundModItem {
      *
      * @param id          适应状态的能力族 id = 当前档位的 {@link Profile#variantId()}。
      *                    叠层、衰减、读层数、注销都必须用这一份 id
-     *                    （旧实现每档一个 {@code ADAPT_ID}，一次只能用当前佩戴那一档的族）
+     *                    （旧实现每档一个 {@code ADAPT_ID}，一次只能用当前装配那一档的族）
      * @param adaptFactor 每层减伤比例（配置值）
      * @param decayTicks  记忆保留 tick 数 = {@code decaySeconds × 20}
      * @param maxCount    同一伤害类型最多叠几层（全局 {@code adaptation.maxCount}）
@@ -225,7 +225,7 @@ public class Kalpas extends XlBoundModItem {
     }
 
     /**
-     * 佩戴者当前的适应性参数；没佩戴本系列、或主手不是近战武器时返回 {@code null}。
+     * 持有者当前的适应性参数；没装配本系列、或主手不是近战武器时返回 {@code null}。
      *
      * <p>旧 {@code Kalpas}/{@code HuajieZhiyan}/{@code AoMie} 在 {@code applySideEffects} 里往
      * capability 注册这份参数（只在装备/效果刷新时注册，换武器后注册状态就陈旧了）；
@@ -278,9 +278,9 @@ public class Kalpas extends XlBoundModItem {
      * tooltip：空行 → 虚数抗性 →（T2/T3）最大生命值 → 适应性说明 → 熟食掉落 →
      * （T2/T3）受虚数抗性影响 → 绑定提示。
      *
-     * <p>最大生命值行与旧实现一样按「佩戴者当前虚数抗性」现算：客户端用
-     * {@code LibClientTooltip.resolveWearer} 找佩戴者，找不到（物品在背包里未佩戴）
-     * 就退回「本饰品自身的抗性 = 固定 1.0 点」。</p>
+     * <p>最大生命值行与旧实现一样按「持有者当前虚数抗性」现算：客户端用
+     * {@code LibClientTooltip.resolveWearer} 找持有者，找不到（物品在背包里未装配）
+     * 就退回「本改装件自身的抗性 = 固定 1.0 点」。</p>
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,

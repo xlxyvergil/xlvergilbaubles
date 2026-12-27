@@ -136,7 +136,7 @@ public class Imer extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(@Nullable LivingEntity entity) {
         if (entity == null) {
@@ -262,7 +262,7 @@ public class Imer extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingIncomingDamageEvent}（{@code EventPriority.LOWEST}）
      * 的第一道过滤 —— 是虚数伤害就整个跳过，避免「虚数伤害再触发虚数伤害」的自激循环。
-     * 调用方还应确认这是一次真实的主动攻击（能解析出佩戴者），本方法不做这个判断。</p>
+     * 调用方还应确认这是一次真实的主动攻击（能解析出持有者），本方法不做这个判断。</p>
      */
     public static boolean isOwnImaginarySource(@Nullable DamageSource source) {
         return source != null && source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG);
@@ -301,7 +301,7 @@ public class Imer extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingIncomingDamageEvent}（{@code EventPriority.LOWEST}）
      * —— 先过 {@link #isOwnImaginarySource}、服务端、攻击者是本次伤害的主动来源、
-     * 佩戴 {@code dominance_key} 或 {@code meta_morph} 档、手持近战武器、目标未濒死且不是自己。
+     * 装配 {@code dominance_key} 或 {@code meta_morph} 档、手持近战武器、目标未濒死且不是自己。
      * T3 在追加伤害之后还会施加虚数侵染（{@link ImaginaryInfectionHelper#resolveMaxLevel}）。</p>
      *
      * <p>旧实现自己 new 了一次 {@code TccDamageSources.imaginaryDamageMelee} 并调
@@ -342,7 +342,7 @@ public class Imer extends XlBoundModItem {
      * 效果文案逐行对齐 TCC 1.5.7 的 {@code Imer} / {@code DominanceKey} / {@code MetaMorph}：
      * T1（金）攻击伤害百分比 + 「效果受到最大生命值影响」；T2（白）按虚数抗性折算的攻击伤害 +
      * 附加虚数伤害 + 抗性提示；T3（红）攻击伤害、生命偷取、抗性提示、附加虚数伤害。
-     * T2/T3 的动态数值只读佩戴者当前属性，未佩戴时按上游口径显示 0。
+     * T2/T3 的动态数值只读持有者当前属性，未装配时按上游口径显示 0。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,

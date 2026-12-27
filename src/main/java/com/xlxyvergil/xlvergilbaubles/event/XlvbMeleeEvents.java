@@ -36,7 +36,7 @@ import net.neoforged.bus.api.SubscribeEvent;
  *       近战追加虚数伤害。这四个入口<b>都不读</b> {@code event.getAmount()}，只做
  *       「目标被近战命中」的旁路结算，放哪一档都不影响本次伤害数值。</li>
  *   <li>{@code NORMAL} = <b>改写组</b>：王的幻梦增幅、苦痛适应、Su/SummerBeach/ZhenWo 减伤、
- *       Griseo 受击冷却、天火审判的血量刷新。一次事件只在本档改一次 amount，
+ *       Griseo 受击冷却。一次事件只在本档改一次 amount，
  *       不存在两个互不相知的处理器同时改同一份数值。</li>
  * </ul>
  */
@@ -48,32 +48,8 @@ public final class XlvbMeleeEvents {
     // ------------------------------------------------------------------ HIGHEST：真我结界整次取消
 
     /**
-     * 真我结界激活期间：<b>整次攻击被取消</b>（连击退、护甲损耗、穿甲伤害都不发生）。
-     *
-     * <p><b>旧实现 → 本处</b>：{@code OLD/event/DamageResistanceHandler.java:32-39}
-     * （{@code onLivingAttack(LivingAttackEvent)}：服务端 + {@code ZhenWo.isBarrierActiveWearer(entity)}
-     * 即 {@code event.setCanceled(true)}）。旧版注释把它和 {@code LivingDamageEvent} 里的比例减伤
-     * 明确分成两层（{@code DamageResistanceHandler.java:24-27}）：</p>
-     * <ul>
-     *   <li>{@code LivingAttackEvent} = 结界期<b>整体取消</b>（本次 {@code hurt()} 直接 return，
-     *       不扣血、不进护甲、不产生击退）；</li>
-     *   <li>{@code LivingDamageEvent} = 常驻比例减伤 / 受伤冷却（护甲与吸收<b>之后</b>、实际扣血之前）。</li>
-     * </ul>
-     *
-     * <p><b>与本类 {@link #onLivingHurtAmount} 的关系</b>：Forge 的 {@code LivingAttackEvent} 一旦被取消，
-     * 原版 {@code LivingEntity#hurt} 立即返回，{@code LivingIncomingDamageEvent} / {@code LivingDamageEvent} 都<b>不会</b>
-     * 再触发。所以本类 NORMAL 档里的 {@code ZhenWo.retainFactor()} 返回 {@code 0.0F} 的那条分支
-     * 在本监听器之后变成「兜底」而不是主路径：只有别的模组绕过 {@code hurt()} 直接改
-     * {@code LivingIncomingDamageEvent} 的 amount 时才会用到。两处不重复结算 —— 取消优先于归零。</p>
-     *
-     * <p><b>为什么取 HIGHEST</b>：本类是唯一需要「整次取消」的入口，比 {@code XlvbImmunityEvents}
-     * 的硬免疫（同为 HIGHEST，但注册更晚，见 {@code XlvbEvents#register}）先跑，免疫与否都不影响结界。</p>
-     *
-     * <p><b>耐久 / 冷却</b>：旧版结界<b>没有</b>耐久条，也<b>没有</b>冷却 ——
-     * {@code OLD/items/curios/bound/ZhenWo.java:186-188} 明写「没有任何自动触发、没有冷却、也没有按键关闭，
-     * 结束只靠计时走完」，{@code :355-366} 的 {@code activateBarrier} 也只写 {@code BARRIER_KEY}。
-     * 新工程 {@code items/ZhenWo.java:226-231} 的 {@code tickWeaponMod} 逐 tick 递减同一个键，语义一致，
-     * 因此这里不需要补任何扣减逻辑，本监听器只读状态、不写 NBT。</p>
+     * 服务端在 {@code LivingIncomingDamageEvent} 取消结界持有者的本次伤害。
+     * 这里只查激活集合，不检查安装槽，也不负责计时。直接改血和独立命中后效不经过此判定。
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLivingAttackBarrier(LivingIncomingDamageEvent event) {
@@ -81,9 +57,7 @@ public final class XlvbMeleeEvents {
         if (target.level().isClientSide) {
             return;
         }
-        // 真我是单变体宿主（没有档位差异），佩戴 + 计时状态的判定由物品侧统一给出：
-        // items/ZhenWo.java:337-345 isBarrierActiveWearer → 内部按 instanceof ZhenWo 查饰品槽。
-        // 「按变体 id 判佩戴」的规则在这里不适用：该物品不属于任何三档系列（见 XlvbWornVariants）。
+        // 激活时校验手持武器，受击时读取服务端按 UUID 维护的结界状态。
         if (ZhenWo.isBarrierActiveWearer(target)) {
             event.setCanceled(true);
         }
@@ -196,7 +170,7 @@ public final class XlvbMeleeEvents {
      *
      * <p>比旧实现（「直接实体是生物」）更严，理由是 S5 的溅射伤害用
      * {@link XlDamageSources#magicDamage} 构造、直接实体也是攻击者本人，若沿用旧判定，
-     * 溅射会把四件近战饰品的后效整条链再触发一遍。</p>
+     * 溅射会把四件近战改装件的后效整条链再触发一遍。</p>
      */
     @Nullable
     private static LivingEntity resolveMeleeAttacker(DamageSource source) {
@@ -219,10 +193,10 @@ public final class XlvbMeleeEvents {
      * 不参与适应，也不叠层 —— 旧 {@code AdaptationEventHandler} 在叠层前就整段 return，
      * 否则虚空类（无视无敌帧 / 无视效果减免）的伤害也会把层数喂上去，等于免费叠减伤。</p>
      *
-     * <p>未佩戴 / 主手不是近战时<b>不删条目</b>，只是本次不参与结算：条目会在
+     * <p>未装配 / 主手不是近战时<b>不删条目</b>，只是本次不参与结算：条目会在
      * {@code decayTicks} 内被节拍清扫自然过期。这样「切一下枪再切回来」不会把已经攒下的
      * 层数清掉（旧版切武器不重登记，层数同样保留，只是它继续生效——那是旧版的 bug，
-     * 本工程的门在 {@link Kalpas#adaptationOf} 里）。真正卸下饰品时才由
+     * 本工程的门在 {@link Kalpas#adaptationOf} 里）。真正卸下改装件时才由
      * {@code Kalpas#removeVariantModifiers} 逐族注销。</p>
      */
     private static float applyAdaptation(LivingEntity target, DamageSource source, float amount) {
@@ -275,7 +249,7 @@ public final class XlvbMeleeEvents {
      * {@code amount = container.getNewDamage()}，所以 0 会一路带下去：{@code actuallyHurt} 里
      * {@code if (f1 != 0.0F)} 直接跳过扣血，其余（击退 / {@code markHurt} / 受击音效）不受影响。</p>
      *
-     * <p><b>完全免伤不启动冷却</b>：{@code amount} 传进来时已经过适应与三件饰品减免相乘，
+     * <p><b>完全免伤不启动冷却</b>：{@code amount} 传进来时已经过适应与三件改装件减免相乘，
      * 「结算后实际伤害 ≤ 0」（典型例子是真我结界激活时 {@code ZhenWo.retainFactor} 返回 0）
      * 说明这一击根本没扣血，不该消耗冷却。旧实现同样在 {@code combinedRetain <= 0} 时
      * 置 0 后直接 return、不进冷却。这里用「伤害是否为 0」判据，不去反查

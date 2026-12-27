@@ -129,7 +129,7 @@ public class XukongWancang extends XlBoundModItem {
 
     /**
      * 附加伤害的重入防护：目标在 {@link #applyMagicBonus} 的 hurt 路径期间加入本集合，
-     * 避免别的饰品监听器在附加伤害结算过程中再发起附加伤害造成递归。
+     * 避免别的改装件监听器在附加伤害结算过程中再发起附加伤害造成递归。
      *
      * <p>与 {@code XlvbImaginaryHandler} 里那份 {@code BONUS_HURT_GUARD} 用途相同，但本类
      * 发的是<b>魔法</b>伤害，走不了 {@code applyImaginaryDamage}（那是虚数入口，会带抗性结算），
@@ -158,7 +158,7 @@ public class XukongWancang extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(LivingEntity entity) {
         if (entity == null) {
@@ -173,12 +173,12 @@ public class XukongWancang extends XlBoundModItem {
     }
 
     /**
-     * 佩戴者是否戴着 T3「虚空万藏·终」这一档。
+     * 持有者是否装有 T3「虚空万藏·终」这一档。
      *
      * <p>用途：该档的虚数侵染时长是**变体专属配置**
      * （{@link XlvbConfig#XUKONG_WANCANG_YZTH_INFECTION_DURATION}，旧 {@code xukong_wancang_yzth.infectionDuration}），
      * 与全局 {@link XlvbConfig#INFECTION_DURATION} 分开；转虚数是在 {@code ImaginaryConversionHelper}
-     * 里统一做的，那里拿不到「哪件饰品触发的转换」，只能反查佩戴者。</p>
+     * 里统一做的，那里拿不到「哪件改装件触发的转换」，只能反查持有者。</p>
      */
     public static boolean isYzthWorn(@Nullable LivingEntity entity) {
         Profile profile = profileOfWearer(entity);
@@ -268,7 +268,7 @@ public class XukongWancang extends XlBoundModItem {
     /**
      * 转虚数判定 —— 旧 {@code XukongWancangYZTH.onGunHurtPre} 的条件。
      *
-     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者佩戴
+     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者装配
      * {@code xukong_wancang_yzth} 档、手持重武器（{@link GunTypeChecker#isHoldingHeavyWeapon}）。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
@@ -290,7 +290,7 @@ public class XukongWancang extends XlBoundModItem {
      * 重武器命中后的追加伤害。对应旧三档各自的 {@code onGunHurtPost}
      * （{@code EventPriority.LOWEST}）。
      *
-     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者佩戴本系列
+     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者装配本系列
      * 任一档、手持重武器、目标未濒死。</p>
      *
      * <p>伤害口径：T1/T2 是配置的固定值（10 / 20）；T3 是
@@ -303,7 +303,7 @@ public class XukongWancang extends XlBoundModItem {
      * <p>T3 额外在伤害之后<b>显式</b>施加一次虚数侵染（旧 {@code XukongWancangYZTH:109-113}
      * 在子弹带 {@code INFECTION_KEY} 时调 {@code applyInfection(target, attacker, 1, 时长)}）：
      * 全局的「虚数伤害即施侵染」观察者已被删除，不补这一句就只剩枪伤转虚数后的那条
-     * 枪击路径兜着，层级/时长都不对。转伤门与本分支条件相同（佩戴 T3 + 持重武器），
+     * 枪击路径兜着，层级/时长都不对。转伤门与本分支条件相同（装配 T3 + 持重武器），
      * 所以「本分支成立」等价于旧版「子弹已标记」。</p>
      */
     public static void onGunHurtPost(LivingEntity attacker, LivingEntity target) {
@@ -409,7 +409,7 @@ public class XukongWancang extends XlBoundModItem {
                         AttributeHelper.HEAT_COOLING.value().getDescriptionId(), style);
                 builder.blank();
             } else if (profile == XUKONG_WANCANG_YZTH_PROFILE) {
-                // T3 虚空万藏·雨众天华（红）：先取佩戴者抗性与主手重武器面板，再算附加魔法伤害。
+                // T3 虚空万藏·雨众天华（红）：先取持有者抗性与主手重武器面板，再算附加魔法伤害。
                 double resistance = 0.0D;
                 double gunDamage = 0.0D;
                 if (level != null && level.isClientSide()) {

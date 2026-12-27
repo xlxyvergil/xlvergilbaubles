@@ -27,7 +27,7 @@ import net.minecraft.world.level.Level;
 /**
  * 神之键「黑渊白花」（系列 {@link #SERIES} = {@code finale_tdk}，唯一一档 special）—— 终章件。
  *
- * <p>旧 {@code HeiyuanBaihua} 没有任何佩戴属性，只在<b>近战命中</b>与<b>枪械命中</b>两条路径上追加
+ * <p>旧 {@code HeiyuanBaihua} 没有任何装配属性，只在<b>近战命中</b>与<b>枪械命中</b>两条路径上追加
  * 一次虚数伤害，伤害量 = {@code 攻击者最大生命 × 虚数抗性% × imaginaryDamageScale}
  * （旧默认倍率 1.0）。枪械路径还会追加虚数崩解。</p>
  *
@@ -37,7 +37,7 @@ import net.minecraft.world.level.Level;
  *       {@code applyInfection(target, attacker, maxLevel)}（层数上限 = special 档的
  *       {@code SPECIAL_MAX_LEVEL}，默认 9）。本工程曾有一个
  *       {@code LivingIncomingDamageEvent} 全局观察者代劳，但它已被删除（它会连带让支配之键、
- *       羽渡尘这类旧版根本不施侵染的饰品凭空叠层），所以<b>枪击路径恢复显式调用</b>
+ *       羽渡尘这类旧版根本不施侵染的改装件凭空叠层），所以<b>枪击路径恢复显式调用</b>
  *       {@link XlvbImaginaryHandler#applyInfection}：崩解与侵染一样<b>不受</b>
  *       {@code damage > 0} 门控 —— 虚数抗性为 0 时旧版照样上侵染，只有虚数伤害本身被跳过。</li>
  *   <li>旧实现同时订阅 {@code LivingIncomingDamageEvent}（LOWEST）与 {@code EntityHurtByGunEvent.Post}
@@ -61,7 +61,7 @@ public class HeiyuanBaihua extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 本系列没有佩戴属性（旧 {@code declareModifiers} 全空），因此不声明任何修饰符。
+     * 本系列没有装配属性（旧 {@code declareModifiers} 全空），因此不声明任何修饰符。
      *
      * <p>将来若加属性，必须所有档位都声明（不生效写 {@code 0.0}），不能靠 {@code removeModifier}。</p>
      */
@@ -88,7 +88,7 @@ public class HeiyuanBaihua extends XlBoundModItem {
     // ================================================================== 事件入口（S5 调用）
 
     /**
-     * 是否佩戴本物品（旧 {@code isEquipped}）。
+     * 是否装配本物品（旧 {@code isEquipped}）。
      *
      * <p><b>(调用点, 条件)</b>：各入口内部已自查，S5 只在需要独立判断时使用。</p>
      */
@@ -107,14 +107,14 @@ public class HeiyuanBaihua extends XlBoundModItem {
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingIncomingDamageEvent}（{@code EventPriority.LOWEST}）——
      * 伤害<b>不是</b>虚数伤害（分派器需先跳过 {@code XlDamageSources.IMAGINARY_DAMAGE_TAG}，
      * 否则会自激）、是生效中的攻击源（旧 {@code isActiveAttackSource}）、服务端、目标存活、
-     * 攻击者是玩家或女仆、攻击者佩戴本物品、目标不是攻击者自己。</p>
+     * 攻击者是玩家或女仆、攻击者装配本物品、目标不是攻击者自己。</p>
      *
      * <p><b>侵染范围</b>：近战路径与旧实现一致 —— 只在 {@code damage > 0} 时补一次
      * {@code applyInfection}（旧 {@code HeiyuanBaihua.onLivingHurt:87-88} 在 {@code damage <= 0}
      * 就整体 return，侵染也在守卫内）；枪击路径的侵染则在守卫之外无条件施加，见
      * {@link #onGunHurt}。</p>
      *
-     * @param attacker 攻击者（佩戴者）
+     * @param attacker 攻击者（持有者）
      * @param target   被命中的目标
      */
     public static void onMeleeHurt(@Nullable LivingEntity attacker, @Nullable LivingEntity target) {
@@ -147,7 +147,7 @@ public class HeiyuanBaihua extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}
      * （{@code EventPriority.LOWEST}）—— 逻辑端为服务端、被命中实体是未濒死的 {@code LivingEntity}、
-     * 攻击者非空且是玩家或女仆、佩戴本物品、目标不是攻击者自己。</p>
+     * 攻击者非空且是玩家或女仆、装配本物品、目标不是攻击者自己。</p>
      *
      * <p>顺序与旧实现一致：追加虚数伤害 → 侵染 → 崩解。旧版的 {@code damage > 0}
      * 只包住<b>虚数伤害</b>那一笔，侵染与崩解在守卫之外<b>无条件</b>施加；这里同构 ——
@@ -176,7 +176,7 @@ public class HeiyuanBaihua extends XlBoundModItem {
     // ================================================================== 内部工具
 
     /**
-     * 佩戴本物品、且攻击者是玩家或女仆（旧实现的两个前置：{@code isEquipped} +
+     * 装配本物品、且攻击者是玩家或女仆（旧实现的两个前置：{@code isEquipped} +
      * {@code Player || MaidCompat.isMaid}）。
      */
     private static boolean isValidWearer(LivingEntity attacker) {

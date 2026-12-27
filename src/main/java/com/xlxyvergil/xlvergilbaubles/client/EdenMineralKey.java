@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 /**
  * 伊甸系列「矿物牵引」技能键（仅客户端）。
  *
- * <p>默认 <b>V</b>：与真我结界的默认键相同，同戴两件饰品时一次按键会同时发出两个包
+ * <p>默认 <b>V</b>：与真我结界的默认键相同，同时满足两项技能条件时一次按键会同时发出两个包
  * （各自冷却独立记账）。这是需求指定的默认键，玩家可在按键设置里改。</p>
  *
  * <p>与 {@link EdenSeriesSkillKeys}（光环，默认 B）是两套独立的键与冷却。</p>

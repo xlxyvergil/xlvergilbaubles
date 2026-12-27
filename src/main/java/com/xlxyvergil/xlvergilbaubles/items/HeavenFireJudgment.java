@@ -89,7 +89,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
     private static final String VARIANT_APOCALYPSE = "heaven_fire_apocalypse";
     private static final String VARIANT_ENDLESS = "heaven_fire_apocalypse_endless";
 
-    /** 夏日海滩系列 T2「梵天百兽」的变体路径：佩戴它时天启的扣血比例被减免。 */
+    /** 夏日海滩系列 T2「梵天百兽」的变体路径：装配它时天启的扣血比例被减免。 */
     private static final String BRAHMA_BEASTS_VARIANT = "brahma_beasts";
 
     /**
@@ -175,7 +175,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(@Nullable LivingEntity entity) {
         if (entity == null) {
@@ -265,7 +265,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
                 .orElse(0);
     }
 
-    /** 佩戴中的天火系列饰品栈；没戴返回 {@code null}。 */
+    /** 当前生效的天火系列改装件栈；未装配返回 {@code null}。 */
     @Nullable
     private static ItemStack wornStack(LivingEntity entity) {
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
@@ -290,7 +290,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
     // ================================================================== 事件入口（S5 调用）
 
     /**
-     * 是否佩戴本系列任一档。
+     * 是否装配本系列任一档。
      *
      * <p><b>(调用点, 条件)</b>：各入口内部已自查，S5 只在需要「系列装备」这一独立判断时使用。</p>
      */
@@ -308,10 +308,10 @@ public class HeavenFireJudgment extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}，
      * {@code EventPriority.LOW} —— 攻击者非空且非客户端、被命中的目标在<b>命中前</b>已经处于燃烧
-     * 状态、攻击者佩戴天火系列任一档且手持手枪、配置的加成 &gt; 0。</p>
+     * 状态、攻击者装配天火系列任一档且手持手枪、配置的加成 &gt; 0。</p>
      *
      * <p>放在 {@code Pre} 而不是 {@code Post} 的理由（沿用旧实现的判据）：{@code Pre} 在子弹点燃
-     * 目标之前发布，因此只吃「命中前已存在的火」；三把天火同时佩戴也只结算一次，不会逐件叠乘。</p>
+     * 目标之前发布，因此只吃「命中前已存在的火」；三把天火同时装配也只结算一次，不会逐件叠乘。</p>
      *
      * @return 是否改写了伤害
      */
@@ -344,7 +344,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}，
      * {@code EventPriority.LOW} —— S5 的 {@code XlvbGunEvents} 把它与燃烧加成串在同一个处理器里
      * （燃烧先读、点燃后写，与 TACZ 原生「先判伤害、再点燃目标」的时序一致）；攻击者非空且非客户端、
-     * 佩戴本系列任一档、主手枪械类型符合 {@link #getWeaponTypeRestriction()}、
+     * 装配本系列任一档、主手枪械类型符合 {@link #getWeaponTypeRestriction()}、
      * 且<b>本事件发生这一刻</b>的生命值满足该档的门（{@link #healthGateSatisfied}）。</p>
      *
      * <p><b>为什么必须在事件里</b>：生命值每 tick 都在变，属性只在装备变更时重算 ——
@@ -400,7 +400,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * —— 伤害源带 {@code minecraft:is_explosion} 标签、<b>直接实体是 TACZ 子弹</b>
      * （{@code ProjectileExplosion} 构造时把 {@code DamageSource} 传了 {@code null}，于是
      * {@code Explosion.getDirectSourceEntity()} 就是子弹本身，射手只能经
-     * {@link EntityKineticBullet#getOwner()} 取）、佩戴本系列、主手枪械类型符合、
+     * {@link EntityKineticBullet#getOwner()} 取）、装配本系列、主手枪械类型符合、
      * 且<b>本事件这一刻</b>的生命值满足该档的门。</p>
      *
      * <p><b>为什么不能走枪械事件</b>：TACZ 的弹药爆炸在 {@code ProjectileExplosion.explode} 里
@@ -455,7 +455,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * special 档的转伤门（旧 {@code HeavenFireApocalypseEndless.onGunHurtPre}）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}，由
-     * {@link ImaginaryConversionHelper} 的分派器调用 —— 佩戴 special 档、手持手枪、服务端。</p>
+     * {@link ImaginaryConversionHelper} 的分派器调用 —— 装配 special 档、手持手枪、服务端。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {
@@ -477,7 +477,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * {@code HeavenFireJudgment.onGunHurt}）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}，默认优先级 ——
-     * 佩戴 T1、手持手枪、服务端、生命值比例 &gt; 40%、配置扣血比例 &lt; 0 且当前生命足够扣。</p>
+     * 装配 T1、手持手枪、服务端、生命值比例 &gt; 40%、配置扣血比例 &lt; 0 且当前生命足够扣。</p>
      */
     public static void applyJudgmentAftermath(LivingEntity attacker) {
         Profile profile = activeProfile(attacker, JUDGMENT);
@@ -507,7 +507,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * 施加天启延迟、并给近周玩家天启增益（旧 {@code HeavenFireApocalypse.onGunHurt}）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}，默认优先级 ——
-     * 佩戴 T2、手持手枪、服务端、<b>满血</b>。</p>
+     * 装配 T2、手持手枪、服务端、<b>满血</b>。</p>
      */
     public static void applyApocalypseAftermath(LivingEntity attacker) {
         Profile profile = activeProfile(attacker, APOCALYPSE);
@@ -543,7 +543,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * {@code HeavenFireApocalypseEndless.onGunHurt}）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}，默认优先级 ——
-     * 佩戴 special 档、手持手枪、服务端、被命中实体是未濒死的 {@code LivingEntity}。</p>
+     * 装配 special 档、手持手枪、服务端、被命中实体是未濒死的 {@code LivingEntity}。</p>
      *
      * <p><b>与旧实现的差异</b>：旧实现由自己调 {@code applyInfection} 施加侵染，
      * 本工程由 {@code XlvbImaginaryHandler} 的 LOWEST 观察者对一切虚数伤害自动按档位施加
@@ -562,7 +562,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
 
     // ================================================================== 内部工具
 
-    /** 佩戴者佩戴的正是指定档位、且处于服务端时返回该档位档案，否则 {@code null}。 */
+    /** 持有者装配的正是指定档位、且处于服务端时返回该档位档案，否则 {@code null}。 */
     @Nullable
     private static Profile activeProfile(@Nullable LivingEntity attacker, Profile expected) {
         if (attacker == null || attacker.level().isClientSide()) {
@@ -572,7 +572,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
         return profile == expected ? profile : null;
     }
 
-    /** 旧 {@code BrahmaBeasts.isEquipped(attacker)}：佩戴「梵天百兽」（夏日海滩系列 T2）时减免扣血。 */
+    /** 旧 {@code BrahmaBeasts.isEquipped(attacker)}：装配「梵天百兽」（夏日海滩系列 T2）时减免扣血。 */
     private static boolean isBrahmaBeastsWorn(LivingEntity entity) {
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity, stack -> {
             if (!(stack.getItem() instanceof SummerBeach)) {
@@ -584,7 +584,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
         return worn != null && !worn.isEmpty();
     }
 
-    /** 给半径内的所有玩家（含佩戴者自己，旧实现的 inflate 列表包含自己）施加天启增益。 */
+    /** 给半径内的所有玩家（含持有者自己，旧实现的 inflate 列表包含自己）施加天启增益。 */
     private static void grantNearbyBuff(LivingEntity attacker, Profile profile) {
         if (profile.nearbyRadius() == null || profile.nearbyPotionAmplifier() == null
                 || profile.nearbyDurationSeconds() == null) {
@@ -662,7 +662,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
                     healthCost, radius, nearbyBoost, duration).withStyle(ChatFormatting.RED));
             builder.blank();
         } else if (profile == ENDLESS) {
-            // special 天火劫灭·无烬终焉（红字正文）：枪伤总加成 = 配置倍率 + 佩戴者虚数抗性 × 每点转化率。
+            // special 天火劫灭·无烬终焉（红字正文）：枪伤总加成 = 配置倍率 + 持有者虚数抗性 × 每点转化率。
             builder.blank();
                 double resistanceBonus = XlvbBoundAttributeSnapshots.inputResistance(stack)
                         * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get();

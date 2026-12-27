@@ -40,7 +40,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import java.util.List;
 
 /**
- * 26 个变体饰品的物品注册表。
+ * 26 个变体改装件的物品注册表。
  *
  * <p><b>为什么每个 id 只有一个物品：</b>旧工程的 74 个物品 id 收拢成 26 个「系列宿主物品」，
  * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code tcc_variant} 等）加数据包定义
@@ -118,10 +118,10 @@ public final class XlItems {
     public static final DeferredHolder<Item, Item> HEIYUAN_BAIHUA =
             ITEMS.register("heiyuan_baihua", () -> new HeiyuanBaihua(new Item.Properties().stacksTo(1)));
 
-    // ---------------------------------------------------------------- 事件饰品（event 系列宿主）
+    // ---------------------------------------------------------------- 事件改装件（event 系列宿主）
 
     /**
-     * 事件饰品：一件物品承载全部 {@code event_*} 变体。
+     * 事件改装件：一件物品承载全部 {@code event_*} 变体。
      *
      * <p>它不是「进化链」的一员，而是同一物品挂 19 个变体定义（{@code weapon_mods/event_*.json}），
      * 由 {@code tcc_variant} 区分，占 {@code tcc_event} 槽位。</p>
@@ -139,7 +139,7 @@ public final class XlItems {
     // ---------------------------------------------------------------- 消耗品（不是变体宿主）
 
     /**
-     * 崩坏结晶（合成终章饰品的钥匙）。
+     * 崩坏结晶（合成终章改装件的钥匙）。
      *
      * <p><b>刻意不写进 {@link #orderedHosts()}：</b>那个列表是「26 个变体宿主」，创造页填充、
      * 客户端变体谓词、JEI 子类型解释器都按它遍历；结晶没有变体定义，混进去会让变体工具链
@@ -194,7 +194,7 @@ public final class XlItems {
 
     /**
      * 按「先 tcc_3rd 后 tcc_tdk、组内按 WBS §1.2 系列顺序」列出全部 26 个宿主物品，
-     * 末尾单独一组追加事件饰品。
+     * 末尾单独一组追加事件改装件。
      *
      * <p>创造页与客户端模型谓词都按这个顺序消费；改变顺序会直接改变创造页排版。</p>
      */
@@ -205,7 +205,7 @@ public final class XlItems {
                 SEVEN_THUNDERS, HEAVEN_FIRE_JUDGMENT, QIANJIE_YICHENG, IMER, WANWU_XIUMIAN,
                 XUKONG_WANCANG, WANGSHI_DE_KUQIU, EDEN_STAR, DIZANG_YUHUN, WANGSHI_DE_SHEYING,
                 YUDUCHEN, WANGSHI_DE_HUANMENG, HEIYUAN_BAIHUA,
-                // 事件饰品：19 个 event_* 变体共用这一个宿主，不与任何进化链相邻
+                // 事件改装件：19 个 event_* 变体共用这一个宿主，不与任何进化链相邻
                 EVENT_CHARM);
     }
 }

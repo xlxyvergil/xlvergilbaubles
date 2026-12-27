@@ -19,12 +19,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * 泰辛工作台方块：右键打开事件饰品商店。
+ * 泰辛工作台方块：右键打开事件改装件商店。
  *
  * <p>方块属性（{@code strength(3,6) + lightLevel(8) + noOcclusion}）由 {@code registry.XlBlocks}
  * 注册时传入。商店链路：{@code useItemOn} → {@link XlShopMenuProvider} → {@code counting_bench} 菜单 →
  * 客户端 {@code XlCountingShopScreen}；下单走 {@code ShopBuyC2SPacket}，服务端在
- * {@code XlShopPurchaseHandler} 里扣货币发饰品。</p>
+ * {@code XlShopPurchaseHandler} 里扣货币发改装件。</p>
  *
  * <p><b>1.21.1 改写点</b>：{@code Block#use} 已拆成
  * {@code useItemOn(ItemStack, BlockState, Level, BlockPos, Player, InteractionHand, BlockHitResult)}

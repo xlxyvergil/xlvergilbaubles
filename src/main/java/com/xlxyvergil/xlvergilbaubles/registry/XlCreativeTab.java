@@ -151,7 +151,7 @@ public final class XlCreativeTab {
         List<ItemStack> stacks = new ArrayList<>(fill.variantIds().size());
         for (String variantId : fill.variantIds()) {
             ResourceLocation fullId = fullVariantId(variantId);
-            // 事件饰品：创造页只列「商店在售」的底货（shopPrice > 0）。
+            // 事件改装件：创造页只列「商店在售」的底货（shopPrice > 0）。
             // 具体条件（目标 / 枪械 / 维度 / 距离 / 高度 / 生命 / 效果）改用记录残片在祭坛上铭刻，
             // 不再为每一种条件各占创造页一格；下架变体仍留在数据包里供旧存档与配方门槛引用。
             if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm
@@ -160,7 +160,7 @@ public final class XlCreativeTab {
             }
             ItemStack stack = ItemVariantStacks.of(item, fullId);
             if (!stack.isEmpty()) {
-                // 事件饰品：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
+                // 事件改装件：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
                 // 没有 eventCond，祭坛门槛匹配会判不满足）。
                 if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm) {
                     net.minecraft.nbt.CompoundTag cond =

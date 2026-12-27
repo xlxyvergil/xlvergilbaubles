@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * 探索高亮激活（C2S，无载荷）。
  *
  * <p>和另外两个技能包同一契约：客户端只发<b>意图</b>，是否真扫、扫多大范围、玩家现在到底
- * 戴没戴，全部由服务端 {@link HighlightSkillHandler#activate} 重新判定 —— 客户端改包最多
+ * 是否手持对应武器，全部由服务端 {@link HighlightSkillHandler#activate} 重新判定 —— 客户端改包最多
  * 让服务端白扫一次，拿不到范围外的目标。</p>
  */
 public record ActivateHighlightC2SPacket() implements CustomPacketPayload {

@@ -76,7 +76,7 @@ public final class XlvbGunKillHandler {
         }
 
         String gunType = gunTypeOf(gunId);
-        // 限定（枪械类型等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
+        // 限定（枪械类型等）来自改装件出厂 NBT 的 eventCond，这里只判定、不写快照。
         XlvbEventCounter.addFiltered(attacker, XlvbEventHandlers.EVENT_GUNKILL, 1,
                 (def, tag) -> XlvbEventHandlers.matchesTarget(def.effectiveTarget(tag), victim)
                         && def.effectiveCondition(tag).matches(attacker, victim, gunType),
@@ -93,7 +93,7 @@ public final class XlvbGunKillHandler {
      * 读枪械注册 id 的类型字符串，保留 TACZ 原始类型（8 种，见
      * {@link XlvbEventHandlers#EVENT_GUN_TYPES}）。
      *
-     * <p><b>不做 dmr → rifle 归一</b>：那是 tcclib「手持生效」的口径；事件饰品的出厂限定
+     * <p><b>不做 dmr → rifle 归一</b>：那是 tcclib「手持生效」的口径；事件改装件的出厂限定
      * 要能单独限定「射手步枪」，所以这里原样返回 {@code CommonGunIndex#getType}。</p>
      *
      * @param gunId 枪械注册 id；为 {@code null} 或索引里查不到时返回 {@code null}

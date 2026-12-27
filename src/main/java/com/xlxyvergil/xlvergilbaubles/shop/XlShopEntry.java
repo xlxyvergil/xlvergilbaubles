@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * 商店条目（只读视图；权威数据是数据包配方 {@code recipe/shop/*.json}）。
  *
  * <p>{@link #key} 的语义由宿主物品决定，与 {@link ShopEntryRecipe#variantId()} 同口径：
- * 事件饰品是变体 id（裸路径 {@code event_kill} 与全 id 都收，见 {@link #stack()}），
+ * 事件改装件是变体 id（裸路径 {@code event_kill} 与全 id 都收，见 {@link #stack()}），
  * 记录残片是残片 id，普通商品为空串。</p>
  *
  * <p>{@link #id} 是配方 id，购买请求就按它发送（与 TaczCurios 同口径）：
@@ -44,7 +44,7 @@ public record XlShopEntry(ResourceLocation id, Item host, String key, Item curre
     /**
      * 造货。
      *
-     * <p>记录残片：走残片表（写 {@code xlvb_fragment}）。事件饰品：变体栈 + 出厂条件 +
+     * <p>记录残片：走残片表（写 {@code xlvb_fragment}）。事件改装件：变体栈 + 出厂条件 +
      * {@code event_count = 0}（商店卖的是「还没打过任何事件」的初始形态）。普通商品：直接造栈。</p>
      *
      * <p><b>绝不退化</b>：变体查不到时返回 {@link ItemStack#EMPTY}，而不是退回
@@ -69,7 +69,7 @@ public record XlShopEntry(ResourceLocation id, Item host, String key, Item curre
             ItemStack plain = new ItemStack(this.host, count);
             return plain.isEmpty() ? ItemStack.EMPTY : applyExtra(plain);
         }
-        // 事件饰品等变体宿主：裸路径按本模组补命名空间后再造变体栈
+        // 事件改装件等变体宿主：裸路径按本模组补命名空间后再造变体栈
         ResourceLocation variant = ShopEntryRecipe.qualify(rawKey);
         if (variant == null) {
             return ItemStack.EMPTY;

@@ -23,9 +23,9 @@ import javax.annotation.Nullable;
  *       整体排在 T3 之前；</li>
  *   <li>{@code NONE}（有合法变体 NBT 但 tier 缺失或非法）→ 沿用旧版「无档位 = 特殊阶」语义，
  *       同样取 {@code specialMaxLevel}；</li>
- *   <li>栈上没有合法变体 NBT（不是本 mod 的变体饰品，或 NBT 损坏）→ 不参与档位判定。</li>
+ *   <li>栈上没有合法变体 NBT（不是本 mod 的变体改装件，或 NBT 损坏）→ 不参与档位判定。</li>
  * </ul>
- * 一个合法变体都没戴的攻击者按一档处理。
+ * 一个合法变体都未装配的攻击者按一档处理。
  */
 public final class ImaginaryInfectionHelper {
 
@@ -34,14 +34,14 @@ public final class ImaginaryInfectionHelper {
 
     /** 根据攻击者身上已装备神之键的最高档位，确定对目标施加的虚数侵染允许堆叠到的最大层数。 */
     public static int resolveMaxLevel(LivingEntity attacker) {
-        // 神之键仅玩家/女仆可佩戴，非佩戴者直接返回默认档位，免去槽位扫描
+        // 神之键仅玩家/女仆可装配，非持有者直接返回默认档位，免去槽位扫描
         if (attacker == null || !MaidCompat.isPlayerOrMaid(attacker)) {
             return XlvbConfig.TIER1_MAX_LEVEL.get();
         }
         KeyTier[] bestTier = { null };
         int[] bestRank = { -1 };
         XlvbModLookup.forEachEquippedStack(attacker, stack -> {
-            // 只有带合法变体 NBT 的栈才参与判定：普通饰品不是「未登记的变体」
+            // 只有带合法变体 NBT 的栈才参与判定：普通改装件不是「未登记的变体」
             if (variantOf(stack) == null) {
                 return;
             }
@@ -53,7 +53,7 @@ public final class ImaginaryInfectionHelper {
             }
         });
         if (bestTier[0] == null) {
-            // 没戴任何合法变体饰品：按一档处理，避免「空手套白狼」拿到特殊阶上限
+            // 未装配任何合法变体改装件：按一档处理，避免「空手套白狼」拿到特殊阶上限
             return XlvbConfig.TIER1_MAX_LEVEL.get();
         }
         return switch (bestTier[0]) {
@@ -79,7 +79,7 @@ public final class ImaginaryInfectionHelper {
         };
     }
 
-    /** 该物品栈的变体 NBT；不是合法变体饰品返回 {@code null}。 */
+    /** 该物品栈的变体 NBT；不是合法变体改装件返回 {@code null}。 */
     @Nullable
     private static XlvbVariantNbt variantOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {

@@ -136,7 +136,7 @@ public final class XlvbNet {
     }
 
     /**
-     * 向「正在追踪该佩戴者的人 + 佩戴者本人」广播结界状态。
+     * 向「正在追踪该持有者的人 + 持有者本人」广播结界状态。
      *
      * <p>用「追踪实体含自身」而不是只发给自己：结界是可见的世界特效，
      * 旁观者也要立刻看到/看到它消失，否则要等下一次状态变化才同步。</p>
@@ -146,7 +146,7 @@ public final class XlvbNet {
                 new SyncZhenWoBarrierS2CPacket(wearer.getId(), remainingTicks, encodeRadius(radius)));
     }
 
-    /** 把某个佩戴者的结界状态只发给一个接收者（登录补发用，避免 O(n²) 广播）。 */
+    /** 把某个持有者的结界状态只发给一个接收者（登录补发用，避免 O(n²) 广播）。 */
     public static void syncBarrierTo(ServerPlayer receiver, ServerPlayer wearer, int remainingTicks, double radius) {
         if (receiver == null || wearer == null) {
             return;
@@ -176,7 +176,7 @@ public final class XlvbNet {
     /**
      * 下发「尚未开启的 Lootr 战利品」坐标表（箱子与矿车混在一起，客户端负责分色）。
      *
-     * <p>空表照发：摘掉饰品、刚开完箱子、换维度都必须能把客户端的旧线框覆盖成空；
+     * <p>空表照发：切走对应武器、刚开完箱子、换维度都必须能把客户端的旧线框覆盖成空；
      * 未装 Lootr 时服务端也会走到这里（列表恒空），客户端因此不会残留上一次世界的数据。</p>
      */
     public static void sendLootrHighlights(@Nullable ServerPlayer player, @Nullable List<BlockPos> positions) {
@@ -200,22 +200,22 @@ public final class XlvbNet {
 
     // ================================================================== C2S 发送
 
-    /** 客户端按键：请求服务端执行探索高亮（服务端会复核变体佩戴与扫描半径）。 */
+    /** 客户端按键：请求服务端执行探索高亮（服务端会复核变体装配与扫描半径）。 */
     public static void requestHighlight() {
         PacketDistributor.sendToServer(new ActivateHighlightC2SPacket());
     }
 
-    /** 客户端按键：请求服务端执行真我结界（服务端会复核佩戴与激活状态）。 */
+    /** 客户端按键：请求服务端执行真我结界（服务端会复核装配与激活状态）。 */
     public static void requestZhenWoBarrier() {
         PacketDistributor.sendToServer(new ActivateZhenWoBarrierC2SPacket());
     }
 
-    /** 客户端按键：请求服务端执行伊甸系列光环（服务端会复核佩戴/枪械/冷却）。 */
+    /** 客户端按键：请求服务端执行伊甸系列光环（服务端会复核装配/枪械/冷却）。 */
     public static void requestEdenSkill() {
         PacketDistributor.sendToServer(new EdenSeriesSkillC2SPacket());
     }
 
-    /** 客户端按键：请求服务端执行伊甸·矿物牵引（服务端会复核佩戴/冷却）。 */
+    /** 客户端按键：请求服务端执行伊甸·矿物牵引（服务端会复核装配/冷却）。 */
     public static void requestEdenMineral() {
         PacketDistributor.sendToServer(new EdenMineralC2SPacket());
     }

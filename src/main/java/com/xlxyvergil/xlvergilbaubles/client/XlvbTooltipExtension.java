@@ -19,7 +19,7 @@ import net.neoforged.api.distmarker.OnlyIn;
  * 而不是塞进物品描述。</p>
  *
  * <p>注册入口是 {@link LibClientTooltip#registerExtension}; tcclib 的
- * {@code LibClientTooltip} 会在每个本库饰品的 tooltip 末尾回调这里，
+ * {@code LibClientTooltip} 会在每个本库改装件的 tooltip 末尾回调这里，
  * 单个扩展抛异常只记日志，不会让整个 tooltip 消失。</p>
  */
 @OnlyIn(Dist.CLIENT)

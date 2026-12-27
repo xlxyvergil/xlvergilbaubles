@@ -25,7 +25,7 @@ public final class ZhenWoTooltipPreview {
     private ZhenWoTooltipPreview() {
     }
 
-    /** 本地玩家戴着真我时返回光柱一击的伤害，否则 0。 */
+    /** 本地玩家的武器装有真我时返回光柱一击的伤害，否则 0。 */
     public static double imaginaryDamage() {
         Player local = Minecraft.getInstance().player;
         if (local == null || !ZhenWo.isEquipped(local)) {

@@ -21,13 +21,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 /**
- * 事件饰品 {@code xlvergilbaubles:event_charm}。
+ * 事件改装件 {@code xlvergilbaubles:event_charm}。
  *
  * <p>一件物品承载全部事件变体（{@code event_kill} … {@code event_kill_ender_dragon}），
  * 具体是哪一个由栈上的变体 NBT 决定；计数写在自定义 NBT 的 {@code event_count} 上。</p>
  *
  * <p><b>为什么直接继承 {@link WeaponModItem} 而不是 {@link XlBoundModItem}</b>：
- * 事件饰品是商店货，玩家之间必须能自由交易/搬运，任何「装备即写 BoundPlayer」的逻辑
+ * 事件改装件是商店货，玩家之间必须能自由交易/搬运，任何「装备即写 BoundPlayer」的逻辑
  * 都不该作用在它身上。继承绑定基类就得覆写 {@code bindIfNeeded} 把它阉掉，
  * 不如一开始就不继承 —— 少一层需要维护的空实现。</p>
  *
@@ -43,10 +43,10 @@ public class EventCharm extends WeaponModItem {
     /** 可安装标记（位于 eventCond 内，沿用祭坛原有 NBT 拷贝）：由刻印配方或商店 JSON 指定写入。 */
     public static final String TAG_INSCRIBED = "event_inscribed";
 
-    /** 维度到访类变体专用：最后一次佩戴时所在的维度 id。 */
+    /** 维度到访类变体专用：最后一次装配时所在的维度 id。 */
     public static final String TAG_DIMENSION = "dimension";
 
-    /** 62 个事件变体共用的武器改装宿主；事件饰品不绑定玩家，可自由交易。 */
+    /** 62 个事件变体共用的武器改装宿主；事件改装件不绑定玩家，可自由交易。 */
     private static final String[] EVENT_VARIANT_IDS = new String[]{
             "event_breed",
             "event_craft",
@@ -196,7 +196,7 @@ public class EventCharm extends WeaponModItem {
             tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.survive",
                     formatDuration(count)).withStyle(ChatFormatting.GRAY));
         } else if (XlvbEventHandlers.EVENT_DIMENSION_VISIT.equals(eventType)) {
-            // 维度到访不计数：NBT 的 dimension 键记「最后一次佩戴时所在的维度」，每次佩戴覆盖。
+            // 维度到访不计数：NBT 的 dimension 键记「最后一次装配时所在的维度」，每次装配覆盖。
             String visited = tag == null ? "" : tag.getString(TAG_DIMENSION);
             if (visited.isEmpty()) {
                 tooltip.add(Component.translatable("tooltip.xlvergilbaubles.event.dimension.pending")

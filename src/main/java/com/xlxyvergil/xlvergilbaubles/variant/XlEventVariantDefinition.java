@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 事件饰品变体的私有字段读取器。
+ * 事件改装件变体的私有字段读取器。
  *
  * <p>形态与 {@link XlBoundVariantDefinition} 完全一致：共用库只保留变体 JSON 的<b>原文</b>
  * （{@link ItemVariantDatapackSource#rawJson(ResourceLocation)}），事件相关的几个私有字段
@@ -105,7 +105,7 @@ public final class XlEventVariantDefinition {
     /**
      * 实际用于匹配的目标串：条件里写了 {@code target} 就用它，否则沿用变体自带的。
      *
-     * <p>变体的 {@code eventTarget} 是「这个饰品默认数什么」，条件的 {@code target} 是
+     * <p>变体的 {@code eventTarget} 是「这个改装件默认数什么」，条件的 {@code target} 是
      * 「这条配方只认其中的哪一部分」。后者更具体，所以优先；两者都没写时返回 {@code null}，
      * 表示「不限目标」（所有匹配该事件类型的都计数）。</p>
      *

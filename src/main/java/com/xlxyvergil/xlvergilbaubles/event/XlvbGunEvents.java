@@ -75,7 +75,7 @@ public final class XlvbGunEvents {
      *
      * <p>规格来自 {@link HeavenFireJudgment#applyBurningBonus} 与
      * {@link HeavenFireJudgment#applyVariantHitBonuses} 的 javadoc：
-     * {@code EntityHurtByGunEvent.Pre}、LOW、服务端、攻击者佩戴天火系列、手持手枪；
+     * {@code EntityHurtByGunEvent.Pre}、LOW、服务端、攻击者装配天火系列、手持手枪；
      * 三档那条还要在<b>本事件这一刻</b>满足档位的生命值门。守卫全部写在物品方法内部，
      * 这里只做「服务端 + 攻击者非空」的早退。</p>
      *
@@ -152,7 +152,7 @@ public final class XlvbGunEvents {
         lastKilledEntity = killed;
         lastKillGameTime = gameTime;
         dispatchGunAftermath(attacker, killed, event.isHeadShot(), event.getHeadshotMultiplier());
-        // 事件饰品：枪械爆头击杀。这里已是「同一 killed + 同一 gameTime」去重之后，
+        // 事件改装件：枪械爆头击杀。这里已是「同一 killed + 同一 gameTime」去重之后，
         // 且 TACZ 只有这条事件带 isHeadShot()，所以 headshot 计数挂在这里而不是死亡事件。
         if (event.isHeadShot()) {
             XlvbEventHandlers.onGunHeadshot(attacker, killed, event.getGunId());
@@ -164,9 +164,9 @@ public final class XlvbGunEvents {
     /**
      * 命中后效链。
      *
-     * <p>顺序理由：天火三档后效是「攻击者自付代价」，先结算；随后按饰品种类逐个转调，
-     * 每个被调方法自己判断「是否佩戴、是否手持对应枪种」，因此同时戴多件也不会漏。
-     * 最后是两件带溅射的饰品——溅射伤害走独立 {@code hurt}，放在最后可以保证
+     * <p>顺序理由：天火三档后效是「攻击者自付代价」，先结算；随后按改装件种类逐个转调，
+     * 每个被调方法自己判断「是否装配、是否手持对应枪种」，因此同时戴多件也不会漏。
+     * 最后是两件带溅射的改装件——溅射伤害走独立 {@code hurt}，放在最后可以保证
      * 溅射造成的二次 {@code LivingIncomingDamageEvent} 不会反过来污染本次命中的后效链
      * （溅射源是 {@code magic} 类型，近战白名单不会把它识别为近战，已双重兜底）。</p>
      *
@@ -213,7 +213,7 @@ public final class XlvbGunEvents {
             return;
         }
 
-        // 2. 后效类饰品（各自内部判定佩戴 + 枪种）
+        // 2. 后效类改装件（各自内部判定装配 + 枪种）
         HeiyuanBaihua.onGunHurt(attacker, target);
         QianjieYicheng.onGunHurtPost(attacker, target);
         WanwuXiumian.onGunHurtPost(attacker, target);

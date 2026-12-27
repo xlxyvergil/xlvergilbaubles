@@ -105,7 +105,7 @@ public final class XlvbMiscEvents {
             XlAdaptationCapability.clear(player);
         }
         if (killed instanceof ServerPlayer serverPlayer) {
-            // 事件饰品：survival_time 的计时清零重来（死亡即中断连续存活）。
+            // 事件改装件：survival_time 的计时清零重来（死亡即中断连续存活）。
             XlvbEventHandlers.onPlayerDeath(serverPlayer);
         }
         if (!(event.getSource().getEntity() instanceof LivingEntity killer)) {
@@ -169,7 +169,7 @@ public final class XlvbMiscEvents {
         if (entity == null || entity.level().isClientSide) {
             return;
         }
-        // 旧版是「佩戴即免疫负面」（玩家或女仆都算），不要求结界处于激活状态；
+        // 旧版是「装配即免疫负面」（玩家或女仆都算），不要求结界处于激活状态；
         // 结界激活只是额外保护。这里用 isEquipped 判定，与旧 ZhenWo.onEffectApplicable 对齐。
         if (!MaidCompat.isPlayerOrMaid(entity) || !ZhenWo.isEquipped(entity)) {
             return;
@@ -231,7 +231,7 @@ public final class XlvbMiscEvents {
             return;
         }
         PadoPhilipis.rollFishingBonus(player);
-        // 事件饰品：钓上任何东西都算一次 fishing（含宝藏/垃圾，与帕多菲利斯的概率过滤无关）。
+        // 事件改装件：钓上任何东西都算一次 fishing（含宝藏/垃圾，与帕多菲利斯的概率过滤无关）。
         XlvbEventHandlers.onItemFished(player);
     }
 
@@ -289,9 +289,9 @@ public final class XlvbMiscEvents {
         PadoPhilipis.applyDropDoubling(attacker, dropList);
     }
 
-    // ------------------------------------------------------------------ 佩戴类被动（旧 4 个处理器）
+    // ------------------------------------------------------------------ 装配类被动（旧 4 个处理器）
     //
-    // 本段对应旧工程的四个独立处理器，全部按「变体 id」判佩戴（见 XlvbWornVariants），
+    // 本段对应旧工程的四个独立处理器，全部按「变体 id」判装配（见 XlvbWornVariants），
     // 不按物品 id、不自行遍历背包：
     //   OLD/event/CookedDropsHandler.java       → onLivingDropsCooked
     //   OLD/event/SilentMovementHandler.java    → onVanillaGameEvent
@@ -299,13 +299,13 @@ public final class XlvbMiscEvents {
     //   OLD/event/FishingSpeedHandler.java      → onPlayerTickFishing
 
     /**
-     * 烤熟掉落：击杀者佩戴千劫系任意一档时，把掉落物里<b>可食用</b>的东西按熔炉配方烤一遍。
+     * 烤熟掉落：击杀者装配千劫系任意一档时，把掉落物里<b>可食用</b>的东西按熔炉配方烤一遍。
      *
      * <p>映射表不硬编码：对每个可食用掉落物查一次 {@code RecipeType.SMELTING}，命中就把整堆替换成
      * {@code result.copyWithCount(原数量)}。生牛肉→牛排、生猪排→熟猪排以及其它模组的熔炉配方，
      * 全由数据包决定，一条也不写进代码。</p>
      *
-     * <p><b>配置开关</b>：没有开关 —— 只要击杀者佩戴千劫系，烤熟行为恒开。</p>
+     * <p><b>配置开关</b>：没有开关 —— 只要击杀者装配千劫系，烤熟行为恒开。</p>
      *
      * <p><b>与 {@link #onLivingDrops}（帕多掉落翻倍）的关系</b>：两者都挂 NORMAL，互不读写对方的状态；
      * 翻倍走 {@code stack.grow(count)}、烤熟走 {@code setItem(…, 原 count)}，无论谁先跑，
@@ -345,11 +345,11 @@ public final class XlvbMiscEvents {
     }
 
     /**
-     * 振动静默：佩戴羽系任意一档时，该生物产生的移动类 {@code GameEvent} 不再广播给侦测器。
+     * 振动静默：装配羽系任意一档时，该生物产生的移动类 {@code GameEvent} 不再广播给侦测器。
      *
      * <p><b>旧实现 → 本处</b>：{@code OLD/event/SilentMovementHandler.java:28-44}。旧版监听
      * {@code net.neoforged.neoforge.event.VanillaGameEvent}，只拦 {@code STEP} / {@code HIT_GROUND} /
-     * {@code SWIM} / {@code SPLASH} 四种（{@code :31-36}），来源实体是佩戴者时取消事件。取消后
+     * {@code SWIM} / {@code SPLASH} 四种（{@code :31-36}），来源实体是持有者时取消事件。取消后
      * Forge 不会把该 {@code GameEvent} 投递给附近的 {@code GameEventListener}（幽匿传感器、
      * 监守者、幽匿尖啸体），这正是「移动不产生振动」的原版通路。</p>
      *
@@ -379,7 +379,7 @@ public final class XlvbMiscEvents {
     }
 
     /**
-     * 帕朵系列门形彩蛋：门 / 活板门 / 栅栏门开关时，附近佩戴帕朵系的玩家有概率直接死亡并喊台词。
+     * 帕朵系列门形彩蛋：门 / 活板门 / 栅栏门开关时，附近装配帕朵系的玩家有概率直接死亡并喊台词。
      *
      * <p>旧实现 {@code tcc/event/PadoDoorDeathHandler}：入口是 {@code VanillaGameEvent}
      * （{@code BLOCK_OPEN}/{@code BLOCK_CLOSE}），红石与玩家操作都会触发；活塞推门、/setblock 不走这里。
@@ -428,10 +428,10 @@ public final class XlvbMiscEvents {
     }
 
     /**
-     * 摔落免疫：佩戴帕多系任意一档时，落地伤害整体免掉。
+     * 摔落免疫：装配帕多系任意一档时，落地伤害整体免掉。
      *
      * <p><b>旧实现 → 本处</b>：{@code OLD/event/FallDamageProtectionHandler.java:19-28}
-     * （服务端 + 三档任一佩戴 → {@code event.setCanceled(true)}）。</p>
+     * （服务端 + 三档任一装配 → {@code event.setCanceled(true)}）。</p>
      *
      * <p><b>与旧版的唯一有意偏差</b>：额外 {@code event.setDistance(0.0F)}。取消事件只挡住
      * {@code causeFallDamage} 里的伤害，落地距离仍会被读走（着地的粒子/音效音量、以及读
@@ -576,7 +576,7 @@ public final class XlvbMiscEvents {
     }
 
     /**
-     * 伊甸之星：范围内有佩戴者手持手枪时，禁止目标传送。
+     * 伊甸之星：范围内有持有者手持手枪时，禁止目标传送。
      *
      * <p>{@link EdenStar#blocksTeleport} 内部已做「服务端 + 玩家或女仆」过滤，
      * 这里只补一层空值保护；返回 true 时取消事件（Forge 的传送事件被取消即不传送）。</p>

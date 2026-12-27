@@ -107,7 +107,7 @@ public record EdenSeriesSkillC2SPacket() implements CustomPacketPayload {
 
         ItemStack equipped = XlvbModLookup.findFirstHeldStack(player, s -> s.getItem() instanceof Eden);
         if (equipped.isEmpty()) {
-            // 客户端已按「是否佩戴」拦过一次；能走到这里说明两端饰品栏不同步，直接忽略
+            // 客户端已按「是否装配」拦过一次；能走到这里说明两端武器改装栏不同步，直接忽略
             return;
         }
 

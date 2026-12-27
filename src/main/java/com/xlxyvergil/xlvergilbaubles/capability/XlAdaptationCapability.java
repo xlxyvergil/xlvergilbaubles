@@ -27,13 +27,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * 饰品适应状态能力（S13 从旧饰品适应能力搬来）。
+ * 改装件适应状态能力（S13 从旧饰品适应能力搬来）。
  *
  * <p><b>它解决的是「状态住在哪儿」</b>：苦痛的适应机制需要跨 tick、跨重登记住
- * 「最近在挨哪一类伤害、叠了几层、什么时候该忘了」，这份状态既不属于物品（同一个饰品 id
- * 可以有两件）、也不属于某个事件（事件没有生命周期），只能挂在<b>佩戴者</b>身上。</p>
+ * 「最近在挨哪一类伤害、叠了几层、什么时候该忘了」，这份状态既不属于物品（同一个改装件 id
+ * 可以有两件）、也不属于某个事件（事件没有生命周期），只能挂在<b>持有者</b>身上。</p>
  *
- * <p><b>数据形状</b>：{@code 饰品族 id → AdaptInstance}，一个实例管一族饰品。
+ * <p><b>数据形状</b>：{@code 改装件族 id → AdaptInstance}，一个实例管一族改装件。
  * 「族」的粒度是<b>单个档位</b>，不是整个系列：苦痛三档各用本档 id
  * （{@code kalpas} / {@code huajie_zhiyan} / {@code aomie}），与旧实现一致 ——
  * 进化换档就是换族，上一档攒的层数留在旧族里不继承；卸下时逐族注销。
@@ -44,7 +44,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * 以及每 tick 的 {@link #tickDecay}（保证内存不留死条目）。</p>
  *
  * <p><b>所有 LivingEntity</b>：与旧工程一致。data attachment 由 {@link XlAdaptationCapability#get}
- * 直接在实体上读写，女仆等非玩家佩戴者同样有适应状态（修复 S13 收敛到玩家的差异）。</p>
+ * 直接在实体上读写，女仆等非玩家持有者同样有适应状态（修复 S13 收敛到玩家的差异）。</p>
  */
 public final class XlAdaptationCapability {
 
@@ -97,7 +97,7 @@ public final class XlAdaptationCapability {
      * 记一次受击并返回「该伤害类型当前的层数」。
      *
      * <p>同时完成三件事：① 按 {@code decayTicks} 惰性判定过期；② 刷新实例配置
-     * （换档/换饰品后立刻按新配置算，旧实现只在装备时注册一次，换档后配置是陈旧的）；
+     * （换档/换改装件后立刻按新配置算，旧实现只在装备时注册一次，换档后配置是陈旧的）；
      * ③ 叠层并按 {@code maxCount} 封顶。</p>
      *
      * @return 受击后的层数；没有能力实例（非玩家）时返回 {@code 0}
@@ -119,12 +119,12 @@ public final class XlAdaptationCapability {
     }
 
     /**
-     * 卸下饰品 / 未佩戴时调用：丢掉这一族的全部记忆（旧 {@code unregister} 语义）。
+     * 卸下改装件 / 未装配时调用：丢掉这一族的全部记忆（旧 {@code unregister} 语义）。
      *
      * <p><b>注销不存在的族是空操作</b>（{@link Handler#unregister} 走 {@code Map#remove}），
      * 所以调用方可以把同一系列所有档位的 id 一起注销，不必先判「有没有叠过层」；
      * {@code null} / 空 id 同样直接忽略，不会抛异常。实体为 {@code null}
-     * （卸载钩子拿不到佩戴者）时同样是空操作。</p>
+     * （卸载钩子拿不到持有者）时同样是空操作。</p>
      */
     public static void unregister(@Nullable LivingEntity entity, @Nullable String instanceId) {
         if (instanceId == null || instanceId.isEmpty()) {
@@ -162,7 +162,7 @@ public final class XlAdaptationCapability {
     // ------------------------------------------------------------------ 单个族的状态
 
     /**
-     * 一族饰品（如苦痛三档）的适应状态。
+     * 一族改装件（如苦痛三档）的适应状态。
      *
      * <p>{@code memory} 只用于「保持最近受击类型的顺序」与调试可读性，真正的层数在
      * {@code counts} 里；两者必须同时清空。</p>

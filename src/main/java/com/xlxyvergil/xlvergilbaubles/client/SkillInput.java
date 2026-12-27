@@ -17,9 +17,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 /**
  * 技能键的客户端输入分发（游戏总线，仅客户端）。
  *
- * <p>三套键各自抽干、各自判「现在戴没戴」，没戴就完全静默：不发包、不让服务端白扫一遍
- * 饰品栏，也不影响其它技能。客户端这一层只是<b>减噪</b>，不是判定 —— 真正的复核
- * （佩戴、冷却、枪械、结界是否已开、扫描范围）全部在服务端的包里重做一次。</p>
+ * <p>各组按键分别抽干、各自判「现在是否手持对应武器」，未满足时就完全静默：不发包、不让服务端白扫一遍
+ * 武器改装栏，也不影响其它技能。客户端这一层只是<b>减噪</b>，不是判定 —— 真正的复核
+ * （装配、冷却、枪械、结界是否已开、扫描范围）全部在服务端的包里重做一次。</p>
  *
  * <p>顺带承接结界计时的本地递减与断线清理：退出世界后残留的计时会让渲染器对着
  * 一个已经不存在的实体继续画圈，残留的高亮坐标会让线框画在下一个世界里。</p>
@@ -41,7 +41,7 @@ public final class SkillInput {
             ZhenWoBarrierClientData.tick();
         }
 
-        // 先把两套键的排队点击都抽干，再判条件：否则没戴饰品时按的那一下会攒着，等戴上补触发
+        // 先把各组按键的排队点击都抽干，再判条件：否则未手持对应武器时按的那一下会攒着，等切回武器后补触发
         boolean highlightPressed = HighlightSkillKeys.drainClick();
         boolean zhenWoPressed = ZhenWoBarrierKeys.drainClick();
         boolean edenPressed = EdenSeriesSkillKeys.drainClick();

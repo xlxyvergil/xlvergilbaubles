@@ -99,7 +99,7 @@ public class AltarRecipe implements Recipe<RecipeInput> {
      * 目标物必须绑定给「触发仪式的那个人」。
      *
      * <p>开这个开关时，配方会去读目标物的 {@code BoundPlayer}，和当前操作者比对；
-     * 不相等就拒绝开始（并在放入/启动两处各判一次）。用于「别人打出来的饰品不能替你升级」。</p>
+     * 不相等就拒绝开始（并在放入/启动两处各判一次）。用于「别人打出来的改装件不能替你升级」。</p>
      */
     private final boolean requireOwner;
 
@@ -349,7 +349,7 @@ public class AltarRecipe implements Recipe<RecipeInput> {
      * </ol>
      *
      * <p>不设开关：target 是崩坏结晶时继承到的是一个空标签（结晶本身无状态），等于没继承；
-     * target 是饰品本体时继承到的是绑定 UUID、击杀计数、精炼等级这些必须留住的东西。
+     * target 是改装件本体时继承到的是绑定 UUID、击杀计数、精炼等级这些必须留住的东西。
      * 没有哪种情况下"继承"会带来错误结果，所以没必要让配方作者去选。</p>
      *
      * <p>产物物品由 {@code result} 决定，数据从 target 来 —— 即使两者不是同一个
@@ -453,7 +453,7 @@ public class AltarRecipe implements Recipe<RecipeInput> {
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider registries) {
-        // 展示用：产物常常只写 item + eventCond（变体由祭坛槽里那件饰品继承），
+        // 展示用：产物常常只写 item + eventCond（变体由祭坛槽里那件改装件继承），
         // 裸栈在 JEI / 界面上会显示「数据缺失，此物品无效」，这里补一个合法变体再返回。
         // 真实合成走 assembleWithTarget，不受影响。
         if (copyTarget) {

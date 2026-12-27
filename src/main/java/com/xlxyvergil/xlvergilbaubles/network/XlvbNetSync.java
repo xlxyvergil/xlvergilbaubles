@@ -158,7 +158,7 @@ public final class XlvbNetSync {
                 com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry.toDocument());
     }
 
-    /** 把当前所有「结界正在生效」的佩戴者状态补发给全服（含佩戴者自己）。 */
+    /** 把当前所有「结界正在生效」的持有者状态补发给全服（含持有者自己）。 */
     private static void resyncBarriers(MinecraftServer server) {
         for (ServerPlayer wearer : server.getPlayerList().getPlayers()) {
             ActivateZhenWoBarrierC2SPacket.broadcastIfActive(wearer);

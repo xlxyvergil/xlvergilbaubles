@@ -24,20 +24,20 @@ import net.neoforged.bus.api.SubscribeEvent;
  *
  * <p>三档渡鸦（{@code xiora} / {@code raven} / {@code island_boom_raven}，见
  * {@code items/Xiora.java}）的核心卖点不是「隐身图标」，而是<b>脱战</b>：
- * 施加的同一刻把 64 格内所有以佩戴者为目标的生物解绑，之后靠
+ * 施加的同一刻把 64 格内所有以持有者为目标的生物解绑，之后靠
  * {@link com.xlxyvergil.xlvergilbaubles.mixin.QiXiZheBiTargetingMixin} +
  * {@link com.xlxyvergil.xlvergilbaubles.mixin.QiXiZheBiMixin} 拦住重新锁定；
- * 一旦佩戴者出手（任何生物以它为伤害来源受伤），剩余时长压到 5 秒收尾。</p>
+ * 一旦持有者出手（任何生物以它为伤害来源受伤），剩余时长压到 5 秒收尾。</p>
  *
  * <p><b>效果本体不在这里</b>：{@code LibMobEffects.QI_XI_ZHE_BI}（tcclib）是纯标记效果，
- * 本类只监听它的施加与佩戴者的伤害，不注册、不改时长上限、不动配置。</p>
+ * 本类只监听它的施加与持有者的伤害，不注册、不改时长上限、不动配置。</p>
  *
  * <p><b>优先级</b>：两个监听都用 NORMAL —— 不与他人的同事件判定抢先后，
  * 脱战与压时长都是「独立可重入」的增量逻辑（同一 tick 被别的监听先改目标也不影响结果）。</p>
  */
 public final class QiXiZheBiHandler {
 
-    /** 脱战半径（格）：与旧实现逐字一致，距离内所有正在锁佩戴者的生物一起解绑。 */
+    /** 脱战半径（格）：与旧实现逐字一致，距离内所有正在锁持有者的生物一起解绑。 */
     private static final double AGGRO_CLEAR_RADIUS = 64.0D;
 
     /**
@@ -99,7 +99,7 @@ public final class QiXiZheBiHandler {
     }
 
     /**
-     * 佩戴者出手：把剩余时长压到 {@link #BREAK_GRACE_TICKS}。
+     * 持有者出手：把剩余时长压到 {@link #BREAK_GRACE_TICKS}。
      *
      * <p>为什么用「压时长」而不是移除：效果在 tcclib 的保护命名空间里（见
      * {@code LivingEntityEffectProtectionMixin} / {@code GuardedEffectMap}），
@@ -120,7 +120,7 @@ public final class QiXiZheBiHandler {
         }
     }
 
-    /** 伤害来源实体必须是生物（投射物的直接来源是箭矢实体，不算佩戴者「出手」）。 */
+    /** 伤害来源实体必须是生物（投射物的直接来源是箭矢实体，不算持有者「出手」）。 */
     @Nullable
     private static LivingEntity hurtSourceAttacker(LivingIncomingDamageEvent event) {
         return event.getSource().getEntity() instanceof LivingEntity living ? living : null;

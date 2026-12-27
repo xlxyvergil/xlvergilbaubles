@@ -83,7 +83,7 @@ public class Xlvergilbaubles {
         // 档位（tier）是每份变体 JSON 里的私有字段，由本模组自己的 XlBoundVariantDefinition
         // 从 ItemVariantDatapackSource.findRawJson(...) 现读现校验；共用库不认识它，也不需要任何登记。
 
-        // 26 个变体饰品宿主与创造页
+        // 26 个变体改装件宿主与创造页
         XlItems.register(modBus);
         XlCreativeTab.register(modBus);
 
@@ -125,7 +125,7 @@ public class Xlvergilbaubles {
         XlBlocks.register(modBus);
 
         // S5 事件分派层。顺序理由：① 必须在 武器改装槽组注册之后 —— 分派器用
-        // XlvbModLookup 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位；
+        // XlvbModLookup 查装配，槽位标签先落地才不会漏掉白名单内的槽位；
         // 分派器先接线可以保证重载期间的 tick 与伤害事件已有归属。
         XlvbEvents.register(NeoForge.EVENT_BUS);
 

@@ -10,15 +10,15 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * 「探索高亮」的佩戴判定：<b>按变体 id</b>，不按物品 id。
+ * 「探索高亮」的装配判定：<b>按变体 id</b>，不按物品 id。
  *
  * <p>本工程是「26 个宿主物品 + NBT 变体」模型，Pado 系列三档
  * （{@code pado_philipis} → {@code lueji_zhi_shou} → {@code kongmeng}）共用宿主物品
  * {@code xlvergilbaubles:pado_philipis}。因此 {@code BuiltInRegistries.ITEM.getKey(...)}
- * 在三档上返回同一个 id，拿它判「戴没戴」等于把三档混成一件 —— 旧工程按物品类判定
+ * 在三档上返回同一个 id，拿它判「是否手持对应武器」等于把三档混成一件 —— 旧工程按物品类判定
  * （三个独立类）之所以成立，是因为那边三档是三个注册物品。这里改用变体 id 判定。</p>
  *
- * <p>取值链：{@link ItemVariantKey#of(ItemStack)}（带命名空间）→ 逐个比对已佩戴 stack 的变体 id。
+ * <p>取值链：{@link ItemVariantKey#of(ItemStack)}（带命名空间）→ 逐个比对已装配 stack 的变体 id。
  * 两者都是双端安全的，不带任何 {@code @OnlyIn(Dist.CLIENT)} 类型。</p>
  */
 public final class HighlightSkillMod {
@@ -60,7 +60,7 @@ public final class HighlightSkillMod {
         return matchesVariantId(ItemVariantKey.of(stack));
     }
 
-    /** 玩家当前是否佩戴着 Pado 系列三档之一。 */
+    /** 玩家当前是否装有 Pado 系列三档之一。 */
     public static boolean isWorn(@Nullable Player player) {
         if (player == null) {
             return false;

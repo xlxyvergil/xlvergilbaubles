@@ -28,9 +28,9 @@ import net.minecraft.world.level.Level;
  * 神之键「伊甸之星」系列（{@link #SERIES} = {@code eden_tdk}）的三档合一物品类。
  *
  * <p>旧工程里是三档三个类：{@code EdenStar}（T1）、{@code TuntianZhijian}（T2）、
- * {@code QidianChonggou}（T3）。三档<b>都没有佩戴者属性</b>，差异只有两处：</p>
+ * {@code QidianChonggou}（T3）。三档<b>都没有持有者属性</b>，差异只有两处：</p>
  * <ul>
- *   <li><b>范围传送封锁</b>（T1 16 格 / T2 32 格 / T3 64 格）：范围内有佩戴者时，
+ *   <li><b>范围传送封锁</b>（T1 16 格 / T2 32 格 / T3 64 格）：范围内有持有者时，
  *       非玩家、非女仆实体的末影珍珠 / 紫颂果 / {@code /tp} / {@code /spreadplayers} 传送全部取消。
  *       旧实现是每个类各写 5 个 {@code @SubscribeEvent}，本工程折叠成
  *       {@link #blocksTeleport(Entity)} 一个静态入口，由 S5 在 5 个 {@code EntityTeleportEvent}
@@ -111,7 +111,7 @@ public class EdenStar extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(@Nullable LivingEntity entity) {
         if (entity == null) {
@@ -137,7 +137,7 @@ public class EdenStar extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 本系列三档在旧工程里都不带佩戴者属性（旧 {@code declareModifiers} 全空），因此这里不声明任何修饰符。
+     * 本系列三档在旧工程里都不带持有者属性（旧 {@code declareModifiers} 全空），因此这里不声明任何修饰符。
      */
     @Override
     protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
@@ -172,11 +172,11 @@ public class EdenStar extends XlBoundModItem {
      * 由 S5 统一转调本方法，返回 {@code true} 时调用方执行 {@code event.setCanceled(true)}。</p>
      *
      * <p>命中条件：被传送实体<b>不是</b>玩家/女仆、服务端；附近（按每档各自的半径）存在
-     * 佩戴本物品且手持手枪的玩家或女仆。</p>
+     * 装配本物品且手持手枪的玩家或女仆。</p>
      *
      * <p><b>有意偏离</b>：旧实现每个档位类各订阅 5 个事件、并且只认自己那个类；
      * 这里三档共用一次扫描（半径取三档最大值收集，再按实际档位半径判定），
-     * 语义完全等价，玩家同时被多个佩戴者保护时同样取消。</p>
+     * 语义完全等价，玩家同时被多个持有者保护时同样取消。</p>
      */
     public static boolean blocksTeleport(@Nullable Entity entity) {
         if (entity == null) {
@@ -233,10 +233,10 @@ public class EdenStar extends XlBoundModItem {
      * T3 的枪伤转虚数判定 —— 旧 {@code QidianChonggou.onGunHurtPre}。
      *
      * <p><b>事件, 优先级, 触发条件</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
-     * {@link ImaginaryConversionHelper} 的转伤门统一调用）—— 服务端、攻击者佩戴
+     * {@link ImaginaryConversionHelper} 的转伤门统一调用）—— 服务端、攻击者装配
      * {@code qidian_chonggou} 档。</p>
      *
-     * <p><b>不判枪种</b>：旧 {@code QidianChonggou.onGunHurtPre} 只判「佩戴」，本实现一致 ——
+     * <p><b>不判枪种</b>：旧 {@code QidianChonggou.onGunHurtPre} 只判「装配」，本实现一致 ——
      * 本方法里<b>没有</b>任何武器判定（{@code getWeaponTypeRestriction()} 只约束属性声明通道，
      * 不参与转伤门）。</p>
      */

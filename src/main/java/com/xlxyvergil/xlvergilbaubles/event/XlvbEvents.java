@@ -16,8 +16,8 @@ import com.xlxyvergil.xlvergilbaubles.altar.XlItemAchievements;
  * {@link com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles} 的构造器显式调用
  * {@link #register(IEventBus)}。</p>
  *
- * <p><b>分派层的职责边界</b>：只做「守卫 → 取出佩戴者 → 转调」。所有数值
- * （伤害倍率、抗性换算、层数上限）都由 {@code items} 包内各饰品的 public static
+ * <p><b>分派层的职责边界</b>：只做「守卫 → 取出持有者 → 转调」。所有数值
+ * （伤害倍率、抗性换算、层数上限）都由 {@code items} 包内各改装件的 public static
  * 入口自己算，分派层不复制、不重算、不二次结算。</p>
  *
  * <p><b>优先级契约</b>见 {@code WORKBREAKDOWN.md} §2.0。与
@@ -40,7 +40,7 @@ public final class XlvbEvents {
      * 把 S5 的四个分派类与 S6 的铁砧分派类注册到 Forge 游戏总线。
      *
      * <p>必须在 武器改装槽组注册之后调用：分派器里用
-     * {@code XlvbModLookup} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
+     * {@code XlvbModLookup} 查装配，槽位标签先落地才不会漏掉白名单内的槽位。
      * {@code Xlvergilbaubles} 里注册于本方法之后：重载只读物品注册表，紧随其后即可。</p>
      *
      * @param gameBus Forge 游戏总线，通常是 {@code NeoForge.EVENT_BUS}
@@ -68,17 +68,17 @@ public final class XlvbEvents {
         // 气息遮蔽域：MobEffectEvent.Added（三档渡鸦的脱战）+ LivingIncomingDamageEvent（出手即压时长）。
         // 由 mixin 承担「隐身可见度 / 索敌拦截」，事件层只做一次性的范围脱战。
         gameBus.register(QiXiZheBiHandler.class);
-        // 免疫保护域：LivingAttackEvent（硬免疫，HIGHEST）+ ProjectileImpactEvent（弹射物穿透，LOWEST）
+        // 免疫保护域：LivingIncomingDamageEvent（硬免疫，HIGHEST）+ ProjectileImpactEvent（弹射物穿透，LOWEST）
         // + LivingTickEvent（持续灭火，NORMAL）。这族在旧工程是 4 个独立处理器，新工程合成一个分派类；
         // 取消伤害与 LivingIncomingDamageEvent 的比例减伤是两件事，不能合并进 XlvbMeleeEvents。
         gameBus.register(XlvbImmunityEvents.class);
-        // 事件饰品域（阶段 4）：渔获 / 吃鱼 / 佩戴计时 / 破坏 / 合成 / 繁殖 / 登录对账。
+        // 事件改装件域（阶段 4）：渔获 / 吃鱼 / 装配计时 / 破坏 / 合成 / 繁殖 / 登录对账。
         // 击杀类不在这里 —— 它们按「通用击杀」与「枪杀」拆成两个独立处理器，各自持去重表。
         gameBus.register(XlvbEventHandlers.class);
-        // 事件饰品·通用击杀：LivingDeathEvent(LOWEST) → kill / kill_undead / kill_arthropod
+        // 事件改装件·通用击杀：LivingDeathEvent(LOWEST) → kill / kill_undead / kill_arthropod
         // / kill_illager / kill_taller / kill_shorter
         gameBus.register(XlvbLivingDeathHandler.class);
-        // 事件饰品·枪杀：LivingDeathEvent(LOWEST) + EntityKineticBullet 反查 → gunkill
+        // 事件改装件·枪杀：LivingDeathEvent(LOWEST) + EntityKineticBullet 反查 → gunkill
         gameBus.register(XlvbGunKillHandler.class);
         // 物品类成就：读取 config/xlvergilbaubles/item_achievements.json，按 ItemReq 匹配后放行 advancement。
         // 旧工程用 @Mod.EventBusSubscriber 自挂，1.21.1 统一走这里显式注册。

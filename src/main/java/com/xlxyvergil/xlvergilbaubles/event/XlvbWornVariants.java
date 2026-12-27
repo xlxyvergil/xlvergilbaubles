@@ -11,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 事件层专用的「佩戴了哪一档变体」判定。
+ * 事件层专用的「装有哪一档变体」判定。
  *
  * <p><b>为什么单独一个类</b>：旧工程是一件饰品一个类，{@code Kalpas.isEquipped} /
  * {@code Xiora.isEquipped} 这类静态入口天然带「哪一档」的信息。新工程是「宿主物品 + NBT 变体」，
@@ -55,7 +55,7 @@ public final class XlvbWornVariants {
     }
 
     /**
-     * 该生物身上是否戴着 {@code host} 宿主物品的、且变体 id 落在 {@code variantPaths} 里的某一档。
+     * 该生物的主手武器是否装有 {@code host} 宿主物品的、且变体 id 落在 {@code variantPaths} 里的某一档。
      *
      * @param entity       被检查的生物（玩家、女仆或任意 LivingEntity）
      * @param host         宿主物品类（{@code Kalpas.class} 之类）

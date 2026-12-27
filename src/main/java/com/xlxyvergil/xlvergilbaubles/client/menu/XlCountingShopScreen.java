@@ -764,7 +764,7 @@ public class XlCountingShopScreen extends AbstractContainerScreen<XlShopMenu> {
         }
         XlShopEntry entry = XlShopClientCatalog.entries().get(this.filtered.get(this.hoveredRow));
         // 用原版容器界面同一条取 tooltip 的路径（会触发 NeoForge 的物品 tooltip 事件，
-        // 饰品栏位/等级/效果这些由前置模组补的行才会有）
+        // 武器改装栏位/等级/效果这些由前置模组补的行才会有）
         guiGraphics.flush();
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0.0F, 0.0F, TOOLTIP_Z);

@@ -237,8 +237,8 @@ public class Griseo extends XlBoundModItem {
     /**
      * tooltip：空行 → 虚数抗性 → 受击冷却 →（T2/T3 受幸运值影响）。
      *
-     * <p>冷却行展示基础配置值：{@code appendVariantTooltip} 拿不到佩戴者实体，
-     * 动态幸运值（旧实现经客户端 tooltip 扩展解析佩戴者）留给 S10/S11 的客户端扩展，
+     * <p>冷却行展示基础配置值：{@code appendVariantTooltip} 拿不到持有者实体，
+     * 动态幸运值（旧实现经客户端 tooltip 扩展解析持有者）留给 S10/S11 的客户端扩展，
      * 这里不引入客户端耦合。</p>
      */
     @Override

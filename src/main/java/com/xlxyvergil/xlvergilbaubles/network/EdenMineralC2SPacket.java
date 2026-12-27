@@ -26,13 +26,13 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>服务端复核链：</p>
  * <ol>
- *   <li>正在佩戴伊甸 / 璀耀之歌 / 黄金之一 —— 现查饰品槽，不信客户端；</li>
+ *   <li>正在装配伊甸 / 璀耀之歌 / 黄金之一 —— 现查武器改装槽，不信客户端；</li>
  *   <li>冷却未到 —— 冷却记在玩家 persistentData 里的 gameTime，跨维度、跨死亡保留；</li>
  *   <li>搬运真的成功（范围内至少 1 个矿石）才扣冷却。</li>
  * </ol>
  *
  * <p>与「光环技能键」是两套独立的键与冷却，互不影响；本技能不要求手持手枪
- * （需求：只要佩戴任意一档即可）。</p>
+ * （需求：只要装配任意一档即可）。</p>
  */
 public record EdenMineralC2SPacket() implements CustomPacketPayload {
 
@@ -102,7 +102,7 @@ public record EdenMineralC2SPacket() implements CustomPacketPayload {
 
         ItemStack equipped = XlvbModLookup.findFirstHeldStack(player, s -> s.getItem() instanceof Eden);
         if (equipped.isEmpty()) {
-            // 客户端已按「是否佩戴」拦过一次；能走到这里说明两端饰品栏不同步，直接忽略
+            // 客户端已按「是否装配」拦过一次；能走到这里说明两端武器改装栏不同步，直接忽略
             return;
         }
 
