@@ -34,7 +34,7 @@ import net.minecraft.world.level.Level;
  * <b>近战命中时按当前护甲/韧性的一个比例把它们削掉</b>，T3 的削甲比例改为「攻击者虚数抗性 ÷ 100」，
  * 并额外施加虚数侵染。</p>
  *
- * <p>本类<b>不产生任何佩戴者属性</b>：削甲作用在<b>被击目标</b>身上，走
+ * <p>本类<b>不产生任何持有者属性</b>：削甲作用在<b>被击目标</b>身上，走
  * {@link AttributeHelper#applyStackingModifier} 的「叠加式临时修饰符」。
  * 因此这里没有条件性属性需要 0.0 兜底，也没有需要 {@code removeVariantModifiers} 清理的 UUID ——
  * 削甲 UUID 由 {@link #uuidFor} 按「变体 id + 属性」派生，重复命中时同一个 UUID 会继续叠加，
@@ -105,7 +105,7 @@ public class DizangYuhun extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(LivingEntity entity) {
         if (entity == null) {
@@ -122,19 +122,19 @@ public class DizangYuhun extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 三档都没有佩戴者侧属性：削甲只作用在被击目标身上，走事件路径而不是声明通道。
+     * 三档都没有持有者侧属性：削甲只作用在被击目标身上，走事件路径而不是声明通道。
      *
      * <p>这里保持空实现是有意的 —— 一旦未来给本系列加常驻属性，必须在该方法里对<b>所有三档</b>
      * 都声明一遍（不生效的档位声明 0.0），不要用 {@code removeModifier} 表达「这一档没有」。</p>
      */
     @Override
     protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
-        // 无佩戴者属性，见类 javadoc。
+        // 无持有者属性，见类 javadoc。
     }
 
     @Override
     protected void removeVariantModifiers(LivingEntity entity) {
-        // 无佩戴者属性可摘；目标身上的削甲是临时修饰符，不随卸下回收（旧实现同此语义）。
+        // 无持有者属性可摘；目标身上的削甲是临时修饰符，不随卸下回收（旧实现同此语义）。
     }
 
     @Override
@@ -155,13 +155,13 @@ public class DizangYuhun extends XlBoundModItem {
      *
      * <p><b>(事件, 触发条件)</b>：{@code LivingHurtEvent}（{@code EventPriority.LOWEST}）——
      * 伤害源为 {@code player_attack} 或 {@code mob_attack}、服务端、攻击者存活且主手是近战武器、
-     * 攻击者佩戴本系列任一档、目标未濒死。</p>
+     * 攻击者装配本系列任一档、目标未濒死。</p>
      *
      * <p>削甲顺序：先按<b>当前</b>护甲值算出本次削去量（四舍五入到 2 位小数，
      * 且不超过当前值），再对 {@code ARMOR} 与 {@code ARMOR_TOUGHNESS} 各叠加一次负向 ADDITION。
      * 因为每次都读「已削过」的当前值，多次命中是收敛的（不会把护甲削成负数）。</p>
      *
-     * @param attacker 攻击者（佩戴者）
+     * @param attacker 攻击者（持有者）
      * @param target   被命中的目标
      */
     public static void onMeleeHurt(LivingEntity attacker, LivingEntity target) {

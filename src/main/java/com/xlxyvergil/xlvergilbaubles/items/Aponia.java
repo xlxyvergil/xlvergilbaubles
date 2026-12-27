@@ -176,11 +176,11 @@ public class Aponia extends XlBoundModItem implements IFluidWalk {
     // ================================================================== 枪击命中负面效果（S5 分派用）
 
     /**
-     * 枪击命中后按几率施加随机负面效果，返回<b>实际施加的个数</b>（0 = 没触发/没佩戴）。
+     * 枪击命中后按几率施加随机负面效果，返回<b>实际施加的个数</b>（0 = 没触发/没装配）。
      *
      * <p>纯静态入口，由 S5 的枪击命中分派器在服务端调用；判定顺序：</p>
      * <ol>
-     *   <li>攻击者身上戴着本系列任一档；</li>
+     *   <li>攻击者的主手武器装有本系列任一档；</li>
      *   <li>攻击者主手是霰弹枪（按 {@code matchesRestriction} 静态复刻判定）；</li>
      *   <li>{@code random.nextDouble() < debuffChance}；</li>
      *   <li>循环 {@code debuffCount} 次：取一个随机有害效果，时长 {@code debuffDurationSeconds × 20}。</li>

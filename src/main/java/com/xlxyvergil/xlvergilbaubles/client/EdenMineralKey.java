@@ -11,7 +11,7 @@ import net.minecraftforge.fml.common.Mod;
 /**
  * 伊甸系列「矿物牵引」技能键（仅客户端，Forge 1.20.1）。
  *
- * <p>默认 <b>V</b>：与真我结界的默认键相同，同戴两件饰品时一次按键会同时发出两个包
+ * <p>默认 <b>V</b>：与真我结界的默认键相同，同时满足两项技能条件时一次按键会同时发出两个包
  * （各自冷却独立记账）。这是需求指定的默认键，玩家可在按键设置里改。</p>
  */
 @Mod.EventBusSubscriber(modid = Xlvergilbaubles.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)

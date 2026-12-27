@@ -13,8 +13,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * 所以由 {@link com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles} 的构造器显式调用
  * {@link #register(IEventBus)}。</p>
  *
- * <p><b>分派层的职责边界</b>：只做「守卫 → 取出佩戴者 → 转调」。所有数值
- * （伤害倍率、抗性换算、层数上限）都由 {@code items} 包内各饰品的 public static
+ * <p><b>分派层的职责边界</b>：只做「守卫 → 取出持有者 → 转调」。所有数值
+ * （伤害倍率、抗性换算、层数上限）都由 {@code items} 包内各改装件的 public static
  * 入口自己算，分派层不复制、不重算、不二次结算。</p>
  */
 public final class XlvbEvents {
@@ -29,7 +29,7 @@ public final class XlvbEvents {
      * 把各分派类注册到 Forge 游戏总线。
      *
      * <p>必须在 武器改装槽组注册之后调用：分派器里用
-     * {@code XlvbModLookup} 查佩戴，槽位标签先落地才不会漏掉白名单内的槽位。
+     * {@code XlvbModLookup} 查装配，槽位标签先落地才不会漏掉白名单内的槽位。
      * {@code Xlvergilbaubles} 里注册于本方法之后：重载只读物品注册表，紧随其后即可。</p>
      *
      * @param gameBus Forge 游戏总线，通常是 {@code MinecraftForge.EVENT_BUS}
@@ -56,7 +56,7 @@ public final class XlvbEvents {
         // 配方产出的武器改装件绑定到触发合成的玩家（祭坛自定义配方在成品算出时另行绑定）。
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
         gameBus.register(XlvbMiscEvents.class);
-        // 事件饰品域：survival_time 逐 tick 结算 + PlayerLoggedIn/Out（离线对账）。
+        // 事件改装件域：survival_time 逐 tick 结算 + PlayerLoggedIn/Out（离线对账）。
         // 击杀/枪杀/钓鱼/袭击不在这里监听 —— 分别由 XlvbMiscEvents、XlvbGunEvents、RaidMixin 转调，
         // 避免同一条事件被两个 handler 各记一次。
         gameBus.register(XlvbEventHandlers.class);

@@ -181,7 +181,7 @@ public final class XlCreativeTab {
             if (!hostId.equals(def.icon())) {
                 continue;
             }
-            // 事件饰品：创造页只列「商店在售」的底货（shopPrice > 0）。
+            // 事件改装件：创造页只列「商店在售」的底货（shopPrice > 0）。
             // 具体条件（目标 / 枪械 / 维度 / 距离 / 高度 / 生命 / 效果）改用记录残片在祭坛上铭刻，
             // 不再为每一种条件各占创造页一格；下架变体仍留在数据包里供旧存档与配方门槛引用。
             if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm
@@ -199,7 +199,7 @@ public final class XlCreativeTab {
         for (ItemVariantDefinition def : defs) {
             ItemStack stack = ItemVariantStacks.of(item, def.id());
             if (!stack.isEmpty()) {
-                // 事件饰品：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
+                // 事件改装件：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
                 // 没有 eventCond，祭坛门槛匹配会判不满足）。
                 if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm) {
                     net.minecraft.nbt.CompoundTag cond =
@@ -250,7 +250,7 @@ public final class XlCreativeTab {
             new SeriesFill(XlItems.WANGSHI_DE_HUANMENG, WangshiDeHuanmeng.SERIES),
             new SeriesFill(XlItems.HEIYUAN_BAIHUA, HeiyuanBaihua.SERIES),
             // ---------------------------------------------------------- tcc_event（商店货）
-            // 11 个事件饰品全部是同一个物品 xlvergilbaubles:event_charm，靠 tcc_variant
+            // 11 个事件改装件全部是同一个物品 xlvergilbaubles:event_charm，靠 tcc_variant
             // 区分；这里的顺序只影响创造页观感，与 modelPredicateValue 无关。
             new SeriesFill(XlItems.EVENT_CHARM, "event"));
 }

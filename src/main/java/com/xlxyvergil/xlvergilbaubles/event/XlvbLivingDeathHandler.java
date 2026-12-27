@@ -60,7 +60,7 @@ public final class XlvbLivingDeathHandler {
 
         // 通用击杀：由每个变体自己的 eventTarget 决定收不收这一记。
         // eventTarget 为空的变体（"任意击杀"）在这里恒为 true。
-        // 限定（维度等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
+        // 限定（维度等）来自改装件出厂 NBT 的 eventCond，这里只判定、不写快照。
         XlvbEventCounter.addFiltered(killer, XlvbEventHandlers.EVENT_KILL, 1,
                 (def, tag) -> XlvbEventHandlers.matchesTarget(def.effectiveTarget(tag), victim)
                         && def.effectiveCondition(tag).matches(killer, victim));

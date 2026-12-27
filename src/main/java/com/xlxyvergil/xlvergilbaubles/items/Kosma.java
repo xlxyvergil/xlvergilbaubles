@@ -47,7 +47,7 @@ import net.minecraft.world.level.material.FluidState;
  * 契约的接线由本模组的 {@code mixin/FluidWalkMixin} 完成：它在
  * {@code LivingEntity#canStandOnFluid} 的 {@code HEAD} 处询问 {@code FluidWalkHelper},
  * 并在 {@code aiStep} 的 {@code TAIL} 处补一次托举。因此「谁走哪种流体」仍由本类这类
- * 物品决定，库侧只提供与具体饰品无关的判定与托举实现。</p>
+ * 物品决定，库侧只提供与具体改装件无关的判定与托举实现。</p>
  */
 public class Kosma extends XlBoundModItem implements IFluidWalk {
 

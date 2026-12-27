@@ -58,7 +58,7 @@ import net.minecraft.world.phys.Vec3;
  * 字面量（旧 {@code Eden.java:32-33}）曾因非法十六进制触发运行期崩溃，本类不再出现任何字面量 UUID。</p>
  *
  * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；枪械伤害按配置比例削弱（默认 -80%）；
- * 手枪限制下可由按键触发的 {@link #applyAura} 给半径内玩家与非玩家佩戴者刷一层随机正面效果。
+ * 手枪限制下可由按键触发的 {@link #applyAura} 给半径内玩家与非玩家持有者刷一层随机正面效果。
  * 本类<b>没有 {@code tickWeaponMod}</b>、不加静态监听器，也不做 tick 自动施放。</p>
  */
 public class Eden extends XlBoundModItem {
@@ -186,15 +186,15 @@ public class Eden extends XlBoundModItem {
     // ================================================================== 光环（S5 分派用）
 
     /**
-     * 给半径内的玩家与非玩家佩戴者施加<b>同一个</b>随机正面效果，返回实际受益者数量（0 = 没触发/没佩戴）。
+     * 给半径内的玩家与非玩家持有者施加<b>同一个</b>随机正面效果，返回实际受益者数量（0 = 没触发/没装配）。
      *
      * <p>纯静态入口，<b>唯一调用点是按键路径</b>（{@code network/EdenSeriesSkillC2SPacket#activate}）；
      * tick 侧不再自动调用 —— 旧 {@code Eden} 没有 {@code tickWeaponMod}，光环只由旧
-     * {@code event/EdenSeriesSkillHandler} 按键触发，也没有「佩戴瞬间白送一次」的语义，
+     * {@code event/EdenSeriesSkillHandler} 按键触发，也没有「装配瞬间白送一次」的语义，
      * 所以本工程不保留任何自动首放。判定顺序：</p>
      * <ol>
-     *   <li>佩戴者身上戴着本系列某一档；</li>
-     *   <li>佩戴者主手或副手至少持有手枪（双持枪型检查）；改装件本身也按主手优先、副手次之查找；</li>
+     *   <li>持有者的主手武器装有本系列某一档；</li>
+     *   <li>持有者主手或副手至少持有手枪（双持枪型检查）；改装件本身也按主手优先、副手次之查找；</li>
      *   <li>取一个随机正面效果（一次取、全程共用，旧实现同口径）；</li>
      *   <li>{@code getBoundingBox().inflate(range)} 取候选，再按 {@code distanceToSqr > range²} 二次筛除。</li>
      * </ol>

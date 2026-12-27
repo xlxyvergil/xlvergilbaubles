@@ -237,8 +237,8 @@ public class Griseo extends XlBoundModItem {
     /**
      * tooltip：空行 → 虚数抗性 → 受击冷却 →（T2/T3 受幸运值影响）。
      *
-     * <p>冷却行展示基础配置值：{@code appendVariantTooltip} 拿不到佩戴者实体，
-     * 动态幸运值（旧实现经客户端 tooltip 扩展解析佩戴者）留给 S10/S11 的客户端扩展，
+     * <p>冷却行展示基础配置值：{@code appendVariantTooltip} 拿不到持有者实体，
+     * 动态幸运值（旧实现经客户端 tooltip 扩展解析持有者）留给 S10/S11 的客户端扩展，
      * 这里不引入客户端耦合。</p>
      */
     @Override
@@ -247,7 +247,7 @@ public class Griseo extends XlBoundModItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            // 旧实现用 TaczCuriosClientTooltip.resolveWearer 解析佩戴者后实时算；这里用 tcclib 等价入口。
+            // 旧实现用 TaczCuriosClientTooltip.resolveWearer 解析持有者后实时算；这里用 tcclib 等价入口。
             LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
             double resistance = 1.0D;
             ChatFormatting style = profile.tooltipStyle();

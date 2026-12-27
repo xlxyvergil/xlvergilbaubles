@@ -49,7 +49,7 @@ import java.util.Set;
  *       且必须早于 tcclib 的 LOWEST 只读层）；</li>
  *   <li>{@code LivingHurtEvent} → {@code LOWEST}：<b>该观察者已删除</b>——它曾对一切带
  *       {@code imaginary_damage} 标签的伤害施侵染，属旧版没有的行为。侵染现在只由枪伤路径
- *       （{@link #onGunHurtPost}）与各饰品显式调用 {@link #applyInfection} 施加；</li>
+ *       （{@link #onGunHurtPost}）与各改装件显式调用 {@link #applyInfection} 施加；</li>
  *   <li>{@code LivingHealEvent} → {@code LOWEST}：观察类，感染 / 崩解期间否决自然回血；</li>
  *   <li>{@code MobEffectEvent.Applicable} → {@code LOWEST}：不涉数值，只要最终发言权；</li>
  *   <li>{@code EntityHurtByGunEvent.Post} → {@code NORMAL}：<b>不是 LOWEST</b>——xlv 的蓄力清零类
@@ -62,7 +62,7 @@ public final class XlvbImaginaryHandler {
     /**
      * 同一 tick 内已施加过侵染的标记（值是 {@code gameTime + 1}，用 0 表示"没有记录"）。
      *
-     * <p>存在的理由：同一发子弹会同时经过枪伤入口 {@code EntityHurtByGunEvent.Post} 与饰品自己
+     * <p>存在的理由：同一发子弹会同时经过枪伤入口 {@code EntityHurtByGunEvent.Post} 与改装件自己
      * 的命中入口（例如黑渊白花的枪击路径显式调 {@link #applyInfection}），
      * 没有这个闸门一发子弹会叠 2 层。
      */
@@ -70,7 +70,7 @@ public final class XlvbImaginaryHandler {
 
     /**
      * 重入防护：目标在 {@link #applyImaginaryDamage} 的 hurt 路径期间加入本集合，
-     * 避免饰品监听器在附加伤害结算过程中再次发起附加伤害造成递归。
+     * 避免改装件监听器在附加伤害结算过程中再次发起附加伤害造成递归。
      */
     private static final Set<LivingEntity> BONUS_HURT_GUARD =
             Collections.newSetFromMap(new IdentityHashMap<>());
@@ -81,7 +81,7 @@ public final class XlvbImaginaryHandler {
     // ------------------------------------------------------------------ 1. 转虚数（HIGH）
 
     /**
-     * 枪械伤害转虚数。本方法只做「原语分发」：要不要转由饰品通过
+     * 枪械伤害转虚数。本方法只做「原语分发」：要不要转由改装件通过
      * {@link ImaginaryConversionHelper#registerConversionGate} 登记，S3 没有登记者时原样通过。
      */
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -122,10 +122,10 @@ public final class XlvbImaginaryHandler {
      * 的口径一致。
      *
      * <p><b>不再有"任何虚数伤害都施侵染"的全局观察者</b>：旧版只在枪械命中后加侵染，
-     * 近战饰品（御魂逝现 / 元形态 / 不识时务）各自显式调用 {@link #applyInfection}。
+     * 近战改装件（御魂逝现 / 元形态 / 不识时务）各自显式调用 {@link #applyInfection}。
      * 曾经有一个 {@code LivingHurtEvent} 观察者对一切带
      * {@code imaginary_damage} 标签的伤害施侵染，结果是支配之键、羽渡尘、凡尘难渡这类
-     * <b>旧版根本不施侵染</b>的饰品凭空多出叠层收益，已删除。</p>
+     * <b>旧版根本不施侵染</b>的改装件凭空多出叠层收益，已删除。</p>
      */
 
     // ------------------------------------------------------------------ 4. 施加否决（LOWEST）
@@ -171,7 +171,7 @@ public final class XlvbImaginaryHandler {
      *
      * <p>与旧版 {@code TccAttributeEvents#applyImaginaryInfection} 同构：从
      * {@code GunDamageSourcePart.NON_ARMOR_PIERCING} 的伤害源判定「这一发已被 Pre 转成虚数」。
-     * 这是侵染的<b>唯一自动入口</b>——近战路径由各饰品自己显式调用 {@link #applyInfection}。</p>
+     * 这是侵染的<b>唯一自动入口</b>——近战路径由各改装件自己显式调用 {@link #applyInfection}。</p>
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onGunHurtPost(EntityHurtByGunEvent.Post event) {
@@ -191,7 +191,7 @@ public final class XlvbImaginaryHandler {
     // ------------------------------------------------------------------ 伤害入口
 
     /**
-     * 虚数伤害入口（含崩解）：由饰品命中或崩解 DoT 调用，只传基础值，抗性结算统一由
+     * 虚数伤害入口（含崩解）：由改装件命中或崩解 DoT 调用，只传基础值，抗性结算统一由
      * {@link #onLivingHurtResistance} 处理。
      */
     public static boolean applyImaginaryDamage(LivingEntity target, DamageSource source, float intendedDamage) {
@@ -278,7 +278,7 @@ public final class XlvbImaginaryHandler {
     }
 
     /**
-     * 施加虚数崩解：把实际来源记为目标的最近攻击者并施加效果，供各饰品命中时调用。
+     * 施加虚数崩解：把实际来源记为目标的最近攻击者并施加效果，供各改装件命中时调用。
      * 仅新施加时返回 true；目标已有崩解或已死亡返回 false。
      */
     public static boolean applyCollapse(LivingEntity target, LivingEntity attacker) {

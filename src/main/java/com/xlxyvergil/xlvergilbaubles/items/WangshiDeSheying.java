@@ -28,11 +28,11 @@ import net.minecraft.world.level.Level;
  * 神之键「往事·蛇影」系列（{@link #SERIES} = {@code sheying_tdk}）的三档合一物品类。
  *
  * <p>旧工程里是三档三个类：{@code WangshiDeSheying}（T1）、{@code SiZhiYi}（T2）、
- * {@code Shesha}（T3）。三档<b>都没有佩戴者属性</b>，全部是狙击枪命中驱动的两个效果：</p>
+ * {@code Shesha}（T3）。三档<b>都没有持有者属性</b>，全部是狙击枪命中驱动的两个效果：</p>
  * <ul>
  *   <li><b>掠夺增益</b>：狙击命中后按概率从目标身上的「有益效果」里随机移除一个（三档都有）。</li>
  *   <li><b>蛇影溅射</b>：以命中目标为中心的范围溅射（旧工程住在 {@code SerpentSplashHandler}，
- *       按优先级取佩戴档位）；本批只暴露数值与半径，派发交给 S5 的 {@code SplashMagic}。</li>
+ *       按优先级取装配档位）；本批只暴露数值与半径，派发交给 S5 的 {@code SplashMagic}。</li>
  * </ul>
  *
  * <p>档位差异：</p>
@@ -130,7 +130,7 @@ public class WangshiDeSheying extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(@Nullable LivingEntity entity) {
         if (entity == null) {
@@ -147,7 +147,7 @@ public class WangshiDeSheying extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 本系列三档在旧工程里都不带佩戴者属性（旧 {@code declareModifiers} 全空），
+     * 本系列三档在旧工程里都不带持有者属性（旧 {@code declareModifiers} 全空），
      * 因此这里什么都不声明。保持覆写是为了让「本类确实没有属性」这件事显式可见，
      * 也方便将来加属性时按全档兜底规则补上。
      */
@@ -181,9 +181,9 @@ public class WangshiDeSheying extends XlBoundModItem {
      * T3 的枪伤转虚数判定 —— 旧 {@code Shesha.onGunHurtPre}（第 60–72 行）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
-     * {@link ImaginaryConversionHelper} 转伤门统一调用）—— 服务端、攻击者佩戴 {@code shesha} 档。</p>
+     * {@link ImaginaryConversionHelper} 转伤门统一调用）—— 服务端、攻击者装配 {@code shesha} 档。</p>
      *
-     * <p><b>不判枪种</b>：旧 {@code Shesha.onGunHurtPre} 只判「佩戴」，本实现一致 ——
+     * <p><b>不判枪种</b>：旧 {@code Shesha.onGunHurtPre} 只判「装配」，本实现一致 ——
      * 本方法里<b>没有</b>任何武器判定（{@code getWeaponTypeRestriction()} 只约束属性声明通道，
      * 不参与转伤门）。</p>
      */
@@ -231,7 +231,7 @@ public class WangshiDeSheying extends XlBoundModItem {
      * 掠夺增益：按 {@link #buffRemovalChance} 掷骰，命中则从目标的有益效果里随机移除一个。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} 与
-     * {@code EntityKillByGunEvent}（{@code EventPriority.LOWEST}）—— 服务端、攻击者佩戴本系列、
+     * {@code EntityKillByGunEvent}（{@code EventPriority.LOWEST}）—— 服务端、攻击者装配本系列、
      * 手持狙击枪、目标存活。可用 {@link #onGunHurtPost} 一次完成本方法与崩解。</p>
      *
      * @return 是否真的移除了一个效果
@@ -267,7 +267,7 @@ public class WangshiDeSheying extends XlBoundModItem {
      * 命中后的单目标结算：T3 无条件崩解 + 三档的掠夺增益。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} /
-     * {@code EntityKillByGunEvent}（LOWEST）—— 服务端、攻击者佩戴本系列、手持狙击枪、
+     * {@code EntityKillByGunEvent}（LOWEST）—— 服务端、攻击者装配本系列、手持狙击枪、
      * 目标为存活的 {@link LivingEntity} 且不是攻击者自己。致死命中只发 Kill 事件，所以 S5 必须两个
      * 事件都调本方法。</p>
      */
@@ -312,7 +312,7 @@ public class WangshiDeSheying extends XlBoundModItem {
         return (float) (Math.round(splash * 10000.0D) / 10000.0D);
     }
 
-    /** 本档的溅射半径（格）；未佩戴返回 0。 */
+    /** 本档的溅射半径（格）；未装配返回 0。 */
     public static double splashRadius(@Nullable LivingEntity attacker) {
         Profile profile = profileOfWearer(attacker);
         if (profile == null) {

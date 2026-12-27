@@ -26,7 +26,7 @@ import net.minecraft.world.level.Level;
  * 神之键「往事·幻梦」系列（{@link #SERIES} = {@code huanmeng_tdk}）的三档合一物品类。
  *
  * <p>旧工程里是三档三个类：{@code WangshiDeHuanmeng}（T1）、{@code YeZhiTong}（T2）、
- * {@code LaZhiYan}（T3）。三档<b>都没有佩戴者属性</b>，都是<b>枪械命中</b>驱动：</p>
+ * {@code LaZhiYan}（T3）。三档<b>都没有持有者属性</b>，都是<b>枪械命中</b>驱动：</p>
  * <ul>
  *   <li>命中时按「虚数抗性概率」整次放大伤害（{@code amount × damageMultiplier}，
  *       旧 T1 1.5 / T2 1.8 / T3 2.0）—— 这条要求主手霰弹枪（相当旧 {@code matchesRestriction}）。</li>
@@ -107,7 +107,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(@Nullable LivingEntity entity) {
         if (entity == null) {
@@ -124,7 +124,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 本系列三档在旧工程里都不带佩戴者属性（旧 {@code declareModifiers} 全空），因此这里不声明任何修饰符。
+     * 本系列三档在旧工程里都不带持有者属性（旧 {@code declareModifiers} 全空），因此这里不声明任何修饰符。
      * 将来若加属性，必须三档都声明（不生效写 0.0），不能靠 {@code removeModifier}。
      */
     @Override
@@ -154,7 +154,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
      * T3 的枪伤转虚数判定 —— 旧 {@code LaZhiYan.onGunHurtPre}（第 82–94 行）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
-     * {@link ImaginaryConversionHelper} 转伤门统一调用）—— 服务端、攻击者佩戴 {@code la_zhi_yan} 档。
+     * {@link ImaginaryConversionHelper} 转伤门统一调用）—— 服务端、攻击者装配 {@code la_zhi_yan} 档。
      * 与旧实现一致，<b>不判枪种</b>（任意枪命中都转伤）。</p>
      *
      * <p>注意：伤害倍率 {@link #amplifyDamage} 那条路径仍然要求手持霰弹枪
@@ -187,7 +187,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
                 XlvbBoundAttributeSnapshots.equippedResistance(attacker, WangshiDeHuanmeng.class) / 100.0D));
     }
 
-    /** 本档触发时的伤害倍率；未佩戴返回 1.0（不放大）。 */
+    /** 本档触发时的伤害倍率；未装配返回 1.0（不放大）。 */
     public static double damageMultiplier(@Nullable LivingEntity attacker) {
         Profile profile = profileOfWearer(attacker);
         if (profile == null) {
@@ -200,7 +200,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
      * 整次伤害放大：按 {@link #triggerChance} 掷骰，命中则返回 {@code amount × 倍率}，否则原样返回。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingHurtEvent}（{@code EventPriority.LOWEST}）
-     * —— 服务端、攻击者是主动攻击的真实实体、佩戴本系列且手持霰弹枪。
+     * —— 服务端、攻击者是主动攻击的真实实体、装配本系列且手持霰弹枪。
      * 调用点应把返回值写回 {@code event.setAmount(...)}（旧实现就是直接 setAmount）。</p>
      *
      * <p>注意：本方法<b>含一次随机掷骰</b>，一次命中只应调用一次。</p>
@@ -227,10 +227,10 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
      * T3 命中后的崩解 —— 旧 {@code LaZhiYan.onGunHurtPost}（第 96–107 行）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} /
-     * {@code EntityKillByGunEvent}（LOWEST）—— 服务端、攻击者佩戴 {@code la_zhi_yan} 档、
+     * {@code EntityKillByGunEvent}（LOWEST）—— 服务端、攻击者装配 {@code la_zhi_yan} 档、
      * 目标是存活的 {@link LivingEntity} 且不是攻击者自己。</p>
      *
-     * <p><b>不判枪种</b>：旧 {@code LaZhiYan.onGunHurtPost} 只判「佩戴 + 目标存活 + 非自己」，
+     * <p><b>不判枪种</b>：旧 {@code LaZhiYan.onGunHurtPost} 只判「装配 + 目标存活 + 非自己」，
      * 没有任何 {@code isHoldingShotgun} 之类的武器判定，这里与之对齐
      * （本方法原先多出的霰弹枪前置会让步枪 / 手枪 / 冲锋枪命中都不上崩解，属新增行为，已删除）。</p>
      *

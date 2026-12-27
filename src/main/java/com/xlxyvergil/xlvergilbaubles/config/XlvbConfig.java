@@ -93,7 +93,7 @@ public final class XlvbConfig {
     public static final ForgeConfigSpec.IntValue ZHEN_WO_SLOWNESS_DURATION_SECONDS;
     /** 结界持续时间（秒），到点自动结束，期间按键不会续期。 */
     public static final ForgeConfigSpec.IntValue ZHEN_WO_BARRIER_DURATION_SECONDS;
-    /** 佩戴时的减伤：保留 (1 - 本值) 的伤害。 */
+    /** 装配时的减伤：保留 (1 - 本值) 的伤害。 */
     public static final ForgeConfigSpec.DoubleValue ZHEN_WO_DAMAGE_TAKEN_FACTOR;
     /** 抗性提升效果等级（4 = 抗性 V）。 */
     public static final ForgeConfigSpec.IntValue ZHEN_WO_RESISTANCE_LEVEL;
@@ -153,7 +153,7 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- heaven_fire_3rd 系列（T1 summer_beach / T2 brahma_beasts / T3 salvation）
     //
-    // T1/T2 是纯属性饰品，旧工程里 summer_beach 段只有 push/pop、没有任何键，这里也不造键。
+    // T1/T2 是纯属性改装件，旧工程里 summer_beach 段只有 push/pop、没有任何键，这里也不造键。
 
     /** T3「救世」的伤害承受比例：保留 (1 - 本值)。 */
     public static final ForgeConfigSpec.DoubleValue SALVATION_DAMAGE_REDUCTION;
@@ -276,7 +276,7 @@ public final class XlvbConfig {
     public static final ForgeConfigSpec.DoubleValue HUA_ARMOR_PERCENT;
     /** T2「渡尘之羽」：手持近战武器时的护甲/韧性加成比例。 */
     public static final ForgeConfigSpec.DoubleValue DUCHEN_ZHI_YU_ARMOR_PERCENT;
-    // T3「浮生」无独立配置键：护甲/韧性加成比例由佩戴者的实击虚数抗性推导（旧实现同口径）。
+    // T3「浮生」无独立配置键：护甲/韧性加成比例由持有者的实击虚数抗性推导（旧实现同口径）。
 
     // ---------------------------------------------------------- mebius_3rd 系列（T1 mebius / T2 shijie_zhi_she / T3 wuxian）
 
@@ -304,9 +304,9 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- pado_door_easter_egg（帕朵系列门形彩蛋，纯事件逻辑）
 
-    /** 是否启用「门/活板门/栅栏门开关时惊吓佩戴者」彩蛋。 */
+    /** 是否启用「门/活板门/栅栏门开关时惊吓持有者」彩蛋。 */
     public static final ForgeConfigSpec.BooleanValue PADO_DOOR_EASTER_EGG_ENABLED;
-    /** 每次开关对附近每名佩戴者独立判定致死的概率（比例）。 */
+    /** 每次开关对附近每名持有者独立判定致死的概率（比例）。 */
     public static final ForgeConfigSpec.DoubleValue PADO_DOOR_EASTER_EGG_CHANCE;
     /** 判定半径（格，以门方块位置为中心）。 */
     public static final ForgeConfigSpec.DoubleValue PADO_DOOR_EASTER_EGG_RADIUS;
@@ -412,7 +412,7 @@ public final class XlvbConfig {
      * T3「虚空万藏·终」：枪伤转虚数后命中施加的侵染持续秒数。
      *
      * <p>这一条是**该变体专属**的（默认 10 秒），与全局 {@link #INFECTION_DURATION}（默认 15 秒）分开：
-     * 其余转虚数饰品仍用全局值。</p>
+     * 其余转虚数改装件仍用全局值。</p>
      */
     public static final ForgeConfigSpec.IntValue XUKONG_WANCANG_YZTH_INFECTION_DURATION;
 
@@ -536,7 +536,7 @@ public final class XlvbConfig {
     // ---------------------------------------------------------- eden_tdk 系列（第 7 批）
     //
     // 伊甸之星三档：T1「伊甸之星」/ T2「吞天之键」/ T3「起点·重构」。手枪限制；
-    // 半径内存在佩戴者时封锁非玩家实体的传送，T3 额外把枪伤转虚数。
+    // 半径内存在持有者时封锁非玩家实体的传送，T3 额外把枪伤转虚数。
 
     /** T1「伊甸之星」：传送封锁半径（格）。 */
     public static final ForgeConfigSpec.DoubleValue EDEN_STAR_TELEPORT_RANGE;
@@ -600,7 +600,7 @@ public final class XlvbConfig {
     public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_EXPLOSION_DAMAGE;
     /** T2「天火·天启」：开火后扣除的最大生命值比例（负数为扣血）。 */
     public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_HEALTH_COST;
-    /** T2「天火·天启」：佩戴梵天百兽时扣血比例的减免量。 */
+    /** T2「天火·天启」：装配梵天百兽时扣血比例的减免量。 */
     public static final ForgeConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_BRAHMA_BEASTS_HEALTH_COST_REDUCTION;
     /** T2「天火·天启」：天启延迟效果持续时间（秒）。 */
     public static final ForgeConfigSpec.IntValue HEAVEN_FIRE_APOCALYPSE_DELAY_SECONDS;

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 /**
  * 给 {@link MobEffectInstance} 开一个「改剩余时长」的窄口子。
  *
- * <p><b>为什么需要</b>：气息遮蔽（{@code qi_xi_zhe_bi}）的脱战规则要求「佩戴者一出手，
+ * <p><b>为什么需要</b>：气息遮蔽（{@code qi_xi_zhe_bi}）的脱战规则要求「持有者一出手，
  * 剩余时长立刻压到 100 tick」。旧工程直接写 {@code instance.duration = 100}，但那依赖
  * 字段可见性；1.20.1 官方映射下 {@code duration} 是 {@code private}，普通 Java 代码改不了。</p>
  *

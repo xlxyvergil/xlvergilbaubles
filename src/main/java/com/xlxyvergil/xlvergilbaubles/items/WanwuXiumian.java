@@ -74,7 +74,7 @@ public class WanwuXiumian extends XlBoundModItem {
      * 一个档位的全部差异点。
      *
      * @param overheal           溢疗上限（比例值）
-     * @param ammoRegenPercent   每次补弹的比例（比例值）；参数是<b>佩戴者</b>，T2/T3 需要读虚数抗性
+     * @param ammoRegenPercent   每次补弹的比例（比例值）；参数是<b>持有者</b>，T2/T3 需要读虚数抗性
      * @param convertsGunDamage  是否把步枪伤害转成虚数伤害（旧 T3 独有）
      * @param imaginaryScale     命中附加虚数伤害的倍数（伤害 = 枪械基础伤害 × 抗性 ÷ 100 × 该倍数）
      * @param tooltipStyle       tooltip 文本颜色，沿用旧三档的金 / 白 / 红
@@ -131,7 +131,7 @@ public class WanwuXiumian extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(LivingEntity entity) {
         if (entity == null) {
@@ -246,7 +246,7 @@ public class WanwuXiumian extends XlBoundModItem {
     /**
      * 转虚数判定 —— 旧 {@code YinguoZhuanlun.onGunHurtPre} 的条件。
      *
-     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者佩戴
+     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者装配
      * {@code yinguo_zhuanlun} 档、手持步枪（{@link GunTypeChecker#isHoldingRifle}）。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
@@ -268,7 +268,7 @@ public class WanwuXiumian extends XlBoundModItem {
      * 步枪命中后的追加虚数伤害与崩解。对应旧 {@code YinguoZhuanlun.onGunHurtPost}
      * （{@code EventPriority.LOWEST}）。
      *
-     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者佩戴
+     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者装配
      * {@code yinguo_zhuanlun} 档、手持步枪、目标未濒死。</p>
      *
      * <p>伤害公式：{@code 枪械基础伤害 × (虚数抗性 ÷ 100) × imaginaryDamageScale}，
@@ -351,7 +351,7 @@ public class WanwuXiumian extends XlBoundModItem {
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
                 builder.blank();
             } else if (profile == YINGUO_ZHUANLUN) {
-                // T3 因果转轮（红）：静态溢疗 + 按主手步枪与佩戴者抗性动态折算的附加伤害/补弹比例。
+                // T3 因果转轮（红）：静态溢疗 + 按主手步枪与持有者抗性动态折算的附加伤害/补弹比例。
                 builder.blank();
                 builder.modifier(overheal, "%.0f%%",
                         AttributeHelper.OVERHEAL.getDescriptionId(), ChatFormatting.RED);

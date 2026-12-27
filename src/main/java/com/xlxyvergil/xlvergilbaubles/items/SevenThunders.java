@@ -155,7 +155,7 @@ public class SevenThunders extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(@Nullable LivingEntity entity) {
         if (entity == null) {
@@ -227,10 +227,10 @@ public class SevenThunders extends XlBoundModItem {
     // ================================================================== 事件入口（S5 调用）
 
     /**
-     * 是否佩戴本系列任一档。
+     * 是否装配本系列任一档。
      *
      * <p><b>(调用点, 条件)</b>：两个调用点 —— 服务端 {@code AimChargeTracker#countsFor} 的 tick 短路
-     * （不佩戴就不必去读 TACZ 的开镜同步值），与客户端 HUD {@code RavenKeyChargeHud#tick} 的蓄力显示。
+     * （不装配就不必去读 TACZ 的开镜同步值），与客户端 HUD {@code RavenKeyChargeHud#tick} 的蓄力显示。
      * 其它入口（{@link #shouldConvert} / {@link #shouldProc} / {@link #computeAimAmp} 等）内部已自查档位，
      * 不走本方法。</p>
      *
@@ -247,11 +247,11 @@ public class SevenThunders extends XlBoundModItem {
     }
 
     /**
-     * 佩戴者所戴档位的「开镜蓄力到达满增幅所需秒数」（{@code aimTimeToMax}）。
+     * 持有者所戴档位的「开镜蓄力到达满增幅所需秒数」（{@code aimTimeToMax}）。
      *
      * <p><b>为什么单独开一个出口</b>：{@link #computeAimAmp} 在客户端直接返回 0
      * （服务端权威的数值不该在客户端算），而 HUD 只需要这个<b>配置值</b>来画条。
-     * 本方法不判侧、不判枪种，取不到档位（未佩戴 / 无效变体）返回 0。
+     * 本方法不判侧、不判枪种，取不到档位（未装配 / 无效变体）返回 0。
      * 数值来源仍是 {@link XlvbConfig} 的文件项，不读不写任何新键。</p>
      */
     public static double aimTimeToMax(@Nullable LivingEntity entity) {
@@ -263,11 +263,11 @@ public class SevenThunders extends XlBoundModItem {
     }
 
     /**
-     * 佩戴者档位的 {@code aimTimeToMax} 在配置里的 TOML 路径（{@code "judgement_key.aimTimeToMax"}）。
+     * 持有者档位的 {@code aimTimeToMax} 在配置里的 TOML 路径（{@code "judgement_key.aimTimeToMax"}）。
      *
      * <p>变体档案的 {@code variantId} 即配置文件里的段名（{@code seven_thunders} /
      * {@code seven_thunders_thunder_seen} / {@code judgement_key}），所以路径可以由档案直接拼出来，
-     * 不需要在客户端另抄一张表。未佩戴时返回 {@code null}，调用方据此跳过同步值读取。</p>
+     * 不需要在客户端另抄一张表。未装配时返回 {@code null}，调用方据此跳过同步值读取。</p>
      */
     @Nullable
     public static String aimTimeToMaxConfigPath(@Nullable LivingEntity entity) {
@@ -276,7 +276,7 @@ public class SevenThunders extends XlBoundModItem {
     }
 
     /**
-     * 佩戴者档位的「满蓄力伤害增幅」（{@code aimMaxAmp}）；实际伤害倍率是 {@code 1 + 增幅 × 蓄力比例}。
+     * 持有者档位的「满蓄力伤害增幅」（{@code aimMaxAmp}）；实际伤害倍率是 {@code 1 + 增幅 × 蓄力比例}。
      * HUD 只读这个配置值来显示与结算一致的倍率，不在客户端自行计算服务端伤害。
      */
     public static double aimMaxAmp(@Nullable LivingEntity entity) {
@@ -287,7 +287,7 @@ public class SevenThunders extends XlBoundModItem {
         return Math.max(0.0D, profile.aimMaxAmp().getAsDouble());
     }
 
-    /** 佩戴者档位的 {@code aimMaxAmp} 在已同步 TOML 里的路径，例如 {@code judgement_key.aimMaxAmp}。 */
+    /** 持有者档位的 {@code aimMaxAmp} 在已同步 TOML 里的路径，例如 {@code judgement_key.aimMaxAmp}。 */
     @Nullable
     public static String aimMaxAmpConfigPath(@Nullable LivingEntity entity) {
         Profile profile = profileOfWearer(entity);
@@ -298,7 +298,7 @@ public class SevenThunders extends XlBoundModItem {
      * T3 的枪伤转虚数判定 —— 旧 {@code JudgementKey.onGunHurtPre} 的条件。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
-     * {@code XlvbImaginaryHandler} 统一调用转伤门）—— 服务端、攻击者佩戴 {@code judgement_key} 档、
+     * {@code XlvbImaginaryHandler} 统一调用转伤门）—— 服务端、攻击者装配 {@code judgement_key} 档、
      * 手持狙击枪。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
@@ -320,7 +320,7 @@ public class SevenThunders extends XlBoundModItem {
      * 本次爆头命中是否触发本档的额外效果（T2 的生命值比例溅射 / T3 的范围溅射）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} 与
-     * {@code EntityKillByGunEvent}（{@code EventPriority.LOWEST}）—— 服务端、攻击者佩戴本系列、
+     * {@code EntityKillByGunEvent}（{@code EventPriority.LOWEST}）—— 服务端、攻击者装配本系列、
      * 手持狙击枪、{@code headShot == true}、且随机数落在本档 {@code procChance} 内。
      * T1 没有概率效果，恒返回 {@code false}。</p>
      *
@@ -402,7 +402,7 @@ public class SevenThunders extends XlBoundModItem {
      * T3 的崩解判定 —— 旧 {@code JudgementKey} 第 110–116 行（目标已死则不施加）。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} /
-     * {@code EntityKillByGunEvent}（LOWEST），爆头 + 狙击 + 佩戴 {@code judgement_key}、
+     * {@code EntityKillByGunEvent}（LOWEST），爆头 + 狙击 + 装配 {@code judgement_key}、
      * 目标仍存活、随机数落在 {@code collapseProcChance} 内。命中后由 S5 调
      * {@code XlvbImaginaryHandler.applyCollapse(target, attacker)}。</p>
      */

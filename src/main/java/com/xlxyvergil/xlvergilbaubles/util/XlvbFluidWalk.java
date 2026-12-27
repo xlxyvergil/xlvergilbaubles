@@ -14,8 +14,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 /**
  * 流体行走的公共判定。
  * <p>
- * 闸门与手感规则集中在这里，「谁能走哪种流体」交给饰品的 IFluidWalk 规则。
- * 判定顺序按开销递增：先闸门与几何短路，非玩家/女仆或不在液面表层都不会扫描饰品槽。
+ * 闸门与手感规则集中在这里，「谁能走哪种流体」交给改装件的 IFluidWalk 规则。
+ * 判定顺序按开销递增：先闸门与几何短路，非玩家/女仆或不在液面表层都不会扫描武器改装槽。
  */
 public final class XlvbFluidWalk {
 
@@ -36,7 +36,7 @@ public final class XlvbFluidWalk {
     }
 
     /**
-     * 佩戴者的每 tick 维护：把已浮到液面的实体托住，把仍在液面下的实体推回表面。
+     * 持有者的每 tick 维护：把已浮到液面的实体托住，把仍在液面下的实体推回表面。
      * <p>
      * 仅在「能否站立」的判定上放行并不会提供支撑，故由这里补上。
      * 调用点必须在 travel 与重力结算之后（aiStep 末尾），顺序与数值共同决定稳定性：
@@ -81,7 +81,7 @@ public final class XlvbFluidWalk {
         return !entity.level().getFluidState(pos.above()).getType().isSame(feet.getType());
     }
 
-    /** 该实体是否佩戴了可走该流体的饰品。 */
+    /** 该实体的武器是否装有可走该流体的改装件。 */
     private static boolean isWalkable(LivingEntity entity, FluidState state) {
         if (state.isEmpty() || (!state.is(FluidTags.WATER) && !state.is(FluidTags.LAVA))) return false;
         for (ItemStack stack : XlvbModLookup.equippedStacks(entity)) {

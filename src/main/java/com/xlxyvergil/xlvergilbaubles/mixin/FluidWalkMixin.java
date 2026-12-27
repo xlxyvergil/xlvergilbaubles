@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * 水面行走 / 岩浆面行走：覆盖实体「能否站在该流体上」的判定，并在每刻移动结算之后补一次托举。
  *
- * <p><b>为什么这一个 mixin 要住在内容模组而不是库里：</b>「谁能走哪种流体」由佩戴的神之键决定
+ * <p><b>为什么这一个 mixin 要住在内容模组而不是库里：</b>「谁能走哪种流体」由装配的神之键决定
  * （珂斯魔走岩浆、阿波尼亚走水面、真我两者皆可），那是本模组的内容知识；库只提供
- * {@link XlvbFluidWalk} 这套与具体饰品无关的判定与托举实现。库如果自己注入
+ * {@link XlvbFluidWalk} 这套与具体改装件无关的判定与托举实现。库如果自己注入
  * {@code LivingEntity}，它就得知道"最后该问谁"，等于把内容语义搬进共用层。</p>
  *
  * <p><b>与旧实现同序</b>：{@code aiStep} 的 {@code TAIL} 位于 {@code travel} 与重力结算之后，

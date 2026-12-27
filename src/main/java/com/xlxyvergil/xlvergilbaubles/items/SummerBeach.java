@@ -34,7 +34,7 @@ import net.minecraft.world.level.Level;
  * 神之键「夏日海滩」系列（第三个系列，{@link #SERIES} = {@code heaven_fire_3rd}）的三档合一物品类。
  *
  * <p>旧工程里这是三个独立的类（{@code SummerBeach} / {@code BrahmaBeasts} / {@code Salvation}），
- * 前两档是纯属性饰品（配置里一个键都没有），第三档「救世」额外给击退抗性、抗性提升与减伤：
+ * 前两档是纯属性改装件（配置里一个键都没有），第三档「救世」额外给击退抗性、抗性提升与减伤：
  * <b>一个物品 id {@code summer_beach} + 变体 NBT 才是档位</b>（{@code summer_beach} /
  * {@code brahma_beasts} / {@code salvation}，分别对应 T1 / T2 / T3）。</p>
  *
@@ -251,7 +251,7 @@ public class SummerBeach extends XlBoundModItem {
     // ================================================================== 减伤（S5 分派用）
 
     /**
-     * 手持手枪、且佩戴者是小玩家时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
+     * 手持手枪、且持有者是小玩家时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
      *
      * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，折叠后由 S5 的
      * mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，不实现任何接口。

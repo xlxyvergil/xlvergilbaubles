@@ -17,7 +17,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
  * <ul>
  *   <li><b>七雷开镜计时</b>：{@link AimChargeTracker#tick} 每 tick 推进一次连续开镜 tick 数
  *       （旧工程住在 {@code RavenKeyAimHandler}，本工程不新建注册入口，挂在这里）。</li>
- *   <li><b>苦痛适应衰减</b>：{@link XlAdaptationCapability#tickDecay} 每 tick 检查佩戴者的适应实例，
+ *   <li><b>苦痛适应衰减</b>：{@link XlAdaptationCapability#tickDecay} 每 tick 检查持有者的适应实例，
  *       超过 {@code decayTicks} 没再挨同类伤害就清空记忆（旧饰品适应能力的 {@code checkDecay}
  *       的语义，但由节拍主动驱动而非惰性判断，所以 {@code /data get} 能立刻看到归零）。</li>
  *   <li><b>离线条目回收</b>：每 200 tick 顺带回收 {@link AimChargeTracker} 里已离线玩家的条目。</li>

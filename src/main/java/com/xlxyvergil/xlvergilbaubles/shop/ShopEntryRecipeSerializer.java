@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
  * {
  *   "type": "xlvergilbaubles:shop_entry",
  *   "item": "xlvergilbaubles:event_charm",   // 商品物品 id（必填，任意已注册物品）
- *   "variant": "event_kill",                 // 可选：事件饰品填变体 id，记录残片填残片 id
+ *   "variant": "event_kill",                 // 可选：事件改装件填变体 id，记录残片填残片 id
  *   "currency": "minecraft:netherite_scrap", // 货币物品 id（必填，任意已注册物品）
  *   "price": 6,                              // 单价（必填，正整数）
  *   "nbt": "{eventCond:{event_inscribed:1b}}" // 可选：写进出货栈的额外 NBT

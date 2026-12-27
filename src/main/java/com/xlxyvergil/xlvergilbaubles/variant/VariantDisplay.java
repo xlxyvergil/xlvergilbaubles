@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * <p><b>为什么需要</b>：祭坛配方为了「任意变体通吃」，`target` / `result` 只写
  * {@code item} + {@code eventCond}，不带 {@code tcc_variant}。这类裸栈在游戏里
  * 会被变体系统判成「数据缺失，此物品无效」（{@code tooltip.tcclib.invalid_variant}），
- * JEI 预览、祭坛界面的虚影都长这样。真实合成不受影响（产物会继承祭坛槽里那件饰品的
+ * JEI 预览、祭坛界面的虚影都长这样。真实合成不受影响（产物会继承祭坛槽里那件改装件的
  * 变体），只有「拿给人看」的栈需要补一个合法变体。</p>
  *
  * <p>补的变体固定取基础击杀变体 {@code event_kill}：它没有出厂限定、图标是通用的计数

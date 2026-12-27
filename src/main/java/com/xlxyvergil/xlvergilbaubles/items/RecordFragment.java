@@ -66,7 +66,7 @@ public class RecordFragment extends Item {
             return;
         }
         // 直接复用祭坛诊断那套中文渲染，残片上看到的就是「写入后会追加什么」。
-        // 条件行用红色（和事件饰品的「限定…」一致），副标题保持灰阶。
+        // 条件行用红色（和事件改装件的「限定…」一致），副标题保持灰阶。
         tooltip.add(Component.translatable("tooltip.xlvergilbaubles.fragment.writes",
                 XlEventWitness.describe(fragment.condition().toNbt())).withStyle(ChatFormatting.RED));
         tooltip.add(Component.translatable("tooltip.xlvergilbaubles.fragment.usage")

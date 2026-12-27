@@ -37,7 +37,7 @@ public class ShopEntryRecipe implements Recipe<Container> {
     private final ResourceLocation id;
     private final Item item;
     /**
-     * 可选标识：事件饰品上是变体 id（{@code event_kill}），记录残片上是残片 id（{@code gun_sniper}）。
+     * 可选标识：事件改装件上是变体 id（{@code event_kill}），记录残片上是残片 id（{@code gun_sniper}）。
      * 两者都不带命名空间时按本模组解析。语义由宿主物品类型决定 —— 不额外加字段。
      */
     @Nullable

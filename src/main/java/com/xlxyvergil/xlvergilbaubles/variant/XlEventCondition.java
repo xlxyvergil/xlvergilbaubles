@@ -58,7 +58,7 @@ import java.util.List;
  * 分组之后两边共用同一套 {@link Side} 逻辑。</p>
  *
  * <p><b>生命字段的基准按侧区分</b>：{@code attacker} 侧比的是事件发生那一刻的<b>当前血量</b>
- * （{@code getHealth()}），例如 {@code attacker.healthMax = 8} 表示「击杀这个实体时，佩戴者自己的血量 ≤ 8」；
+ * （{@code getHealth()}），例如 {@code attacker.healthMax = 8} 表示「击杀这个实体时，持有者自己的血量 ≤ 8」；
  * {@code victim} 侧比的是目标的<b>最大生命</b>（{@code getMaxHealth()}），例如
  * {@code victim.healthMin = 100} 表示「只对最大生命 ≥ 100 的目标计数」——死亡事件里目标血量已归零，
  * 只有最大生命还有意义。两边的 {@code max} 都是上限、{@code min} 都是下限。</p>
@@ -81,7 +81,7 @@ import java.util.List;
  *
  * <p><b>目标限定</b>：{@code target} 与变体 JSON 里的 {@code eventTarget} 语法相同
  * （{@code entity:xxx} / {@code mob_type:undead} / {@code #tag} …），语义是「配方额外收窄」。
- * 变体自带的目标是「这个饰品默认数什么」，条件里的目标是「这条配方只认其中的哪一部分」——
+ * 变体自带的目标是「这个改装件默认数什么」，条件里的目标是「这条配方只认其中的哪一部分」——
  * 两者都写了就取交集（条件优先，因为它是更具体的那一层）。</p>
  *
  * @param minDistance 最小距离（格）；{@code 0} 表示不限
@@ -387,7 +387,7 @@ public record XlEventCondition(double minDistance,
      * 从变体 JSON 的 {@code eventCond} 解析。
      *
      * <p>字段全部可选，写错类型只忽略该项、不整条拒绝 —— 条件写错最多让判定变宽松，
-     * 而整条拒绝会让玩家的饰品直接失效，代价不对等。</p>
+     * 而整条拒绝会让玩家的改装件直接失效，代价不对等。</p>
      *
      * @param element {@code eventCond} 的值；为 {@code null} 或非对象时返回 {@link #EMPTY}
      */
@@ -412,7 +412,7 @@ public record XlEventCondition(double minDistance,
 
     /**
      * 把条件序列化成 NBT（与 {@link #fromNbt} 互逆），用于商店造货时把变体的出厂限定
-     * 写进饰品自身的 {@code eventCond}。
+     * 写进改装件自身的 {@code eventCond}。
      *
      * <p>只写真正存在的约束：没写的键不出现，{@link #isEmpty()} 时返回空 compound。
      * 数值一律 double、布尔一律 byte，保证 {@code fromNbt} 读回来的语义与本对象一致。</p>
@@ -467,7 +467,7 @@ public record XlEventCondition(double minDistance,
     /**
      * 从物品 NBT 的 {@code eventCond} 解析（配方级覆盖）。
      *
-     * <p>变体定义里的 {@code eventCond} 是这类饰品天生的判定；配方可以给<b>单件物品</b>
+     * <p>变体定义里的 {@code eventCond} 是这类改装件天生的判定；配方可以给<b>单件物品</b>
      * 再写一个 {@code eventCond}，用更具体的条件覆盖它 —— 例如 {@code event_gunkill}
      * 默认数「枪杀任意生物」，某个 T3 配方要求「枪杀末影龙」，就在材料上写
      * {@code {eventCond:{target:"entity:minecraft:ender_dragon"}}}。</p>

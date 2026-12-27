@@ -35,7 +35,7 @@ import net.minecraft.world.level.Level;
  * 神之键「羽渡尘」系列（{@link #SERIES} = {@code yuduchen_tdk}）的三档合一物品类。
  *
  * <p>旧工程里是三档三个类：{@code Yuduchen}（T1）、{@code FanchenNandu}（T2）、
- * {@code BushiShiwu}（T3）。三档<b>都没有佩戴者属性</b>，全部是<b>近战命中</b>驱动的两个效果：</p>
+ * {@code BushiShiwu}（T3）。三档<b>都没有持有者属性</b>，全部是<b>近战命中</b>驱动的两个效果：</p>
  * <ul>
  *   <li><b>定身</b>：按概率把目标钉在原地。T1/T2 用配置常数概率；T3 用「虚数抗性概率」。</li>
  *   <li><b>护甲转虚数</b>：把攻击者护甲值按 {@code armorImaginaryScale} 折算成一次额外虚数伤害
@@ -134,7 +134,7 @@ public class Yuduchen extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(@Nullable LivingEntity entity) {
         if (entity == null) {
@@ -151,7 +151,7 @@ public class Yuduchen extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 本系列三档在旧工程里都不带佩戴者属性（旧 {@code declareModifiers} 全空），因此这里不声明任何修饰符。
+     * 本系列三档在旧工程里都不带持有者属性（旧 {@code declareModifiers} 全空），因此这里不声明任何修饰符。
      * 将来若加属性，必须三档都声明（不生效写 0.0），不能靠 {@code removeModifier}。
      */
     @Override
@@ -183,7 +183,7 @@ public class Yuduchen extends XlBoundModItem {
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingHurtEvent}（LOWEST）第一道过滤 ——
      * 是虚数伤害就整个跳过，避免「虚数伤害再触发虚数伤害」的自激循环。
      * 调用方还应确认这是一次真实的主动攻击（{@code source.getEntity()} / {@code getDirectEntity()}
-     * 能解析出佩戴者），本方法不做这个判断。</p>
+     * 能解析出持有者），本方法不做这个判断。</p>
      */
     public static boolean isOwnImaginarySource(@Nullable DamageSource source) {
         return source != null && source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG);
@@ -249,7 +249,7 @@ public class Yuduchen extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingHurtEvent}（{@code EventPriority.LOWEST}）
      * —— 服务端、攻击者是主动攻击的真实实体（{@code getEntity()} 优先、其次 {@code getDirectEntity()}，
-     * 为 null 或等于目标则返回）、攻击者佩戴本系列且手持近战武器、目标未濒死。
+     * 为 null 或等于目标则返回）、攻击者装配本系列且手持近战武器、目标未濒死。
      * S5 分派器需要在调用前用 {@link #isOwnImaginarySource} 过滤自伤。</p>
      */
     public static void onMeleeHurt(@Nullable LivingEntity attacker, @Nullable LivingEntity target) {

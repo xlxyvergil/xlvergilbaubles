@@ -46,7 +46,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <h3>为什么不用原版 inventory_changed</h3>
  * <p>原版物品谓词的 NBT 判定走 {@code NbtPredicate} → {@code NbtUtils.compareNbt(want, have, true)}，
- * 那个 {@code true} 是 <b>Fuzzy 模式，先比键的数量</b>。饰品一绑定就多出
+ * 那个 {@code true} 是 <b>Fuzzy 模式，先比键的数量</b>。改装件一绑定就多出
  * {@code IsBound} / {@code BoundPlayer} / {@code BoundPlayerName} 三个键，单键 NBT 立刻失效。
  * 这里复用 {@link ItemReq} 的<b>子集匹配</b>。</p>
  *

@@ -18,11 +18,11 @@ import java.util.function.Supplier;
 /**
  * 「按下结界键」的客户端意图（C2S，空载荷）。
  *
- * <p>客户端<b>不做任何判定</b>，它只看自己有没有佩戴（省掉无意义的发包）；一切权威判定
+ * <p>客户端<b>不做任何判定</b>，它只看自己有没有装配（省掉无意义的发包）；一切权威判定
  * 都在服务端这里重新做一遍：</p>
  * <ol>
- *   <li>存活且正在佩戴真我 —— {@link ZhenWo#activateByKey} 内部用
- *       {@code XlvbModLookup} 现查饰品槽，不信任客户端说法；</li>
+ *   <li>存活且正在装配真我 —— {@link ZhenWo#activateByKey} 内部用
+ *       {@code XlvbModLookup} 复核主副手武器上的真我改装件，不信任客户端说法；</li>
  *   <li>结界是否已经在生效 —— 已在生效则静默返回，覆盖「重复按 / 连点」；</li>
  *   <li>同 tick 去重 —— 一个 tick 内重复到达的包直接丢弃，避免恶意连点把服务端线程打满。</li>
  * </ol>
@@ -58,12 +58,12 @@ public record ActivateZhenWoBarrierC2SPacket() {
             }
             LAST_ACCEPTED_TICK.put(player.getUUID(), now);
 
-            // 服务端复核：佩戴 / 存活 / 结界是否已在生效，全部在 activateByKey 内部重新判定
+            // 服务端复核：装配 / 存活 / 结界是否已在生效，全部在 activateByKey 内部重新判定
             ZhenWo.activateByKey(player);
 
             int remainingTicks = barrierTicks(player);
             if (remainingTicks <= 0) {
-                // 没激活（没戴、已失效、或已在生效中被拒），不需要下发任何状态
+                // 没激活（未装配、已失效、或已在生效中被拒），不需要下发任何状态
                 return;
             }
             XlvbNet.broadcastBarrier(player, remainingTicks, XlvbConfig.ZHEN_WO_BARRIER_RADIUS.get());

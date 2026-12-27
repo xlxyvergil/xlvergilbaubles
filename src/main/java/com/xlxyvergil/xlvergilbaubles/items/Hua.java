@@ -28,7 +28,7 @@ import net.minecraft.world.level.Level;
  * 神之键「华」系列（第五个系列，{@link #SERIES} = {@code hua_3rd}）的三档合一物品类。
  *
  * <p>旧工程里这是三个独立的类（{@code Hua} / {@code DuchenZhiYu} / {@code Fusheng}），
- * 前两个逐行同构（只有配置段与数值不同），第三个把护甲/韧性的数值来源换成「佩戴者的实击虚数抗性」。
+ * 前两个逐行同构（只有配置段与数值不同），第三个把护甲/韧性的数值来源换成「持有者的实击虚数抗性」。
  * 折叠成一个物品类、按 {@code definitionOf(stack).id().getPath()} 分派：{@code hua} / {@code duchen_zhi_yu} /
  * {@code fusheng}，按变体 JSON 的 {@code tier} 字段分别对应 T1 / T2 / T3。</p>
  *
@@ -56,7 +56,7 @@ public class Hua extends XlBoundModItem {
      * 一个档位的全部差异点。
      *
      * @param armorPercent    护甲/韧性加成比例（总乘算法）；{@code fromResistance} 为真时该值不用
-     * @param fromResistance  是否改由佩戴者实击虚数抗性推导加成比例（T3「浮生」的口径）
+     * @param fromResistance  是否改由持有者实击虚数抗性推导加成比例（T3「浮生」的口径）
      */
     private record Profile(String variantId,
                            DoubleSupplier armorPercent,
@@ -189,7 +189,7 @@ public class Hua extends XlBoundModItem {
      * tooltip：空行 → 虚数抗性 → 护甲% → 护甲韧性% →（T3）受虚数抗性影响 → 绑定提示。
      *
      * <p>比例直接交给 {@link TooltipBuilder#modifierPercent}（内部 ×100），配置里存的是比例不再乘 100；
-     * T3 的比例取客户端解析到的佩戴者实击虚数抗性，取不到佩戴者时按 0 显示。</p>
+     * T3 的比例取客户端解析到的持有者实击虚数抗性，取不到持有者时按 0 显示。</p>
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,

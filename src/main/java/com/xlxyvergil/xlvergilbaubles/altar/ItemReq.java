@@ -38,7 +38,7 @@ import java.util.Map;
  *
  * <p>为什么不用原版 {@code Ingredient}：T1/T2/T3 是同一个物品 id，靠 {@code tcc_variant}
  * 区分。原版 {@code forge:nbt} 走 {@code NbtUtils.compareNbt(required, actual, true)}，
- * 那个 {@code true} 是 Fuzzy 模式，<b>先比键的数量</b>，数量不等直接 false。饰品一旦绑定，
+ * 那个 {@code true} 是 Fuzzy 模式，<b>先比键的数量</b>，数量不等直接 false。改装件一旦绑定，
  * 根标签多出 {@code IsBound} / {@code BoundPlayer} / {@code BoundPlayerName} 三个键，
  * 配方里的单键 NBT 立刻失效，表现为「没绑定的能匹配、绑定后就不认了」。</p>
  *
@@ -46,7 +46,7 @@ import java.util.Map;
  * 有没有附魔、带不带计数，都不影响身份判定。</p>
  *
  * <p>{@code nbt_min} 是并列的<b>数值下限</b>：键必须存在、必须是数字、实际值 ≥ 要求值。
- * 典型用途是事件饰品：「至少 64 次击杀」。它与 {@code nbt} 同时存在时两者都要满足。</p>
+ * 典型用途是事件改装件：「至少 64 次击杀」。它与 {@code nbt} 同时存在时两者都要满足。</p>
  *
  * <p><b>标签匹配</b>：{@code item} 与 {@code tag} 二选一（同时写直接报错）。写 {@code tag}
  * 时，栈上物品属于该标签即算物品层匹配，{@code nbt} / {@code nbt_min} 照常叠加 ——
@@ -184,7 +184,7 @@ public record ItemReq(@Nullable Item item, @Nullable TagKey<Item> tag,
     /**
      * NBT 匹配，{@code eventCond} 单独走「满足关系」而不是逐键相等。
      *
-     * <p>事件饰品的 {@code eventCond} 是商店造货时写入的出厂限定，配方里的
+     * <p>事件改装件的 {@code eventCond} 是商店造货时写入的出厂限定，配方里的
      * {@code eventCond} 是门槛（可能是 minima、可能是 mob_type 而不是 entity）。
      * 其余键仍按子集比对。</p>
      */

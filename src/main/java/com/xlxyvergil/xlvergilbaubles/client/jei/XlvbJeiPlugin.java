@@ -27,7 +27,7 @@ import net.minecraftforge.registries.RegistryObject;
  *
  * <p>旧的两类展示配方已删除：崩坏结晶吸素材（{@code CollapseCrystalRecipe}）与铁砧进化路径
  * （{@code EvolutionRecipe}）。前者随旧机制整体下线，后者随铁砧进化一起删掉 ——
- * 现在所有饰品进阶都走祭坛，JEI 里只需要一种配方形态。</p>
+ * 现在所有改装件进阶都走祭坛，JEI 里只需要一种配方形态。</p>
  *
  * <p><b>子类型解释器：</b>26 个宿主物品共用 id、靠 NBT 变体区分，不注册解释器时 JEI 会按
  * 「物品 + 全量 NBT」当子类型，同一变体换个附魔就成另一个条目。共用库的

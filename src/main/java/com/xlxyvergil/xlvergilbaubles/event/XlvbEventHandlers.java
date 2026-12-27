@@ -28,7 +28,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * 事件饰品的「事件源」接线（S3）。
+ * 事件改装件的「事件源」接线（S3）。
  *
  * <p>本类只做三件事：把游戏事件翻译成 {@code eventType} + 目标玩家，转交
  * {@link XlvbEventCounter} 累加；维护 {@code survival_time} 的在线持有累计；
@@ -49,7 +49,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  *       <td>各自单一入口（{@code BreakEvent} / {@code ItemCraftedEvent} / {@code MerchantResultSlotMixin}
  *       / {@code BabyEntitySpawnEvent} / {@code LivingEntityUseItemEvent.Finish}）</td></tr>
  *   <tr><td>{@code survival_time}</td><td>不用事件：主/副手持有且存活时逐 tick 累计，离手即停，死亡清零</td></tr>
- *   <tr><td>{@code dimension_visit}</td><td>佩戴瞬间记录（{@link #recordDimension}）</td></tr>
+ *   <tr><td>{@code dimension_visit}</td><td>装配瞬间记录（{@link #recordDimension}）</td></tr>
  * </table>
  *
  * <p><b>为什么不把击杀类全塞进一个监听器</b>：{@code gunkill} 要判定「致死源是不是子弹」，
@@ -93,16 +93,16 @@ public final class XlvbEventHandlers {
      * 机枪 mg / 狙击枪 sniper / 霰弹枪 shotgun。</p>
      *
      * <p><b>与 tcclib 的口径差异是刻意的</b>：{@code GunTypeChecker.normalizeGunType}
-     * 把 dmr 归一成 rifle，那是「饰品手持生效」的判定口径；事件饰品的出厂限定要能
+     * 把 dmr 归一成 rifle，那是「改装件手持生效」的判定口径；事件改装件的出厂限定要能
      * 单独卖「射手步枪」这一种，所以这里保留 TACZ 原始类型串，不归一。</p>
      */
     static final java.util.Set<String> EVENT_GUN_TYPES = java.util.Set.of(
             "pistol", "rifle", "dmr", "smg", "rpg", "mg", "sniper", "shotgun");
     public static final String EVENT_KILL_TALLER = "kill_taller";
     public static final String EVENT_KILL_SHORTER = "kill_shorter";
-    /** 佩戴时长（1 秒 = 1 点）。 */
+    /** 装配时长（1 秒 = 1 点）。 */
     public static final String EVENT_SURVIVAL_TIME = "survival_time";
-    /** 在指定维度里戴上饰品（条件走 {@code eventCond.dimension}）。 */
+    /** 在指定维度中满足事件改装件条件（条件走 {@code eventCond.dimension}）。 */
     public static final String EVENT_DIMENSION_VISIT = "dimension_visit";
 
     private static final int SURVIVAL_BATCH_TICKS = 100;
@@ -255,7 +255,7 @@ public final class XlvbEventHandlers {
     public static void onGunHeadshot(LivingEntity attacker, LivingEntity victim,
                                      @Nullable ResourceLocation gunId) {
         String gunType = XlvbGunKillHandler.gunTypeOf(gunId);
-        // 限定（枪械类型等）来自饰品出厂 NBT 的 eventCond，这里只判定、不写快照。
+        // 限定（枪械类型等）来自改装件出厂 NBT 的 eventCond，这里只判定、不写快照。
         XlvbEventCounter.addFiltered(attacker, EVENT_HEADSHOT, 1,
                 (def, tag) -> matchesTarget(def.effectiveTarget(tag), victim)
                         && def.effectiveCondition(tag).matches(attacker, victim, gunType),
@@ -516,7 +516,7 @@ public final class XlvbEventHandlers {
         }
     }
 
-    /** 该 stack 是否是「survival_time」变体的事件饰品。 */
+    /** 该 stack 是否是「survival_time」变体的事件改装件。 */
     private static boolean isSurvivalCharm(@Nullable ItemStack stack) {
         if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof EventCharm)) {
             return false;

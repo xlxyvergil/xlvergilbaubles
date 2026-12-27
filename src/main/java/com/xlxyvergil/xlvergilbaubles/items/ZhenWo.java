@@ -62,8 +62,7 @@ import net.minecraftforge.fml.DistExecutor;
  *       光柱那一击是<b>瞬时结算</b>（见 {@link #strikeTarget}），不做延迟回填。</li>
  * </ul>
  *
- * <p><b>NBT 键 {@code tcc_zhen_wo_barrier} 不得改名</b>：结界剩余 tick 存在物品上，
- * 改键等于让已开界的老存档在升级后瞬间失去结界。</p>
+ * <p>按键激活时查主副手武器。剩余时间按实体 UUID 保存在服务端内存，不写入改装件。</p>
  */
 public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
@@ -73,7 +72,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     public static final String VARIANT_ID = "zhen_wo";
 
     /**
-     * 真我佩戴者可在水面与岩浆表面行走（旧 {@code ZhenWo.canStandOnFluid} 无条件 {@code true}）。
+     * 真我持有者可在水面与岩浆表面行走（旧 {@code ZhenWo.canStandOnFluid} 无条件 {@code true}）。
      *
      * <p>这条在拆分时被漏掉了：{@code items\ZhenWo} 当时只 {@code extends XlBoundModItem}，
      * 没有 {@code implements IFluidWalk}，而 {@code FluidWalkHelper} 只认这个接口，
@@ -88,27 +87,20 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         return true;
     }
 
-    /**
-     * 结界剩余 tick；{@code > 0} 表示结界正在展开，也是「技能键能否开启」的唯一判据。
-     * <b>键名不得改动</b>（老存档兼容）。
-     */
+    /** 旧版物品计时键；当前结界计时使用 {@code BARRIER_TICKS}。 */
     public static final String BARRIER_KEY = "tcc_zhen_wo_barrier";
 
-    /** 真我结界激活中的佩戴者（仅服务端维护），供结界判定与外部查询使用。 */
+    /** 真我结界激活中的持有者（仅服务端维护），供结界判定与外部查询使用。 */
     private static final Set<UUID> ACTIVE_BARRIER_WEARERS = new HashSet<>();
 
-    /**
-     * 结界剩余 tick（仅服务端内存态）。旧实现把这计时写进饰品物品 NBT；
-     * 改装件安装栈在 tcclib 0.3.0 是只读副本，结界又只在主手持有期间生效，
-     * 故改为按持有者 UUID 跟踪，不再每 tick 重写武器 NBT。卸下/死亡即结束。
-     */
+    /** 服务端剩余 tick。主手优先维护，只有副手装有真我时由副手回调维护。 */
     private static final Map<UUID, Integer> BARRIER_TICKS = new ConcurrentHashMap<>();
 
     public ZhenWo(Properties properties) {
         super(properties, "zhen_wo");
     }
 
-    /** 是否佩戴着真我。 */
+    /** 主手武器是否装有真我。 */
     public static boolean isEquipped(LivingEntity entity) {
         return entity != null && !XlvbModLookup.findFirstEquippedStack(entity,
                 stack -> stack.getItem() instanceof ZhenWo).isEmpty();
@@ -158,11 +150,11 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     // ================================================================== 减伤（S5 分派用）
 
     /**
-     * 佩戴时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
+     * 装配时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
      *
      * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，
      * 折叠后由 S5 的 mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，
-     * 不实现任何接口。仅玩家享有；结界激活中完全免伤。</p>
+     * 不实现任何接口。仅对主手武器装有真我的玩家返回倍率，结界激活时返回 0。</p>
      */
     @Nullable
     public static Float retainFactor(LivingEntity wearer, DamageSource source, float amount) {
@@ -185,16 +177,16 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     /**
      * 结界维护 + 抗性续期 + 伤害吸收保底。
      *
-     * <p>顺序：非服务端 / 濒死返回 → 非玩家佩戴者清理残留 →
+     * <p>顺序：非服务端 / 濒死返回 → 女仆清理残留 →
      * 同步激活集 → 每 200 tick 续期抗性提升 → 按间隔抬伤害吸收 → 结界倒计时与结界内效果。
-     * 结界<b>只有</b>「计时走完」这一条结束途径（没有按键关闭、没有冷却、没有自动触发）。</p>
+     * 计时归零时结束；当前卸载回调也会调用 {@code endBarrier}。</p>
      */
     @Override
     public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        // 收束：真我只对玩家与非玩家佩戴者生效；其他实体不再享有减伤与结界，并清理残留
+        // 收束：真我只对玩家与女仆生效；其他实体不再享有减伤与结界，并清理残留
         if (!MaidCompat.isPlayerOrMaid(entity)) {
             endBarrier(entity);
             return;
@@ -227,7 +219,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
                 return;
             }
             BARRIER_TICKS.put(entity.getUUID(), remaining);
-            // 结界展开期间佩戴者自身每 tick 回满血
+            // 结界展开期间持有者自身每 tick 回满血
             entity.setHealth(entity.getMaxHealth());
             applyBarrierEffects(entity);
         }
@@ -315,7 +307,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     }
 
     /**
-     * 某一个敌对目标是否属于结界打击对象：天生敌对、正在攻击佩戴者、或最近伤害过佩戴者。
+     * 某一个敌对目标是否属于结界打击对象：天生敌对、正在攻击持有者、或最近伤害过持有者。
      */
     private static boolean isBarrierTarget(LivingEntity target, LivingEntity owner) {
         if (target instanceof Enemy) {
@@ -341,7 +333,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
                 XlDamageSources.imaginaryDamageMelee(owner.level(), owner), damage);
     }
 
-    /** 治疗结界内的友军：玩家回满血与饱食度/饱和度，非玩家佩戴者只回血。 */
+    /** 治疗结界内的友军：玩家回满血与饱食度/饱和度，女仆只回血。 */
     private static void healAllies(LivingEntity owner, double radiusSq, AABB sphereBox) {
         for (Player player : owner.level().getEntitiesOfClass(Player.class, sphereBox,
                 p -> p.isAlive() && p.distanceToSqr(owner) <= radiusSq)) {
@@ -357,7 +349,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
     // ================================================================== 结界查询
 
-    /** 该实体当前是否为结界激活中的佩戴者（不校验距离，仅服务端有意义）。 */
+    /** 该实体当前是否为结界激活中的持有者（不校验距离，仅服务端有意义）。 */
     public static boolean isBarrierActiveWearer(LivingEntity entity) {
         if (entity == null || entity.level().isClientSide()) {
             return false;
@@ -371,7 +363,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     /**
      * 该实体是否站在某个激活中的结界里。
      *
-     * <p>遍历同维度玩家 + 附近存活的非玩家佩戴者，逐个判「戴着真我 + 结界计时 &gt; 0 + 距离内」。
+     * <p>遍历同维度玩家 + 附近存活的女仆，逐个判「手持装有真我的武器 + 结界计时 &gt; 0 + 距离内」。
      * 后者必须单列：这类实体不是 {@link Player}，不会出现在 {@code level.players()} 里。</p>
      */
     public static boolean isInsideActiveBarrier(LivingEntity entity) {
@@ -464,7 +456,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         }
     }
 
-    /** 真正开界：写计时、入激活集、回满血。后续治疗/减速由佩戴者的 {@code tickWeaponMod} 维持。 */
+    /** 真正开界：写计时、入激活集、回满血。后续治疗/减速由持有者的 {@code tickWeaponMod} 维持。 */
     private static void activateBarrier(ServerPlayer player, ItemStack stack) {
         int duration = XlvbConfig.ZHEN_WO_BARRIER_DURATION_SECONDS.get() * 20;
         BARRIER_TICKS.put(player.getUUID(), duration);
@@ -537,10 +529,10 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     }
 
     /**
-     * 佩戴者当前的虚数伤害预览（光柱一击的伤害）；非本地/无佩戴者时为 0。
+     * 持有者当前的虚数伤害预览（光柱一击的伤害）；非本地/无持有者时为 0。
      *
      * <p>旧实现直接调 {@code TaczCuriosClientTooltip.resolveWearer(stack)}；这里等价地取
-     * 「本地玩家是否戴着真我」，客户端专属的 {@code Minecraft} 访问被封在
+     * 「本地玩家是否手持装有真我的武器」，客户端专属的 {@code Minecraft} 访问被封在
      * {@code client.ZhenWoTooltipPreview} 里，经 {@code DistExecutor} 延迟解析，
      * 服务端永远不会触碰那个类。</p>
      */

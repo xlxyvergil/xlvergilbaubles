@@ -126,7 +126,7 @@ public class QianjieYicheng extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(LivingEntity entity) {
         if (entity == null) {
@@ -227,7 +227,7 @@ public class QianjieYicheng extends XlBoundModItem {
     /**
      * 转虚数判定 —— 旧 {@code ShijieFanyan.onGunHurtPre} 的条件。
      *
-     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者佩戴
+     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者装配
      * {@code shijie_fanyan} 档、攻击者手持任意枪械（{@link GunTypeChecker#isHoldingAnyGun}）。</p>
      *
      * <p>本方法在静态块里登记给 {@link ImaginaryConversionHelper}，由
@@ -252,12 +252,12 @@ public class QianjieYicheng extends XlBoundModItem {
      * 枪击命中后的崩解判定。对应旧 {@code ShijieFanyan.onGunHurtPost}
      * （{@code EventPriority.LOWEST}）。
      *
-     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者佩戴
+     * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者装配
      * {@code shijie_fanyan} 档、手持任意枪械、目标未濒死。调用点应在
      * {@code XlvbImaginaryHandler.onGunHurtPost}（NORMAL）之后，保证「这一发已被转成虚数」已经生效。</p>
      *
      * <p>崩解概率 = {@code collapseBaseChance + (幸运 ÷ 10) × collapsePerLuck}，四舍五入到 4 位；
-     * 幸运取攻击者<b>当前</b>幸运属性（含本饰品自己给的 40 点），负值按 0。</p>
+     * 幸运取攻击者<b>当前</b>幸运属性（含本改装件自己给的 40 点），负值按 0。</p>
      *
      * <p>旧实现此处的侵染调用（{@code ImaginaryConversionHelper.applyInfection(event, attacker)}）
      * <b>不再重复写</b>：新管线里任何虚数伤害命中都会由 {@code XlvbImaginaryHandler} 的
@@ -296,7 +296,7 @@ public class QianjieYicheng extends XlBoundModItem {
     /**
      * 效果文案逐行对齐 TCC 1.5.7 的 {@code QianjieYicheng} / {@code YongjieZhijian} /
      * {@code ShijieFanyan}：T1 只有幸运（金）；T2 幸运 + 幸运折算的暴击率/暴击伤害（白）与
-     * 「效果受到幸运值影响」；T3 同结构（红）并按佩戴者当前幸运动态显示崩解概率与转虚数。
+     * 「效果受到幸运值影响」；T3 同结构（红）并按持有者当前幸运动态显示崩解概率与转虚数。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -322,7 +322,7 @@ public class QianjieYicheng extends XlBoundModItem {
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
                 builder.blank();
             } else if (profile == SHIJIE_FANYAN) {
-                // T3 千界一乘·视界反演（红）：幸运取配置值，暴击与崩解概率按佩戴者当前幸运动态计算。
+                // T3 千界一乘·视界反演（红）：幸运取配置值，暴击与崩解概率按持有者当前幸运动态计算。
                 builder.blank();
                 double critChance = 0.0D;
                 double critDamage = 0.0D;

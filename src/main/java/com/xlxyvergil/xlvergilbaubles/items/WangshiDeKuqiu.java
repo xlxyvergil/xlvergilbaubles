@@ -28,7 +28,7 @@ import net.minecraft.world.phys.AABB;
  * 神之键「往事·哭泣」系列（{@link #SERIES} = {@code kuqiu_tdk}）的三档合一物品类。
  *
  * <p>本系列<b>没有 T3</b>：{@code wangshi_de_kuqiu}（T1）→ {@code wangshi_de_kuqiu_mingzhiqi}（T2）
- * → {@code shenen_jiejie}（special）。旧工程里同样是三个类，三档<b>都没有佩戴者属性</b>，
+ * → {@code shenen_jiejie}（special）。旧工程里同样是三个类，三档<b>都没有持有者属性</b>，
  * 都是<b>霰弹枪</b>限制的「虚数侵染光环」：</p>
  * <ul>
  *   <li>T1 / T2 / special 都每 20 tick 给半径内的敌对生物施加一次虚数侵染
@@ -118,7 +118,7 @@ public class WangshiDeKuqiu extends XlBoundModItem {
         return null;
     }
 
-    /** 取佩戴者的档位档案；未佩戴本物品返回 {@code null}。 */
+    /** 取持有者的档位档案；未装配本物品返回 {@code null}。 */
     @Nullable
     private static Profile profileOfWearer(@Nullable LivingEntity entity) {
         if (entity == null) {
@@ -135,7 +135,7 @@ public class WangshiDeKuqiu extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 本系列三档在旧工程里都不带佩戴者属性（旧 {@code declareModifiers} 全空），因此这里不声明任何修饰符。
+     * 本系列三档在旧工程里都不带持有者属性（旧 {@code declareModifiers} 全空），因此这里不声明任何修饰符。
      * 将来若加属性，必须三档都声明（不生效写 {@code 0.0}），不能靠 {@code removeModifier}。
      */
     @Override
@@ -190,11 +190,11 @@ public class WangshiDeKuqiu extends XlBoundModItem {
      * 虚数侵染光环（纯效果，无派发）。
      *
      * <p><b>(调用点, 触发条件)</b>：周期回调每 20 tick 一次（本类已接）；
-     * 也可由 S5 在任意「佩戴者需要补光环」的时机手动调用（服务端、佩戴者存活、手持霰弹枪）。
+     * 也可由 S5 在任意「持有者需要补光环」的时机手动调用（服务端、持有者存活、手持霰弹枪）。
      * 本方法自身只做服务端与存活检查。</p>
      *
      * <p>扫描 {@code AABB(host.blockPosition()).inflate(radius)} 内的 {@link LivingEntity}，
-     * 排除自己、玩家、非玩家佩戴者、已死亡实体，再做一次真实距离判定
+     * 排除自己、玩家、非玩家持有者、已死亡实体，再做一次真实距离判定
      * （方块 AABB 会覆盖严格半径外的边角）。施加走
      * {@link ImaginaryConversionHelper#applyInfection(LivingEntity, LivingEntity, int, int)}。</p>
      */
@@ -236,10 +236,10 @@ public class WangshiDeKuqiu extends XlBoundModItem {
      * special 档的枪伤转虚数判定 —— 旧 {@code ShenenJiejie.onGunHurtPre}。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}（HIGH，由
-     * {@link ImaginaryConversionHelper} 的转伤门统一调用）—— 服务端、攻击者佩戴
+     * {@link ImaginaryConversionHelper} 的转伤门统一调用）—— 服务端、攻击者装配
      * {@code shenen_jiejie} 档。</p>
      *
-     * <p><b>不判枪种</b>：旧 {@code ShenenJiejie.onGunHurtPre} 只判「佩戴」，本实现一致 ——
+     * <p><b>不判枪种</b>：旧 {@code ShenenJiejie.onGunHurtPre} 只判「装配」，本实现一致 ——
      * 本方法里<b>没有</b>任何武器判定（{@code getWeaponTypeRestriction()} 只约束属性声明通道）。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {

@@ -20,30 +20,30 @@ import java.util.function.Predicate;
  * 将枪械伤害转为虚数伤害（Pre 阶段替换伤害源），并施加不限等级的虚数侵染。
  *
  * <p>本类是<b>转换原语 + 转换请求登记表</b>，不自己决定「这次命中要不要转」：
- * 「要不要转」由各饰品在静态初始化里登记 {@link #registerConversionGate(Predicate)}，
+ * 「要不要转」由各改装件在静态初始化里登记 {@link #registerConversionGate(Predicate)}，
  * 由 {@code event.XlvbImaginaryHandler} 的 {@code EntityHurtByGunEvent.Pre}（HIGH）统一调用
  * {@link #isConversionRequested(EntityHurtByGunEvent.Pre)} → {@link #convertToImaginary}。
- * 没有登记者的枪械伤害原样通过（S3 的默认态：还没有任何饰品）。</p>
+ * 没有登记者的枪械伤害原样通过（S3 的默认态：还没有任何改装件）。</p>
  */
 public final class ImaginaryConversionHelper {
 
     /** 子弹 NBT 标记：表示该子弹已转为虚数伤害，Post 阶段据此施加侵染。 */
     public static final String INFECTION_KEY = "tcc_imaginary_infection_flag";
 
-    /** 转伤请求登记表（S4 饰品往这里登记自己的判定）。 */
+    /** 转伤请求登记表（S4 改装件往这里登记自己的判定）。 */
     private static final List<Predicate<EntityHurtByGunEvent.Pre>> CONVERSION_GATES = new CopyOnWriteArrayList<>();
 
     private ImaginaryConversionHelper() {
     }
 
-    /** 登记一个「本发子弹要不要转虚数」的判定；由饰品在静态块里调用，判定须无副作用。 */
+    /** 登记一个「本发子弹要不要转虚数」的判定；由改装件在静态块里调用，判定须无副作用。 */
     public static void registerConversionGate(Predicate<EntityHurtByGunEvent.Pre> gate) {
         if (gate != null) {
             CONVERSION_GATES.add(gate);
         }
     }
 
-    /** 是否有饰品要求把这一发转成虚数伤害。 */
+    /** 是否有改装件要求把这一发转成虚数伤害。 */
     public static boolean isConversionRequested(EntityHurtByGunEvent.Pre event) {
         for (Predicate<EntityHurtByGunEvent.Pre> gate : CONVERSION_GATES) {
             if (gate.test(event)) {

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 
 /**
- * 泰辛工作台方块：右键打开事件饰品商店。
+ * 泰辛工作台方块：右键打开事件改装件商店。
  * 方块属性（{@code strength(3,6) + lightLevel(8) + noOcclusion}）由 {@code registry.XlBlocks} 注册时传入。
  */
 public class XlCountingBenchBlock extends Block implements EntityBlock {

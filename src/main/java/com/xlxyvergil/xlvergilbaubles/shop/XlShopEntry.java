@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  * 商店条目（只读视图；权威数据是数据包配方 {@code recipes/shop/*.json}）。
  *
  * <p>{@link #key} 的语义由宿主物品决定，与 {@link ShopEntryRecipe#variantId()} 同口径：
- * 事件饰品是变体全 id，记录残片是残片 id，普通商品为空串。</p>
+ * 事件改装件是变体全 id，记录残片是残片 id，普通商品为空串。</p>
  *
  * <p>{@link #id} 是配方 id，购买请求就按它发送（与 TaczCurios 同口径）：
  * 客户端与服务端的目录即使排序不同，也不会买错货。</p>
@@ -41,7 +41,7 @@ public record XlShopEntry(ResourceLocation id, Item host, String key, Item curre
         if (this.host instanceof RecordFragment) {
             return applyExtra(RecordFragmentRegistry.stack(this.key));
         }
-        // 事件饰品：变体栈 + 出厂条件；event_charm 是 stacksTo(1)
+        // 事件改装件：变体栈 + 出厂条件；event_charm 是 stacksTo(1)
         if (this.host instanceof EventCharm) {
             // 数据包 variant 常写裸路径（event_breed）；tcclib 变体 id 必须带本模组命名空间。
             // 直接 tryParse 会得到 minecraft:event_breed，查不到定义，整行显示成空气。

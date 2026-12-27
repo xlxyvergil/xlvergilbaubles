@@ -147,12 +147,12 @@ public class PadoPhilipis extends XlBoundModItem {
     // ================================================================== 鱼获加成（S5 分派用）
 
     /**
-     * 钓到东西时的额外奖励，返回<b>额外给出的那一份</b>（{@link ItemStack#EMPTY} = 没触发/没佩戴）。
+     * 钓到东西时的额外奖励，返回<b>额外给出的那一份</b>（{@link ItemStack#EMPTY} = 没触发/没装配）。
      *
      * <p>纯静态入口，由 S5 在钓鱼结算时调用；判定顺序：</p>
      * <ol>
      *   <li>钓鱼者是服务端玩家；</li>
-     *   <li>该玩家戴着本系列某一档；</li>
+     *   <li>该玩家的武器装有本系列某一档；</li>
      *   <li>{@code random.nextDouble() < specialFishChance}；</li>
      *   <li>等概率给下界之星或龙蛋一份（物品直接塞进背包，旧实现同口径）。</li>
      * </ol>
@@ -181,13 +181,13 @@ public class PadoPhilipis extends XlBoundModItem {
     }
 
     /**
-     * 击杀掉落翻倍，返回<b>被翻倍的堆数</b>（0 = 没触发/没佩戴）。
+     * 击杀掉落翻倍，返回<b>被翻倍的堆数</b>（0 = 没触发/没装配）。
      *
      * <p>纯静态入口，由 S5 在掉落结算时调用（直接传 {@code LivingDropsEvent#getDrops()}）。判定顺序：</p>
      * <ol>
      *   <li>击杀者是服务端生物（直接取 {@code getSource().getEntity()}，<b>不</b>经
-     *       {@code MaidCompat.resolveOwnerPlayer} —— 非玩家佩戴者代杀不享受翻倍）；</li>
-     *   <li>该生物戴着本系列某一档，且主手是霰弹枪；</li>
+     *       {@code MaidCompat.resolveOwnerPlayer} —— 非玩家持有者代杀不享受翻倍）；</li>
+     *   <li>该生物的武器装有本系列某一档，且主手是霰弹枪；</li>
      *   <li>几率门槛 = 该生物的实击虚数抗性概率：{@code random.nextDouble() >= 概率} 则放弃；</li>
      *   <li>逐堆 {@code stack.grow(count)} —— 原地翻倍，不改动掉落实体本身。</li>
      * </ol>

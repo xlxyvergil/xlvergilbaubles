@@ -11,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 事件层专用的「佩戴了哪一档变体」判定。
+ * 事件层专用的「装有哪一档变体」判定。
  *
  * <p><b>为什么单独一个类</b>：旧工程是一件饰品一个类，{@code Kalpas.isEquipped} /
  * {@code Xiora.isEquipped} 这类静态入口天然带「哪一档」的信息。新工程是「宿主物品 + NBT 变体」，
@@ -34,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
  * 否则「给到手就没有机制」比「按最低档生效」更容易被当成 bug。</p>
  *
  * <p><b>为什么不用 {@code XlAchievementMatcher.hasEquipped}</b>：那个入口只接受 {@link net.minecraft.world.entity.player.Player}，
- * 而本类的调用方里既有玩家也有非玩家佩戴者等任意 {@link LivingEntity}（击杀者、被摔者、振动源）。</p>
+ * 而本类的调用方里既有玩家也有非玩家持有者等任意 {@link LivingEntity}（击杀者、被摔者、振动源）。</p>
  */
 public final class XlvbWornVariants {
 
@@ -54,9 +54,9 @@ public final class XlvbWornVariants {
     }
 
     /**
-     * 该生物身上是否戴着 {@code host} 宿主物品的、且变体 id 落在 {@code variantPaths} 里的某一档。
+     * 该生物的主手武器是否装有 {@code host} 宿主物品的、且变体 id 落在 {@code variantPaths} 里的某一档。
      *
-     * @param entity       被检查的生物（玩家、非玩家佩戴者或任意 LivingEntity）
+     * @param entity       被检查的生物（玩家、非玩家持有者或任意 LivingEntity）
      * @param host         宿主物品类（{@code Kalpas.class} 之类）
      * @param variantPaths 裸变体路径集合（{@link #KALPAS_SERIES} 之类）
      */
@@ -79,7 +79,7 @@ public final class XlvbWornVariants {
      * 任一手命中即返回 {@code true}。两手都装有同一件也只算一次命中，不会叠加；其余只声明主手生效的
      * 机制继续走 {@link #wears}，口径不变。</p>
      *
-     * @param entity       被检查的生物（玩家、非玩家佩戴者或任意 LivingEntity）
+     * @param entity       被检查的生物（玩家、非玩家持有者或任意 LivingEntity）
      * @param host         宿主物品类（{@code PadoPhilipis.class} 之类）
      * @param variantPaths 裸变体路径集合（{@link #PADO_SERIES} 之类）
      */

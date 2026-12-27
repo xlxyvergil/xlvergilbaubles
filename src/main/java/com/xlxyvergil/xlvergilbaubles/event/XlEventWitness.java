@@ -14,10 +14,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * 事件饰品的「出厂限定」与配方门槛的满足关系。
+ * 事件改装件的「出厂限定」与配方门槛的满足关系。
  *
  * <p><b>限定来自商店，不来自事件</b>：商店造货时把变体 JSON 的 {@code eventCond} 序列化写进
- * 饰品自身的 NBT 键 {@code eventCond}（见 {@code XlShopEntry#stack}），这枚饰品从买到的那一刻
+ * 改装件自身的 NBT 键 {@code eventCond}（见 {@code XlShopEntry#stack}），这枚改装件从买到的那一刻
  * 就只按这套限定计数。旧的「首杀快照」机制已移除 —— 不再在第一次计数时把事件上下文写进物品。</p>
  *
  * <p>物品上的 {@code eventCond} 与配方 {@code eventCond} 的 JSON 同构
@@ -27,7 +27,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class XlEventWitness {
 
-    /** 饰品 NBT 上的条件键，与配方 {@code eventCond} 同名同构。 */
+    /** 改装件 NBT 上的条件键，与配方 {@code eventCond} 同名同构。 */
     public static final String TAG_EVENT_COND = "eventCond";
 
     private XlEventWitness() {
@@ -37,7 +37,7 @@ public final class XlEventWitness {
      * 出厂限定是否满足配方要求。
      *
      * @param required 配方 {@code eventCond} 的 NBT
-     * @param actual   饰品出厂写入的 {@code eventCond}；{@code null} 视为空（= 不限定）
+     * @param actual   改装件出厂写入的 {@code eventCond}；{@code null} 视为空（= 不限定）
      */
     public static boolean satisfies(@Nullable CompoundTag required, @Nullable CompoundTag actual) {
         if (required == null || required.isEmpty()) {

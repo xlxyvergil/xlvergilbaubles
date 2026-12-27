@@ -40,7 +40,7 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.List;
 
 /**
- * 26 个变体饰品的物品注册表。
+ * 26 个变体改装件的物品注册表。
  *
  * <p><b>为什么每个 id 只有一个物品：</b>旧工程的 74 个物品 id 收拢成 26 个「系列宿主物品」，
  * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code tcc_variant} 等）加数据包定义
@@ -118,10 +118,10 @@ public final class XlItems {
     public static final RegistryObject<Item> HEIYUAN_BAIHUA =
             ITEMS.register("heiyuan_baihua", () -> new HeiyuanBaihua(new Item.Properties().stacksTo(1)));
 
-    // ---------------------------------------------------------------- 事件饰品（tcc_event）
+    // ---------------------------------------------------------------- 事件改装件（tcc_event）
 
     /**
-     * 事件饰品 {@code xlvergilbaubles:event_charm}（第 27 个变体宿主）。
+     * 事件改装件 {@code xlvergilbaubles:event_charm}（第 27 个变体宿主）。
      *
      * <p>一件物品承载 8 个 {@code event_*} 变体，泰辛工作台商店出货。与 26 个神之键不同，
      * 它<b>不绑定玩家</b>（可交易/搬运），stack 上限 1（计数写在 NBT 上，堆叠会互相覆盖）。</p>
@@ -139,7 +139,7 @@ public final class XlItems {
     // ---------------------------------------------------------------- 消耗品（不是变体宿主）
 
     /**
-     * 崩坏结晶（合成终章饰品的钥匙）。
+     * 崩坏结晶（合成终章改装件的钥匙）。
      *
      * <p><b>刻意不写进 {@link #orderedHosts()}：</b>那个列表是「26 个变体宿主」，创造页填充、
      * 客户端变体谓词、JEI 子类型解释器都按它遍历；结晶没有变体定义，混进去会让变体工具链
@@ -151,7 +151,7 @@ public final class XlItems {
     public static final RegistryObject<Item> COLLAPSE_CRYSTAL =
             ITEMS.register("collapse_crystal", () -> new CollapseCrystal(new Item.Properties().stacksTo(1)));
 
-    // ---------------------------------------------------------------- 工具类（非饰品）
+    // ---------------------------------------------------------------- 工具类（非改装件）
 
     /**
      * 祭坛设计图：祭坛多方块结构的扳机道具。
@@ -169,7 +169,7 @@ public final class XlItems {
 
 
     /**
-     * 记录残片（{@code xlvergilbaubles:record_fragment}）：往事件饰品上盖事件条件的消耗品。
+     * 记录残片（{@code xlvergilbaubles:record_fragment}）：往事件改装件上盖事件条件的消耗品。
      *
      * <p>一件物品承载全部残片，具体是哪种由栈 NBT 的 {@code xlvb_fragment} 决定，
      * 表见 {@code RecordFragmentTable}；在祭坛上以事件计数改装件为核心铭刻，配方见
@@ -192,7 +192,7 @@ public final class XlItems {
 
     /**
      * 按「先 tcc_3rd 后 tcc_tdk、组内按 WBS §1.2 系列顺序」列出全部宿主物品
-     * （26 个神之键 + 排在末尾的第 27 个事件饰品）。
+     * （26 个神之键 + 排在末尾的第 27 个事件改装件）。
      *
      * <p>创造页与客户端模型谓词都按这个顺序消费；改变顺序会直接改变创造页排版。</p>
      */
@@ -203,7 +203,7 @@ public final class XlItems {
                 SEVEN_THUNDERS, HEAVEN_FIRE_JUDGMENT, QIANJIE_YICHENG, IMER, WANWU_XIUMIAN,
                 XUKONG_WANCANG, WANGSHI_DE_KUQIU, EDEN_STAR, DIZANG_YUHUN, WANGSHI_DE_SHEYING,
                 YUDUCHEN, WANGSHI_DE_HUANMENG, HEIYUAN_BAIHUA,
-                // 事件饰品单独一组（既不属于 tcc_3rd 也不属于 tcc_tdk）
+                // 事件改装件单独一组（既不属于 tcc_3rd 也不属于 tcc_tdk）
                 EVENT_CHARM);
     }
 }

@@ -36,8 +36,8 @@ public final class ZhenWoBarrierKeys {
     /**
      * 抽干本 tick 排队的所有点击。
      *
-     * <p>必须把队列抽干而不是只取一次：没戴饰品时按下的那一下若留在队列里，会等到下次
-     * 戴上（甚至下次进世界）才补触发，表现为「莫名其妙自己开了结界」。</p>
+     * <p>必须把队列抽干而不是只取一次：未手持对应武器时按下的那一下若留在队列里，会等到下次
+     * 切回武器（甚至下次进世界）才补触发，表现为「莫名其妙自己开了结界」。</p>
      */
     public static boolean drainClick() {
         boolean pressed = false;

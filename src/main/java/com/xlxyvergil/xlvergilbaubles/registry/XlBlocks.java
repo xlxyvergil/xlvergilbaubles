@@ -71,7 +71,7 @@ public final class XlBlocks {
             ITEMS.register("pedestal", () -> new BlockItem(PEDESTAL.get(), new Item.Properties()));
 
     /**
-     * 泰辛工作台：右键打开事件饰品商店。
+     * 泰辛工作台：右键打开事件改装件商店。
      *
      * <p>属性 {@code strength(3.0F, 6.0F) + lightLevel(8) + noOcclusion()}；
      * noOcclusion 是因为模型顶部要露出自旋核心，不能挡住后面。</p>

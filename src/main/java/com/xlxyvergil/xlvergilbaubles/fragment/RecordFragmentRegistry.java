@@ -37,7 +37,7 @@ import net.minecraftforge.event.AddReloadListenerEvent;
  * }</pre>
  *
  * <p><b>与 /reload 的关系</b>：走 {@link SimpleJsonResourceReloadListener}，每次重载整体替换，
- * 不做增量合并 —— 删掉的残片必须立刻失效。已铭刻在饰品上的 {@code eventCond} 是物品数据，
+ * 不做增量合并 —— 删掉的残片必须立刻失效。已铭刻在改装件上的 {@code eventCond} 是物品数据，
  * 不受残片表变动影响（条件已经写死在 NBT 里）。</p>
  *
  * <p><b>必须挂 game bus</b>：{@link AddReloadListenerEvent} 不是 {@code IModBusEvent}。</p>
@@ -56,7 +56,7 @@ public class RecordFragmentRegistry extends SimpleJsonResourceReloadListener {
      * 一片残片。
      *
      * @param id             残片 id（= 数据包文件名，写进栈 NBT 的 {@code xlvb_fragment}）
-     * @param condition      这一片会写进饰品的条件
+     * @param condition      这一片会写进改装件的条件
      * @param translationKey 可选的显示名键；为 {@code null} 时用 {@code fragment.xlvergilbaubles.<id>}
      * @param shopPrice      泰辛商店售价（下界合金碎片）；{@code 0} 表示不上架，与变体的口径一致
      */
