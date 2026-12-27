@@ -3,7 +3,6 @@ package com.xlxyvergil.xlvergilbaubles.event;
 import java.util.EnumSet;
 import java.util.Set;
 
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbVariantNbt;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
@@ -30,7 +29,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 /**
  * 伤害免疫分派器（P0）：四族免疫走 {@code LivingAttackEvent#setCanceled}，在伤害结算前整条掐断，
  * 与 {@link XlvbMeleeEvents} 走 {@code LivingHurtEvent#setAmount} 的比例减伤互不重叠。
- * 判定按<b>变体 id</b>而非物品类（一个宿主物品承载多档），只对玩家与非玩家持有者生效。
+ * 判定按<b>变体 id</b>而非物品类（一个宿主物品承载多档），由主手武器上的改装件提供。
  */
 public final class XlvbImmunityEvents {
 
@@ -132,50 +131,19 @@ public final class XlvbImmunityEvents {
         }
     }
 
-    /**
-     * 持续灭火：真我（五类全给）与火焰系（SummerBeach 三档 / Kosma 三档）持有者身上不留火。
-     *
-     * <p><b>不做全服遍历</b>：{@code LivingTickEvent} 对每个 living 实体每 tick 都触发，
-     * 因此这里按「最便宜的门槛→最贵的查询」逐级早退：</p>
-     * <ol>
-     *   <li>{@code isOnFire()} 为假直接返回（绝大多数实体绝大多数 tick 都走这条）；</li>
-     *   <li>{@code MaidCompat.isPlayerOrMaid} 为假返回（软依赖未安装时连类都不碰）；</li>
-     *   <li>最后通过 {@link XlvbModLookup} 查询主手武器的安装列表。</li>
-     * </ol>
-     */
+    /** 只在服务端检查着火且主手非空的生物；是否灭火由已安装改装件决定。 */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity == null || entity.level().isClientSide()) {
-            return;
-        }
-        if (!entity.isOnFire()) {
-            return;
-        }
-        if (!MaidCompat.isPlayerOrMaid(entity)) {
-            return;
-        }
-        if (extinguishesFire(entity)) {
+        if (entity != null && !entity.level().isClientSide() && entity.isOnFire()
+                && !entity.getMainHandItem().isEmpty() && extinguishesFire(entity)) {
             entity.clearFire();
         }
     }
 
-    // ------------------------------------------------------------------
-    // 装配判定
-    // ------------------------------------------------------------------
-
-    /**
-     * 共同前置条件：非客户端、玩家或女仆。{@code LivingAttackEvent} 与
-     * {@code ProjectileImpactEvent} 在客户端也会触发，两端统一在这一处过闸。
-     */
+    /** 分类免疫只看服务端生物的主手安装件，不按持有者的实体类型筛选。 */
     private static boolean eligible(LivingEntity entity) {
-        if (entity == null) {
-            return false;
-        }
-        if (entity.level().isClientSide()) {
-            return false;
-        }
-        return MaidCompat.isPlayerOrMaid(entity);
+        return entity != null && !entity.level().isClientSide() && !entity.getMainHandItem().isEmpty();
     }
 
     /** 该实体当前实际拥有的免疫类别（一次槽位扫描取并集，四族各自叠加）。 */

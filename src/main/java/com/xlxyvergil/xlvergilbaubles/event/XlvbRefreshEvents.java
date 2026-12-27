@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
@@ -37,7 +36,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * <ul>
  *   <li>主手切换（LivingEquipmentChangeEvent）是唯一常规触发点；</li>
  *   <li>登录/重生/换维度主动同步一次，覆盖主手未变化的场景；</li>
- *   <li>服务器每 tick 只巡检「玩家或女仆」：首次见到（女仆新生成/读档）时补一次同步，
+ *   <li>服务端按生物的持有状态驱动改装件，生成或读档时补一次同步，
  *       并为已激活改装件执行周期效果（旧周期回调）；</li>
  *   <li>死亡/退出/移除时撤销全部 xlvb 修饰符，避免残留；</li>
  *   <li>药水效果增减只对当前确有生效件的实体在 tick 末重建一次属性。</li>
@@ -104,11 +103,16 @@ public final class XlvbRefreshEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity == null || entity.level().isClientSide() || !MaidCompat.isPlayerOrMaid(entity)) {
+        if (entity == null || entity.level().isClientSide()) {
             return;
         }
         EquipmentSlot slot = event.getSlot();
         if (slot != EquipmentSlot.MAINHAND && slot != EquipmentSlot.OFFHAND) {
+            return;
+        }
+        // 已激活的持有者即使换成空手也要走卸载；普通生物换装不建立空缓存。
+        if (!ACTIVE.containsKey(entity) && !OFFHAND_FUNCTIONAL.containsKey(entity)
+                && InstalledWeaponMods.installedOn(event.getTo()).isEmpty()) {
             return;
         }
         if (consumeInternalRefresh(entity, slot, event.getTo())) {
@@ -153,7 +157,7 @@ public final class XlvbRefreshEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!entity.level().isClientSide() && MaidCompat.isPlayerOrMaid(entity)) {
+        if (!entity.level().isClientSide()) {
             clear(entity);
         }
     }
@@ -171,7 +175,7 @@ public final class XlvbRefreshEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity == null || entity.level().isClientSide() || !MaidCompat.isPlayerOrMaid(entity)) {
+        if (entity == null || entity.level().isClientSide()) {
             return;
         }
         if (entity.isDeadOrDying() || entity.isRemoved()) {
@@ -181,7 +185,10 @@ public final class XlvbRefreshEvents {
         List<ActiveMod> active = ACTIVE.get(entity);
         List<ActiveMod> offhand = OFFHAND_FUNCTIONAL.get(entity);
         if (active == null && offhand == null) {
-            // 女仆生成/读档、或玩家经非装备事件拿到武器时的兜底首次同步
+            // 跳过空手生物；生成、读档或非装备事件取得武器时补同步。
+            if (entity.getMainHandItem().isEmpty() && entity.getOffhandItem().isEmpty()) {
+                return;
+            }
             if (InstalledWeaponMods.installedOn(entity.getMainHandItem()).isEmpty()
                     && InstalledWeaponMods.installedOn(entity.getOffhandItem()).isEmpty()) {
                 return;

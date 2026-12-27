@@ -210,7 +210,7 @@ public class Su extends XlBoundModItem {
     // ================================================================== 减伤（S5 分派用）
 
     /**
-     * 手持步枪时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
+     * 主手安装本系列时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
      *
      * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，折叠后由 S5 的
      * mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，不实现任何接口。
@@ -220,7 +220,7 @@ public class Su extends XlBoundModItem {
      */
     @Nullable
     public static Float retainFactor(LivingEntity wearer, DamageSource source, float amount) {
-        if (wearer == null || !matchesRestrictionStatic(wearer)) {
+        if (wearer == null) {
             return null;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
@@ -244,11 +244,6 @@ public class Su extends XlBoundModItem {
             factor = minFactor;
         }
         return (float) factor;
-    }
-
-    /** 静态上下文无法调用实例方法 {@code matchesRestriction}，这里复刻旧限制（rifle）。 */
-    private static boolean matchesRestrictionStatic(LivingEntity entity) {
-        return com.xlxyvergil.tcclib.util.GunTypeChecker.isHoldingConfiguredGunTypes(entity, List.of("rifle"));
     }
 
     @Override

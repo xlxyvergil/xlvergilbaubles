@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -172,9 +171,6 @@ public class DizangYuhun extends XlBoundModItem {
             return;
         }
         if (target.isDeadOrDying()) {
-            return;
-        }
-        if (!GunTypeChecker.isHoldingMeleeWeapon(attacker)) {
             return;
         }
         Profile profile = profileOfWearer(attacker);

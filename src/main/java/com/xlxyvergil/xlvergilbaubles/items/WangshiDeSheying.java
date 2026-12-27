@@ -232,7 +232,7 @@ public class WangshiDeSheying extends XlBoundModItem {
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} 与
      * {@code EntityKillByGunEvent}（{@code EventPriority.LOWEST}）—— 服务端、攻击者装配本系列、
-     * 手持狙击枪、目标存活。可用 {@link #onGunHurtPost} 一次完成本方法与崩解。</p>
+     * 主手安装件有效、目标存活。可用 {@link #onGunHurtPost} 一次完成本方法与崩解。</p>
      *
      * @return 是否真的移除了一个效果
      */
@@ -243,7 +243,7 @@ public class WangshiDeSheying extends XlBoundModItem {
         if (attacker.level().isClientSide() || target.level().isClientSide()) {
             return false;
         }
-        if (target.isDeadOrDying() || !GunTypeChecker.isHoldingSniper(attacker)) {
+        if (target.isDeadOrDying()) {
             return false;
         }
         double chance = buffRemovalChance(attacker);
@@ -267,7 +267,7 @@ public class WangshiDeSheying extends XlBoundModItem {
      * 命中后的单目标结算：T3 无条件崩解 + 三档的掠夺增益。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} /
-     * {@code EntityKillByGunEvent}（LOWEST）—— 服务端、攻击者装配本系列、手持狙击枪、
+     * {@code EntityKillByGunEvent}（LOWEST）—— 服务端、攻击者装配本系列、
      * 目标为存活的 {@link LivingEntity} 且不是攻击者自己。致死命中只发 Kill 事件，所以 S5 必须两个
      * 事件都调本方法。</p>
      */
@@ -278,7 +278,7 @@ public class WangshiDeSheying extends XlBoundModItem {
         if (attacker.level().isClientSide() || target.level().isClientSide()) {
             return;
         }
-        if (target.isDeadOrDying() || !GunTypeChecker.isHoldingSniper(attacker)) {
+        if (target.isDeadOrDying()) {
             return;
         }
         Profile profile = profileOfWearer(attacker);
@@ -307,7 +307,7 @@ public class WangshiDeSheying extends XlBoundModItem {
         if (percent <= 0.0D) {
             return 0.0F;
         }
-        double panel = GunTypeChecker.getMainHandGunDamage(attacker, GunTypeChecker.SNIPER_GUN_TYPES);
+        double panel = GunTypeChecker.getMainHandGunDamage(attacker, GunTypeChecker.ALL_GUN_TYPES);
         double splash = panel * percent;
         return (float) (Math.round(splash * 10000.0D) / 10000.0D);
     }

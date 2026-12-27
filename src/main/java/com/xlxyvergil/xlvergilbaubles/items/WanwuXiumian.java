@@ -213,7 +213,7 @@ public class WanwuXiumian extends XlBoundModItem {
     // ================================================================== 周期补弹
 
     /**
-     * 每 20 tick 给手持步枪补一次弹（服务端 → 未死亡 → 持步枪 → 到达刻度）。
+     * 每 20 tick 给手持步枪补一次弹（服务端 → 未死亡 → 有效安装件 → 到达刻度）。
      *
      * <p>实际回补交给 {@link AmmoRegenHelper#regenAmmo}：
      * 它内部用 {@code MagazineState.canRegen()} 判「有枪 / 有弹匣 / 非背包直读 / 未满」，
@@ -222,9 +222,6 @@ public class WanwuXiumian extends XlBoundModItem {
     @Override
     public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
-            return;
-        }
-        if (!GunTypeChecker.isHoldingRifle(entity)) {
             return;
         }
         if (entity.tickCount % AMMO_REGEN_INTERVAL_TICKS != 0) {
@@ -247,7 +244,7 @@ public class WanwuXiumian extends XlBoundModItem {
      * 转虚数判定 —— 旧 {@code YinguoZhuanlun.onGunHurtPre} 的条件。
      *
      * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者装配
-     * {@code yinguo_zhuanlun} 档、手持步枪（{@link GunTypeChecker#isHoldingRifle}）。</p>
+     * {@code yinguo_zhuanlun} 档。</p>
      */
     public static boolean shouldConvert(EntityHurtByGunEvent.Pre event) {
         if (event == null) {
@@ -261,7 +258,7 @@ public class WanwuXiumian extends XlBoundModItem {
         if (profile == null || !profile.convertsGunDamage()) {
             return false;
         }
-        return GunTypeChecker.isHoldingRifle(attacker);
+        return true;
     }
 
     /**
@@ -269,7 +266,7 @@ public class WanwuXiumian extends XlBoundModItem {
      * （{@code EventPriority.LOWEST}）。
      *
      * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者装配
-     * {@code yinguo_zhuanlun} 档、手持步枪、目标未濒死。</p>
+     * {@code yinguo_zhuanlun} 档、目标未濒死。</p>
      *
      * <p>伤害公式：{@code 枪械基础伤害 × (虚数抗性 ÷ 100) × imaginaryDamageScale}，
      * 四舍五入到 4 位（在 float 转换前取）。
@@ -290,10 +287,7 @@ public class WanwuXiumian extends XlBoundModItem {
         if (profile == null || !profile.convertsGunDamage()) {
             return;
         }
-        if (!GunTypeChecker.isHoldingRifle(attacker)) {
-            return;
-        }
-        double baseDamage = GunTypeChecker.getMainHandGunDamage(attacker, GunTypeChecker.RIFLE_GUN_TYPES);
+        double baseDamage = GunTypeChecker.getMainHandGunDamage(attacker, GunTypeChecker.ALL_GUN_TYPES);
         double resistance = XlvbBoundAttributeSnapshots.equippedResistance(attacker, WanwuXiumian.class);
         double imaginaryDamage = Math.round(baseDamage * (resistance / 100.0D)
                 * profile.imaginaryScale().getAsDouble() * 10000.0D) / 10000.0D;
@@ -361,7 +355,7 @@ public class WanwuXiumian extends XlBoundModItem {
                     LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
                     if (wearer != null) {
             resistance = XlvbBoundAttributeSnapshots.inputResistance(stack);
-                        gunDamage = GunTypeChecker.getMainHandGunDamage(wearer, GunTypeChecker.RIFLE_GUN_TYPES);
+                        gunDamage = GunTypeChecker.getMainHandGunDamage(wearer, GunTypeChecker.ALL_GUN_TYPES);
                     }
                 }
                 double ammoPercent = resistance * XlvbConfig.YINGUO_ZHUANLUN_AMMO_RESISTANCE_SCALE.get() * 100.0D;

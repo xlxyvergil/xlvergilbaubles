@@ -14,7 +14,6 @@ import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.util.MobEffectPoolHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
@@ -201,9 +200,6 @@ public class Eden extends XlBoundModItem {
      */
     public static int applyAura(ServerLevel level, LivingEntity wearer) {
         if (level == null || wearer == null) {
-            return 0;
-        }
-        if (!GunTypeChecker.isHoldingConfiguredGunTypesEitherHand(wearer, List.of("pistol"))) {
             return 0;
         }
         ItemStack stack = XlvbModLookup.findFirstHeldStack(wearer, s -> s.getItem() instanceof Eden);

@@ -1,7 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.xlvergilbaubles.items.Eden;
 import net.minecraft.locale.Language;
 import net.minecraft.network.FriendlyByteBuf;
@@ -13,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,7 +24,6 @@ import java.util.function.Supplier;
  * <ol>
  *   <li>主手或副手武器上装有伊甸系任一档改装件 —— 服务端现查双手，不信客户端；</li>
  *   <li>冷却未到 —— 冷却记在玩家 persistentData 里的 gameTime，跨维度、跨死亡保留；</li>
- *   <li>主手或副手至少持有手枪 —— {@link GunTypeChecker#isHoldingConfiguredGunTypesEitherHand} 现查；</li>
  *   <li>光环真的结算成功（范围内至少给到 1 人）才扣冷却。</li>
  * </ol>
  *
@@ -42,12 +39,10 @@ public record EdenSeriesSkillC2SPacket() {
     private static final Map<UUID, Long> LAST_ACCEPTED_TICK = new ConcurrentHashMap<>();
 
     private static final String KEY_COOLDOWN = "message.xlvergilbaubles.skill.cooldown";
-    private static final String KEY_NEED_PISTOL = "message.xlvergilbaubles.skill.need_pistol";
     private static final String KEY_NO_TARGET = "message.xlvergilbaubles.skill.no_target";
     private static final String KEY_ACTIVATED = "message.xlvergilbaubles.skill.activated";
 
     private static final String FALLBACK_COOLDOWN = "技能冷却中，还需 %s 秒";
-    private static final String FALLBACK_NEED_PISTOL = "需要手持手枪才能发动";
     private static final String FALLBACK_NO_TARGET = "范围内没有可作用的队友或女仆";
     private static final String FALLBACK_ACTIVATED = "技能已发动（%s 个目标）";
 
@@ -94,10 +89,6 @@ public record EdenSeriesSkillC2SPacket() {
             player.displayClientMessage(message(KEY_COOLDOWN, FALLBACK_COOLDOWN, remainingSeconds), true);
             // 1.20.1 的音符盒音效以 Holder 注册，需 get() 取出 SoundEvent
             player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.get(), SoundSource.PLAYERS, 0.5F, 0.8F);
-            return;
-        }
-        if (!GunTypeChecker.isHoldingConfiguredGunTypesEitherHand(player, List.of("pistol"))) {
-            player.displayClientMessage(message(KEY_NEED_PISTOL, FALLBACK_NEED_PISTOL), true);
             return;
         }
 

@@ -8,7 +8,6 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.HurtCooldownTracker;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
@@ -151,12 +150,7 @@ public final class XlvbMiscEvents {
 
     // ------------------------------------------------------------------ 效果否决
 
-    /**
-     * 藏地的结界（ZhenWo）：结界激活期间否决一切负面效果。
-     *
-     * <p>该行为在 {@link ZhenWo} 的类 javadoc 里明确划给 S5，且物品侧没有对应入口，
-     * 因此这里直接读 {@link ZhenWo#isBarrierActiveWearer} 的公开状态判定。</p>
-     */
+    /** 主手武器装有真我的生物拒绝非增益效果；这是被动能力，不要求开启结界。 */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onEffectApplicable(MobEffectEvent.Applicable event) {
         if (event.getResult() == Event.Result.DENY) {
@@ -166,8 +160,7 @@ public final class XlvbMiscEvents {
         if (entity == null || entity.level().isClientSide) {
             return;
         }
-        // 装配即免疫负面效果，不要求结界已激活；结界激活只是额外保护。
-        if (!MaidCompat.isPlayerOrMaid(entity) || !ZhenWo.isEquipped(entity)) {
+        if (entity.getMainHandItem().isEmpty() || !ZhenWo.isEquipped(entity)) {
             return;
         }
         MobEffectInstance instance = event.getEffectInstance();

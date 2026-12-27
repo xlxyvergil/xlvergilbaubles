@@ -8,7 +8,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.entity.IGunOperator;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.xlvergilbaubles.items.SevenThunders;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +20,7 @@ import net.minecraft.world.entity.player.Player;
  * 第 151–161 行 {@code clearCharge}）：</p>
  * <ul>
  *   <li>每个服务端玩家 tick（{@code TickEvent.Phase.END}）判一次「此刻是否在开镜」；</li>
- *   <li>在开镜 → 计数 +1；不在开镜（松镜、切枪、收起狙击枪、卸下改装件、死亡）→ <b>整条记录移除</b>，
+ *   <li>在开镜 → 计数 +1；不在开镜（松镜、切枪、收起武器、卸下改装件、死亡）→ <b>整条记录移除</b>，
  *       而不是保留旧值，因为蓄力必须是「连续」的；</li>
  *   <li>枪械命中（非致死的 {@code Post} 与致死的 {@code Kill}）后由分派器调 {@link #clear}
  *       立即归零 —— 本发已经吃掉增幅，下一发要重新蓄力。这一步放在分派器里，本类不订阅任何事件。</li>
@@ -69,7 +68,7 @@ public final class AimChargeTracker {
      * 推进一步计数，由 {@code XlvbTickEvents#onPlayerTick} 在服务端每个
      * {@code TickEvent.Phase.END} 调用一次。
      *
-     * <p>不满足「手持装有七雷系列改装件的狙击枪 + 存活」时直接清记录 —— 这样未手持对应武器的玩家
+     * <p>不满足「主手装有七雷系列改装件 + 存活」时直接清记录 —— 这样未手持对应武器的玩家
      * 连 TACZ 的同步值都不会去读，tick 开销只有一次主手改装件查询。</p>
      */
     public static void tick(ServerPlayer player) {
@@ -92,10 +91,8 @@ public final class AimChargeTracker {
         AIM_TICKS.keySet().retainAll(onlinePlayerIds);
     }
 
-    /** 是否值得为这个玩家开计时：存活 + 装配七雷系列任一档 + 手持狙击枪（物品限制就是 sniper）。 */
+    /** 是否值得为这个玩家开计时：存活 + 主手装配七雷系列任一档。 */
     private static boolean countsFor(ServerPlayer player) {
-        return player.isAlive()
-                && SevenThunders.isSeriesWorn(player)
-                && GunTypeChecker.isHoldingSniper(player);
+        return player.isAlive() && SevenThunders.isSeriesWorn(player);
     }
 }

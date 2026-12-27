@@ -172,7 +172,7 @@ public class EdenStar extends XlBoundModItem {
      * 由 S5 统一转调本方法，返回 {@code true} 时调用方执行 {@code event.setCanceled(true)}。</p>
      *
      * <p>命中条件：被传送实体<b>不是</b>玩家或非玩家持有者、服务端；附近（按每档各自的半径）存在
-     * 装配本物品且手持手枪的玩家或非玩家持有者。</p>
+     * 主手装配本物品的玩家或非玩家持有者。</p>
      *
      * <p><b>有意偏离</b>：旧实现每个档位类各订阅 5 个事件、并且只认自己那个类；
      * 这里三档共用一次扫描（半径取三档最大值收集，再按实际档位半径判定），
@@ -212,7 +212,7 @@ public class EdenStar extends XlBoundModItem {
     /**
      * 单个潜在保护者是否封锁这次传送。
      *
-     * <p>判定顺序：改装件 stack 非空 → 装的是本系列档位 → 手持手枪 → 距离在档位半径内
+     * <p>判定顺序：改装件 stack 非空 → 装的是本系列档位 → 距离在档位半径内
      * （{@link #profileOfWearer} + {@link GunTypeChecker#isHoldingPistol}）。</p>
      */
     private static boolean blocksFor(@Nullable LivingEntity holder, Entity entity) {
@@ -220,7 +220,7 @@ public class EdenStar extends XlBoundModItem {
             return false;
         }
         Profile profile = profileOfWearer(holder);
-        if (profile == null || !GunTypeChecker.isHoldingPistol(holder)) {
+        if (profile == null) {
             return false;
         }
         double range = Math.max(0.0D, profile.teleportRange().getAsDouble());

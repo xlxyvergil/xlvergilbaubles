@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.util;
 
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbVariantNbt;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
@@ -32,10 +31,10 @@ public final class ImaginaryInfectionHelper {
     private ImaginaryInfectionHelper() {
     }
 
-    /** 根据攻击者身上已装备神之键的最高档位，确定对目标施加的虚数侵染允许堆叠到的最大层数。 */
+    /** 根据攻击者主手武器所装神之键的最高档位，确定对目标施加的虚数侵染允许堆叠到的最大层数。 */
     public static int resolveMaxLevel(LivingEntity attacker) {
-        // 神之键仅玩家与非玩家持有者可装配，其余直接返回默认档位，免去槽位扫描
-        if (attacker == null || !MaidCompat.isPlayerOrMaid(attacker)) {
+        // 空手不扫描安装件；其余生物按实际安装件判档。
+        if (attacker == null || attacker.getMainHandItem().isEmpty()) {
             return XlvbConfig.TIER1_MAX_LEVEL.get();
         }
         KeyTier[] bestTier = { null };

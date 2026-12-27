@@ -9,7 +9,6 @@ import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
@@ -178,7 +177,7 @@ public class WangshiDeKuqiu extends XlBoundModItem {
             return;
         }
         Profile profile = xlProfileOf(stack);
-        if (profile == null || !matchesRestriction(entity)) {
+        if (profile == null) {
             return;
         }
         applyAura(entity, profile);
@@ -190,7 +189,7 @@ public class WangshiDeKuqiu extends XlBoundModItem {
      * 虚数侵染光环（纯效果，无派发）。
      *
      * <p><b>(调用点, 触发条件)</b>：周期回调每 20 tick 一次（本类已接）；
-     * 也可由 S5 在任意「持有者需要补光环」的时机手动调用（服务端、持有者存活、手持霰弹枪）。
+     * 也可由 S5 在任意「持有者需要补光环」的时机手动调用（服务端、持有者存活）。
      * 本方法自身只做服务端与存活检查。</p>
      *
      * <p>扫描 {@code AABB(host.blockPosition()).inflate(radius)} 内的 {@link LivingEntity}，

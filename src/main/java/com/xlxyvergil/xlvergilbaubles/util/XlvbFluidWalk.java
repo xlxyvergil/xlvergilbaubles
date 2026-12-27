@@ -1,7 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.util;
 
 import com.xlxyvergil.tcclib.api.items.IFluidWalk;
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +14,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * 流体行走的公共判定。
  * <p>
  * 闸门与手感规则集中在这里，「谁能走哪种流体」交给改装件的 IFluidWalk 规则。
- * 判定顺序按开销递增：先闸门与几何短路，非玩家/女仆或不在液面表层都不会扫描武器改装槽。
+ * 判定顺序按开销递增：先闸门与几何短路，主手为空或不在液面表层都不会扫描武器改装槽。
  */
 public final class XlvbFluidWalk {
 
@@ -28,7 +27,7 @@ public final class XlvbFluidWalk {
      * 只在液面表层放行：表层以下交还原版泳动分支，否则会把游泳一并接管，泳速会被拖慢。
      */
     public static boolean canStandOnFluid(LivingEntity entity, FluidState state) {
-        if (!MaidCompat.isPlayerOrMaid(entity)) return false;
+        if (entity == null || entity.getMainHandItem().isEmpty()) return false;
         // 潜行时不吸附，供玩家主动沉入流体
         if (entity.isCrouching()) return false;
         if (!isAtSurface(entity)) return false;
@@ -44,7 +43,7 @@ public final class XlvbFluidWalk {
      * 需双端执行，否则客户端预测会与服务端不一致。
      */
     public static void tickFluidWalk(LivingEntity entity) {
-        if (!MaidCompat.isPlayerOrMaid(entity)) return;
+        if (entity == null || entity.getMainHandItem().isEmpty()) return;
         // 潜行时不吸附也不推举，交还原版流体物理，供玩家主动沉入
         if (entity.isCrouching()) return;
 

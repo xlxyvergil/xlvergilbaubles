@@ -201,9 +201,6 @@ public class Mebius extends XlBoundModItem {
         }
         ItemStack stack = installed.stack();
         Mebius item = (Mebius) stack.getItem();
-        if (!item.matchesRestriction(killer)) {
-            return false;
-        }
         Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return false;

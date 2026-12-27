@@ -228,7 +228,7 @@ public class QianjieYicheng extends XlBoundModItem {
      * 转虚数判定 —— 旧 {@code ShijieFanyan.onGunHurtPre} 的条件。
      *
      * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre} —— 服务端、攻击者装配
-     * {@code shijie_fanyan} 档、攻击者手持任意枪械（{@link GunTypeChecker#isHoldingAnyGun}）。</p>
+     * {@code shijie_fanyan} 档。</p>
      *
      * <p>本方法在静态块里登记给 {@link ImaginaryConversionHelper}，由
      * {@code XlvbImaginaryHandler} 的 Pre（HIGH）统一调用；S5 也可以直接拿它做诊断判定。</p>
@@ -245,7 +245,7 @@ public class QianjieYicheng extends XlBoundModItem {
         if (profile == null || !profile.convertsGunDamage()) {
             return false;
         }
-        return GunTypeChecker.isHoldingAnyGun(attacker);
+        return true;
     }
 
     /**
@@ -253,7 +253,7 @@ public class QianjieYicheng extends XlBoundModItem {
      * （{@code EventPriority.LOWEST}）。
      *
      * <p><b>(事件, 触发条件)</b>：{@code EntityHurtByGunEvent.Post} —— 服务端、攻击者装配
-     * {@code shijie_fanyan} 档、手持任意枪械、目标未濒死。调用点应在
+     * {@code shijie_fanyan} 档、目标未濒死。调用点应在
      * {@code XlvbImaginaryHandler.onGunHurtPost}（NORMAL）之后，保证「这一发已被转成虚数」已经生效。</p>
      *
      * <p>崩解概率 = {@code collapseBaseChance + (幸运 ÷ 10) × collapsePerLuck}，四舍五入到 4 位；
@@ -275,9 +275,6 @@ public class QianjieYicheng extends XlBoundModItem {
         }
         Profile profile = profileOfWearer(attacker);
         if (profile == null || !profile.convertsGunDamage()) {
-            return;
-        }
-        if (!GunTypeChecker.isHoldingAnyGun(attacker)) {
             return;
         }
         double luck = XlvbBoundAttributeSnapshots.equippedLuck(attacker, QianjieYicheng.class);
