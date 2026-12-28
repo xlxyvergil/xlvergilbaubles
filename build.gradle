@@ -108,19 +108,21 @@ repositories {
     }
 }
 
+apply from: 'gradle/xlvlib.gradle'
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // 显式本地路径优先；未发布的库使用相邻工作区的同版本构件。
+    // 显式本地路径优先；否则从 CurseForge 查询正式版。
     def xlvbLocalXlvlibJar = project.findProperty('xlvbLocalXlvlibJar') ?: project.findProperty('localXlvlibJar')
-    if (xlvbLocalXlvlibJar != null || !xlvlib_cf.toString().trim()) {
-        def resolvedXlvlibJar = project.file(xlvbLocalXlvlibJar ?: "../../../TCCLib/TCCLib ${minecraft_version}/tcclib/build/devlibs/xlvlib-${xlvlib_version}-${minecraft_version}.jar")
+    if (xlvbLocalXlvlibJar != null) {
+        def resolvedXlvlibJar = project.file(xlvbLocalXlvlibJar.toString())
         if (!resolvedXlvlibJar.isFile()) {
             throw new GradleException("XLVLib official-mapped dev jar not found: ${resolvedXlvlibJar}")
         }
         implementation files(resolvedXlvlibJar)
     } else {
-        implementation fg.deobf("curse.maven:xlvlib-1853695:${xlvlib_cf}")
+        implementation fg.deobf("curse.maven:xlvlib-1853695:${project.ext.resolveXlvlibFileId()}")
     }
 
     // TACZ：MagazineState 的 record 组件类型是 com.tacz.guns.api.item.builder.FeedType（类型泄漏在签名上）
