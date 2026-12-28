@@ -27,9 +27,8 @@ public final class XlvbSyncedConfig {
     }
 
     /**
-     * tooltip 用：仅客户端且当前持有者主手武器确实安装了本神之键同物品同变体、并实际搭配同组逐火之蛾改装件时，
-     * 返回武器 NBT 中实际安装的逐火件栈（权威来源，保留其自身 NBT）；服务端、独立物品栏或无实际配对件时返回空栈。
-     * 绝不回退到配置默认值推算具体数值。
+     * tooltip 用：客户端在当前持有者主手武器或已打开的工作台改装页中确实找到实际搭配的同组逐火之蛾改装件时，
+     * 返回实际安装的逐火件栈（保留其自身 NBT）；服务端、独立物品栏或无实际配对件时返回空栈。
      */
     public static ItemStack resolveInstalledPairForTooltip(ItemStack tooltipStack, Class<?> flameMothType) {
         if (tooltipStack == null || tooltipStack.isEmpty() || flameMothType == null) {
