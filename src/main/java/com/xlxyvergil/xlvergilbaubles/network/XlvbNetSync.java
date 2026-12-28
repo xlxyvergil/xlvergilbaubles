@@ -65,8 +65,7 @@ public final class XlvbNetSync {
         }
         pushConfig(player);
         pushFragments(player);
-        // 结界可能是在该玩家离线期间由别人触发的，这里把全服状态补一遍（含他自己）
-        resyncBarriers(server);
+        syncActiveBarrier(player, player);
         Xlvergilbaubles.LOGGER.debug("Synced config, record fragments and barrier state to {}",
                 player.getGameProfile().getName());
     }
@@ -160,6 +159,25 @@ public final class XlvbNetSync {
     private static void pushFragments(ServerPlayer player) {
         XlvbNet.sendFragments(player,
                 com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry.toDocument());
+    }
+
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer observer && event.getTarget() instanceof ServerPlayer wearer) {
+            syncActiveBarrier(observer, wearer);
+        }
+    }
+
+    public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            syncActiveBarrier(player, player);
+        }
+    }
+
+    private static void syncActiveBarrier(ServerPlayer observer, ServerPlayer wearer) {
+        int ticks = ActivateZhenWoBarrierC2SPacket.barrierTicks(wearer);
+        if (ticks > 0) {
+            XlvbNet.syncBarrierTo(observer, wearer, ticks, XlvbConfig.ZHEN_WO_BARRIER_RADIUS.get());
+        }
     }
 
     /** 把当前所有「结界正在生效」的持有者状态补发给全服（含持有者自己）。 */

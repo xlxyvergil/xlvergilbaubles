@@ -65,8 +65,6 @@ public final class ZhenWoBarrierRenderer {
     /** 结束前的淡出时长（tick）。 */
     private static final float FADE_OUT_TICKS = 20.0F;
 
-    /** 贴图是否存在：只在第一次用到时探一次，缺图就永久降级为「只画环带」。 */
-    private static Boolean sigilAvailable;
 
     private ZhenWoBarrierRenderer() {
     }
@@ -93,67 +91,56 @@ public final class ZhenWoBarrierRenderer {
 
         float fallbackRadius = fallbackRadius();
         PoseStack poseStack = event.getPoseStack();
-        poseStack.pushPose();
-        // 世界绝对坐标 → 相机相对坐标
         Vec3 camPos = event.getCamera().getPosition();
-        poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
         Matrix4f base = poseStack.last().pose();
         float partialTick = event.getPartialTick();
-        float spin = (minecraft.level.getGameTime() + partialTick) / 20.0F * SIGIL_SPIN_PER_SECOND;
-
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableCull();
-        // 地面光环必须被地形正常遮挡
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(false);
-
-        // 1) 服务端指定半径处的地面边界（纯几何）
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder rings = Tesselator.getInstance().getBuilder();
-        rings.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        for (Player wearer : wearers) {
-            float fade = fadeOf(wearer);
-            if (fade <= 0.0F) {
-                continue;
-            }
-            double radius = ZhenWoBarrierClientData.radius(wearer.getId(), fallbackRadius);
-            if (radius <= 0.0D) {
-                continue;
-            }
-            Vec3 pos = wearer.getPosition(partialTick);
-            Matrix4f boundary = new Matrix4f(base)
-                    .translate((float) pos.x, (float) (pos.y + BOUNDARY_LIFT), (float) pos.z);
-            appendFlatRing(rings, boundary, (float) radius, BOUNDARY_WIDTH, BOUNDARY_SEGMENTS,
-                    BOUNDARY_ALPHA * fade);
-        }
-        BufferUploader.drawWithShader(rings.end());
-
-        // 2) 中心花朵（贴图）
-        if (sigilAvailable()) {
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, SIGIL);
-            BufferBuilder flowers = Tesselator.getInstance().getBuilder();
-            flowers.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            for (Player wearer : wearers) {
-                float fade = fadeOf(wearer);
-                if (fade <= 0.0F) {
-                    continue;
+        float spin = (float) ((minecraft.level.getGameTime() % 300L + (double) partialTick) * SIGIL_SPIN_PER_SECOND / 20.0D);
+        FxRenderSafety.run(() -> {
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableCull();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(org.lwjgl.opengl.GL11.GL_LEQUAL);
+            RenderSystem.depthMask(false);
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            BufferBuilder rings = FxRenderSafety.Batch.BUFFER;
+            rings.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            try {
+                for (Player wearer : wearers) {
+                    float fade = fadeOf(wearer);
+                    double radius = ZhenWoBarrierClientData.radius(wearer.getId(), fallbackRadius);
+                    if (fade <= 0.0F || !(radius > 0.0D)) continue;
+                    Vec3 pos = wearer.getPosition(partialTick);
+                    Matrix4f boundary = new Matrix4f(base).translate((float) (pos.x - camPos.x),
+                            (float) (pos.y - camPos.y + BOUNDARY_LIFT), (float) (pos.z - camPos.z));
+                    appendFlatRing(rings, boundary, (float) radius, BOUNDARY_WIDTH, BOUNDARY_SEGMENTS, BOUNDARY_ALPHA * fade);
                 }
-                Vec3 pos = wearer.getPosition(partialTick);
-                appendFlatFlower(flowers,
-                        new Matrix4f(base).translate((float) pos.x, (float) (pos.y + FLOWER_LIFT + 0.004D), (float) pos.z),
-                        SIGIL_FLOWER_HALF, -spin, 0.80F * fade);
+                BufferBuilder.RenderedBuffer mesh = rings.endOrDiscardIfEmpty();
+                if (mesh != null) BufferUploader.drawWithShader(mesh);
+            } finally {
+                FxRenderSafety.Batch.reset();
             }
-            BufferUploader.drawWithShader(flowers.end());
-        }
-
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableCull();
-        RenderSystem.disableBlend();
-
-        poseStack.popPose();
+            if (sigilAvailable()) {
+                RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+                RenderSystem.setShaderTexture(0, SIGIL);
+                BufferBuilder flowers = FxRenderSafety.Batch.BUFFER;
+                flowers.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+                try {
+                    for (Player wearer : wearers) {
+                        float fade = fadeOf(wearer);
+                        if (fade <= 0.0F) continue;
+                        Vec3 pos = wearer.getPosition(partialTick);
+                        appendFlatFlower(flowers, new Matrix4f(base).translate((float) (pos.x - camPos.x),
+                                (float) (pos.y - camPos.y + FLOWER_LIFT + 0.004D), (float) (pos.z - camPos.z)),
+                                SIGIL_FLOWER_HALF, -spin, 0.80F * fade);
+                    }
+                    BufferBuilder.RenderedBuffer mesh = flowers.endOrDiscardIfEmpty();
+                    if (mesh != null) BufferUploader.drawWithShader(mesh);
+                } finally {
+                    FxRenderSafety.Batch.reset();
+                }
+            }
+        });
     }
 
     /**
@@ -167,19 +154,7 @@ public final class ZhenWoBarrierRenderer {
 
     /** 贴图存在性探测（{@code ResourceManager#getResource} 在 1.20.1 返回 Optional，不抛 IOException）。 */
     private static boolean sigilAvailable() {
-        if (sigilAvailable == null) {
-            boolean present;
-            try {
-                present = Minecraft.getInstance().getResourceManager().getResource(SIGIL).isPresent();
-            } catch (RuntimeException e) {
-                present = false;
-            }
-            sigilAvailable = present;
-            if (!present) {
-                Xlvergilbaubles.LOGGER.warn("Missing texture {}; barrier will render as ground ring only", SIGIL);
-            }
-        }
-        return sigilAvailable;
+        return Minecraft.getInstance().getResourceManager().getResource(SIGIL).isPresent();
     }
 
     /** 剩余 tick 对应的整体透明度：最后 1 秒线性淡出，避免硬切。 */

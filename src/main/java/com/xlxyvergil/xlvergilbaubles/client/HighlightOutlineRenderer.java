@@ -57,30 +57,29 @@ public final class HighlightOutlineRenderer {
         Matrix4f mat = event.getPoseStack().last().pose();
         Vec3 camPos = event.getCamera().getPosition();
 
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableCull();
-        // 穿墙可见：高亮的意义就在于此
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.lineWidth(LINE_WIDTH);
-
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
-        for (BlockPos pos : positions) {
-            renderBoxEdges(builder, mat,
-                    pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z,
-                    red, green, blue);
-        }
-        BufferUploader.drawWithShader(builder.end());
-
-        RenderSystem.lineWidth(1.0F);
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableCull();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
+        FxRenderSafety.run(() -> {
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableCull();
+            // The outline intentionally remains visible through walls.
+            RenderSystem.disableDepthTest();
+            RenderSystem.depthMask(false);
+            RenderSystem.lineWidth(LINE_WIDTH);
+            BufferBuilder builder = FxRenderSafety.Batch.BUFFER;
+            builder.begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
+            try {
+                for (BlockPos pos : positions) {
+                    renderBoxEdges(builder, mat,
+                            pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z,
+                            red, green, blue);
+                }
+                BufferBuilder.RenderedBuffer mesh = builder.endOrDiscardIfEmpty();
+                if (mesh != null) BufferUploader.drawWithShader(mesh);
+            } finally {
+                FxRenderSafety.Batch.reset();
+            }
+        });
     }
 
     /** 一个单位立方体的 12 条棱（相机相对坐标）。 */

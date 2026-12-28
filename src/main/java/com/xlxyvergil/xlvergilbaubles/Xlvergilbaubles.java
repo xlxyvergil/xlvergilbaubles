@@ -140,6 +140,8 @@ public class Xlvergilbaubles {
         modBus.addListener(XlvbNetSync::onConfigReload);
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogin);
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogout);
+        MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onStartTracking);
+        MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onChangedDimension);
 
         MinecraftForge.EVENT_BUS.addListener(XlvbNetSync::onDatapackSync);
 
