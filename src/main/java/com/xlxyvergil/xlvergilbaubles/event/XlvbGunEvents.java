@@ -21,7 +21,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.entity.PartEntity;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
@@ -37,13 +36,9 @@ import net.minecraftforge.fml.LogicalSide;
  *
  * <p><b>为什么 Pre 在 LOW</b>：{@link XlvbImaginaryHandler#onGunHurtPre} 在 HIGH 做转虚数，
  * 燃烧加成必须看到转换后的基础伤害，所以只能挂在它之后；LOW 在枪械事件上未被占用。
- * 天火审判三档的枪伤 / 点燃加成与燃烧加成串在<b>同一个</b> LOW 处理器里（燃烧先读、点燃后写），
- * 两者改的都是 {@code baseAmount}，相乘次序无关。</p>
- *
- * <p><b>为什么这里还有一个 {@code LivingHurtEvent}</b>：TACZ 的弹药爆炸在
- * {@code ProjectileExplosion} 里逐实体 {@code hurt}，<b>完全不经过枪械事件</b>，Pre 改不到；
- * 所以天火三档的爆伤只能挂在 {@code LivingHurtEvent}（见
- * {@link HeavenFireJudgment#applyVariantExplosionBonus}）。这是本类唯一一个非枪械事件。</p>
+ * T1 的枪伤加成（血量门）与三档的燃烧加成串在<b>同一个</b> LOW 处理器里，两者改的都是
+ * {@code baseAmount}，相乘次序无关。T2/T3 的枪伤、三档的点燃与 T2/T3 的爆炸伤害都是常驻属性修饰符
+ * （见 {@link HeavenFireJudgment} 的类注释），不经过本类。</p>
  *
  * <p><b>为什么致死一击也跑同一套后效</b>：TACZ 对致死命中只发
  * {@link EntityKillByGunEvent}，非致死才发 {@link EntityHurtByGunEvent.Post}，两者互斥。
@@ -70,16 +65,16 @@ public final class XlvbGunEvents {
     // ------------------------------------------------------------------ Pre
 
     /**
-     * 天火审判三档的枪伤 / 点燃加成，以及「目标正在燃烧」的枪伤加成。
+     * T1 的枪伤加成（血量门）、三档「目标正在燃烧」的枪伤加成，以及七雷的开镜蓄力增幅。
      *
      * <p>规格来自 {@link HeavenFireJudgment#applyBurningBonus} 与
      * {@link HeavenFireJudgment#applyVariantHitBonuses} 的 javadoc：
      * {@code EntityHurtByGunEvent.Pre}、LOW、服务端、攻击者装配天火系列、手持手枪；
-     * 三档那条还要在<b>本事件这一刻</b>满足档位的生命值门。守卫全部写在物品方法内部，
+     * T1 那条还要在<b>本事件这一刻</b>满足生命值门。守卫全部写在物品方法内部，
      * 这里只做「服务端 + 攻击者非空」的早退。</p>
      *
-     * <p>顺序：先燃烧加成（读的是命中前的燃烧状态与该发子弹的基础伤害），再档位加成
-     * （它同时负责在命中时点燃目标，写在后面才不会污染燃烧判据）。</p>
+     * <p>顺序：先燃烧加成（读的是命中前的燃烧状态与该发子弹的基础伤害），再 T1 枪伤加成
+     * （只改基础伤害，不影响燃烧判据）。</p>
      */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onGunHurtPreBonuses(EntityHurtByGunEvent.Pre event) {
@@ -95,20 +90,6 @@ public final class XlvbGunEvents {
         // 七雷：开镜蓄力增幅作用于本发子弹的基础伤害（旧 RavenKeyAimHandler#onGunHurtPre）。
         // Pre 先于 Post/Kill 的 dispatchGunAftermath，AimChargeTracker 尚未清零，读到的就是本次命中前的蓄力值。
         SevenThunders.applyAimDamage(event);
-    }
-
-    // ------------------------------------------------------------------ LivingHurt（仅爆炸）
-
-    /**
-     * 天火审判三档的爆伤加成：TACZ 的弹药爆炸不经过本类的枪械事件，只能在这里改
-     * （识别方式与等价推导见 {@link HeavenFireJudgment#applyVariantExplosionBonus}）。
-     *
-     * <p>取 NORMAL 而不是 LOW：爆炸伤害不带虚数标签，与 LOW 档的虚数抗性结算互不干扰；
-     * 排在它之后能让「先抗性、后增伤」的次序与近战流水线（NORMAL）同序。</p>
-     */
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onLivingHurtExplosion(LivingHurtEvent event) {
-        HeavenFireJudgment.applyVariantExplosionBonus(event);
     }
 
     // ------------------------------------------------------------------ Post
