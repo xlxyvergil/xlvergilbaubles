@@ -7,10 +7,10 @@ import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
@@ -258,7 +258,7 @@ public class Imer extends XlBoundModItem {
      *
      * <p>T2 支配之键：平添虚数伤害按主手武器上实际安装的同组逐火之蛾「千劫」自身声明的虚数抗性实时结算，
      * 不读玩家总属性、不读配置默认值、不缓存。
-     * T3 元形态：攻击伤害基数取事件当下攻击者的实际 {@code ATTACK_DAMAGE}；虚数抗性 R 通过 TCCLib
+     * T3 元形态：攻击伤害基数取事件当下攻击者的实际 {@code ATTACK_DAMAGE}；虚数抗性 R 通过 XLVLib
      * 属性收集接口从主手武器上实际安装的同组逐火之蛾「千劫」ItemStack 现场读取其自身声明的数值，
      * 不直接读配置、不读玩家自身抗性，也不缓存；没有安装千劫时返回 0。负数/零由调用方跳过。</p>
      */

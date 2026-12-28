@@ -4,6 +4,6 @@
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:heaven_fire_judgment",
   "slotGroups": ["xlvergilbaubles:divine_key"],
-  "rarity": "tcclib:rift",
+  "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.heaven_fire_apocalypse_endless"
 }

@@ -8,8 +8,8 @@ import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
@@ -155,7 +155,7 @@ public class Griseo extends XlBoundModItem {
     /**
      * 主手本系列改装件的受击冷却时长（tick）；未生效时返回 {@code null}（表示「本件不参与」）。
      *
-     * <p>旧 {@code IDamageMitigation.hurtCooldownTicks} 在 xlvb 与 tcclib 里都不存在，
+     * <p>旧 {@code IDamageMitigation.hurtCooldownTicks} 在 xlvb 与 xlvlib 里都不存在，
      * 折叠后由 S5 的 mitigation 分派器在受击事件里统一调用本方法。T1 读单值配置；T2/T3 的公式为
      * {@code baseCooldown + (luck / 2) * luckPerTick}，再以 {@code maxCooldown} 封顶；
      * 幸运取受击当下使用者<b>此刻</b>的 LUCK 属性（含本件 T3 主手提供的部分），不读任何 NBT 或缓存。</p>

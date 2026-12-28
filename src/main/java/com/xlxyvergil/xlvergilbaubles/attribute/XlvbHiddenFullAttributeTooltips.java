@@ -25,15 +25,15 @@ import net.minecraftforge.registries.ForgeRegistries;
  *   <li>梅比乌斯成长线：{@code mebius / shijie_zhi_she / wuxian}</li>
  * </ul>
  *
- * <p>原生 modifier 一个属性一个 UUID（tcclib 由
- * {@code tcclib:mod/<group>/<index>/<variantId>/all_attributes/<attributeId>} 派生）。
+ * <p>原生 modifier 一个属性一个 UUID（xlvlib 由
+ * {@code xlvlib:mod/<group>/<index>/<variantId>/all_attributes/<attributeId>} 派生）。
  * 本类重建同一 UUID 集合，在 tooltip 调用栈内以最低优先级从 {@link ItemAttributeModifierEvent}
  * 结果里精确移除这些 UUID；其它来源、其它属性、其它改装件与实体实际属性完全不受影响。
  * 真正的全属性按钮说明仍由各宿主自己的定制 tooltip 展示。</p>
  */
 public final class XlvbHiddenFullAttributeTooltips {
 
-    /** tcclib 安装槽组与下标：真我/梅比乌斯同属 xlvb 的逐火之蛾槽。 */
+    /** xlvlib 安装槽组与下标：真我/梅比乌斯同属 xlvb 的逐火之蛾槽。 */
     private static final String GROUP = Xlvergilbaubles.MODID + ":flame_moth";
     private static final int INDEX = 0;
     private static final String KEY_PREFIX = "all_attributes/";
@@ -65,7 +65,7 @@ public final class XlvbHiddenFullAttributeTooltips {
         return TOOLTIP_DEPTH.get() > 0;
     }
 
-    /** 在所有已注册属性上重建当前版本 tcclib 实际会生成的确定性 UUID。 */
+    /** 在所有已注册属性上重建当前版本 xlvlib 实际会生成的确定性 UUID。 */
     private static Set<UUID> hiddenUuids() {
         Set<UUID> cached = hiddenUuidCache;
         if (cached != null) {
@@ -78,7 +78,7 @@ public final class XlvbHiddenFullAttributeTooltips {
                 if (attributeId == null) {
                     continue;
                 }
-                String logicalKey = "tcclib:mod/" + GROUP + "/" + INDEX + "/" + variant
+                String logicalKey = "xlvlib:mod/" + GROUP + "/" + INDEX + "/" + variant
                         + "/" + KEY_PREFIX + attributeId;
                 built.add(UUID.nameUUIDFromBytes(logicalKey.getBytes(StandardCharsets.UTF_8)));
             }
@@ -89,7 +89,7 @@ public final class XlvbHiddenFullAttributeTooltips {
     }
 
     /**
-     * 在 tcclib 的正常优先级处理器添加完原生 modifier 之后运行。只有 tooltip 调用栈内才移除；
+     * 在 xlvlib 的正常优先级处理器添加完原生 modifier 之后运行。只有 tooltip 调用栈内才移除；
      * 普通属性查询、攻击伤害结算、实体属性同步均拿到完整结果。
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)

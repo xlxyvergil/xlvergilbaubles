@@ -29,7 +29,7 @@ import net.minecraftforge.fml.LogicalSide;
 /**
  * S5 的枪械事件分派器。
  *
- * <p><b>为什么 Post / Kill 都在 LOWEST</b>：tcclib 的 {@code GunTriggers} 在 NORMAL 读
+ * <p><b>为什么 Post / Kill 都在 LOWEST</b>：xlvlib 的 {@code GunTriggers} 在 NORMAL 读
  * 「开镜蓄力 / 待清零状态」，其类 javadoc 明确要求读这些状态的处理器优先级不得低于 NORMAL；
  * 本分派器只做命中后效（附加伤害、施加崩解、施加负面），属于观察者，放晚档 LOWEST
  * 既满足该约束，也保证读到的是 {@link XlvbImaginaryHandler#onGunHurtPost}（NORMAL）

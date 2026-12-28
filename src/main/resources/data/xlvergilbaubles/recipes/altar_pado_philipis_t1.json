@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_fishing\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_fishing\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 333
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_taller\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill_taller\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:pado_philipis",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:pado_philipis\",tcc_series:\"pado_3rd\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:pado_philipis\",xlcc_series:\"pado_3rd\"}"
   }
 }

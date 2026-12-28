@@ -43,7 +43,7 @@ import java.util.List;
  * 26 个变体改装件的物品注册表。
  *
  * <p><b>为什么每个 id 只有一个物品：</b>旧工程的 74 个物品 id 收拢成 26 个「系列宿主物品」，
- * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code tcc_variant} 等）加数据包定义
+ * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code xlcc_variant} 等）加数据包定义
  * （{@code data/xlvergilbaubles/weapon_mods/}）承载。物品 id 取该链 T1 的旧 id，
  * 保证旧存档里的物品 id 仍可对应（变体 id 也沿用旧 id 全集）。</p>
  *
@@ -126,7 +126,7 @@ public final class XlItems {
      * <p>一件物品承载 8 个 {@code event_*} 变体，泰辛工作台商店出货。与 26 个神之键不同，
      * 它<b>不绑定玩家</b>（可交易/搬运），stack 上限 1（计数写在 NBT 上，堆叠会互相覆盖）。</p>
      *
-     * <p>必须进 {@link #orderedHosts()}：客户端 {@code tcclib:variant} 模型谓词按那个列表遍历，
+     * <p>必须进 {@link #orderedHosts()}：客户端 {@code xlvlib:variant} 模型谓词按那个列表遍历，
      * 漏掉就会出现「8 个变体全用同一张贴图」。</p>
      */
     public static final RegistryObject<Item> EVENT_CHARM =

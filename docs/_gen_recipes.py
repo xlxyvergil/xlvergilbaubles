@@ -120,8 +120,8 @@ def event_cond_of(cond, trigger):
     if cond.get('requiredEffects'):
         effs = list(cond['requiredEffects'])
         # 气息遮蔽与隐身视为同一条豁免路径，旧数据两家各写一个
-        if any(e in ('tcclib:qi_xi_zhe_bi', 'minecraft:invisibility') for e in effs):
-            effs = ['tcclib:qi_xi_zhe_bi', 'minecraft:invisibility']
+        if any(e in ('xlvlib:qi_xi_zhe_bi', 'minecraft:invisibility') for e in effs):
+            effs = ['xlvlib:qi_xi_zhe_bi', 'minecraft:invisibility']
         nbt.setdefault('attacker', {})['effects'] = effs
     return nbt
 
@@ -240,7 +240,7 @@ def snbt_str(value):
 
 def cond_ingredient(vid, count, cond_nbt):
     """条件饰品的 ingredient 条目。"""
-    tag = {'tcc_variant': vid}
+    tag = {'xlcc_variant': vid}
     if cond_nbt:
         tag['eventCond'] = cond_nbt
     return {
@@ -251,7 +251,7 @@ def cond_ingredient(vid, count, cond_nbt):
 
 
 def variant_ingredient(host, vid):
-    return {'item': host, 'nbt': snbt_str({'tcc_variant': vid})}
+    return {'item': host, 'nbt': snbt_str({'xlcc_variant': vid})}
 
 
 def serialise(recipe):
@@ -299,7 +299,7 @@ def main():
             'result': {
                 'item': host_of[t1],
                 'count': 1,
-                'nbt': snbt_str({'tcc_variant': t1, 'tcc_series': series}),
+                'nbt': snbt_str({'xlcc_variant': t1, 'xlcc_series': series}),
             },
         })
 
@@ -324,13 +324,13 @@ def main():
                 'type': 'xlvergilbaubles:altar',
                 'target': {
                     'item': host_of[mat],
-                    'nbt': snbt_str({'tcc_variant': mat}),
+                    'nbt': snbt_str({'xlcc_variant': mat}),
                 },
                 'ingredients': ingredients,
                 'result': {
                     'item': host_of[prod],
                     'count': 1,
-                    'nbt': snbt_str({'tcc_variant': prod, 'tcc_series': series}),
+                    'nbt': snbt_str({'xlcc_variant': prod, 'xlcc_series': series}),
                 },
             })
 

@@ -6,57 +6,57 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:kalpas",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:aomie\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\"}"
     },
     {
       "item": "xlvergilbaubles:griseo",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:fanxing\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\"}"
     },
     {
       "item": "xlvergilbaubles:hua",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:fusheng\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\"}"
     },
     {
       "item": "xlvergilbaubles:eden",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:huangjin\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:huangjin\"}"
     },
     {
       "item": "xlvergilbaubles:xiora",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:island_boom_raven\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:island_boom_raven\"}"
     },
     {
       "item": "xlvergilbaubles:aponia",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:jielv\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\"}"
     },
     {
       "item": "xlvergilbaubles:pado_philipis",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:kongmeng\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\"}"
     },
     {
       "item": "xlvergilbaubles:vill_v",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:luoxuan\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:luoxuan\"}"
     },
     {
       "item": "xlvergilbaubles:summer_beach",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:salvation\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:salvation\"}"
     },
     {
       "item": "xlvergilbaubles:su",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:tianhui\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\"}"
     },
     {
       "item": "xlvergilbaubles:mebius",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:wuxian\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:wuxian\"}"
     },
     {
       "item": "xlvergilbaubles:kosma",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:xuguang\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:xuguang\"}"
     }
   ],
   "result": {
     "item": "xlvergilbaubles:zhen_wo",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:zhen_wo\",tcc_series:\"finale_3rd\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:zhen_wo\",xlcc_series:\"finale_3rd\"}"
   },
   "advancement": "xlvergilbaubles:zhen_wo_series"
 }

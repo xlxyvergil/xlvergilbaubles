@@ -10,7 +10,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
- * 挂在 tcclib tooltip 扩展点上的补充行。
+ * 挂在 xlvlib tooltip 扩展点上的补充行。
  *
  * <p>现在只负责伊甸三档的<b>免疫项</b>（窒息 / 溺水 / 挤压）。</p>
  *

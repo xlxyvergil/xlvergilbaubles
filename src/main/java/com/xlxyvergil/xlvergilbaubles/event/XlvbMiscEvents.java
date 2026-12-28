@@ -8,7 +8,7 @@ import java.util.Optional;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.LibEffectGuard;
+import com.xlxyvergil.xlvlib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.capability.XlPlayerDataCapability;
@@ -175,10 +175,10 @@ public final class XlvbMiscEvents {
     /**
      * 效果保护的第二层：拒绝「批量移除」路径把受保护效果清掉。
      *
-     * <p><b>三层保护的分工</b>（与 tcclib {@code LibEffectGuard} 的文档同一口径）：</p>
+     * <p><b>三层保护的分工</b>（与 xlvlib {@code LibEffectGuard} 的文档同一口径）：</p>
      * <ul>
      *   <li>按名移除 {@code removeEffect} → {@code mixin/LivingEntityEffectProtectionMixin}（HEAD 取消）。</li>
-     *   <li>取表再删 / 清空 → tcclib 的 {@code GuardedEffectMap}（本模组的命名空间需先在主类构造器里登记，
+     *   <li>取表再删 / 清空 → xlvlib 的 {@code GuardedEffectMap}（本模组的命名空间需先在主类构造器里登记，
      *       见 {@code LibEffectGuard#registerNamespace}）。</li>
      *   <li>批量路径（{@code removeAllEffects}、牛奶桶、{@code /effect clear}）→ <b>本方法</b>：
      *       原版顺序是 post(Remove) → onEffectRemoved → iterator.remove()，只有在这一步取消，

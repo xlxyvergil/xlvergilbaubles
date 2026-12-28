@@ -6,7 +6,7 @@
     "overrides":  [
                       {
                           "predicate":  {
-                                            "tcclib:variant":  3
+                                            "xlvlib:variant":  3
                                         },
                           "model":  "xlvergilbaubles:item/zhen_wo_v"
                       }

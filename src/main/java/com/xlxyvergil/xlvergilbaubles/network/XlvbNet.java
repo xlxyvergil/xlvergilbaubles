@@ -40,7 +40,7 @@ public final class XlvbNet {
     /** 通道名（{@code xlvergilbaubles:main}）。 */
     private static final String CHANNEL_PATH = "main";
 
-    /** 与 tcclib 同一种写法：SimpleChannel 自带事件驱动收发，无需另建 channel 实现。 */
+    /** 与 xlvlib 同一种写法：SimpleChannel 自带事件驱动收发，无需另建 channel 实现。 */
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Xlvergilbaubles.MODID, CHANNEL_PATH),
             () -> PROTOCOL_VERSION,

@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.util;
 
-import com.xlxyvergil.tcclib.api.items.IFluidWalk;
+import com.xlxyvergil.xlvlib.api.items.IFluidWalk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;

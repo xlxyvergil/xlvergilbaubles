@@ -1,9 +1,9 @@
 package com.xlxyvergil.xlvergilbaubles.weapon;
 
-import com.xlxyvergil.tcclib.weapon.WeaponModSlotGroup;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlots;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModInstallContext;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModInstallRules;
+import com.xlxyvergil.xlvlib.weapon.WeaponModSlotGroup;
+import com.xlxyvergil.xlvlib.weapon.WeaponModSlots;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModInstallContext;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModInstallRules;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * xlvb 自己的武器改装件系列配对规则（双端通用安装校验器，不改动 TCCLib）。
+ * xlvb 自己的武器改装件系列配对规则（双端通用安装校验器，不改动 XLVLib）。
  *
  * <p><b>判定粒度是宿主物品 ID</b>：同一系列的三个档位/变体共用一个物品 id，因此同组内允许任意变体互相搭配；
  * 不使用变体 NBT、等级或系列字符串参与判定。逐火之蛾与神之键按主题及武器限制配成 13 组：</p>
@@ -36,11 +36,11 @@ import net.minecraft.world.item.ItemStack;
  * 只有其它组/无法识别的占用时拒绝，且神之键槽已有跨组逐火之蛾时仍拒绝。事件计数件与 TCC 的普通/特殊/
  * 赋能组不参与本规则；非 xlvb 或未注册宿主保持放行。同组不同变体按物品 ID 自然放行。</p>
  *
- * <p><b>卸下联动：</b>由 {@link XlvbModUninstallRules} 监听 TCCLib 的已安装槽位变动事件
+ * <p><b>卸下联动：</b>由 {@link XlvbModUninstallRules} 监听 XLVLib 的已安装槽位变动事件
  * （{@code WeaponModSlotChangeHooks}）。逐火之蛾槽的旧件被取下或替换时，先检查点击前玩家主背包 + 快捷栏
- * 是否至少有两格空位；不足则取消整笔点击（库回滚到点击前状态）；足够则调用 TCCLib 的卸载 API 联动卸下
+ * 是否至少有两格空位；不足则取消整笔点击（库回滚到点击前状态）；足够则调用 XLVLib 的卸载 API 联动卸下
  * 神之键槽，原物由库返还背包并随本次点击统一写回。安装顺序已保证逐火之蛾与神之键只能同组搭配，
- * 因此联动不再区分系列。事件与卸载 API 由 TCCLib 提供，实际移除、返还和回滚都在库的点击事务内完成。</p>
+ * 因此联动不再区分系列。事件与卸载 API 由 XLVLib 提供，实际移除、返还和回滚都在库的点击事务内完成。</p>
  */
 public final class XlvbModInstallRules {
 
@@ -55,7 +55,7 @@ public final class XlvbModInstallRules {
     private XlvbModInstallRules() {
     }
 
-    /** 在模组公共构造期调用一次：双端注册到 TCCLib 的通用安装校验器链，并注册槽位变动监听器（联动卸载）。 */
+    /** 在模组公共构造期调用一次：双端注册到 XLVLib 的通用安装校验器链，并注册槽位变动监听器（联动卸载）。 */
     public static synchronized void register() {
         if (registered) {
             return;
@@ -89,7 +89,7 @@ public final class XlvbModInstallRules {
     }
 
     /**
-     * TCCLib 通用校验器入口。仅当候选卡进入 xlvb 的逐火之蛾或神之键组时检查另一侧槽位；
+     * XLVLib 通用校验器入口。仅当候选卡进入 xlvb 的逐火之蛾或神之键组时检查另一侧槽位；
      * 其它目标组、移除/空候选、未知宿主一律放行，交由库原本的准入检查处理。
      * 本校验器只约束安装方向，不拦截卸下；卸下联动由 {@link XlvbModUninstallRules} 监听槽位变动事件处理。
      */

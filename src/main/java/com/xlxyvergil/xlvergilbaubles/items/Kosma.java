@@ -5,12 +5,12 @@ import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.api.items.IFluidWalk;
+import com.xlxyvergil.xlvlib.api.items.IFluidWalk;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
@@ -125,7 +125,7 @@ public class Kosma extends XlBoundModItem implements IFluidWalk {
 
     /**
      * 原生通道输出本档配置的系列虚数抗性、攻速/攻伤与暴击；它们都不依赖使用者当前属性，
-     * 主手/近战门槛由 TCCLib 按物品属性统一处理，不写入任何 NBT。
+     * 主手/近战门槛由 XLVLib 按物品属性统一处理，不写入任何 NBT。
      */
     @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
@@ -185,7 +185,7 @@ public class Kosma extends XlBoundModItem implements IFluidWalk {
     /**
      * 熔岩表面可行走（旧 {@code Kosma.canStandOnFluid} 原样搬运）。
      *
-     * <p>这里只声明「能不能站」，实体侧判定在 tcclib 的
+     * <p>这里只声明「能不能站」，实体侧判定在 xlvlib 的
      * {@code FluidWalkHelper.canStandOnFluid/tickFluidWalk}，由 {@code mixin/FluidWalkMixin}
      * 在流体高度计算与实体 tick 两处调用，装备后即时生效。</p>
      */

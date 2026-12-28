@@ -12,11 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * xlvb 自持的 tooltip 链式构造器（旧 tcclib 0.1.7 的 {@code client.TooltipBuilder} 等价实现）。
+ * xlvb 自持的 tooltip 链式构造器（旧 xlvlib 0.1.7 的 {@code client.TooltipBuilder} 等价实现）。
  *
- * <p>tcclib 0.3.0 已彻底移除 饰品相关的旧 client 工具，但 26 个武器改装件宿主的
+ * <p>xlvlib 0.3.0 已彻底移除 饰品相关的旧 client 工具，但 26 个武器改装件宿主的
  * {@code appendVariantTooltip} 仍沿用这套链式写法。这里只保留 xlvb 实际用到的能力，
- * 格式化仍走 tcclib 保留的 {@code tooltip.tcclib.modifier.plus/take} 语言键。</p>
+ * 格式化仍走 xlvlib 保留的 {@code tooltip.xlvlib.modifier.plus/take} 语言键。</p>
  */
 public final class TooltipBuilder {
 
@@ -92,7 +92,7 @@ public final class TooltipBuilder {
     /** 稀有度整行；未登记或缺语言键时什么都不加。 */
     public TooltipBuilder rarity(ResourceLocation rarityId) {
         if (!isDone() && rarityId != null) {
-            List<Component> lines = com.xlxyvergil.tcclib.registry.LibRarities.lines(rarityId);
+            List<Component> lines = com.xlxyvergil.xlvlib.registry.LibRarities.lines(rarityId);
             if (lines != null) {
                 target.addAll(lines);
             }
@@ -146,11 +146,11 @@ public final class TooltipBuilder {
         return target;
     }
 
-    /** 与 tcclib 0.1.7 {@code WeaponModItem#formatModifierTooltip} 输出逐字节一致。 */
+    /** 与 xlvlib 0.1.7 {@code WeaponModItem#formatModifierTooltip} 输出逐字节一致。 */
     private static Component format(double value, String valueFormat, String attributeLangKey,
                                     @Nullable ChatFormatting color) {
         String formatted = String.format(valueFormat, value >= 0 ? value : -value);
-        String key = value >= 0 ? "tooltip.tcclib.modifier.plus" : "tooltip.tcclib.modifier.take";
+        String key = value >= 0 ? "tooltip.xlvlib.modifier.plus" : "tooltip.xlvlib.modifier.take";
         MutableComponent base = Component.translatable(key, formatted, Component.translatable(attributeLangKey));
         return color == null ? base : base.withStyle(color);
     }

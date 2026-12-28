@@ -13,11 +13,11 @@ import com.tacz.guns.config.common.AmmoConfig;
 import com.tacz.guns.entity.EntityKineticBullet;
 import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.registry.LibMobEffects;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.registry.LibMobEffects;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.LibEffectValues;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.util.LibEffectValues;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
@@ -62,7 +62,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
  * 不再依赖任何属性缓存或 tick 轮询。</p>
  *
  * <p><b>效果不在本工程注册</b>：{@code heaven_fire_bleeding} / {@code heaven_fire_apocalypse_buff} /
- * {@code heaven_fire_apocalypse_delay} 已搬进 tcclib（{@link LibMobEffects}），这里只施加、不定义。</p>
+ * {@code heaven_fire_apocalypse_delay} 已搬进 xlvlib（{@link LibMobEffects}），这里只施加、不定义。</p>
  *
  * <p><b>事件折叠</b>（本类不写任何 {@code @SubscribeEvent}）：</p>
  * <ul>

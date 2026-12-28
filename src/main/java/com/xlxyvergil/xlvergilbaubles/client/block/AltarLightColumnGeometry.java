@@ -3,7 +3,7 @@ package com.xlxyvergil.xlvergilbaubles.client.block;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRuneGeometry;
 
 /**
- * Pure-Java math for the altar's straight vertical light columns. No Minecraft, GL or TCCLib
+ * Pure-Java math for the altar's straight vertical light columns. No Minecraft, GL or XLVLib
  * type is referenced here, so every axis position, width, colour, alpha wave and emitted vertex
  * can be exercised on a plain JVM.
  *

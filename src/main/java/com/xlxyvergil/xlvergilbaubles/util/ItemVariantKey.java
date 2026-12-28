@@ -28,7 +28,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  * 裸路径统一补本模组命名空间（与 {@link #normalize(String)} 同口径），
  * 全 id 与已解析的 {@link ResourceLocation} 原样返回，不改变既有行为。</p>
  *
- * <p><b>客户端/服务端都可用</b>：本类只依赖注册表与 tcclib 的变体读取，不碰任何
+ * <p><b>客户端/服务端都可用</b>：本类只依赖注册表与 xlvlib 的变体读取，不碰任何
  * {@code @OnlyIn(Dist.CLIENT)} 类型，因此 tooltip 渲染与服务端判定可以共用同一个入口。</p>
  */
 public final class ItemVariantKey {

@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:pado_philipis_grant",
   "target": {
     "item": "xlvergilbaubles:pado_philipis",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:pado_philipis\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:pado_philipis\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
       "nbt_min": {
         "event_count": 100
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:pado_philipis",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:lueji_zhi_shou\",tcc_series:\"pado_3rd\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:lueji_zhi_shou\",xlcc_series:\"pado_3rd\"}"
   }
 }

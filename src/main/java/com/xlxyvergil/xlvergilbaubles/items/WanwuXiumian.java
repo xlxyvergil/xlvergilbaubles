@@ -9,12 +9,12 @@ import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AmmoRegenHelper;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.AmmoRegenHelper;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.util.GunTypeChecker;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
@@ -38,7 +38,7 @@ import net.minecraft.world.level.Level;
  * <ul>
  *     <li><b>溢疗</b>（{@code OVERHEAL}，MULTIPLY_BASE 之外的 ADDITION 口径）—— 手持步枪时生效，
  *         三档分别 0.3 / 0.5 / 1.0。</li>
- *     <li><b>周期补弹</b> —— 每 20 tick 调用 tcclib 的
+ *     <li><b>周期补弹</b> —— 每 20 tick 调用 xlvlib 的
  *         {@link AmmoRegenHelper#regenAmmo(LivingEntity, ItemStack, double)}（<b>三参，无 {@code IGun}</b>）。
  *         T1 是配置固定比例；T2 是「基础比例 + 同武器实际安装的同组逐火之蛾「苏」改装件自身声明的虚数抗性 × 系数」；
  *         T3 纯由该实际安装的同组苏自身抗性驱动。正常安装必先有同组苏；仅对异常脏数据（无配对）做防御性结算，
@@ -222,7 +222,7 @@ public class WanwuXiumian extends XlBoundModItem {
      * 声明溢疗。持步枪时用配置值，否则声明 {@code 0.0}（全档兜底）。
      *
      * <p>旧实现写的是 {@code AttributeHelper.OVERHEAL} + {@code ADDITION}，这里逐字保留：
-     * 该属性在 tcclib 里就是「加法口径的溢疗比例」，换成 MULTIPLY_BASE 会改变叠加语义。</p>
+     * 该属性在 xlvlib 里就是「加法口径的溢疗比例」，换成 MULTIPLY_BASE 会改变叠加语义。</p>
      */
         @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
@@ -320,7 +320,7 @@ public class WanwuXiumian extends XlBoundModItem {
      *
      * <p>T3 因果转轮的附加虚数伤害沿用既有比例：{@code 本次枪械基础伤害 × (R ÷ 100) × imaginaryDamageScale}，
      * 四舍五入到 4 位。枪械基础伤害保留原主手面板口径（{@code GunTypeChecker.getMainHandGunDamage}）；
-     * {@code R} 不再读取使用者自身抗性，而是通过 TCCLib 属性收集接口从主手武器上实际安装的同组逐火之蛾
+     * {@code R} 不再读取使用者自身抗性，而是通过 XLVLib 属性收集接口从主手武器上实际安装的同组逐火之蛾
      * 「苏」ItemStack 现场读取其自身声明的虚数抗性（不直接读配置、不缓存），且只有确实安装了苏才生效
      * （未安装时附加伤害为 0）。命中后的虚数崩解仍是 T3 原有独立效果，不受此门槛影响。
      * 追加伤害走 {@link XlvbImaginaryHandler#applyImaginaryDamage}（带重入保护、虚数伤害

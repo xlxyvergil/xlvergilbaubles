@@ -142,11 +142,11 @@ def cond_extra(cond, trigger=None):
         pass
     if cond.get('requiredEffects'):
         # requiredEffects 是「击杀时佩戴者身上要有」的效果，落在 attacker 侧。
-        # 气息遮蔽（tcclib:qi_xi_zhe_bi）与隐身（minecraft:invisibility）视为同一条豁免路径，
+        # 气息遮蔽（xlvlib:qi_xi_zhe_bi）与隐身（minecraft:invisibility）视为同一条豁免路径，
         # 旧数据里两家各写一个，新配方统一成「有任意一个即可」。
         effs = list(cond['requiredEffects'])
-        if any(e in ('tcclib:qi_xi_zhe_bi', 'minecraft:invisibility') for e in effs):
-            effs = ['tcclib:qi_xi_zhe_bi', 'minecraft:invisibility']
+        if any(e in ('xlvlib:qi_xi_zhe_bi', 'minecraft:invisibility') for e in effs):
+            effs = ['xlvlib:qi_xi_zhe_bi', 'minecraft:invisibility']
         parts.append('自身 `attacker.effects` = %s（任一即可）'
                      % ' 或 '.join(short(e) for e in effs))
     if cond.get('extraStats'):

@@ -6,18 +6,18 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.api.items.IFluidWalk;
+import com.xlxyvergil.xlvlib.api.items.IFluidWalk;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.compat.maid.MaidCompat;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbSyncedConfig;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.tcclib.combat.DirectHealthDamage;
+import com.xlxyvergil.xlvlib.combat.DirectHealthDamage;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 
 import net.minecraft.ChatFormatting;
@@ -105,11 +105,11 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
                 stack -> stack.getItem() instanceof ZhenWo).isEmpty();
     }
 
-    // ================================================================== 原生属性（tcclib 统一施加与展示）
+    // ================================================================== 原生属性（xlvlib 统一施加与展示）
 
     /**
-     * 虚数抗性、击退抗性、全属性百分比都由 tcclib 原生物品属性通道输出。
-     * 全属性按配置的固定比例，对每个未被 tcclib 黑名单排除的属性统一施加 MULTIPLY_BASE；
+     * 虚数抗性、击退抗性、全属性百分比都由 xlvlib 原生物品属性通道输出。
+     * 全属性按配置的固定比例，对每个未被 xlvlib 黑名单排除的属性统一施加 MULTIPLY_BASE；
      * 面板与实际持有加成读同一份收集结果，不再由 xlvb 给实体挂临时全属性。
      */
     @Override
@@ -124,7 +124,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         }
         for (net.minecraft.world.entity.ai.attributes.Attribute attribute
                 : net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getValues()) {
-            if (com.xlxyvergil.tcclib.util.LibAttributeBonus.isBlacklisted(attribute)) {
+            if (com.xlxyvergil.xlvlib.util.LibAttributeBonus.isBlacklisted(attribute)) {
                 continue;
             }
             var attributeId = net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getKey(attribute);
@@ -140,7 +140,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     /**
      * 装配时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
      *
-     * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，
+     * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 xlvlib 里都不存在，
      * 折叠后由 S5 的 mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，
      * 不实现任何接口。仅对主手武器装有真我的活体返回倍率，结界激活时返回 0。</p>
      */

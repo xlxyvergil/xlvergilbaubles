@@ -2,7 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.event;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.registry.LibMobEffects;
+import com.xlxyvergil.xlvlib.registry.LibMobEffects;
 import com.xlxyvergil.xlvergilbaubles.mixin.MobEffectInstanceDurationAccessor;
 
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +27,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * {@link com.xlxyvergil.xlvergilbaubles.mixin.QiXiZheBiMixin} 拦住重新锁定；
  * 一旦持有者出手（任何生物以它为伤害来源受伤），剩余时长压到 5 秒收尾。</p>
  *
- * <p><b>效果本体不在这里</b>：{@code LibMobEffects.QI_XI_ZHE_BI}（tcclib）是纯标记效果，
+ * <p><b>效果本体不在这里</b>：{@code LibMobEffects.QI_XI_ZHE_BI}（xlvlib）是纯标记效果，
  * 本类只监听它的施加与持有者的伤害，不注册、不改时长上限、不动配置。</p>
  *
  * <p><b>优先级</b>：两个监听都用 NORMAL —— 不与他人的同事件判定抢先后，
@@ -99,7 +99,7 @@ public final class QiXiZheBiHandler {
     /**
      * 持有者出手：把剩余时长压到 {@link #BREAK_GRACE_TICKS}。
      *
-     * <p>为什么用「压时长」而不是移除：效果在 tcclib 的保护命名空间里（见
+     * <p>为什么用「压时长」而不是移除：效果在 xlvlib 的保护命名空间里（见
      * {@code LivingEntityEffectProtectionMixin} / {@code GuardedEffectMap}），
      * {@code removeEffect} 会被拦下；直接改 {@code duration} 字段不经过任何守卫，语义也正好是
      * 「破隐倒计时」。只对「已经比宽限期长」的实例动手，避免把更短的剩余时间反向拉长。</p>

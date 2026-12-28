@@ -4,6 +4,6 @@
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:wangshi_de_kuqiu",
   "slotGroups": ["xlvergilbaubles:divine_key"],
-  "rarity": "tcclib:rift",
+  "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.shenen_jiejie"
 }

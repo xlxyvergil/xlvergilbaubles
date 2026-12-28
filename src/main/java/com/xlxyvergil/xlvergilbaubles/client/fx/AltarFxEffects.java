@@ -1,9 +1,9 @@
 package com.xlxyvergil.xlvergilbaubles.client.fx;
 
-import com.xlxyvergil.tcclib.client.fx.FxClientRuntime;
-import com.xlxyvergil.tcclib.client.fx.api.FxEffectDefinition;
-import com.xlxyvergil.tcclib.client.fx.api.FxWorldId;
-import com.xlxyvergil.tcclib.fx.contract.shard.fxservice.FxClientModule;
+import com.xlxyvergil.xlvlib.client.fx.FxClientRuntime;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEffectDefinition;
+import com.xlxyvergil.xlvlib.client.fx.api.FxWorldId;
+import com.xlxyvergil.xlvlib.fx.contract.shard.fxservice.FxClientModule;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarPedestals;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.client.fx.candidate.AltarCandidateDefinitions;
@@ -56,7 +56,7 @@ public final class AltarFxEffects {
         return dx * dx + dz * dz <= 128.0 * 128.0;
     }
 
-    /** Lazily binds the altar module to the shared runtime currently owned by TCCLib's client entry. */
+    /** Lazily binds the altar module to the shared runtime currently owned by XLVLib's client entry. */
     private static AltarGlueController controller() {
         FxClientRuntime rt = FxClientRuntime.shared();
         if (controller == null || controllerRuntime != rt) {

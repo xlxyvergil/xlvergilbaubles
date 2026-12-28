@@ -36,17 +36,17 @@ import java.util.Set;
  * <p>设计来自 {@code WORKBREAKDOWN.md} §2.2.3「虚数感染是全局单点」：旧工程把这些逻辑摊在
  * {@code TccAttributeEvents} 里，与吸血/溢疗、效果保护混在一起；本类只收虚数部分。</p>
  *
- * <p><b>吸血 / 溢疗完全由 tcclib 的 {@code LifeStealOverhealHandler} 统一处理，本类不参与。</b>
+ * <p><b>吸血 / 溢疗完全由 xlvlib 的 {@code LifeStealOverhealHandler} 统一处理，本类不参与。</b>
  * 该类固定 {@code LOWEST}，并且对<b>所有</b> {@code LivingHurtEvent} 生效——它没有虚数伤害跳过分支
  * （只有类 javadoc 提到旧入口 {@code applyImaginary} 已被删）。因此本类<b>不得</b>再重实现或调用
  * 第二份吸血/溢疗，否则一发虚数伤害会结算两次。顺序天然正确：本类的抗性在 {@code LOW} 改写
- * {@code amount}，tcclib 的 {@code LOWEST} 读到的就是减抗后的最终值。</p>
+ * {@code amount}，xlvlib 的 {@code LOWEST} 读到的就是减抗后的最终值。</p>
  *
  * <p><b>优先级严格按 §2.0 契约</b>：</p>
  * <ol>
  *   <li>{@code EntityHurtByGunEvent.Pre} → {@code HIGH}：伤害构造成型前转虚数；</li>
  *   <li>{@code LivingHurtEvent} → {@code LOW}：抗性结算（改写 {@code amount}，<b>禁用 LOWEST</b>，
- *       且必须早于 tcclib 的 LOWEST 只读层）；</li>
+ *       且必须早于 xlvlib 的 LOWEST 只读层）；</li>
  *   <li>{@code LivingHurtEvent} → {@code LOWEST}：<b>该观察者已删除</b>——它曾对一切带
  *       {@code imaginary_damage} 标签的伤害施侵染，属旧版没有的行为。侵染现在只由枪伤路径
  *       （{@link #onGunHurtPost}）与各改装件显式调用 {@link #applyInfection} 施加；</li>
@@ -97,7 +97,7 @@ public final class XlvbImaginaryHandler {
      * 虚数伤害统一结算入口：显式入口（{@link #applyImaginaryDamage}）与直接走 hurt 管线的虚数伤害
      * 都在此应用抗性结算。抗性只在此处结算一次，避免重复结算。
      *
-     * <p>必须 {@code LOW}：{@code LOWEST} 已被 tcclib 的只读层占用，改写 {@code amount} 的 handler
+     * <p>必须 {@code LOW}：{@code LOWEST} 已被 xlvlib 的只读层占用，改写 {@code amount} 的 handler
      * 放进去就等于绕过抗性（详见 §2.0 硬约束 2）。</p>
      */
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -109,7 +109,7 @@ public final class XlvbImaginaryHandler {
         if (!source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) return;
 
         event.setAmount(resolveFinalImaginaryDamage(target, source, event.getAmount()));
-        // 吸血 / 溢疗不在这里补：tcclib 的 LifeStealOverhealHandler 固定 LOWEST、对**所有** LivingHurtEvent
+        // 吸血 / 溢疗不在这里补：xlvlib 的 LifeStealOverhealHandler 固定 LOWEST、对**所有** LivingHurtEvent
         // 生效（没有虚数跳过分支），它在 LOW 之后读到的 amount 就是上面这个减抗后的值。本类若再算一遍
         // 就是二次结算——S3 曾有一份「旧 applyImaginary」的重实现，已删除。
     }

@@ -3,7 +3,7 @@ package com.xlxyvergil.xlvergilbaubles.variant;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDatapackSource;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDatapackSource;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.nbt.CompoundTag;

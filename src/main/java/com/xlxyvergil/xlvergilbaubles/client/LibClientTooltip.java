@@ -5,12 +5,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
-import com.xlxyvergil.tcclib.workbench.menu.TeshinShopMenu;
+import com.xlxyvergil.xlvlib.compat.maid.MaidCompat;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
+import com.xlxyvergil.xlvlib.workbench.menu.TeshinShopMenu;
 import com.xlxyvergil.xlvergilbaubles.weapon.XlvbModInstallRules;
 
 import net.minecraft.client.Minecraft;
@@ -19,7 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * xlvb 自持的客户端 tooltip 小工具（tcclib 0.3.0 已删除旧饰品 tooltip 链后的等价替代）。
+ * xlvb 自持的客户端 tooltip 小工具（xlvlib 0.3.0 已删除旧饰品 tooltip 链后的等价替代）。
  */
 public final class LibClientTooltip {
 

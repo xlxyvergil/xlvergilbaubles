@@ -1,8 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.defense;
 
 import javax.annotation.Nullable;
-import com.xlxyvergil.tcclib.combat.CombatRegistry;
-import com.xlxyvergil.tcclib.combat.CombatRule;
+import com.xlxyvergil.xlvlib.combat.CombatRegistry;
+import com.xlxyvergil.xlvlib.combat.CombatRule;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.items.Griseo;
 import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;

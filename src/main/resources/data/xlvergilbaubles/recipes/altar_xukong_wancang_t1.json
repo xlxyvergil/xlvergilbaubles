@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_trade\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_trade\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:arthropod\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:arthropod\"}}",
       "nbt_min": {
         "event_count": 20
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:xukong_wancang",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:xukong_wancang\",tcc_series:\"xukong_tdk\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:xukong_wancang\",xlcc_series:\"xukong_tdk\"}"
   }
 }

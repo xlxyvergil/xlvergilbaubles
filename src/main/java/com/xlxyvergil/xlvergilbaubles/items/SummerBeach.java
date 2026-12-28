@@ -7,11 +7,11 @@ import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
@@ -234,7 +234,7 @@ public class SummerBeach extends XlBoundModItem {
     /**
      * 主手装配有效救世变体时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
      *
-     * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，折叠后由 S5 的
+     * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 xlvlib 里都不存在，折叠后由 S5 的
      * mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，不实现任何接口。
      * 只有 T3（救世）参与减伤，T1/T2 返回 {@code null}。</p>
      */

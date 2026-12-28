@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:yuduchen_to_fanchen_nandu",
   "target": {
     "item": "xlvergilbaubles:yuduchen",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:fanchen_nandu\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:fanchen_nandu\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:yuduchen",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:bushi_shiwu\",tcc_series:\"yuduchen_tdk\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\",xlcc_series:\"yuduchen_tdk\"}"
   }
 }

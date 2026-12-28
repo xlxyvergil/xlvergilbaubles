@@ -7,14 +7,14 @@ import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 武器改装件的「当前生效件」查询入口：只读实体主手武器上的 {@code tcclib_mods} 安装列表。
+ * 武器改装件的「当前生效件」查询入口：只读实体主手武器上的 {@code xlvlib_mods} 安装列表。
  *
  * <p>事件分派层统一通过本类查询主手武器上已安装的 xlvb 改装件。返回的栈是反序列化副本，只读；
  * 要改安装件 NBT 必须走 {@link InstalledWeaponMods#update}。</p>

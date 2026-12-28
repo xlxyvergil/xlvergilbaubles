@@ -1,8 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import com.xlxyvergil.tcclib.client.ItemVariantModelProperties;
-import com.xlxyvergil.tcclib.client.workbench.WeaponModStats;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModPanelModules;
+import com.xlxyvergil.xlvlib.client.ItemVariantModelProperties;
+import com.xlxyvergil.xlvlib.client.workbench.WeaponModStats;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModPanelModules;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
@@ -29,15 +29,15 @@ import net.minecraftforge.registries.RegistryObject;
  * <p>当前接线四条：</p>
  * <ol>
  *   <li>{@linkplain ItemVariantModelProperties#registerAll 变体模型谓词}：26 个宿主物品的
- *       {@code tcclib:variant} 谓词，值读变体定义的 {@code modelPredicateValue}，
+ *       {@code xlvlib:variant} 谓词，值读变体定义的 {@code modelPredicateValue}，
  *       让同一物品的 T1/T2/T3 各自指向不同贴图；必须在模型烘焙之前注册。</li>
  *   <li>泰辛商店界面：1.20.1 没有 {@code RegisterMenuScreensEvent}，只能自己在
  *       {@link FMLClientSetupEvent#enqueueWork} 里注册 {@link MenuScreens}。</li>
- *   <li>tooltip 扩展：把「服务端同步数值」行挂到 tcclib 的扩展点（幂等）。</li>
- *   <li>祭坛特效：直接使用 TCCLib 0.4.0 的自有共享 FX 运行时（不再生成/注册任何外置
+ *   <li>tooltip 扩展：把「服务端同步数值」行挂到 xlvlib 的扩展点（幂等）。</li>
+ *   <li>祭坛特效：直接使用 XLVLib 0.4.0 的自有共享 FX 运行时（不再生成/注册任何外置
  *       {@code .fx} 资源包），并把「切世界/退服时复位特效状态」挂到游戏总线。</li>
- *   <li>xlvb 自有武器改装槽位面板模块：向 TCCLib 注册只认领逐火之蛾、神之键、事件计数三组的
- *       客户端模块，槽框/背景/物品由模块自绘，原生槽位交互仍走 TCCLib 菜单。</li>
+ *   <li>xlvb 自有武器改装槽位面板模块：向 XLVLib 注册只认领逐火之蛾、神之键、事件计数三组的
+ *       客户端模块，槽框/背景/物品由模块自绘，原生槽位交互仍走 XLVLib 菜单。</li>
  * </ol>
  *
  * <p><b>为什么放在 {@code Dist.CLIENT} 的独立类里：</b>{@code ItemProperties}、
@@ -56,15 +56,15 @@ public final class XlClientInit {
                 .map(RegistryObject::get)
                 .toArray(Item[]::new);
         event.enqueueWork(() -> ItemVariantModelProperties.registerAll(
-                new ResourceLocation("tcclib", "variant"), hosts));
+                new ResourceLocation("xlvlib", "variant"), hosts));
         // 泰辛商店界面：1.20.1 没有 RegisterMenuScreensEvent，必须自己 enqueueWork，
         // 否则 MenuScreens 在屏幕构建时查不到 counting_bench 会抛 "Unknown menu type"。
         event.enqueueWork(() -> MenuScreens.register(XlMenus.COUNTING_BENCH.get(), XlCountingShopScreen::new));
         // 改装页自有槽位面板模块：只认领 xlvb 三个槽组，注册必须在客户端 setup 的工作线程完成。
         event.enqueueWork(() -> WeaponModPanelModules.register(XlvbModPanelModule.INSTANCE));
-        // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
+        // 把「服务端同步数值」行挂到 xlvlib 的 tooltip 扩展点上（幂等）。
         XlvbTooltipExtension.register();
-        // 虚数抗性是平值点数（原生值 1.0 = 一点），不是 0..1 的比例；登记给 tcclib 面板按 +1 显示。
+        // 虚数抗性是平值点数（原生值 1.0 = 一点），不是 0..1 的比例；登记给 xlvlib 面板按 +1 显示。
         WeaponModStats.registerFormat(XlAttributes.imaginaryDamageResistance(), WeaponModStats.ValueFormat.FLAT_INTEGER);
         // 祭坛特效的跨世界复位。ACTIVE 按 BlockPos 索引、跨世界不会自己归零，而常驻层若不显式
         // 清掉，下次进入世界时 ensureAmbient 会因「ambient 非空」直接返回，常驻法阵光效就再也不出现。

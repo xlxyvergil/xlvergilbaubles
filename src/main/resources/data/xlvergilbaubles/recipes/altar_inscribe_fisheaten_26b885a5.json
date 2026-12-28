@@ -6,12 +6,12 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_fish_eaten\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_fish_eaten\"}"
     }
   ],
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:event_fish_eaten\",event_inscribed:1b,event_install:{weapon:\"any\"},event_count:0}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:event_fish_eaten\",event_inscribed:1b,event_install:{weapon:\"any\"},event_count:0}"
   }
 }

@@ -1,9 +1,9 @@
 package com.xlxyvergil.xlvergilbaubles.weapon;
 
-import com.xlxyvergil.tcclib.weapon.WeaponModSlotGroup;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlots;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModSlotChangeContext;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModSlotChangeHooks;
+import com.xlxyvergil.xlvlib.weapon.WeaponModSlotGroup;
+import com.xlxyvergil.xlvlib.weapon.WeaponModSlots;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModSlotChangeContext;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModSlotChangeHooks;
 
 import net.minecraft.world.item.ItemStack;
 
@@ -11,10 +11,10 @@ import net.minecraft.world.item.ItemStack;
  * xlvb 的改装件联动卸载监听：逐火之蛾槽里的物品被取下或替换时，同一笔点击事务内联动卸载神之键槽。
  *
  * <p>安装规则已保证逐火之蛾与神之键只能同组搭配、且必须先装逐火之蛾再装神之键，所以这里不再查系列配对：
- * 只要逐火之蛾槽的旧件被取下/替换，就卸下神之键槽里的物品，原物由 TCCLib 退回玩家背包。</p>
+ * 只要逐火之蛾槽的旧件被取下/替换，就卸下神之键槽里的物品，原物由 XLVLib 退回玩家背包。</p>
  *
  * <p><b>卸下前检查：</b>点击前玩家主背包 + 快捷栏（0..35）必须至少有
- * {@link #REQUIRED_EMPTY_STORAGE_SLOTS} 格空位，否则返回 false 取消整笔点击（TCCLib 恢复到点击前状态，
+ * {@link #REQUIRED_EMPTY_STORAGE_SLOTS} 格空位，否则返回 false 取消整笔点击（XLVLib 恢复到点击前状态，
  * 逐火之蛾留在槽里，什么都不发生）。</p>
  */
 public final class XlvbModUninstallRules implements WeaponModSlotChangeHooks.Listener {

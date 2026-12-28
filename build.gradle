@@ -4,7 +4,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    // Mixin：生成 refmap + 把配置登记进 manifest（与 tcclib/build.gradle 同版本）
+    // Mixin：生成 refmap + 把配置登记进 manifest（与 xlvlib/build.gradle 同版本）
     id 'org.spongepowered.mixin' version '0.7.+'
 }
 
@@ -52,7 +52,7 @@ repositories {
         content { includeGroup 'vazkii.patchouli' }
     }
     mavenCentral()
-    // Modrinth maven（与 tcclib/build.gradle 同源；当前无依赖经此拉取）
+    // Modrinth maven（与 xlvlib/build.gradle 同源；当前无依赖经此拉取）
     exclusiveContent {
         forRepository {
             maven {
@@ -99,7 +99,7 @@ repositories {
         url = 'https://maven.architectury.dev/'
         content { includeGroup 'dev.architectury' }
     }
-    // JitPack：SimpleBedrockModel 只发布在这里（compileOnly，运行期由 tcclib 内嵌提供）。
+    // JitPack：SimpleBedrockModel 只发布在这里（compileOnly，运行期由 xlvlib 内嵌提供）。
     // 必须用 content 限定组，否则 JitPack 会被当成通用仓库逐个 artifact 去撞，解析极慢。
     maven {
         name = 'JitPack'
@@ -112,15 +112,15 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     // 显式本地路径优先；未发布的库使用相邻工作区的同版本构件。
-    def xlvbLocalTcclibJar = project.findProperty('xlvbLocalTcclibJar') ?: project.findProperty('localTcclibJar')
-    if (xlvbLocalTcclibJar != null || !tcclib_cf.toString().trim()) {
-        def resolvedTcclibJar = project.file(xlvbLocalTcclibJar ?: "../../../TCCLib/TCCLib ${minecraft_version}/tcclib/build/devlibs/tcclib-${tcclib_version}-${minecraft_version}.jar")
-        if (!resolvedTcclibJar.isFile()) {
-            throw new GradleException("TCCLib official-mapped dev jar not found: ${resolvedTcclibJar}")
+    def xlvbLocalXlvlibJar = project.findProperty('xlvbLocalXlvlibJar') ?: project.findProperty('localXlvlibJar')
+    if (xlvbLocalXlvlibJar != null || !xlvlib_cf.toString().trim()) {
+        def resolvedXlvlibJar = project.file(xlvbLocalXlvlibJar ?: "../../../TCCLib/TCCLib ${minecraft_version}/tcclib/build/devlibs/xlvlib-${xlvlib_version}-${minecraft_version}.jar")
+        if (!resolvedXlvlibJar.isFile()) {
+            throw new GradleException("XLVLib official-mapped dev jar not found: ${resolvedXlvlibJar}")
         }
-        implementation files(resolvedTcclibJar)
+        implementation files(resolvedXlvlibJar)
     } else {
-        implementation fg.deobf("curse.maven:tcc-lib-1853695:${tcclib_cf}")
+        implementation fg.deobf("curse.maven:xlvlib-1853695:${xlvlib_cf}")
     }
 
     // TACZ：MagazineState 的 record 组件类型是 com.tacz.guns.api.item.builder.FeedType（类型泄漏在签名上）
@@ -129,11 +129,11 @@ dependencies {
     // 官方 1.4.10，经 fg.deobf 反混淆为 official 名；固定 fileId。
     implementation fg.deobf("curse.maven:taczattributeadd-1393583:10550785")
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
-    // 本模组从不 import fusedcrit-core 的类（只有 tcclib 的 AttributeHelper 引用它），
+    // 本模组从不 import fusedcrit-core 的类（只有 xlvlib 的 AttributeHelper 引用它），
     // 业务侧只用字符串 "fusedcritical:crit_chance"，不需要它的编译期类型。
-    // 玩家侧前置由 tcclib 的 mods.toml 统一声明。
+    // 玩家侧前置由 xlvlib 的 mods.toml 统一声明。
     //
-    // 但 dev 环境必须显式提供：tcclib 自 0.1.5 起不再 jarJar 内嵌 fusedcritical，
+    // 但 dev 环境必须显式提供：xlvlib 自 0.1.5 起不再 jarJar 内嵌 fusedcritical，
     // 而 Gradle 的 transitive=false 也不会把它传进来，不挂就会出现
     // "Missing mandatory dependency fusedcritical" 导致 mod 加载失败。
     // fg.deobf 负责把发布档的 SRG 名重映射成 dev 的 official 名；
@@ -173,16 +173,16 @@ dependencies {
     compileOnly fg.deobf("dev.latvian.mods:kubejs-forge:2001.6.5-build.16")
     compileOnly fg.deobf("dev.latvian.mods:rhino-forge:2001.2.3-build.10")
 
-    // MixinExtras：当前 mixin 未用，但保持与 tcclib 一致，避免下游扩展时缺类
+    // MixinExtras：当前 mixin 未用，但保持与 xlvlib 一致，避免下游扩展时缺类
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))
     compileOnly("io.github.llamalad7:mixinextras-forge:0.5.3")
 
     // SimpleBedrockModel：祭坛的 .geo.json 模型加载与渲染由它提供，本模组不再自带一份实现。
-    // 运行期由 tcclib 的 jarJar 内嵌提供（tcclib 的 META-INF/jarjar 里就是同一版本），
+    // 运行期由 xlvlib 的 jarJar 内嵌提供（xlvlib 的 META-INF/jarjar 里就是同一版本），
     // 所以这里只要编译期类型，既不 jarJar 也不进产物 —— 重复内嵌会触发 FML 的版本协商告警。
     // 必须 fg.deobf：JitPack 上是 obf 产物，不 deobf 会在编译期解析不到 MC 类型。
     compileOnly fg.deobf("com.github.mcmodderanchor:simplebedrockmodel:${bedrock_model_version}")
-    // dev 运行（runClient / runServer）需要真实类：本地跑的 tcclib 是 CurseForge 上的已发布版，
+    // dev 运行（runClient / runServer）需要真实类：本地跑的 xlvlib 是 CurseForge 上的已发布版，
     // 内嵌要等本库自己发版才生效。runtimeOnly 只补 dev classpath，不进产物 jar。
     runtimeOnly fg.deobf("com.github.mcmodderanchor:simplebedrockmodel:${bedrock_model_version}")
     // 动画引擎：SimpleBedrockModel 的公共签名里有它的类型，上游排除了传递依赖，需显式声明才能编译。
@@ -259,7 +259,7 @@ jar {
     finalizedBy 'reobfJar'
 }
 
-// ── 不再 jarJar 内嵌任何东西（1.20.1 线同样改为「tcclib 是独立必需模组」）────────────
-// jarJar 只能嵌一层（Forge 的依赖定位器只处理顶层 mod 的内嵌清单），tcclib 自己还要内嵌
-// fusedcrit-core；若本模组再内嵌 tcclib，内层永远不会被加载。
+// ── 不再 jarJar 内嵌任何东西（1.20.1 线同样改为「xlvlib 是独立必需模组」）────────────
+// jarJar 只能嵌一层（Forge 的依赖定位器只处理顶层 mod 的内嵌清单），xlvlib 自己还要内嵌
+// fusedcrit-core；若本模组再内嵌 xlvlib，内层永远不会被加载。
 // 因此这里没有 jarJar.enable()，jar 直接落在 build/libs，reobf 后就是唯一可发布产物。

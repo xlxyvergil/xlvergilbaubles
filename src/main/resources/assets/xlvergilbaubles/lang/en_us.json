@@ -531,7 +531,7 @@
   "tooltip.xlvergilbaubles.effect.minecraft.bad_omen": "Bad Omen",
   "tooltip.xlvergilbaubles.effect.minecraft.hero_of_the_village": "Hero of the Village",
   "tooltip.xlvergilbaubles.effect.minecraft.darkness": "Darkness",
-  "tooltip.xlvergilbaubles.effect.tcclib.qi_xi_zhe_bi": "Qi Concealment",
+  "tooltip.xlvergilbaubles.effect.xlvlib.qi_xi_zhe_bi": "Qi Concealment",
   "item.xlvergilbaubles.altar_blueprint": "Altar Blueprint",
   "tooltip.xlvergilbaubles.altar_guide.usage": "§7Right-click to open the altar guide.",
   "tooltip.xlvergilbaubles.blueprint.usage": "§7Right-click an altar to form it once the structure is complete. Right-click a formed altar to disband it.",

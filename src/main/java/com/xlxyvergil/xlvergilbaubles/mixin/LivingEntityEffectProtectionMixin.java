@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.mixin;
 
-import com.xlxyvergil.tcclib.util.LibEffectGuard;
+import com.xlxyvergil.xlvlib.util.LibEffectGuard;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * 效果保护的「按名移除」那一层。
  *
- * <p><b>为什么本工程仍然缺这一层</b>：tcclib 的 {@code GuardedEffectMap} +
+ * <p><b>为什么本工程仍然缺这一层</b>：xlvlib 的 {@code GuardedEffectMap} +
  * {@code LivingEntityActiveEffectsGuardMixin} 只兜住「取到 effects 表再删」这一条路径；
  * 所有直接调 {@code LivingEntity#removeEffect(MobEffect)} 的第三方代码（净化、驱散、其它模组
  * 的 debuff 清理）走的是 {@code activeEffects.remove(effect)} 的<b>私直接路径</b>，不经过 getter

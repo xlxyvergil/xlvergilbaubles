@@ -14,7 +14,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** XLVB-specific barrier cancellation and melee bonus; amount handling lives in TCCLib. */
+/** XLVB-specific barrier cancellation and melee bonus; amount handling lives in XLVLib. */
 public final class XlvbMeleeEvents {
     private XlvbMeleeEvents() { }
 

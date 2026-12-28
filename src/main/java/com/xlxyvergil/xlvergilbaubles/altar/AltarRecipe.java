@@ -3,8 +3,8 @@ package com.xlxyvergil.xlvergilbaubles.altar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCounter;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
@@ -368,7 +368,7 @@ public class AltarRecipe implements Recipe<Container> {
         }
         merged.remove("Damage");            // ② 伤病：进化即修复，耐久清零
 
-        // 换物品：变体系统靠 item + tcc_variant 两级定位，只改 NBT 是不够的。
+        // 换物品：变体系统靠 item + xlcc_variant 两级定位，只改 NBT 是不够的。
         //
         // 这里**不能**用 new ItemStack(item, 1, merged)：Forge 的三参构造器把第三个参数
         // 写进了 capNBT（capability 容器），而 ItemStack#getTag() 读的是 tag 字段，

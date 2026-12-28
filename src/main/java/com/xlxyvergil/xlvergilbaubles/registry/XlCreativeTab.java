@@ -1,9 +1,9 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDatapackSource;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
-import com.xlxyvergil.tcclib.util.TabFillingRegistry;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDatapackSource;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantStacks;
+import com.xlxyvergil.xlvlib.util.TabFillingRegistry;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.registry.XlBlocks;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
@@ -53,7 +53,7 @@ import java.util.List;
  * 本模组唯一的创造页（{@code xlvergilbaubles:main}）。
  *
  * <p><b>为什么不在 {@code displayItems} 里直接 {@code accept}：</b>创造页的条目是「带变体 NBT 的
- * stack」，而变体定义来自数据包，可能晚于创造页构建；tcclib 的 {@code TabFillingRegistry} 用的是
+ * stack」，而变体定义来自数据包，可能晚于创造页构建；xlvlib 的 {@code TabFillingRegistry} 用的是
  * {@code Supplier}，每次页面重开都重新求值，数据包重载后自动生效。</p>
  *
  * <p><b>排序为什么自己按变体 id 列表排：</b>{@code ItemVariantStacks.build} 的顺序跟随
@@ -153,7 +153,7 @@ public final class XlCreativeTab {
     /**
      * 一个系列：宿主物品 + 系列名。
      *
-     * <p>变体清单<b>不写死</b>，运行时从 tcclib 的 {@code ItemVariantDatapackSource} 按系列读 ——
+     * <p>变体清单<b>不写死</b>，运行时从 xlvlib 的 {@code ItemVariantDatapackSource} 按系列读 ——
      * 数据包里加一个新变体，创造页自动多一格，不用回来改这里。</p>
      */
     private record SeriesFill(RegistryObject<Item> item, String series) {
@@ -205,7 +205,7 @@ public final class XlCreativeTab {
                     net.minecraft.nbt.CompoundTag cond =
                             com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition.factoryCondNbt(def.id());
                     if (!cond.isEmpty()) {
-                        com.xlxyvergil.tcclib.util.ItemNbtHelper.updateTag(stack, tag ->
+                        com.xlxyvergil.xlvlib.util.ItemNbtHelper.updateTag(stack, tag ->
                                 tag.put(com.xlxyvergil.xlvergilbaubles.event.XlEventWitness.TAG_EVENT_COND, cond.copy()));
                     }
                     var event = com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition.of(def.id());
@@ -250,7 +250,7 @@ public final class XlCreativeTab {
             new SeriesFill(XlItems.WANGSHI_DE_HUANMENG, WangshiDeHuanmeng.SERIES),
             new SeriesFill(XlItems.HEIYUAN_BAIHUA, HeiyuanBaihua.SERIES),
             // ---------------------------------------------------------- tcc_event（商店货）
-            // 11 个事件改装件全部是同一个物品 xlvergilbaubles:event_charm，靠 tcc_variant
+            // 11 个事件改装件全部是同一个物品 xlvergilbaubles:event_charm，靠 xlcc_variant
             // 区分；这里的顺序只影响创造页观感，与 modelPredicateValue 无关。
             new SeriesFill(XlItems.EVENT_CHARM, "event"));
 }

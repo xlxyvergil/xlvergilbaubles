@@ -4,9 +4,9 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEventHandlers;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
@@ -449,7 +449,7 @@ public class EventCharm extends WeaponModItem {
             "minecraft:bad_omen",
             "minecraft:hero_of_the_village",
             "minecraft:darkness",
-            "tcclib:qi_xi_zhe_bi");
+            "xlvlib:qi_xi_zhe_bi");
 
     /** 枪械类型 → 可读名；没有词条时退回原始类型字符串。 */
     public static Component gunTypeName(String type) {

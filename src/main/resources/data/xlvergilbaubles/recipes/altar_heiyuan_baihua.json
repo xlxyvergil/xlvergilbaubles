@@ -6,57 +6,57 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:yuduchen",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:bushi_shiwu\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\"}"
     },
     {
       "item": "xlvergilbaubles:heaven_fire_judgment",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\"}"
     },
     {
       "item": "xlvergilbaubles:seven_thunders",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:judgement_key\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\"}"
     },
     {
       "item": "xlvergilbaubles:wangshi_de_huanmeng",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:la_zhi_yan\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:la_zhi_yan\"}"
     },
     {
       "item": "xlvergilbaubles:imer",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:meta_morph\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:meta_morph\"}"
     },
     {
       "item": "xlvergilbaubles:eden_star",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:qidian_chonggou\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:qidian_chonggou\"}"
     },
     {
       "item": "xlvergilbaubles:wangshi_de_kuqiu",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:shenen_jiejie\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:shenen_jiejie\"}"
     },
     {
       "item": "xlvergilbaubles:wangshi_de_sheying",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:shesha\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\"}"
     },
     {
       "item": "xlvergilbaubles:qianjie_yicheng",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:shijie_fanyan\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\"}"
     },
     {
       "item": "xlvergilbaubles:xukong_wancang",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:xukong_wancang_yzth\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:xukong_wancang_yzth\"}"
     },
     {
       "item": "xlvergilbaubles:wanwu_xiumian",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:yinguo_zhuanlun\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:yinguo_zhuanlun\"}"
     },
     {
       "item": "xlvergilbaubles:dizang_yuhun",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:yuhun_shixian\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:yuhun_shixian\"}"
     }
   ],
   "result": {
     "item": "xlvergilbaubles:heiyuan_baihua",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:heiyuan_baihua\",tcc_series:\"finale_tdk\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:heiyuan_baihua\",xlcc_series:\"finale_tdk\"}"
   },
   "advancement": "xlvergilbaubles:zhen_wo_series"
 }

@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:heaven_fire_judgment",
   "target": {
     "item": "xlvergilbaubles:heaven_fire_judgment",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:heaven_fire_judgment\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_judgment\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:undead\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:undead\"}}",
       "nbt_min": {
         "event_count": 100
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:heaven_fire_judgment",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse\",tcc_series:\"heaven_fire_tdk\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse\",xlcc_series:\"heaven_fire_tdk\"}"
   }
 }

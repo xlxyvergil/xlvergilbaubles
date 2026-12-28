@@ -6,14 +6,14 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.api.items.IFluidWalk;
+import com.xlxyvergil.xlvlib.api.items.IFluidWalk;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.util.MobEffectPoolHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.util.MobEffectPoolHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
@@ -143,7 +143,7 @@ public class Aponia extends XlBoundModItem implements IFluidWalk {
 
     @Override
     protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
-        // 虚数抗性已交给 tcclib 原生常驻属性通道；本宿主无其它常驻属性。
+        // 虚数抗性已交给 xlvlib 原生常驻属性通道；本宿主无其它常驻属性。
     }
 
     /** 卸载：三个变体的虚数抗性 UUID 全摘（多摘不存在的 UUID 是空操作）。 */

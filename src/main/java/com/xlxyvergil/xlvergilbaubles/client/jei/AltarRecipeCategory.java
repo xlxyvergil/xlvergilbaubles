@@ -57,7 +57,7 @@ import java.util.Map;
  * 玩家能看见变体名与 tooltip。T1/T2/T3 是同一个物品 id，不显示 NBT 的话三个档位外观完全相同。</p>
  *
  * <p><b>铭刻类配方为什么输入/产物同步轮播多个变体</b>：target 只写 {@code item: event_charm}
- * （不写 {@code tcc_variant}）时，所有合法底符变体都能投入，产物保留投入的那个变体、只追加
+ * （不写 {@code xlcc_variant}）时，所有合法底符变体都能投入，产物保留投入的那个变体、只追加
  * 铭刻条件；旧预览只放一个兜底的 {@code event_kill}，会误导持有 {@code event_gunkill} 等
  * 底符的玩家。现在目标槽与产物格分别写入等长、同序的「真实有效输入表」与「真实
  * assembleWithTarget 产物表」，并 {@code createFocusLink} 联动（见
@@ -126,7 +126,7 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, AltarRecipe recipe, IFocusGroup focuses) {
-        // 开放变体目标（如铭刻配方只写 item: event_charm、不写 tcc_variant）：
+        // 开放变体目标（如铭刻配方只写 item: event_charm、不写 xlcc_variant）：
         // 按 WeaponModItem.variantIds + 实际加载定义 + target.test 构造全部真实有效输入，
         // 再用真实 assembleWithTarget 逐个组装出产物。两表等长同序，交给 JEI 同一个 ticker 轮播。
         AltarVariantPreview.Preview variantPreview = AltarVariantPreview.build(recipe, recipe.getTarget());
@@ -265,7 +265,7 @@ public class AltarRecipeCategory implements IRecipeCategory<AltarRecipe> {
      * 鼠标停在某个槽位上时，额外显示该格要求的 NBT 键。
      *
      * <p>26 个宿主物品共用同一个物品 id，T1/T2/T3 的区别全在 NBT 的
-     * {@code tcc_variant} 里，而物品自身的 tooltip 不写变体名 —— 不加这段，
+     * {@code xlcc_variant} 里，而物品自身的 tooltip 不写变体名 —— 不加这段，
      * 两个终章配方的 12 个材料在 JEI 里外观完全相同。</p>
      *
      * <p>只列配方<b>要求</b>的键（{@link ItemReq#nbt()} 是子集匹配的必需项），

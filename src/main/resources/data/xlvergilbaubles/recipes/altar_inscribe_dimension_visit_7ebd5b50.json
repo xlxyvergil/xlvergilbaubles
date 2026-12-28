@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_dimension_visit\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_dimension_visit\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -16,6 +16,6 @@
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:event_dimension_visit\",event_inscribed:1b,event_install:{weapon:\"any\"},event_count:0,eventCond:{dimension:\"minecraft:overworld\"}}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:event_dimension_visit\",event_inscribed:1b,event_install:{weapon:\"any\"},event_count:0,eventCond:{dimension:\"minecraft:overworld\"}}"
   }
 }

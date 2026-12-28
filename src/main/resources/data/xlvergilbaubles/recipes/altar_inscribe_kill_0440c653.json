@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -16,6 +16,6 @@
   "result": {
     "item": "xlvergilbaubles:event_charm",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},event_count:0,eventCond:{dimension:\"minecraft:the_end\"}}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},event_count:0,eventCond:{dimension:\"minecraft:the_end\"}}"
   }
 }

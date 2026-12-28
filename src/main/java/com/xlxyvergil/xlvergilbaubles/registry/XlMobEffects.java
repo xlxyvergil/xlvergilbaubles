@@ -13,9 +13,9 @@ import net.minecraftforge.registries.RegistryObject;
 /**
  * 本 mod 的效果注册表。
  *
- * <p><b>只注册虚数两个效果。</b>其余 18 个旧 {@code tcc} 效果已在 {@code tcclib}
- * （{@code com.xlxyvergil.tcclib.registry.LibMobEffects}）注册，这里再注册一遍会直接抛
- * "duplicate registry entry"。本类只补 tcclib 没有的虚数体系：{@code imaginary_infection}
+ * <p><b>只注册虚数两个效果。</b>其余 18 个旧 {@code tcc} 效果已在 {@code xlvlib}
+ * （{@code com.xlxyvergil.xlvlib.registry.LibMobEffects}）注册，这里再注册一遍会直接抛
+ * "duplicate registry entry"。本类只补 xlvlib 没有的虚数体系：{@code imaginary_infection}
  * 与 {@code imaginary_collapse}。</p>
  */
 public final class XlMobEffects {

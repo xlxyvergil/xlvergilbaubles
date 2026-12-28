@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.mixin;
 
-import com.xlxyvergil.tcclib.registry.LibMobEffects;
+import com.xlxyvergil.xlvlib.registry.LibMobEffects;
 
 import net.minecraft.world.entity.LivingEntity;
 
@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * </ul>
  * 两条取自旧工程 {@code build/tmp/compileJava/tcc.refmap.json}（同为 1.20.1 / Forge 47）。</p>
  *
- * <p><b>不重复注册效果</b>：效果本体在 tcclib（{@code LibMobEffects.QI_XI_ZHE_BI}），
+ * <p><b>不重复注册效果</b>：效果本体在 xlvlib（{@code LibMobEffects.QI_XI_ZHE_BI}），
  * 本类只读它，不持任何数值。</p>
  */
 @Mixin(LivingEntity.class)

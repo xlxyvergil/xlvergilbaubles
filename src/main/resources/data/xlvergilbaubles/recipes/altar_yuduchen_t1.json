@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_raid\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_raid\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 2
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:illager\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:illager\"}}",
       "nbt_min": {
         "event_count": 5
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:yuduchen",
     "count": 1,
-    "nbt": "{tcc_variant:\"xlvergilbaubles:yuduchen\",tcc_series:\"yuduchen_tdk\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:yuduchen\",xlcc_series:\"yuduchen_tdk\"}"
   }
 }

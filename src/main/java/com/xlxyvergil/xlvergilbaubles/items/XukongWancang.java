@@ -11,12 +11,12 @@ import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AmmoRegenHelper;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.AmmoRegenHelper;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.util.GunTypeChecker;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
@@ -288,7 +288,7 @@ public class XukongWancang extends XlBoundModItem {
      *
      * <p>伤害口径：T1/T2 是配置的固定值（10 / 20）；T3 是
      * {@code 本次枪械基础伤害 × (R ÷ 100) × imaginaryDamageScale}，四舍五入到 4 位。枪械基础伤害保留原
-     * 主手重武器面板口径（{@code GunTypeChecker.getMainHandGunDamage}）；{@code R} 通过 TCCLib 属性收集接口
+     * 主手重武器面板口径（{@code GunTypeChecker.getMainHandGunDamage}）；{@code R} 通过 XLVLib 属性收集接口
      * 从主手武器上实际安装的同组逐火之蛾「薇尔薇」ItemStack 现场读取其自身声明的虚数抗性（不直接读配置、
      * 不缓存），未安装时附加魔法伤害为 0。T3 的枪伤转虚数与命中后侵染仍是原有独立效果，不受此门槛影响。
      * <b>三档都走魔法伤害入口</b> {@link #applyMagicBonus}（旧 {@code TccAttributeEvents.applyMagicDamage}）：
