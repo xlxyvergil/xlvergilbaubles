@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
  *
  * <p><b>档位来源</b>：由 {@link KeyTier} 现读每份变体 JSON 的 {@code tier} 字段
  * （变体 id → T1/T2/T3/SPECIAL，终章写 {@code "special"}），<b>不再</b>读变体 JSON 的
- * {@code special} 键——那个键已从 {@code tcclib} 的变体定义里移除。</p>
+ * {@code special} 键——那个键已从 {@code xlvlib} 的变体定义里移除。</p>
  *
  * <ul>
  *   <li>{@code T1 / T2 / T3} → 对应段的上限；</li>

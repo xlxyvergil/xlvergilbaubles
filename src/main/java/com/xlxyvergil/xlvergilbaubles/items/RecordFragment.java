@@ -2,7 +2,7 @@ package com.xlxyvergil.xlvergilbaubles.items;
 
 import java.util.List;
 
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
 import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 
@@ -18,14 +18,14 @@ import org.jetbrains.annotations.Nullable;
  * 记录残片：往事件计数改装件上「盖条件」的祭坛配方材料。
  *
  * <p>一件物品承载全部残片，具体是哪一片由自定义 NBT 的 {@link #TAG_FRAGMENT} 决定 ——
- * 与 {@code event_charm} + {@code tcc_variant} 同一套思路，避免为 20 多种条件的排列组合
+ * 与 {@code event_charm} + {@code xlcc_variant} 同一套思路，避免为 20 多种条件的排列组合
  * 各注册一个物品 id。</p>
  *
  * <p>用法：在祭坛上以事件计数改装件为核心目标、放入记录残片，产物是带上这段条件的事件改装件；
  * 具体组合由 {@code altar_inscribe_*.json} 定义。旧的铁砧自由合并入口已删除。</p>
  *
  * <p><b>1.21.1 迁移点</b>：{@code ItemStack#getTag/setTag} 已删除，自定义 NBT 一律经
- * tcclib 的 {@link ItemNbtHelper}（底层是 {@code minecraft:custom_data} 组件）；
+ * xlvlib 的 {@link ItemNbtHelper}（底层是 {@code minecraft:custom_data} 组件）；
  * {@code appendHoverText} 的第二参由 {@code Level} 换成 {@link Item.TooltipContext}。</p>
  */
 public class RecordFragment extends Item {

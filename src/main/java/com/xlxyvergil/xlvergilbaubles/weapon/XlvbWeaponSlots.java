@@ -6,15 +6,15 @@ import java.util.Map;
 import java.util.Set;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlotGroup;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlots;
+import com.xlxyvergil.xlvlib.weapon.WeaponModSlotGroup;
+import com.xlxyvergil.xlvlib.weapon.WeaponModSlots;
 
 import net.minecraft.resources.ResourceLocation;
 
 /**
  * xlvb 的三个武器改装槽组标识、代码注册定义与变体索引工具。槽组不再由数据包提供：
  * {@link #registerGroups()} 在模组 common 构造期（双端）把三组的数量、位置、颜色、贴图与文案键
- * 注册进 TCCLib 的代码注册表；每件改装件的可安装槽仍由 {@code data/xlvergilbaubles/weapon_mods/*.json}
+ * 注册进 XLVLib 的代码注册表；每件改装件的可安装槽仍由 {@code data/xlvergilbaubles/weapon_mods/*.json}
  * 的 {@code slotGroups} 声明（只写槽组 id，不写几何/格数）：
  * <ul>
  *   <li>{@code xlvergilbaubles:flame_moth} ← 逐火之蛾系列（原饰品槽 tcc_3rd）</li>
@@ -42,7 +42,7 @@ public final class XlvbWeaponSlots {
             ResourceLocation.fromNamespaceAndPath(Xlvergilbaubles.MODID, "textures/slot/event_record.png");
 
     /**
-     * common 构造期（服务端与客户端都执行）调用：向 TCCLib 代码注册 xlvb 三个槽组。
+     * common 构造期（服务端与客户端都执行）调用：向 XLVLib 代码注册 xlvb 三个槽组。
      * 各字段与此前 {@code data/xlvergilbaubles/weapon_mod_slots/*.json} 完全一致；同定义重复调用幂等。
      */
     public static void registerGroups() {

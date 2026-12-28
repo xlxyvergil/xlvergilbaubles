@@ -1,52 +1,52 @@
 package com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarritual;
 
-import com.xlxyvergil.tcclib.client.fx.api.FxAlphaStop;
-import com.xlxyvergil.tcclib.client.fx.api.FxAssetId;
-import com.xlxyvergil.tcclib.client.fx.api.FxBeamKind;
-import com.xlxyvergil.tcclib.client.fx.api.FxBeamSpec;
-import com.xlxyvergil.tcclib.client.fx.api.FxBlendMode;
-import com.xlxyvergil.tcclib.client.fx.api.FxBloomBinding;
-import com.xlxyvergil.tcclib.client.fx.api.FxBloomChannel;
-import com.xlxyvergil.tcclib.client.fx.api.FxBloomControl;
-import com.xlxyvergil.tcclib.client.fx.api.FxBloomProfile;
-import com.xlxyvergil.tcclib.client.fx.api.FxBurst;
-import com.xlxyvergil.tcclib.client.fx.api.FxColor;
-import com.xlxyvergil.tcclib.client.fx.api.FxColorGradient;
-import com.xlxyvergil.tcclib.client.fx.api.FxColorSource;
-import com.xlxyvergil.tcclib.client.fx.api.FxCubicSegment;
-import com.xlxyvergil.tcclib.client.fx.api.FxCurve;
-import com.xlxyvergil.tcclib.client.fx.api.FxDisplayPlane;
-import com.xlxyvergil.tcclib.client.fx.api.FxEffectDefinition;
-import com.xlxyvergil.tcclib.client.fx.api.FxEffectId;
-import com.xlxyvergil.tcclib.client.fx.api.FxEmission;
-import com.xlxyvergil.tcclib.client.fx.api.FxForceMode;
-import com.xlxyvergil.tcclib.client.fx.api.FxMaterial;
-import com.xlxyvergil.tcclib.client.fx.api.FxMotion;
-import com.xlxyvergil.tcclib.client.fx.api.FxNumber;
-import com.xlxyvergil.tcclib.client.fx.api.FxOrbital;
-import com.xlxyvergil.tcclib.client.fx.api.FxOrbitalMode;
-import com.xlxyvergil.tcclib.client.fx.api.FxParticleBirth;
-import com.xlxyvergil.tcclib.client.fx.api.FxParticleEmitter;
-import com.xlxyvergil.tcclib.client.fx.api.FxParticleOverLifetime;
-import com.xlxyvergil.tcclib.client.fx.api.FxPhysics;
-import com.xlxyvergil.tcclib.client.fx.api.FxQuat;
-import com.xlxyvergil.tcclib.client.fx.api.FxRadialDistribution;
-import com.xlxyvergil.tcclib.client.fx.api.FxRandomBinding;
-import com.xlxyvergil.tcclib.client.fx.api.FxRgbStop;
-import com.xlxyvergil.tcclib.client.fx.api.FxSimulationSpace;
-import com.xlxyvergil.tcclib.client.fx.api.FxSpawnShape;
-import com.xlxyvergil.tcclib.client.fx.api.FxSpawnShapeSpec;
-import com.xlxyvergil.tcclib.client.fx.api.FxTextureFilter;
-import com.xlxyvergil.tcclib.client.fx.api.FxTrailLifetime;
-import com.xlxyvergil.tcclib.client.fx.api.FxTrailSpec;
-import com.xlxyvergil.tcclib.client.fx.api.FxTrailUvMode;
-import com.xlxyvergil.tcclib.client.fx.api.FxTrailWidthBasis;
-import com.xlxyvergil.tcclib.client.fx.api.FxTransform;
-import com.xlxyvergil.tcclib.client.fx.api.FxUvAnimation;
-import com.xlxyvergil.tcclib.client.fx.api.FxVec2;
-import com.xlxyvergil.tcclib.client.fx.api.FxVec3;
-import com.xlxyvergil.tcclib.client.fx.api.FxVector;
-import com.xlxyvergil.tcclib.fx.contract.shard.fxkernel.FxKernelProfile;
+import com.xlxyvergil.xlvlib.client.fx.api.FxAlphaStop;
+import com.xlxyvergil.xlvlib.client.fx.api.FxAssetId;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBeamKind;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBeamSpec;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBlendMode;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBloomBinding;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBloomChannel;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBloomControl;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBloomProfile;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBurst;
+import com.xlxyvergil.xlvlib.client.fx.api.FxColor;
+import com.xlxyvergil.xlvlib.client.fx.api.FxColorGradient;
+import com.xlxyvergil.xlvlib.client.fx.api.FxColorSource;
+import com.xlxyvergil.xlvlib.client.fx.api.FxCubicSegment;
+import com.xlxyvergil.xlvlib.client.fx.api.FxCurve;
+import com.xlxyvergil.xlvlib.client.fx.api.FxDisplayPlane;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEffectDefinition;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEffectId;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEmission;
+import com.xlxyvergil.xlvlib.client.fx.api.FxForceMode;
+import com.xlxyvergil.xlvlib.client.fx.api.FxMaterial;
+import com.xlxyvergil.xlvlib.client.fx.api.FxMotion;
+import com.xlxyvergil.xlvlib.client.fx.api.FxNumber;
+import com.xlxyvergil.xlvlib.client.fx.api.FxOrbital;
+import com.xlxyvergil.xlvlib.client.fx.api.FxOrbitalMode;
+import com.xlxyvergil.xlvlib.client.fx.api.FxParticleBirth;
+import com.xlxyvergil.xlvlib.client.fx.api.FxParticleEmitter;
+import com.xlxyvergil.xlvlib.client.fx.api.FxParticleOverLifetime;
+import com.xlxyvergil.xlvlib.client.fx.api.FxPhysics;
+import com.xlxyvergil.xlvlib.client.fx.api.FxQuat;
+import com.xlxyvergil.xlvlib.client.fx.api.FxRadialDistribution;
+import com.xlxyvergil.xlvlib.client.fx.api.FxRandomBinding;
+import com.xlxyvergil.xlvlib.client.fx.api.FxRgbStop;
+import com.xlxyvergil.xlvlib.client.fx.api.FxSimulationSpace;
+import com.xlxyvergil.xlvlib.client.fx.api.FxSpawnShape;
+import com.xlxyvergil.xlvlib.client.fx.api.FxSpawnShapeSpec;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTextureFilter;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTrailLifetime;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTrailSpec;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTrailUvMode;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTrailWidthBasis;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTransform;
+import com.xlxyvergil.xlvlib.client.fx.api.FxUvAnimation;
+import com.xlxyvergil.xlvlib.client.fx.api.FxVec2;
+import com.xlxyvergil.xlvlib.client.fx.api.FxVec3;
+import com.xlxyvergil.xlvlib.client.fx.api.FxVector;
+import com.xlxyvergil.xlvlib.fx.contract.shard.fxkernel.FxKernelProfile;
 import com.xlxyvergil.xlvergilbaubles.fx.contract.AltarRitualService;
 
 import java.util.ArrayList;
@@ -90,8 +90,8 @@ import java.util.Optional;
  *
  * <p>Deterministic runtime inputs: per-definition base seeds, the random-gradient owner salt
  * {@code 0x77C1B0A5D0EE}, the mapping of the authored glow sprite to own
- * {@code tcclib:fx/spark_star}, of the authored ring sprite to own {@code tcclib:fx/ring_soft},
- * and of the authored laser sprite to own {@code tcclib:fx/beam_streak}; and the trail
+ * {@code xlvlib:fx/spark_star}, of the authored ring sprite to own {@code xlvlib:fx/ring_soft},
+ * and of the authored laser sprite to own {@code xlvlib:fx/beam_streak}; and the trail
  * residual-fade flag. Values not representable in the port (texture discard threshold, lights
  * block/sky, renderer shade) are retained verbatim in {@code parameters} for diagnostics only;
  * the kernel/renderer does not simulate them.</p>
@@ -150,16 +150,16 @@ public final class AltarRitualDefinitions implements AltarRitualService {
     /** Owner salt for the random-gradient convention (not an RNG profile). */
     private static final long RANDOM_GRADIENT_SALT = 0x77C1B0A5D0EEL;
 
-    /** Canonical ids of the single version-wide Bloom profile, identical to the TCCLib workbench and ambient profiles. */
-    private static final String SHARED_LEGACY_PROFILE_ID = "tcclib-wb-1.20.1-per-emitter";
-    private static final String SHARED_MODERN_PROFILE_ID = "tcclib-wb-1.21.1-global-post";
-    private static final String SHARED_MODERN_CHANNEL_ID = "tcclib_wb_global";
+    /** Canonical ids of the single version-wide Bloom profile, identical to the XLVLib workbench and ambient profiles. */
+    private static final String SHARED_LEGACY_PROFILE_ID = "xlvlib-wb-1.20.1-per-emitter";
+    private static final String SHARED_MODERN_PROFILE_ID = "xlvlib-wb-1.21.1-global-post";
+    private static final String SHARED_MODERN_CHANNEL_ID = "xlvlib_wb_global";
 
     // Own assets only (fx-render FxOwnAssets registry). The mappings are our material decisions.
-    private static final FxAssetId OWN_SPARK_STAR = new FxAssetId("tcclib", "fx/spark_star");
-    private static final FxAssetId OWN_RING_SOFT = new FxAssetId("tcclib", "fx/ring_soft");
-    private static final FxAssetId OWN_BEAM_STREAK = new FxAssetId("tcclib", "fx/beam_streak");
-    private static final FxAssetId OWN_SHADER = new FxAssetId("tcclib", "fx/builtin_world");
+    private static final FxAssetId OWN_SPARK_STAR = new FxAssetId("xlvlib", "fx/spark_star");
+    private static final FxAssetId OWN_RING_SOFT = new FxAssetId("xlvlib", "fx/ring_soft");
+    private static final FxAssetId OWN_BEAM_STREAK = new FxAssetId("xlvlib", "fx/beam_streak");
+    private static final FxAssetId OWN_SHADER = new FxAssetId("xlvlib", "fx/builtin_world");
 
     private static final FxVec3 ONE = new FxVec3(1f, 1f, 1f);
     private static final FxVec3 ZERO3 = new FxVec3(0f, 0f, 0f);
@@ -185,7 +185,7 @@ public final class AltarRitualDefinitions implements AltarRitualService {
     }
 
     /**
-     * The single canonical version-wide Bloom profile, record-equal to TCCLib's workbench profile
+     * The single canonical version-wide Bloom profile, record-equal to XLVLib's workbench profile
      * and to {@code AltarAmbientDefinitions.sharedVersionBloomProfile()} for this line. Ritual
      * definitions never open a second whole-frame Bloom pass or their own profile.
      */

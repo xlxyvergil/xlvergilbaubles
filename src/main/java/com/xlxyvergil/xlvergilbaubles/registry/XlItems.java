@@ -43,7 +43,7 @@ import java.util.List;
  * 26 个变体改装件的物品注册表。
  *
  * <p><b>为什么每个 id 只有一个物品：</b>旧工程的 74 个物品 id 收拢成 26 个「系列宿主物品」，
- * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code tcc_variant} 等）加数据包定义
+ * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code xlcc_variant} 等）加数据包定义
  * （{@code data/xlvergilbaubles/weapon_mods/}）承载。物品 id 取该链 T1 的旧 id，
  * 保证旧存档里的物品 id 仍可对应（变体 id 也沿用旧 id 全集）。</p>
  *
@@ -124,7 +124,7 @@ public final class XlItems {
      * 事件改装件：一件物品承载全部 {@code event_*} 变体。
      *
      * <p>它不是「进化链」的一员，而是同一物品挂 19 个变体定义（{@code weapon_mods/event_*.json}），
-     * 由 {@code tcc_variant} 区分，占 {@code tcc_event} 槽位。</p>
+     * 由 {@code xlcc_variant} 区分，占 {@code tcc_event} 槽位。</p>
      *
      * <p><b>stack 上限 1：</b>计数与计时都存在物品 NBT 里，堆叠会让两份进度互相覆盖。
      * 稀有度不写死 —— 与别的宿主一样由变体定义的 {@code rarity} 决定。</p>

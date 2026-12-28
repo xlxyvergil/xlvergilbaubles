@@ -7,11 +7,11 @@ import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.registry.LibMobEffects;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.registry.LibMobEffects;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
@@ -178,7 +178,7 @@ public class Xiora extends XlBoundModItem {
      * 武器限制：狙击枪（旧 {@code Xiora.java:60-63} / {@code Raven.java:61-64} /
      * {@code IslandBoomRaven.java:62-65} 三档都是 {@code List.of("sniper")}）。
      *
-     * <p>此限制由 tcclib 在安装时使用；运行时不再重复检查枪型。</p>
+     * <p>此限制由 xlvlib 在安装时使用；运行时不再重复检查枪型。</p>
      */
     @Override
     public List<String> getWeaponTypeRestriction() {

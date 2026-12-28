@@ -1,8 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import com.xlxyvergil.tcclib.client.ItemVariantModelProperties;
-import com.xlxyvergil.tcclib.client.workbench.WeaponModStats;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModPanelModules;
+import com.xlxyvergil.xlvlib.client.ItemVariantModelProperties;
+import com.xlxyvergil.xlvlib.client.workbench.WeaponModStats;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModPanelModules;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import net.minecraft.resources.ResourceLocation;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
@@ -35,7 +35,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  *   <li><b>MOD 总线</b>：变体模型谓词（{@code FMLClientSetupEvent}）、粒子 provider
  *       （{@link RegisterParticleProvidersEvent}）、商店界面（{@link RegisterMenuScreensEvent}）、
  *       xlvb 自有武器改装槽位面板模块注册（{@code FMLClientSetupEvent} 的 {@code enqueueWork}，
- *       只认领逐火之蛾、神之键、事件计数三组，槽框/背景/物品由模块自绘，原生槽位交互仍走 TCCLib 菜单）。</li>
+ *       只认领逐火之蛾、神之键、事件计数三组，槽框/背景/物品由模块自绘，原生槽位交互仍走 XLVLib 菜单）。</li>
  *   <li><b>游戏总线</b>：法阵的世界坐标渲染（{@code RenderLevelStageEvent}），
  *       在 {@link FMLClientSetupEvent} 里用 {@link NeoForge#EVENT_BUS} 挂上去。</li>
  * </ol>
@@ -67,12 +67,12 @@ public final class XlClientInit {
                 .map(DeferredHolder::get)
                 .toArray(Item[]::new);
         event.enqueueWork(() -> ItemVariantModelProperties.registerAll(
-                ResourceLocation.fromNamespaceAndPath("tcclib", "variant"), hosts));
+                ResourceLocation.fromNamespaceAndPath("xlvlib", "variant"), hosts));
         // 改装页自有槽位面板模块：只认领 xlvb 三个槽组，注册必须在客户端 setup 的工作线程完成。
         event.enqueueWork(() -> WeaponModPanelModules.register(XlvbModPanelModule.INSTANCE));
-        // 把「服务端同步数值」行挂到 tcclib 的 tooltip 扩展点上（幂等）。
+        // 把「服务端同步数值」行挂到 xlvlib 的 tooltip 扩展点上（幂等）。
         XlvbTooltipExtension.register();
-        // 虚数抗性是平值点数（原生值 1.0 = 一点），不是 0..1 的比例；登记给 tcclib 面板按 +1 显示。
+        // 虚数抗性是平值点数（原生值 1.0 = 一点），不是 0..1 的比例；登记给 xlvlib 面板按 +1 显示。
         WeaponModStats.registerFormat(XlAttributes.imaginaryDamageResistance(), WeaponModStats.ValueFormat.FLAT_INTEGER);
 
         // 法阵走世界坐标渲染：没有 BE、没有视锥剔除，挂游戏总线（不是 MOD 总线）。

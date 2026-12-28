@@ -104,7 +104,7 @@ public final class XlvbEventHandlers {
      * <p>手枪 pistol / 步枪 rifle / 射手步枪 dmr / 冲锋枪 smg / 重型武器 rpg /
      * 机枪 mg / 狙击枪 sniper / 霰弹枪 shotgun。</p>
      *
-     * <p><b>与 tcclib 的口径差异是刻意的</b>：{@code GunTypeChecker.normalizeGunType}
+     * <p><b>与 xlvlib 的口径差异是刻意的</b>：{@code GunTypeChecker.normalizeGunType}
      * 把 dmr 归一成 rifle，那是「改装件手持生效」的判定口径；事件改装件的出厂限定要能
      * 单独卖「射手步枪」这一种，所以这里保留 TACZ 原始类型串，不归一。</p>
      */

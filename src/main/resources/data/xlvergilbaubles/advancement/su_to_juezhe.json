@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:su",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:juezhe",
-          "tcc_series": "su_3rd"
+          "xlcc_variant": "xlvergilbaubles:juezhe",
+          "xlcc_series": "su_3rd"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:su",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:juezhe",
-                "tcc_series": "su_3rd"
+                "xlcc_variant": "xlvergilbaubles:juezhe",
+                "xlcc_series": "su_3rd"
               }
             }
           }

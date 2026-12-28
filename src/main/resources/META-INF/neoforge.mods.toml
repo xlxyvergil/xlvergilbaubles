@@ -25,20 +25,20 @@ modId="minecraft"
 versionRange="${minecraft_version_range}"
 mandatory=true
 
-# tcclib（与 tcc 共用的库）：不再是 jarJar 内嵌，改为独立必需模组。
-# 理由见 build.gradle 的依赖注释；fusedcrit-core 自 tcclib 0.1.5 起也不再内嵌，
-# 由 tcclib 自己声明为 required，本模组不重复声明。
-# TCCLib 0.5.1 起提供共享 combat API。
+# xlvlib（与 tcc 共用的库）：不再是 jarJar 内嵌，改为独立必需模组。
+# 理由见 build.gradle 的依赖注释；fusedcrit-core 自 xlvlib 0.1.5 起也不再内嵌，
+# 由 xlvlib 自己声明为 required，本模组不重复声明。
+# XLVLib 0.5.1 起提供共享 combat API。
 [[dependencies.${mod_id}]]
-modId="tcclib"
+modId="xlvlib"
 type="required"
 versionRange="[0.5.1,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 
 # SimpleBedrockModel：祭坛 .geo.json 的加载与渲染库。
-# 本模组不内嵌它，由 tcclib 的 jarJar 提供 —— 但必须在这里声明，否则 FML 不会把
-# tcclib 展开出来的这个 mod 放进本模组的可见范围，渲染时 import 会 NoClassDefFoundError。
+# 本模组不内嵌它，由 xlvlib 的 jarJar 提供 —— 但必须在这里声明，否则 FML 不会把
+# xlvlib 展开出来的这个 mod 放进本模组的可见范围，渲染时 import 会 NoClassDefFoundError。
 # ordering=AFTER：模型注册事件由它自己 post，本模组只能排在它之后接收。
 [[dependencies.${mod_id}]]
 modId="simplebedrockmodel"

@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:pado_philipis_to_lueji_zhi_shou",
   "target": {
     "item": "xlvergilbaubles:pado_philipis",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:lueji_zhi_shou\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:lueji_zhi_shou\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:pado_philipis",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:kongmeng",
-        "tcc_series": "pado_3rd"
+        "xlcc_variant": "xlvergilbaubles:kongmeng",
+        "xlcc_series": "pado_3rd"
       }
     }
   }

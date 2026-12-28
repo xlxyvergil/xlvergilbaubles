@@ -10,7 +10,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 /**
- * 挂在 tcclib tooltip 扩展点上的补充行。
+ * 挂在 xlvlib tooltip 扩展点上的补充行。
  *
  * <p>现在只负责伊甸三档的<b>免疫项</b>（窒息 / 溺水 / 挤压）。</p>
  *
@@ -18,7 +18,7 @@ import net.neoforged.api.distmarker.OnlyIn;
  * 半径、持续、增伤等数值，再抄一遍是重复；真要给服务端配置做可视化，应做在专门的配置界面里，
  * 而不是塞进物品描述。</p>
  *
- * <p>注册入口是 {@link LibClientTooltip#registerExtension}; tcclib 的
+ * <p>注册入口是 {@link LibClientTooltip#registerExtension}; xlvlib 的
  * {@code LibClientTooltip} 会在每个本库改装件的 tooltip 末尾回调这里，
  * 单个扩展抛异常只记日志，不会让整个 tooltip 消失。</p>
  */

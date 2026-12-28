@@ -1,7 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.shop;
 
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
 import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;

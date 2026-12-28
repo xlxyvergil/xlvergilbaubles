@@ -1,49 +1,49 @@
 package com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarambient;
 
-import com.xlxyvergil.tcclib.client.fx.api.FxAlphaStop;
-import com.xlxyvergil.tcclib.client.fx.api.FxAssetId;
-import com.xlxyvergil.tcclib.client.fx.api.FxBlendMode;
-import com.xlxyvergil.tcclib.client.fx.api.FxBloomBinding;
-import com.xlxyvergil.tcclib.client.fx.api.FxBloomChannel;
-import com.xlxyvergil.tcclib.client.fx.api.FxBloomControl;
-import com.xlxyvergil.tcclib.client.fx.api.FxBloomProfile;
-import com.xlxyvergil.tcclib.client.fx.api.FxColor;
-import com.xlxyvergil.tcclib.client.fx.api.FxColorGradient;
-import com.xlxyvergil.tcclib.client.fx.api.FxColorSource;
-import com.xlxyvergil.tcclib.client.fx.api.FxCubicSegment;
-import com.xlxyvergil.tcclib.client.fx.api.FxCurve;
-import com.xlxyvergil.tcclib.client.fx.api.FxDisplayPlane;
-import com.xlxyvergil.tcclib.client.fx.api.FxEffectDefinition;
-import com.xlxyvergil.tcclib.client.fx.api.FxEffectId;
-import com.xlxyvergil.tcclib.client.fx.api.FxEmission;
-import com.xlxyvergil.tcclib.client.fx.api.FxForceMode;
-import com.xlxyvergil.tcclib.client.fx.api.FxMaterial;
-import com.xlxyvergil.tcclib.client.fx.api.FxMotion;
-import com.xlxyvergil.tcclib.client.fx.api.FxNoise;
-import com.xlxyvergil.tcclib.client.fx.api.FxNoiseQuality;
-import com.xlxyvergil.tcclib.client.fx.api.FxNumber;
-import com.xlxyvergil.tcclib.client.fx.api.FxOrbital;
-import com.xlxyvergil.tcclib.client.fx.api.FxOrbitalMode;
-import com.xlxyvergil.tcclib.client.fx.api.FxParticleBirth;
-import com.xlxyvergil.tcclib.client.fx.api.FxParticleEmitter;
-import com.xlxyvergil.tcclib.client.fx.api.FxParticleOverLifetime;
-import com.xlxyvergil.tcclib.client.fx.api.FxQuat;
-import com.xlxyvergil.tcclib.client.fx.api.FxRadialDistribution;
-import com.xlxyvergil.tcclib.client.fx.api.FxRandomBinding;
-import com.xlxyvergil.tcclib.client.fx.api.FxRgbStop;
-import com.xlxyvergil.tcclib.client.fx.api.FxSimulationSpace;
-import com.xlxyvergil.tcclib.client.fx.api.FxSpawnShape;
-import com.xlxyvergil.tcclib.client.fx.api.FxSpawnShapeSpec;
-import com.xlxyvergil.tcclib.client.fx.api.FxTextureFilter;
-import com.xlxyvergil.tcclib.client.fx.api.FxTrailLifetime;
-import com.xlxyvergil.tcclib.client.fx.api.FxTrailSpec;
-import com.xlxyvergil.tcclib.client.fx.api.FxTrailUvMode;
-import com.xlxyvergil.tcclib.client.fx.api.FxTrailWidthBasis;
-import com.xlxyvergil.tcclib.client.fx.api.FxTransform;
-import com.xlxyvergil.tcclib.client.fx.api.FxVec2;
-import com.xlxyvergil.tcclib.client.fx.api.FxVec3;
-import com.xlxyvergil.tcclib.client.fx.api.FxVector;
-import com.xlxyvergil.tcclib.fx.contract.shard.fxkernel.FxKernelProfile;
+import com.xlxyvergil.xlvlib.client.fx.api.FxAlphaStop;
+import com.xlxyvergil.xlvlib.client.fx.api.FxAssetId;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBlendMode;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBloomBinding;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBloomChannel;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBloomControl;
+import com.xlxyvergil.xlvlib.client.fx.api.FxBloomProfile;
+import com.xlxyvergil.xlvlib.client.fx.api.FxColor;
+import com.xlxyvergil.xlvlib.client.fx.api.FxColorGradient;
+import com.xlxyvergil.xlvlib.client.fx.api.FxColorSource;
+import com.xlxyvergil.xlvlib.client.fx.api.FxCubicSegment;
+import com.xlxyvergil.xlvlib.client.fx.api.FxCurve;
+import com.xlxyvergil.xlvlib.client.fx.api.FxDisplayPlane;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEffectDefinition;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEffectId;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEmission;
+import com.xlxyvergil.xlvlib.client.fx.api.FxForceMode;
+import com.xlxyvergil.xlvlib.client.fx.api.FxMaterial;
+import com.xlxyvergil.xlvlib.client.fx.api.FxMotion;
+import com.xlxyvergil.xlvlib.client.fx.api.FxNoise;
+import com.xlxyvergil.xlvlib.client.fx.api.FxNoiseQuality;
+import com.xlxyvergil.xlvlib.client.fx.api.FxNumber;
+import com.xlxyvergil.xlvlib.client.fx.api.FxOrbital;
+import com.xlxyvergil.xlvlib.client.fx.api.FxOrbitalMode;
+import com.xlxyvergil.xlvlib.client.fx.api.FxParticleBirth;
+import com.xlxyvergil.xlvlib.client.fx.api.FxParticleEmitter;
+import com.xlxyvergil.xlvlib.client.fx.api.FxParticleOverLifetime;
+import com.xlxyvergil.xlvlib.client.fx.api.FxQuat;
+import com.xlxyvergil.xlvlib.client.fx.api.FxRadialDistribution;
+import com.xlxyvergil.xlvlib.client.fx.api.FxRandomBinding;
+import com.xlxyvergil.xlvlib.client.fx.api.FxRgbStop;
+import com.xlxyvergil.xlvlib.client.fx.api.FxSimulationSpace;
+import com.xlxyvergil.xlvlib.client.fx.api.FxSpawnShape;
+import com.xlxyvergil.xlvlib.client.fx.api.FxSpawnShapeSpec;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTextureFilter;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTrailLifetime;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTrailSpec;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTrailUvMode;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTrailWidthBasis;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTransform;
+import com.xlxyvergil.xlvlib.client.fx.api.FxVec2;
+import com.xlxyvergil.xlvlib.client.fx.api.FxVec3;
+import com.xlxyvergil.xlvlib.client.fx.api.FxVector;
+import com.xlxyvergil.xlvlib.fx.contract.shard.fxkernel.FxKernelProfile;
 import com.xlxyvergil.xlvergilbaubles.fx.contract.AltarAmbientService;
 
 import java.util.ArrayList;
@@ -64,15 +64,15 @@ import java.util.Optional;
  * effect-library resources at runtime.</p>
  *
  * <p>One runtime/profile/backend per version: {@link #sharedVersionBloomProfile()} returns the
- * canonical single version-level Bloom profile (record-equal to the TCCLib workbench profile of
+ * canonical single version-level Bloom profile (record-equal to the XLVLib workbench profile of
  * the same line) so altar and workbench definitions can be registered into the same
  * {@code FxKernelRuntime}. All seven definitions reference that same profile; the modern line
- * uses one {@code GLOBAL_POST} channel ({@code tcclib_wb_global}) with neutral per-layer
+ * uses one {@code GLOBAL_POST} channel ({@code xlvlib_wb_global}) with neutral per-layer
  * bindings and never opens a second whole-frame Bloom pass for the altar.</p>
  *
  * <p>Deterministic runtime inputs: the per-definition base {@code seed}s, the random-gradient
  * owner salt {@code 0x77C1B0A5D0EE}, the material mapping of the authored glow sprite onto the
- * own procedural {@code tcclib:fx/spark_star} sprite, and the trail residual-fade flag. Values
+ * own procedural {@code xlvlib:fx/spark_star} sprite, and the trail residual-fade flag. Values
  * not representable in the port (texture discard threshold, lights block/sky values, renderer
  * shade) are retained verbatim in the definition {@code parameters} map for diagnostics; the
  * kernel does not simulate those fields.</p>
@@ -124,15 +124,15 @@ public final class AltarAmbientDefinitions implements AltarAmbientService {
     /** Owner salt for the random-gradient convention (not an RNG profile). */
     private static final long RANDOM_GRADIENT_SALT = 0x77C1B0A5D0EEL;
 
-    /** Canonical ids of the single version-wide Bloom profile, identical to the TCCLib workbench profile. */
-    private static final String SHARED_LEGACY_PROFILE_ID = "tcclib-wb-1.20.1-per-emitter";
-    private static final String SHARED_MODERN_PROFILE_ID = "tcclib-wb-1.21.1-global-post";
-    private static final String SHARED_MODERN_CHANNEL_ID = "tcclib_wb_global";
+    /** Canonical ids of the single version-wide Bloom profile, identical to the XLVLib workbench profile. */
+    private static final String SHARED_LEGACY_PROFILE_ID = "xlvlib-wb-1.20.1-per-emitter";
+    private static final String SHARED_MODERN_PROFILE_ID = "xlvlib-wb-1.21.1-global-post";
+    private static final String SHARED_MODERN_CHANNEL_ID = "xlvlib_wb_global";
 
     // Own assets only (fx-render FxOwnAssets registry): the authored glow.png is a crisp 8x8
     // four-point sprite; the authored asset maps to our own spark_star + NEAREST.
-    private static final FxAssetId OWN_PARTICLE_SPRITE = new FxAssetId("tcclib", "fx/spark_star");
-    private static final FxAssetId OWN_SHADER = new FxAssetId("tcclib", "fx/builtin_world");
+    private static final FxAssetId OWN_PARTICLE_SPRITE = new FxAssetId("xlvlib", "fx/spark_star");
+    private static final FxAssetId OWN_SHADER = new FxAssetId("xlvlib", "fx/builtin_world");
 
     private static final FxVec3 ONE = new FxVec3(1f, 1f, 1f);
     private static final FxVec3 AXIS_Y = new FxVec3(0f, 1f, 0f);
@@ -161,7 +161,7 @@ public final class AltarAmbientDefinitions implements AltarAmbientService {
 
     /**
      * The single canonical version-wide Bloom profile. For one runtime/profile/backend per version
-     * the altar definitions must share this exact record with the other TCCLib FX content; the
+     * the altar definitions must share this exact record with the other XLVLib FX content; the
      * returned value is record-equal to {@code FxWorkbenchDefinitions.bloomProfile(profile)} for
      * the same line. {@code GLOBAL_POST} has one channel only and the altar never adds a pass.
      */
@@ -176,12 +176,12 @@ public final class AltarAmbientDefinitions implements AltarAmbientService {
                     + ": each MC line keeps its own radii/space/colour profile");
         }
         if (profile.isLegacy()) {
-            // Canonical TCCLib legacy profile (1.7 strength / 3 RGBA8 stages / no HDR). Values
+            // Canonical XLVLib legacy profile (1.7 strength / 3 RGBA8 stages / no HDR). Values
             // are inherited verbatim so both definition sets are accepted by one FxKernelRuntime.
             return new FxBloomProfile(SHARED_LEGACY_PROFILE_ID, FxBloomControl.PER_EMITTER, true, List.of(),
                     bloomParams(1.7f, 0.0f, 0.5f, 1.0f, 1.0f, 3f, 0f));
         }
-        // Canonical TCCLib modern profile: one shared GLOBAL_POST channel. Numbers remain the
+        // Canonical XLVLib modern profile: one shared GLOBAL_POST channel. Numbers remain the
         // Modern-profile inputs (mip 5, threshold 1.001,
         // intensity 0.7), kept aligned with the workbench profile.
         FxBloomChannel channel = new FxBloomChannel(SHARED_MODERN_CHANNEL_ID, true, new FxColor(1f, 1f, 1f, 1f),

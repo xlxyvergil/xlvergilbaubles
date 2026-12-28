@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:eden_star_to_tuntian_zhijian",
   "target": {
     "item": "xlvergilbaubles:eden_star",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:tuntian_zhijian\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:tuntian_zhijian\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"pistol\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"pistol\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:eden_star",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:qidian_chonggou",
-        "tcc_series": "eden_tdk"
+        "xlcc_variant": "xlvergilbaubles:qidian_chonggou",
+        "xlcc_series": "eden_tdk"
       }
     }
   }

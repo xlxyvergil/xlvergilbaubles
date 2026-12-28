@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:eden_star",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:eden_star",
-          "tcc_series": "eden_tdk"
+          "xlcc_variant": "xlvergilbaubles:eden_star",
+          "xlcc_series": "eden_tdk"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:eden_star",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:eden_star",
-                "tcc_series": "eden_tdk"
+                "xlcc_variant": "xlvergilbaubles:eden_star",
+                "xlcc_series": "eden_tdk"
               }
             }
           }

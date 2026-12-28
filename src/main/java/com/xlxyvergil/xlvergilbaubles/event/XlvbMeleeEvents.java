@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
-/** XLVB-specific barrier cancellation and melee bonus; amount handling lives in TCCLib. */
+/** XLVB-specific barrier cancellation and melee bonus; amount handling lives in XLVLib. */
 public final class XlvbMeleeEvents {
     private XlvbMeleeEvents() { }
 

@@ -6,11 +6,11 @@ import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.compat.lootr.LootrCompat;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;

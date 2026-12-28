@@ -6,14 +6,14 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_mine\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_mine\"}"
     }
   ],
   "result": {
     "id": "xlvergilbaubles:event_charm",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:event_mine",
+        "xlcc_variant": "xlvergilbaubles:event_mine",
         "event_inscribed": true,
         "event_install": {
           "weapon": "any"

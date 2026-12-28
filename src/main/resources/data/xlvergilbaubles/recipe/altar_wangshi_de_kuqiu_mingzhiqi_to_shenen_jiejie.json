@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:wangshi_de_kuqiu_to_wangshi_de_kuqiu_mingzhiqi",
   "target": {
     "item": "xlvergilbaubles:wangshi_de_kuqiu",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu_mingzhiqi\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu_mingzhiqi\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"shotgun\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"shotgun\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:wangshi_de_kuqiu",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:shenen_jiejie",
-        "tcc_series": "kuqiu_tdk"
+        "xlcc_variant": "xlvergilbaubles:shenen_jiejie",
+        "xlcc_series": "kuqiu_tdk"
       }
     }
   }

@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.mixin;
 
-import com.xlxyvergil.tcclib.util.LibEffectGuard;
+import com.xlxyvergil.xlvlib.util.LibEffectGuard;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
@@ -14,13 +14,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * 效果保护的「按名移除」那一层。
  *
- * <p><b>为什么本工程仍然缺这一层</b>：tcclib 的 {@code GuardedEffectMap} +
+ * <p><b>为什么本工程仍然缺这一层</b>：xlvlib 的 {@code GuardedEffectMap} +
  * {@code LivingEntityActiveEffectsGuardMixin} 只兜住「取到 effects 表再删」这一条路径；
  * 所有直接调 {@code LivingEntity#removeEffect(MobEffect)} 的第三方代码（净化、驱散、其它模组
  * 的 debuff 清理）走的是 {@code activeEffects.remove(effect)} 的<b>私直接路径</b>，不经过 getter
- * 视图，仍能移除受保护效果。这一层是 tcclib 文档里明确写着「由内容模组自己补」的 API 级保护。</p>
+ * 视图，仍能移除受保护效果。这一层是 xlvlib 文档里明确写着「由内容模组自己补」的 API 级保护。</p>
  *
- * <p><b>与 tcclib 判定口径一致</b>：只调 {@link LibEffectGuard#isProtectedEffect}（命名空间集合），
+ * <p><b>与 xlvlib 判定口径一致</b>：只调 {@link LibEffectGuard#isProtectedEffect}（命名空间集合），
  * 不另写一份 {@code namespace.equals("...")}；死亡豁免的条件与 {@code GuardedEffectMap#protect}
  * 相同（{@code owner.isDeadOrDying()} 时放行），避免留下遗体清不掉的死锁。</p>
  *

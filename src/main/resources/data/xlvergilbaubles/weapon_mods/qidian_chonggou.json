@@ -4,6 +4,6 @@
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:eden_star",
   "slotGroups": ["xlvergilbaubles:divine_key"],
-  "rarity": "tcclib:rift",
+  "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.qidian_chonggou"
 }

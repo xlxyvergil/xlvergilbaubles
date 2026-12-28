@@ -4,6 +4,6 @@
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:qianjie_yicheng",
   "slotGroups": ["xlvergilbaubles:divine_key"],
-  "rarity": "tcclib:rift",
+  "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.shijie_fanyan"
 }

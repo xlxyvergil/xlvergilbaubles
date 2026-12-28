@@ -3,7 +3,7 @@ package com.xlxyvergil.xlvergilbaubles.altar;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.event.XlEventWitness;
 import net.minecraft.core.Holder;
@@ -46,7 +46,7 @@ import java.util.Map;
  * 标签未绑定或为空集时物品层恒不命中（{@code Holder.Reference} 的标签集默认空集，
  * 不会抛异常），因此这里不在解析期强校验标签存在性：成就配置可能在标签绑定前加载。</p>
  *
- * <p>为什么不用原版 {@code Ingredient}：T1/T2/T3 是同一个物品 id，靠 {@code tcc_variant}
+ * <p>为什么不用原版 {@code Ingredient}：T1/T2/T3 是同一个物品 id，靠 {@code xlcc_variant}
  * 区分。原版 {@code forge:nbt} 走 {@code NbtUtils.compareNbt(required, actual, true)}，
  * 那个 {@code true} 是 Fuzzy 模式，<b>先比键的数量</b>，数量不等直接 false。改装件一旦绑定，
  * 根标签多出 {@code IsBound} / {@code BoundPlayer} / {@code BoundPlayerName} 三个键，
@@ -65,13 +65,13 @@ import java.util.Map;
  *   "#minecraft:swords"                                    // 只要求标签（字符串简写）
  *   {"tag": "minecraft:swords"}                            // 同上
  *   {"tag": "minecraft:swords", "nbt": "{RepairCost:0}"}   // 标签 + NBT 叠加
- *   {"item": "xlvergilbaubles:kalpas", "nbt": "{tcc_variant:\"kalpas\"}"}
+ *   {"item": "xlvergilbaubles:kalpas", "nbt": "{xlcc_variant:\"kalpas\"}"}
  *   {"item": "xlvergilbaubles:event_charm",
- *    "nbt": "{tcc_variant:\"event_kill\"}", "nbt_min": {"event_count": 64}}
+ *    "nbt": "{xlcc_variant:\"event_kill\"}", "nbt_min": {"event_count": 64}}
  * </pre>
  *
  * <p><b>1.21.1 改写点</b>：{@code ForgeRegistries.ITEMS} → {@code BuiltInRegistries.ITEM}；
- * {@code ItemStack#getTag/setTag} 已删除 → 统一走 tcclib 的
+ * {@code ItemStack#getTag/setTag} 已删除 → 统一走 xlvlib 的
  * {@link ItemNbtHelper#getTag}/{@link ItemNbtHelper#updateTag}（1.20.5 起自定义 NBT 落在
  * {@code minecraft:custom_data} 组件里）。</p>
  */
@@ -87,7 +87,7 @@ public record ItemReq(@Nullable Item item, @Nullable TagKey<Item> tag,
      * 表现为「物品 id 完全正确、配方却一个都不匹配」。</p>
      */
     private static final java.util.Set<String> VARIANT_KEYS =
-            java.util.Set.of("tcc_variant", "tcc_series");
+            java.util.Set.of("xlcc_variant", "xlcc_series");
 
     /**
      * 规范化约束：{@code item} 与 {@code tag} 必须恰好指定一个；
@@ -239,7 +239,7 @@ public record ItemReq(@Nullable Item item, @Nullable TagKey<Item> tag,
      * {@code actual} 的每个 {@code nbt_min} 键都存在、都是数字、且实际值 ≥ 要求值。
      *
      * <p>键缺失或类型不是数字一律判失败（不猜、不放行）：阈值只对数字键有意义，
-     * 这里也不做 {@code tcc_variant} 那套命名空间归一化。</p>
+     * 这里也不做 {@code xlcc_variant} 那套命名空间归一化。</p>
      */
     public static boolean nbtAtLeast(@Nullable CompoundTag actual, Map<String, Integer> required) {
         if (required.isEmpty()) {
@@ -344,7 +344,7 @@ public record ItemReq(@Nullable Item item, @Nullable TagKey<Item> tag,
     // ---------------------------------------------------------------- 诊断展示
 
     /**
-     * 给玩家看的「这条要求是什么」摘要，例如 {@code tcc_variant=event_mine, event_count≥100}。
+     * 给玩家看的「这条要求是什么」摘要，例如 {@code xlcc_variant=event_mine, event_count≥100}。
      * 没有额外要求时返回空串。
      */
     public String requirementSummary() {
@@ -409,7 +409,7 @@ public record ItemReq(@Nullable Item item, @Nullable TagKey<Item> tag,
      * 变体名、枪械/目标/维度/距离/高度/生命/效果等条件，以及计数下限。
      */
     public Component requirementComponent() {
-        MutableComponent title = titleComponent(nbt == null ? null : nbt.getString("tcc_variant"));
+        MutableComponent title = titleComponent(nbt == null ? null : nbt.getString("xlcc_variant"));
         MutableComponent details = Component.empty();
         if (tag != null) {
             appendPart(details, tagComponent());
@@ -437,13 +437,13 @@ public record ItemReq(@Nullable Item item, @Nullable TagKey<Item> tag,
     /** 同一个 stack 实际带的东西（变体名、出厂限定、当前计数）。 */
     public Component actualComponent(ItemStack stack) {
         CompoundTag actual = ItemNbtHelper.getTag(stack);
-        MutableComponent title = titleComponent(actual.getString("tcc_variant"));
+        MutableComponent title = titleComponent(actual.getString("xlcc_variant"));
         MutableComponent details = Component.empty();
         if (tag != null) {
             appendPart(details, tagComponent());
         }
         CompoundTag cond = actual.getCompound(XlEventWitness.TAG_EVENT_COND);
-        if (!actual.getString("tcc_variant").isBlank()) {
+        if (!actual.getString("xlcc_variant").isBlank()) {
             appendPart(details, cond.isEmpty()
                     ? Component.translatable("message.xlvergilbaubles.altar.no_limit")
                     : XlEventWitness.describe(cond));
@@ -463,9 +463,9 @@ public record ItemReq(@Nullable Item item, @Nullable TagKey<Item> tag,
         return wrap(title, details);
     }
 
-    /** tcc_variant/tcc_series 是「这是哪个分体道具」的身份键，eventCond 已单独翻译成文字。 */
+    /** xlcc_variant/xlcc_series 是「这是哪个分体道具」的身份键，eventCond 已单独翻译成文字。 */
     private static boolean isIdentityKey(String key) {
-        return "tcc_variant".equals(key) || "tcc_series".equals(key)
+        return "xlcc_variant".equals(key) || "xlcc_series".equals(key)
                 || XlEventWitness.TAG_EVENT_COND.equals(key);
     }
 

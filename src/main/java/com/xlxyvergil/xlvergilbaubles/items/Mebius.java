@@ -8,13 +8,13 @@ import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
@@ -127,12 +127,12 @@ public class Mebius extends XlBoundModItem {
         return count;
     }
 
-    // ================================================================== 原生属性（tcclib 统一施加与展示）
+    // ================================================================== 原生属性（xlvlib 统一施加与展示）
 
     /**
      * 虚数抗性常驻值取本系列独立配置（{@link XlvbFlameMothResonance.Series#MEBIUS}）；
      * 全属性成长是独立功能：击杀类型计数存改装件自身 NBT，每次收集物品属性时按计数现算，
-     * 所有非黑名单属性经 TCCLib 原生通道输出（ADD_MULTIPLIED_BASE 对应旧 MULTIPLY_BASE），
+     * 所有非黑名单属性经 XLVLib 原生通道输出（ADD_MULTIPLIED_BASE 对应旧 MULTIPLY_BASE），
      * 面板与实际持有加成同源。
      */
     @Override
@@ -150,7 +150,7 @@ public class Mebius extends XlBoundModItem {
         }
         for (var entry : net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.entrySet()) {
             net.minecraft.world.entity.ai.attributes.Attribute attribute = entry.getValue();
-            if (com.xlxyvergil.tcclib.util.LibAttributeBonus.isBlacklisted(attribute)) {
+            if (com.xlxyvergil.xlvlib.util.LibAttributeBonus.isBlacklisted(attribute)) {
                 continue;
             }
             var holder = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.getHolder(entry.getKey());
@@ -208,8 +208,8 @@ public class Mebius extends XlBoundModItem {
         int limit = profile.recordLimit().getAsInt();
         String key = KILL_KEY_PREFIX + encodeId;
 
-        // InstalledWeaponMod.stack() 是只读副本：计数写回走 tcclib 受控 update，写进主手武器的
-        // tcclib_mods，卸下/重装时随改装件本身走。
+        // InstalledWeaponMod.stack() 是只读副本：计数写回走 xlvlib 受控 update，写进主手武器的
+        // xlvlib_mods，卸下/重装时随改装件本身走。
         boolean[] recorded = {false};
         boolean updated = InstalledWeaponMods.update(killer.getMainHandItem(), installed.group(), installed.index(), edited -> {
             CompoundTag tag = ItemNbtHelper.getTag(edited);
@@ -225,7 +225,7 @@ public class Mebius extends XlBoundModItem {
         }
         if (recorded[0]) {
             // 计数已写回主手武器的改装件 NBT。这里只登记内部刷新，避免把同一把武器的 NBT 变化误判为换装；
-            // 成长属性由 TCCLib 原生物品属性通道按更新后的 NBT 现算，不需要切手或重登。
+            // 成长属性由 XLVLib 原生物品属性通道按更新后的 NBT 现算，不需要切手或重登。
             XlvbRefreshEvents.resync(killer);
         }
         return recorded[0];

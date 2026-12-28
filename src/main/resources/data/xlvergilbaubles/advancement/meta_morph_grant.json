@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:imer",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:meta_morph",
-          "tcc_series": "imer_tdk"
+          "xlcc_variant": "xlvergilbaubles:meta_morph",
+          "xlcc_series": "imer_tdk"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:imer",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:meta_morph",
-                "tcc_series": "imer_tdk"
+                "xlcc_variant": "xlvergilbaubles:meta_morph",
+                "xlcc_series": "imer_tdk"
               }
             }
           }

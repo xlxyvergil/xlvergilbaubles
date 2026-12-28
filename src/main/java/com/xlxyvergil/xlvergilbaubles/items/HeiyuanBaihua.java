@@ -6,11 +6,11 @@ import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.tacz.guns.entity.EntityKineticBullet;
-import com.xlxyvergil.tcclib.combat.DirectHealthDamage;
-import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
+import com.xlxyvergil.xlvlib.combat.DirectHealthDamage;
+import com.xlxyvergil.xlvlib.compat.maid.MaidCompat;
 import net.minecraft.world.entity.player.Player;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;

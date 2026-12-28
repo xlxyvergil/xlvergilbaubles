@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:zhen_wo",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:zhen_wo",
-          "tcc_series": "finale_3rd"
+          "xlcc_variant": "xlvergilbaubles:zhen_wo",
+          "xlcc_series": "finale_3rd"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:zhen_wo",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:zhen_wo",
-                "tcc_series": "finale_3rd"
+                "xlcc_variant": "xlvergilbaubles:zhen_wo",
+                "xlcc_series": "finale_3rd"
               }
             }
           }

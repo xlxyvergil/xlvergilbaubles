@@ -4,8 +4,8 @@
       "id": "xlvergilbaubles:xiora",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:xiora",
-          "tcc_series": "raven_3rd"
+          "xlcc_variant": "xlvergilbaubles:xiora",
+          "xlcc_series": "raven_3rd"
         }
       }
     },

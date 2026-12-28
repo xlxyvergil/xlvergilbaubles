@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:heaven_fire_judgment",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:heaven_fire_apocalypse_endless",
-          "tcc_series": "heaven_fire_tdk"
+          "xlcc_variant": "xlvergilbaubles:heaven_fire_apocalypse_endless",
+          "xlcc_series": "heaven_fire_tdk"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:heaven_fire_judgment",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:heaven_fire_apocalypse_endless",
-                "tcc_series": "heaven_fire_tdk"
+                "xlcc_variant": "xlvergilbaubles:heaven_fire_apocalypse_endless",
+                "xlcc_series": "heaven_fire_tdk"
               }
             }
           }

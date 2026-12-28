@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:wanwu_xiumian",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:tingzhi_zhijian",
-          "tcc_series": "wanwu_tdk"
+          "xlcc_variant": "xlvergilbaubles:tingzhi_zhijian",
+          "xlcc_series": "wanwu_tdk"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:wanwu_xiumian",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:tingzhi_zhijian",
-                "tcc_series": "wanwu_tdk"
+                "xlcc_variant": "xlvergilbaubles:tingzhi_zhijian",
+                "xlcc_series": "wanwu_tdk"
               }
             }
           }

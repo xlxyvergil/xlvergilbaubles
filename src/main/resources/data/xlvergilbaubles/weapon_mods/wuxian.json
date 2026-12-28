@@ -4,6 +4,6 @@
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:mebius",
   "slotGroups": ["xlvergilbaubles:flame_moth"],
-  "rarity": "tcclib:rift",
+  "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.wuxian"
 }

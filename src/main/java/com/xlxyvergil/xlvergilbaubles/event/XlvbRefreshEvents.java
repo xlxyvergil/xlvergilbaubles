@@ -9,10 +9,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import com.xlxyvergil.tcclib.weapon.WeaponMods;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
+import com.xlxyvergil.xlvlib.weapon.WeaponMods;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.XlBoundModItem;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
@@ -301,7 +301,7 @@ public final class XlvbRefreshEvents {
      * 外部入口（梅比乌斯击杀计数写回后调用）。
      *
      * <p>主手未变时<b>不重算</b>任何动态属性：登记当前主手的内部刷新内容（使紧随其后的计数写回装备事件
-     * 被识别为同一把武器的数据刷新，而不是换装），并原样返回当前生效列表。梅比乌斯成长走 TCCLib 原生
+     * 被识别为同一把武器的数据刷新，而不是换装），并原样返回当前生效列表。梅比乌斯成长走 XLVLib 原生
      * 物品属性通道，每次收集都从改装件 NBT 现算，不依赖这里重新施加。若尚未建立主手激活，仅排程一次
      * END 激活并返回空列表。</p>
      *

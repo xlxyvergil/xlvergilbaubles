@@ -9,8 +9,8 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCounter;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
@@ -74,7 +74,7 @@ import java.util.stream.Stream;
  *       JSON 解析仍是同一套 Gson 逻辑（{@link ItemReq} 有自定义的「字符串或对象」写法，
  *       码表组合器表达不了），因此 {@code decode} 先把码表的 map 转成 {@link JsonOps}
  *       的 {@link JsonObject} 再走原解析路径；</li>
- *   <li>{@code ItemStack#getTag/setTag} → tcclib {@link ItemNbtHelper}。</li>
+ *   <li>{@code ItemStack#getTag/setTag} → xlvlib {@link ItemNbtHelper}。</li>
  * </ul>
  */
 public class AltarRecipe implements Recipe<RecipeInput> {
@@ -337,9 +337,9 @@ public class AltarRecipe implements Recipe<RecipeInput> {
      *       （{@code ItemStack#transmuteCopy(ItemLike, int)}）。target 身上的附魔、改名等
      *       原版组件与自定义组件一并保留；</li>
      *   <li><b>custom_data 键级合并</b>：{@code minecraft:custom_data}（绑定 UUID、
-     *       {@code tcc_variant}、{@code event_count} 等本模组数据全部经 tcclib
+     *       {@code xlcc_variant}、{@code event_count} 等本模组数据全部经 xlvlib
      *       {@link ItemNbtHelper} 存在这里）以 target 的标签为底，用 {@code result} 显式写的键
-     *       逐键覆盖。这里<b>不能</b>整组件替换：{@code result} 通常只写 {@code tcc_variant}
+     *       逐键覆盖。这里<b>不能</b>整组件替换：{@code result} 通常只写 {@code xlcc_variant}
      *       一个键，整块替换会把目标物上的绑定 UUID 等其它键全部抹掉；</li>
      *   <li><b>其它显式组件覆盖</b>：只应用 {@code result} 的 {@link ItemStack#getComponentsPatch()}，
      *       它只含 {@code result} 显式声明/显式移除的组件，不会把产物物品的默认组件盖到目标物上
@@ -393,7 +393,7 @@ public class AltarRecipe implements Recipe<RecipeInput> {
 
         // ① 全组件换壳：以目标物的全部数据组件为底，换成产物的物品与数量。
         //    语义对齐 1.20.1 的「无条件继承 target 全部数据」，target 上的附魔、改名、
-        //    绑定 UUID 等组件全部保留。变体系统靠 item + tcc_variant 两级定位，只改 NBT 不够。
+        //    绑定 UUID 等组件全部保留。变体系统靠 item + xlcc_variant 两级定位，只改 NBT 不够。
         //    copy_target：壳物品改用实际目标槽物品（占位壳的 BARRIER 永不落地）；
         //    静态 result：照旧用 result 的物品。数量两者都按壳的 count。
         Item shellItem = copyTarget ? targetStack.getItem() : shell.getItem();
@@ -426,7 +426,7 @@ public class AltarRecipe implements Recipe<RecipeInput> {
         }
 
         // ③ custom_data 键级合并：target 的标签为底，result 显式写的键逐键覆盖。
-        //    绝不能整组件替换 —— result 通常只写 tcc_variant 一个键，整块替换会把
+        //    绝不能整组件替换 —— result 通常只写 xlcc_variant 一个键，整块替换会把
         //    target 上的绑定 UUID、击杀计数等其它键全部抹掉。
         Optional<? extends CustomData> shellCustomData = patch.get(DataComponents.CUSTOM_DATA);
         if (shellCustomData != null) {

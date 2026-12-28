@@ -1,7 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.client.fx.candidate;
 
-import com.xlxyvergil.tcclib.client.fx.api.FxEffectDefinition;
-import com.xlxyvergil.tcclib.fx.contract.shard.fxkernel.FxKernelProfile;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEffectDefinition;
+import com.xlxyvergil.xlvlib.fx.contract.shard.fxkernel.FxKernelProfile;
 import com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarambient.AltarAmbientDefinitions;
 import com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarritual.AltarRitualDefinitions;
 

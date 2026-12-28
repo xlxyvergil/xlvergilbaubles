@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
@@ -212,7 +212,7 @@ public class Yuduchen extends XlBoundModItem {
      *
      * <p>护甲取<b>攻击者此刻</b>的实体护甲值（负值按 0，与旧口径一致）。
      * T1/T2：附加虚数伤害 = 当前护甲 × {@code armorImaginaryScale}（不依赖虚数抗性，保持原样）。
-     * T3「不识时务」：沿用 {@code 当前护甲 × (R ÷ 100) × armorImaginaryScale}，其中 {@code R} 通过 TCCLib
+     * T3「不识时务」：沿用 {@code 当前护甲 × (R ÷ 100) × armorImaginaryScale}，其中 {@code R} 通过 XLVLib
      * 属性收集接口从主手武器上实际安装的同组逐火之蛾「华」ItemStack 现场读取其自身声明的虚数抗性（不直接读
      * 配置、不缓存），未安装时附加伤害为 0，但不影响上文定身概率与下方侵染；实际伤害 = 当前护甲 × 百分比
      * 点数 ÷ 100。<b>本方法不派发伤害</b>，也不读任何 NBT 快照或缓存。</p>

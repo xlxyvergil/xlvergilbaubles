@@ -1,19 +1,19 @@
 package com.xlxyvergil.xlvergilbaubles.client.fx.candidate;
 
-import com.xlxyvergil.tcclib.client.fx.api.FxComponentHandle;
-import com.xlxyvergil.tcclib.client.fx.api.FxComponentState;
-import com.xlxyvergil.tcclib.client.fx.api.FxEffectDefinition;
-import com.xlxyvergil.tcclib.client.fx.api.FxEffectHandle;
-import com.xlxyvergil.tcclib.client.fx.api.FxEffectId;
-import com.xlxyvergil.tcclib.client.fx.api.FxHostKey;
-import com.xlxyvergil.tcclib.client.fx.api.FxQuat;
-import com.xlxyvergil.tcclib.client.fx.api.FxStopMode;
-import com.xlxyvergil.tcclib.client.fx.api.FxTransform;
-import com.xlxyvergil.tcclib.client.fx.api.FxVec3;
-import com.xlxyvergil.tcclib.client.fx.api.FxWorldId;
-import com.xlxyvergil.tcclib.fx.contract.shard.fxkernel.FxKernelProfile;
-import com.xlxyvergil.tcclib.fx.contract.shard.fxservice.FxClientModule;
-import com.xlxyvergil.tcclib.fx.contract.shard.fxstream.FxColumnStream;
+import com.xlxyvergil.xlvlib.client.fx.api.FxComponentHandle;
+import com.xlxyvergil.xlvlib.client.fx.api.FxComponentState;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEffectDefinition;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEffectHandle;
+import com.xlxyvergil.xlvlib.client.fx.api.FxEffectId;
+import com.xlxyvergil.xlvlib.client.fx.api.FxHostKey;
+import com.xlxyvergil.xlvlib.client.fx.api.FxQuat;
+import com.xlxyvergil.xlvlib.client.fx.api.FxStopMode;
+import com.xlxyvergil.xlvlib.client.fx.api.FxTransform;
+import com.xlxyvergil.xlvlib.client.fx.api.FxVec3;
+import com.xlxyvergil.xlvlib.client.fx.api.FxWorldId;
+import com.xlxyvergil.xlvlib.fx.contract.shard.fxkernel.FxKernelProfile;
+import com.xlxyvergil.xlvlib.fx.contract.shard.fxservice.FxClientModule;
+import com.xlxyvergil.xlvlib.fx.contract.shard.fxstream.FxColumnStream;
 import com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarambient.AltarAmbientDefinitions;
 import com.xlxyvergil.xlvergilbaubles.fx.contract.shard.altarritual.AltarRitualDefinitions;
 
@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Pure-Java glue between XLVB's existing altar FX facade calls and TCCLib's shared
+ * Pure-Java glue between XLVB's existing altar FX facade calls and XLVLib's shared
  * client FX service. No Minecraft/GL class is referenced here, so the exact same source drives
  * both MC lines and is exercised by a real-service CPU regression. The Minecraft facade
  * ({@code AltarFxEffects}) only resolves the actual client world/level identity, reads the same

@@ -2,15 +2,15 @@ package com.xlxyvergil.xlvergilbaubles.client.workbench;
 
 import java.util.Set;
 
-import com.xlxyvergil.tcclib.client.workbench.ClientWeaponModPanelModule;
-import com.xlxyvergil.tcclib.client.workbench.WeaponModPanelView;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlotGroup;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlots;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModPanelFrame;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModPanelLayout;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModPanelResolution;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModPanelSize;
-import com.xlxyvergil.tcclib.workbench.menu.TeshinShopMenu;
+import com.xlxyvergil.xlvlib.client.workbench.ClientWeaponModPanelModule;
+import com.xlxyvergil.xlvlib.client.workbench.WeaponModPanelView;
+import com.xlxyvergil.xlvlib.weapon.WeaponModSlotGroup;
+import com.xlxyvergil.xlvlib.weapon.WeaponModSlots;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModPanelFrame;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModPanelLayout;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModPanelResolution;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModPanelSize;
+import com.xlxyvergil.xlvlib.workbench.menu.TeshinShopMenu;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots;
 
@@ -24,12 +24,12 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p>模块只认领 {@code xlvergilbaubles:flame_moth / divine_key / event_record} 三组，每组当前各 1 格。
  * 槽组定义仍完全来自 {@code data/xlvergilbaubles/weapon_mod_slots/*.json}；本模块只负责把真实槽位
- * 只声明一个 62×18 的横排区域，由 TCCLib 按唯一序号排在 TCC 模块下方，并自绘槽框、数据包背景图、物品与悬停高亮。
+ * 只声明一个 62×18 的横排区域，由 XLVLib 按唯一序号排在 TCC 模块下方，并自绘槽框、数据包背景图、物品与悬停高亮。
  * 不读取、不校验也不绘制 TCC 的槽组，
  * 不实现容量、极性、Forma 或 Catalyst 业务。</p>
  *
- * <p><b>原生交互：</b>槽位坐标由 TCCLib 解析后写回真实 {@code Slot}，物品点击、拖拽、Shift、数字键与容器
- * 同步仍走 TCCLib 菜单的原版路径。本模块没有额外图标、按钮或弹层，因此不消费鼠标/键盘事件；
+ * <p><b>原生交互：</b>槽位坐标由 XLVLib 解析后写回真实 {@code Slot}，物品点击、拖拽、Shift、数字键与容器
+ * 同步仍走 XLVLib 菜单的原版路径。本模块没有额外图标、按钮或弹层，因此不消费鼠标/键盘事件；
  * {@code renderForeground} 只读菜单同步的物品栈，不写 NBT、不预测扣料。</p>
  */
 public final class XlvbModPanelModule implements ClientWeaponModPanelModule {
@@ -65,7 +65,7 @@ public final class XlvbModPanelModule implements ClientWeaponModPanelModule {
     private static final int MODULE_WIDTH = SLOT_SIZE + HORIZONTAL_PITCH * (ORDERED_GROUPS.length - 1);
     private static final int MODULE_HEIGHT = SLOT_SIZE;
 
-    /** 与其他 TCCLib 槽位一致的半透明能量蓝悬停外辉光。 */
+    /** 与其他 XLVLib 槽位一致的半透明能量蓝悬停外辉光。 */
     private static final int HOVER_GLOW = 0x3C2E7FA8;
 
     private XlvbModPanelModule() {
@@ -173,6 +173,6 @@ public final class XlvbModPanelModule implements ClientWeaponModPanelModule {
         }
     }
 
-    // 本模块没有按钮、图标、角标或弹层。槽位上的原生物品点击/拖拽必须继续交给 TCCLib 菜单的真实 Slot，
+    // 本模块没有按钮、图标、角标或弹层。槽位上的原生物品点击/拖拽必须继续交给 XLVLib 菜单的真实 Slot，
     // 因此鼠标与键盘钩子保持默认不消费（返回 false），不拦截、不预测、也不写菜单或物品状态。
 }

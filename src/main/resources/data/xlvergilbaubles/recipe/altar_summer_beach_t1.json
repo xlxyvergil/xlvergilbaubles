@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{attacker:{healthMax:10},target:\"entity:minecraft:wither\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{attacker:{healthMax:10},target:\"entity:minecraft:wither\"}}",
       "nbt_min": {
         "event_count": 1
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:illager\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:illager\"}}",
       "nbt_min": {
         "event_count": 5
       }
@@ -41,8 +41,8 @@
     "id": "xlvergilbaubles:summer_beach",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:summer_beach",
-        "tcc_series": "heaven_fire_3rd"
+        "xlcc_variant": "xlvergilbaubles:summer_beach",
+        "xlcc_series": "heaven_fire_3rd"
       }
     }
   }

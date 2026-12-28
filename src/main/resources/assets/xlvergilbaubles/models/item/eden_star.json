@@ -6,19 +6,19 @@
     "overrides":  [
                       {
                           "predicate":  {
-                                            "tcclib:variant":  1
+                                            "xlvlib:variant":  1
                                         },
                           "model":  "xlvergilbaubles:item/eden_star_v"
                       },
                       {
                           "predicate":  {
-                                            "tcclib:variant":  2
+                                            "xlvlib:variant":  2
                                         },
                           "model":  "xlvergilbaubles:item/tuntian_zhijian"
                       },
                       {
                           "predicate":  {
-                                            "tcclib:variant":  3
+                                            "xlvlib:variant":  3
                                         },
                           "model":  "xlvergilbaubles:item/qidian_chonggou"
                       }

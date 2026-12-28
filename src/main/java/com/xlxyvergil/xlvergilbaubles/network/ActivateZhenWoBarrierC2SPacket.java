@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.network;
 
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
 
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;

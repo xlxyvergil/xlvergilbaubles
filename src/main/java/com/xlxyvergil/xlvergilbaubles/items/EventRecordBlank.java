@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;

@@ -633,7 +633,7 @@
   "tooltip.xlvergilbaubles.effect.minecraft.bad_omen": "Bad Omen",
   "tooltip.xlvergilbaubles.effect.minecraft.hero_of_the_village": "Hero of the Village",
   "tooltip.xlvergilbaubles.effect.minecraft.darkness": "Darkness",
-  "tooltip.xlvergilbaubles.effect.tcclib.qi_xi_zhe_bi": "Qi Concealment",
+  "tooltip.xlvergilbaubles.effect.xlvlib.qi_xi_zhe_bi": "Qi Concealment",
   "item.xlvergilbaubles.dawn.key_effect": "On hit, permanently strip %s%% of target's current armor/toughness",
   "item.xlvergilbaubles.dawn.key_effect_resistance": "On hit, permanently strips a share of the target's current armor/toughness based on the Imaginary Resistance of the installed same-group Flame-Chaser \"Kosma\" mod",
   "item.xlvergilbaubles.heaven_fire_judgment.special": "%s%% current health, applies Heaven Fire Bleeding; disabled below 40%% health",

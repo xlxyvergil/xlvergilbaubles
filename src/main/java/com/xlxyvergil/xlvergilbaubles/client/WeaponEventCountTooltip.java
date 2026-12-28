@@ -5,7 +5,7 @@ import com.xlxyvergil.xlvergilbaubles.event.XlvbEventCounter;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.items.EventRecordBlank;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.WeaponModSlotTooltip;
+import com.xlxyvergil.xlvlib.weapon.WeaponModSlotTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +23,7 @@ public final class WeaponEventCountTooltip {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack hovered = event.getItemStack();
-        // 槽位行由 TCCLib 统一追加；只有带可安装标记的刻印才保留。
+        // 槽位行由 XLVLib 统一追加；只有带可安装标记的刻印才保留。
         if (hovered.getItem() instanceof EventCharm && !EventRecordBlank.isInscribed(hovered)) {
             java.util.Set<String> slotLines = new java.util.HashSet<>();
             for (Component line : WeaponModSlotTooltip.lines(hovered)) {

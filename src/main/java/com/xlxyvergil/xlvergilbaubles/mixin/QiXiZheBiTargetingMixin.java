@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.mixin;
 
-import com.xlxyvergil.tcclib.registry.LibMobEffects;
+import com.xlxyvergil.xlvlib.registry.LibMobEffects;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;

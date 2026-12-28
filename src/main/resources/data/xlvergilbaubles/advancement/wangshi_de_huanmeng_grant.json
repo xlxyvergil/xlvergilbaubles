@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:wangshi_de_huanmeng",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:wangshi_de_huanmeng",
-          "tcc_series": "huanmeng_tdk"
+          "xlcc_variant": "xlvergilbaubles:wangshi_de_huanmeng",
+          "xlcc_series": "huanmeng_tdk"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:wangshi_de_huanmeng",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:wangshi_de_huanmeng",
-                "tcc_series": "huanmeng_tdk"
+                "xlcc_variant": "xlvergilbaubles:wangshi_de_huanmeng",
+                "xlcc_series": "huanmeng_tdk"
               }
             }
           }

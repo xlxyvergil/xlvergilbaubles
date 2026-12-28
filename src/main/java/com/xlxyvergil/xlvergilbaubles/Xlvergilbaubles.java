@@ -1,8 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles;
 
 import net.neoforged.neoforge.common.NeoForge;
-import com.xlxyvergil.tcclib.registry.LibRarities;
-import com.xlxyvergil.tcclib.util.LibEffectGuard;
+import com.xlxyvergil.xlvlib.registry.LibRarities;
+import com.xlxyvergil.xlvlib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.altar.XlAltarRecipes;
 import com.xlxyvergil.xlvergilbaubles.altar.multiblock.MultiBlockManager;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
@@ -57,12 +57,12 @@ public class Xlvergilbaubles {
         // 配置：COMMON，只在本模组自己的 SPEC 上扩展（见 XlvbConfig 类注释）
         XlvbConfig.register(modContainer);
 
-        // 效果注册：本切片只挂虚数两件，其余 18 件在 tcclib
+        // 效果注册：本切片只挂虚数两件，其余 18 件在 xlvlib
         XlMobEffects.register(modBus);
         XlSounds.register(modBus);
 
-        // 效果保护：把本模组的命名空间登记进 tcclib 的守卫集合（「哪些效果受保护」的唯一判据）。
-        // 不登记就只有 tcclib 自己的效果受保护 —— xlvb 的 imaginary_collapse / imaginary_infection
+        // 效果保护：把本模组的命名空间登记进 xlvlib 的守卫集合（「哪些效果受保护」的唯一判据）。
+        // 不登记就只有 xlvlib 自己的效果受保护 —— xlvb 的 imaginary_collapse / imaginary_infection
         // 会同时逃过「直接改表」与「按名移除」两条路径（三层保护见 LibEffectGuard 类文档）。
         // 必须早于任何效果施加/移除，放在注册处最自然；registerNamespace 幂等。
         LibEffectGuard.registerNamespace(Xlvergilbaubles.MODID);
@@ -71,10 +71,10 @@ public class Xlvergilbaubles {
         // 否则 WeaponModItem#getRarity 取不到 id 会静默回落 COMMON（declare 幂等）
         LibRarities.registerVanillaDefaults();
 
-        // tcclib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源（tcclib 只在 TCC 安装时
+        // xlvlib 0.3.0 武器改装件引擎：登记通用 weapon_mods 数据源（xlvlib 只在 TCC 安装时
         // 自行 init；xlvb 单独安装也必须登记）。卡牌可安装槽仍由本模组数据包 weapon_mods/*.json
         // 的 slotGroups 声明；槽组本身改为 common 代码注册（双端同口径）。
-        com.xlxyvergil.tcclib.weapon.WeaponModDefinitions.init();
+        com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions.init();
         // xlvb 自有三个槽组的数量/位置/视觉定义：common 构造期代码注册（不再读取 weapon_mod_slots 数据包）。
         com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots.registerGroups();
         // xlvb 自己的逐火之蛾 ↔ 神之键系列配对规则：双端注册通用安装校验器（不改库）。

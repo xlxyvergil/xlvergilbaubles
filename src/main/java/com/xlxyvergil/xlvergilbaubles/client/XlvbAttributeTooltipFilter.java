@@ -15,7 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.GatherSkippedAttributeTooltipsEvent;
 
 /**
- * xlvb 自己的物品 tooltip 过滤（不改 tcclib）：只跳过真我固定全属性与梅比乌斯成长线
+ * xlvb 自己的物品 tooltip 过滤（不改 xlvlib）：只跳过真我固定全属性与梅比乌斯成长线
  * 生成的 {@code all_attributes/<属性>} 原生修饰符 ID。修饰符本身、实体实际属性与其它
  * 来源的 tooltip 行均保留。
  */
@@ -32,7 +32,7 @@ public final class XlvbAttributeTooltipFilter {
     private XlvbAttributeTooltipFilter() {
     }
 
-    /** 按 tcclib 的同一逻辑键派生 UUID，再组装为 1.21.1 AttributeModifier 的 tcclib:&lt;uuid&gt; id。 */
+    /** 按 xlvlib 的同一逻辑键派生 UUID，再组装为 1.21.1 AttributeModifier 的 xlvlib:&lt;uuid&gt; id。 */
     private static List<ResourceLocation> hiddenIds() {
         List<ResourceLocation> cached = hiddenIdsCache;
         if (cached != null) {
@@ -41,10 +41,10 @@ public final class XlvbAttributeTooltipFilter {
         List<ResourceLocation> built = new ArrayList<>();
         for (String variant : FULL_ATTRIBUTE_VARIANTS) {
             for (var entry : BuiltInRegistries.ATTRIBUTE.entrySet()) {
-                String logicalKey = "tcclib:mod/" + GROUP + "/" + INDEX + "/" + variant
+                String logicalKey = "xlvlib:mod/" + GROUP + "/" + INDEX + "/" + variant
                         + "/all_attributes/" + entry.getKey().location();
                 UUID uuid = UUID.nameUUIDFromBytes(logicalKey.getBytes(StandardCharsets.UTF_8));
-                built.add(ResourceLocation.fromNamespaceAndPath("tcclib", uuid.toString()));
+                built.add(ResourceLocation.fromNamespaceAndPath("xlvlib", uuid.toString()));
             }
         }
         List<ResourceLocation> frozen = List.copyOf(built);

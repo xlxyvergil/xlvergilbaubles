@@ -11,10 +11,10 @@ import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.items.EventRecordBlank;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;

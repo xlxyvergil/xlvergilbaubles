@@ -4,6 +4,6 @@
   "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:dizang_yuhun",
   "slotGroups": ["xlvergilbaubles:divine_key"],
-  "rarity": "tcclib:rift",
+  "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.yuhun_shixian"
 }

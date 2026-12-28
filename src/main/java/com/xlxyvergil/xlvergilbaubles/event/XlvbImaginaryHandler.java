@@ -36,17 +36,17 @@ import java.util.Set;
  * <p>设计来自 {@code WORKBREAKDOWN.md} §2.2.3「虚数感染是全局单点」：旧工程把这些逻辑摊在
  * {@code TccAttributeEvents} 里，与吸血/溢疗、效果保护混在一起；本类只收虚数部分。</p>
  *
- * <p><b>吸血 / 溢疗完全由 tcclib 的 {@code LifeStealOverhealHandler} 统一处理，本类不参与。</b>
+ * <p><b>吸血 / 溢疗完全由 xlvlib 的 {@code LifeStealOverhealHandler} 统一处理，本类不参与。</b>
  * 该类固定 {@code LOWEST}，并且对<b>所有</b> {@code LivingIncomingDamageEvent} 生效——它没有虚数伤害跳过分支
  * （只有类 javadoc 提到旧入口 {@code applyImaginary} 已被删）。因此本类<b>不得</b>再重实现或调用
  * 第二份吸血/溢疗，否则一发虚数伤害会结算两次。顺序天然正确：本类的抗性在 {@code LOW} 改写
- * {@code amount}，tcclib 的 {@code LOWEST} 读到的就是减抗后的最终值。</p>
+ * {@code amount}，xlvlib 的 {@code LOWEST} 读到的就是减抗后的最终值。</p>
  *
  * <p><b>优先级严格按 §2.0 契约</b>：</p>
  * <ol>
  *   <li>{@code EntityHurtByGunEvent.Pre} → {@code HIGH}：伤害构造成型前转虚数；</li>
  *   <li>{@code LivingIncomingDamageEvent} → {@code LOW}：抗性结算（改写 {@code amount}，<b>禁用 LOWEST</b>，
- *       且必须早于 tcclib 的 LOWEST 只读层）；</li>
+ *       且必须早于 xlvlib 的 LOWEST 只读层）；</li>
  *   <li>{@code LivingIncomingDamageEvent} → {@code LOWEST}：只读观察，施感染，不改数值；</li>
  *   <li>{@code LivingHealEvent} → {@code LOWEST}：观察类，感染 / 崩解期间否决自然回血；</li>
  *   <li>{@code MobEffectEvent.Applicable} → {@code LOWEST}：不涉数值，只要最终发言权；</li>
@@ -94,7 +94,7 @@ public final class XlvbImaginaryHandler {
      * 虚数伤害统一结算入口：显式入口（{@link #applyImaginaryDamage}）与直接走 hurt 管线的虚数伤害
      * 都在此应用抗性结算。抗性只在此处结算一次，避免重复结算。
      *
-     * <p>必须 {@code LOW}：{@code LOWEST} 已被 tcclib 的只读层占用，改写 {@code amount} 的 handler
+     * <p>必须 {@code LOW}：{@code LOWEST} 已被 xlvlib 的只读层占用，改写 {@code amount} 的 handler
      * 放进去就等于绕过抗性（详见 §2.0 硬约束 2）。</p>
      */
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -106,7 +106,7 @@ public final class XlvbImaginaryHandler {
         if (!source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) return;
 
         event.setAmount(resolveFinalImaginaryDamage(target, source, event.getAmount()));
-        // 吸血 / 溢疗不在这里补：tcclib 的 LifeStealOverhealHandler 固定 LOWEST、对**所有** LivingIncomingDamageEvent
+        // 吸血 / 溢疗不在这里补：xlvlib 的 LifeStealOverhealHandler 固定 LOWEST、对**所有** LivingIncomingDamageEvent
         // 生效（没有虚数跳过分支），它在 LOW 之后读到的 amount 就是上面这个减抗后的值。本类若再算一遍
         // 就是二次结算——S3 曾有一份「旧 applyImaginary」的重实现，已删除。
     }
@@ -238,7 +238,7 @@ public final class XlvbImaginaryHandler {
         return (float) ((float) Math.round(damageAfterResistance * 10000.0) / 10000.0);
     }
 
-    // 吸血 / 溢疗没有第二个入口：旧 applyImaginary 的重实现已删除，统一由 tcclib 的
+    // 吸血 / 溢疗没有第二个入口：旧 applyImaginary 的重实现已删除，统一由 xlvlib 的
     // LifeStealOverhealHandler（LOWEST、只读、对所有伤害生效）处理，见类 javadoc。
 
     // ------------------------------------------------------------------ 施加效果

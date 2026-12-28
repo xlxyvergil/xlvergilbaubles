@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:dizang_yuhun",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:dizang_yuhun",
-          "tcc_series": "dizang_tdk"
+          "xlcc_variant": "xlvergilbaubles:dizang_yuhun",
+          "xlcc_series": "dizang_tdk"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:dizang_yuhun",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:dizang_yuhun",
-                "tcc_series": "dizang_tdk"
+                "xlcc_variant": "xlvergilbaubles:dizang_yuhun",
+                "xlcc_series": "dizang_tdk"
               }
             }
           }

@@ -6,14 +6,14 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_taller\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill_taller\"}"
     }
   ],
   "result": {
     "id": "xlvergilbaubles:event_charm",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:event_kill_taller",
+        "xlcc_variant": "xlvergilbaubles:event_kill_taller",
         "event_inscribed": true,
         "event_install": {
           "weapon": "any"

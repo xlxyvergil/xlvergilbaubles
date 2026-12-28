@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:seven_thunders",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:judgement_key",
-          "tcc_series": "seven_thunders_tdk"
+          "xlcc_variant": "xlvergilbaubles:judgement_key",
+          "xlcc_series": "seven_thunders_tdk"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:seven_thunders",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:judgement_key",
-                "tcc_series": "seven_thunders_tdk"
+                "xlcc_variant": "xlvergilbaubles:judgement_key",
+                "xlcc_series": "seven_thunders_tdk"
               }
             }
           }

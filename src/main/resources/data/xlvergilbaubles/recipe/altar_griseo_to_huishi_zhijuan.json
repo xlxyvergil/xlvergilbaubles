@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:griseo_grant",
   "target": {
     "item": "xlvergilbaubles:griseo",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:griseo\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:griseo\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_fishing\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_fishing\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 200
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:griseo",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:huishi_zhijuan",
-        "tcc_series": "griseo_3rd"
+        "xlcc_variant": "xlvergilbaubles:huishi_zhijuan",
+        "xlcc_series": "griseo_3rd"
       }
     }
   }

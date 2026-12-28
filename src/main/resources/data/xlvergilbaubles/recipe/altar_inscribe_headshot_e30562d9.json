@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_headshot\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_headshot\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -17,7 +17,7 @@
     "id": "xlvergilbaubles:event_charm",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:event_headshot",
+        "xlcc_variant": "xlvergilbaubles:event_headshot",
         "event_inscribed": true,
         "event_install": {
           "weapon": "gun"

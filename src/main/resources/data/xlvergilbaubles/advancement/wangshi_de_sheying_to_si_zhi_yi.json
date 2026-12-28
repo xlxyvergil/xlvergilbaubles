@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:wangshi_de_sheying",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:si_zhi_yi",
-          "tcc_series": "sheying_tdk"
+          "xlcc_variant": "xlvergilbaubles:si_zhi_yi",
+          "xlcc_series": "sheying_tdk"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:wangshi_de_sheying",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:si_zhi_yi",
-                "tcc_series": "sheying_tdk"
+                "xlcc_variant": "xlvergilbaubles:si_zhi_yi",
+                "xlcc_series": "sheying_tdk"
               }
             }
           }

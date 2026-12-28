@@ -7,10 +7,10 @@ import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
@@ -136,7 +136,7 @@ public class Su extends XlBoundModItem {
 
     /**
      * 原生通道输出该系列配置的虚数抗性（三档共用同一个配置值）与本档的最大生命值乘数。
-     * 两者都不依赖使用者当前属性，由 TCCLib 从实际安装件收集；主手/枪型门槛由库统一按限制处理。
+     * 两者都不依赖使用者当前属性，由 XLVLib 从实际安装件收集；主手/枪型门槛由库统一按限制处理。
      */
     @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
@@ -205,7 +205,7 @@ public class Su extends XlBoundModItem {
     /**
      * 主手安装本系列时的伤害保留比例（{@code 1.0} = 不减伤，{@code 0.0} = 完全免伤）。
      *
-     * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，折叠后由 S5 的
+     * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 xlvlib 里都不存在，折叠后由 S5 的
      * mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，不实现任何接口。
      * 旧 T1/T2 返回固定 {@code 1 - damageTakenFactor}；T3 在受击事件当下现读主手实际安装的本件自身声明的
      * 虚数抗性（权威物品读取，负值按 0，不读玩家总属性 / NBT 快照 / 缓存）现算：

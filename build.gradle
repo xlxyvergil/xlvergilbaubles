@@ -58,7 +58,7 @@ repositories {
             includeGroup 'dev.latvian.apps'
         }
     }
-    // JitPack：SimpleBedrockModel 只发布在这里（compileOnly，运行期由 tcclib 内嵌提供）。
+    // JitPack：SimpleBedrockModel 只发布在这里（compileOnly，运行期由 xlvlib 内嵌提供）。
     // 必须用 content 限定组，否则 JitPack 会被当成通用仓库逐个 artifact 去撞，解析极慢。
     maven {
         name = 'JitPack'
@@ -72,25 +72,25 @@ repositories {
 
 dependencies {
     // 显式本地路径优先；未发布的库使用相邻工作区的同版本构件。
-    def xlvbLocalTcclibJar = project.findProperty('xlvbLocalTcclibJar') ?: project.findProperty('localTcclibJar')
-    if (xlvbLocalTcclibJar != null || !tcclib_cf.toString().trim()) {
-        def resolvedTcclibJar = project.file(xlvbLocalTcclibJar ?: "../../../TCCLib/TCCLib ${minecraft_version}/tcclib/build/libs/tcclib-${tcclib_version}-${minecraft_version}.jar")
-        if (!resolvedTcclibJar.isFile()) {
-            throw new GradleException("TCCLib Mojmap jar not found: ${resolvedTcclibJar}")
+    def xlvbLocalXlvlibJar = project.findProperty('xlvbLocalXlvlibJar') ?: project.findProperty('localXlvlibJar')
+    if (xlvbLocalXlvlibJar != null || !xlvlib_cf.toString().trim()) {
+        def resolvedXlvlibJar = project.file(xlvbLocalXlvlibJar ?: "../../../TCCLib/TCCLib ${minecraft_version}/tcclib/build/libs/xlvlib-${xlvlib_version}-${minecraft_version}.jar")
+        if (!resolvedXlvlibJar.isFile()) {
+            throw new GradleException("XLVLib Mojmap jar not found: ${resolvedXlvlibJar}")
         }
-        implementation files(resolvedTcclibJar)
+        implementation files(resolvedXlvlibJar)
     } else {
-        implementation "curse.maven:tcc-lib-1853695:${tcclib_cf}"
+        implementation "curse.maven:xlvlib-1853695:${xlvlib_cf}"
     }
 
-    // 硬依赖的第三方模组（与 tcclib 保持同一组坐标，避免两套 API 版本同时上 classpath）
+    // 硬依赖的第三方模组（与 xlvlib 保持同一组坐标，避免两套 API 版本同时上 classpath）
     compileOnly "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
     // TAA：官方 1.4.10；compileOnly 与下方 runtimeOnly 使用同一发布坐标。
     compileOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
     // Fused Critical Core（modId: fusedcritical）：这里不声明编译依赖。
-    // 本模组从不 import fusedcrit-core 的类（只有 tcclib 的 AttributeHelper 引用它），
+    // 本模组从不 import fusedcrit-core 的类（只有 xlvlib 的 AttributeHelper 引用它），
     // 业务侧只用字符串 "fusedcritical:crit_chance"，不需要它的编译期类型。
-    // 玩家侧前置由 tcclib 的 neoforge.mods.toml 统一声明为 required。
+    // 玩家侧前置由 xlvlib 的 neoforge.mods.toml 统一声明为 required。
     compileOnly "curse.maven:lootr-361276:${lootr_cf}"
     // Patchouli：可选前置（只进编译期与 dev 运行期，不写进 neoforge.mods.toml、不内嵌）。
     // 手册、多方块结构图解由它提供；没装的玩家只是没有手册，祭坛本体照常可用 ——
@@ -102,10 +102,10 @@ dependencies {
     compileOnly "curse.maven:touhou-little-maid-355044:${touhou_maid_cf}"
 
     // SimpleBedrockModel：祭坛的 .geo.json 模型加载与渲染由它提供，本模组不再自带一份实现。
-    // 运行期由 tcclib 的 jarJar 内嵌提供（tcclib 的 META-INF/jarjar 里就是同一版本），
+    // 运行期由 xlvlib 的 jarJar 内嵌提供（xlvlib 的 META-INF/jarjar 里就是同一版本），
     // 所以这里只需要编译期类型，既不 jarJar 也不进产物 —— 重复内嵌会触发 FML 的版本协商告警。
     compileOnly "com.github.mcmodderanchor:simplebedrockmodel:${bedrock_model_version}"
-    // dev 运行（runClient / runServer）需要真实类：本地跑的 tcclib 是 CurseForge 上的已发布版，
+    // dev 运行（runClient / runServer）需要真实类：本地跑的 xlvlib 是 CurseForge 上的已发布版，
     // 内嵌要等本库自己发版才生效。runtimeOnly 只补 dev classpath，不进产物 jar。
     runtimeOnly "com.github.mcmodderanchor:simplebedrockmodel:${bedrock_model_version}"
     // 动画引擎：SimpleBedrockModel 的公共签名里有它的类型，上游排除了传递依赖，需显式声明才能编译。
@@ -136,7 +136,7 @@ dependencies {
     compileOnly "dev.latvian.mods:kubejs-neoforge:2101.7.2-build.381"
     compileOnly "dev.latvian.mods:rhino:2101.2.8-build.91"
 
-    // 仅 dev 运行（runServer / runClient）需要真实模组在场：tcclib 的 neoforge.mods.toml
+    // 仅 dev 运行（runServer / runClient）需要真实模组在场：xlvlib 的 neoforge.mods.toml
     // 把 tacz / taa / fusedcritical 声明成 required，缺一个 dev 服就起不来。
     // runtimeOnly 不会进产物 jar，也不内嵌，只补运行时 classpath。
     // Fused Critical（fusedcrit-core）：slug=fused-critical，projectId=1859610

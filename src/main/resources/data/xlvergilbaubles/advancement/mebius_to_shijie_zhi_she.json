@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:mebius",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:shijie_zhi_she",
-          "tcc_series": "mebius_3rd"
+          "xlcc_variant": "xlvergilbaubles:shijie_zhi_she",
+          "xlcc_series": "mebius_3rd"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:mebius",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:shijie_zhi_she",
-                "tcc_series": "mebius_3rd"
+                "xlcc_variant": "xlvergilbaubles:shijie_zhi_she",
+                "xlcc_series": "mebius_3rd"
               }
             }
           }

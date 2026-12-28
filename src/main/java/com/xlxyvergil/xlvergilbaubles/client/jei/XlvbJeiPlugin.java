@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.client.jei;
 
-import com.xlxyvergil.tcclib.client.ItemVariantSubtypeInterpreter;
+import com.xlxyvergil.xlvlib.client.ItemVariantSubtypeInterpreter;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.altar.AltarRecipe;
 

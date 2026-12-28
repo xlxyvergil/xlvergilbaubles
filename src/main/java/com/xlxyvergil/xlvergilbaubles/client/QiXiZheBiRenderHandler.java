@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import com.xlxyvergil.tcclib.registry.LibMobEffects;
+import com.xlxyvergil.xlvlib.registry.LibMobEffects;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
 import net.minecraft.client.Minecraft;
@@ -17,7 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * 原版隐身对玩家只让皮肤半透明，盔甲与手持物仍然「飘」在半空 —— 那正是旧实现要整个取消的原因，
  * 只把 {@code LivingEntity#isInvisible()} 置真解决不了。</p>
  *
- * <p>本类只读效果标记，不持有任何数值；效果本体在 tcclib（{@code LibMobEffects.QI_XI_ZHE_BI}）。</p>
+ * <p>本类只读效果标记，不持有任何数值；效果本体在 xlvlib（{@code LibMobEffects.QI_XI_ZHE_BI}）。</p>
  */
 @EventBusSubscriber(modid = Xlvergilbaubles.MODID, value = Dist.CLIENT,
         bus = EventBusSubscriber.Bus.GAME)

@@ -1,6 +1,6 @@
 package com.xlxyvergil.xlvergilbaubles.shop;
 
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantStacks;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantStacks;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.fragment.RecordFragmentRegistry;
 import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
@@ -104,7 +104,7 @@ public class ShopEntryRecipe implements Recipe<RecipeInput> {
     public ItemStack stack() {
         ItemStack stack = baseStack();
         if (!stack.isEmpty() && this.extraNbt != null && !this.extraNbt.isEmpty()) {
-            com.xlxyvergil.tcclib.util.ItemNbtHelper.updateTag(stack,
+            com.xlxyvergil.xlvlib.util.ItemNbtHelper.updateTag(stack,
                     tag -> tag.merge(this.extraNbt.copy()));
         }
         return stack;

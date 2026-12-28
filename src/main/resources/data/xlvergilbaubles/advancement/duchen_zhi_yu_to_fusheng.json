@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:hua",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:fusheng",
-          "tcc_series": "hua_3rd"
+          "xlcc_variant": "xlvergilbaubles:fusheng",
+          "xlcc_series": "hua_3rd"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:hua",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:fusheng",
-                "tcc_series": "hua_3rd"
+                "xlcc_variant": "xlvergilbaubles:fusheng",
+                "xlcc_series": "hua_3rd"
               }
             }
           }

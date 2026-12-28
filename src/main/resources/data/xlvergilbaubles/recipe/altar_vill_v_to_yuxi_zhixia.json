@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:vill_v_grant",
   "target": {
     "item": "xlvergilbaubles:vill_v",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:vill_v\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:vill_v\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"mg\",\"rpg\"]},eventCond:{target:\"entity:minecraft:wither\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"mg\",\"rpg\"]},eventCond:{target:\"entity:minecraft:wither\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:vill_v",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:yuxi_zhixia",
-        "tcc_series": "vill_v_3rd"
+        "xlcc_variant": "xlvergilbaubles:yuxi_zhixia",
+        "xlcc_series": "vill_v_3rd"
       }
     }
   }

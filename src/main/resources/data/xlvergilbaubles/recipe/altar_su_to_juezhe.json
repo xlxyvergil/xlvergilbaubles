@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:su_grant",
   "target": {
     "item": "xlvergilbaubles:su",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:su\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:su\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_raid\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_raid\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:su",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:juezhe",
-        "tcc_series": "su_3rd"
+        "xlcc_variant": "xlvergilbaubles:juezhe",
+        "xlcc_series": "su_3rd"
       }
     }
   }

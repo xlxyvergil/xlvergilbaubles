@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:kosma_grant",
   "target": {
     "item": "xlvergilbaubles:kosma",
-    "nbt": "{tcc_variant:\"xlvergilbaubles:kosma\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:kosma\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
       "nbt_min": {
         "event_count": 100
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:kosma",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:liming_zhi_shao",
-        "tcc_series": "kosma_3rd"
+        "xlcc_variant": "xlvergilbaubles:liming_zhi_shao",
+        "xlcc_series": "kosma_3rd"
       }
     }
   }

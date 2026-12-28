@@ -1,8 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDatapackSource;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantNbt;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDatapackSource;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantNbt;
 import com.google.gson.JsonObject;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition;

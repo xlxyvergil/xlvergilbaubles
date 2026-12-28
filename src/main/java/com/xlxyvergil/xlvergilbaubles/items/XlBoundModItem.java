@@ -10,15 +10,15 @@ import javax.annotation.Nullable;
 
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.GunTypeChecker;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
-import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
-import com.xlxyvergil.tcclib.weapon.api.WeaponRestriction;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.GunTypeChecker;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierContext;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponRestriction;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
@@ -45,10 +45,10 @@ import net.neoforged.fml.loading.FMLEnvironment;
 /**
  * xlvb 武器改装件基类（逐火之蛾 / 神之键 26 个宿主共用）。
  *
- * <p>本类继承 TCCLib 的 {@link WeaponModItem}。物品只安装进武器 {@code tcclib_mods}，属性分两条通道：</p>
+ * <p>本类继承 XLVLib 的 {@link WeaponModItem}。物品只安装进武器 {@code xlvlib_mods}，属性分两条通道：</p>
  * <ul>
  *   <li><b>原生物品属性通道</b>：不依赖使用者的固定属性由子类覆写 {@link #collectNativeModifiers}，
- *       TCCLib 从实际安装件收集并施加，面板展示同源。</li>
+ *       XLVLib 从实际安装件收集并施加，面板展示同源。</li>
  *   <li><b>主手切换瞬态通道</b>：依赖使用者当时属性换算的动态属性由子类覆写
  *       {@link #declareVariantModifiers}；{@code XlvbRefreshEvents} 只在主手切换后的刷新时刻调用一次，
  *       经 {@link #declaredEffects} 在实体此刻的属性上收集，再由 {@link #applyDeclaredEffects} 以固定 UUID
@@ -179,7 +179,7 @@ public class XlBoundModItem extends WeaponModItem {
         private final Map<ItemStack, Multimap<Holder<Attribute>, AttributeModifier>> byStack = new IdentityHashMap<>();
     }
 
-    // ================================================================== 枪型限制（安装准入时由 tcclib 使用）
+    // ================================================================== 枪型限制（安装准入时由 xlvlib 使用）
 
     public boolean matchesRestriction(LivingEntity entity) {
         List<String> restriction = getWeaponTypeRestriction();
@@ -219,7 +219,7 @@ public class XlBoundModItem extends WeaponModItem {
         return getWeaponTypeRestriction();
     }
 
-    /** tcclib 安装准入：把旧的「限定枪械/仅近战」列表翻译成 WeaponRestriction。 */
+    /** xlvlib 安装准入：把旧的「限定枪械/仅近战」列表翻译成 WeaponRestriction。 */
     @Override
     protected WeaponRestriction restrictionFor(String variantId) {
         List<String> restriction = getWeaponTypeRestriction();
@@ -236,10 +236,10 @@ public class XlBoundModItem extends WeaponModItem {
         return WeaponRestriction.gunTypes(restriction.toArray(new String[0]));
     }
 
-    // ================================================================== 常驻属性：交给 tcclib 原生通道
+    // ================================================================== 常驻属性：交给 xlvlib 原生通道
 
     /**
-     * 向 tcclib 输出该变体的<b>常驻、可静态确定的属性</b>（与原 TCC 属性件同一通道）：
+     * 向 xlvlib 输出该变体的<b>常驻、可静态确定的属性</b>（与原 TCC 属性件同一通道）：
      * {@code WeaponModAttributeHandler} 在主手物品属性事件里施加，{@code WeaponModStats} 用同一份
      * 原生收集结果统一显示，不再由 xlvb 自己写第二份面板数据。依赖使用者当前属性换算的动态部分不进入
      * 这里，而由 {@link #declareVariantModifiers} 在主手切换后的刷新时刻声明为 transient 修饰符。
@@ -268,7 +268,7 @@ public class XlBoundModItem extends WeaponModItem {
 
     public static MutableComponent formatModifierTooltip(double value, String valueFormat, Component attrName) {
         String formatted = String.format(valueFormat, value >= 0 ? value : -value);
-        String key = value >= 0 ? "tooltip.tcclib.modifier.plus" : "tooltip.tcclib.modifier.take";
+        String key = value >= 0 ? "tooltip.xlvlib.modifier.plus" : "tooltip.xlvlib.modifier.take";
         return Component.translatable(key, formatted, attrName);
     }
 

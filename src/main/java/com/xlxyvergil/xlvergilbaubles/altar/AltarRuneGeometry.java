@@ -12,7 +12,7 @@ package com.xlxyvergil.xlvergilbaubles.altar;
  * vertical travel 15.0 blocks.</p>
  *
  * <p>The lighting beat mirrors {@code AltarStructureBlockEntity.RUNE_START / RUNE_STEP /
- * RUNE_COUNT}: rune k starts at tick {@code 40 + 40 * k}. This class has no Minecraft, GL or TCCLib
+ * RUNE_COUNT}: rune k starts at tick {@code 40 + 40 * k}. This class has no Minecraft, GL or XLVLib
  * dependency, so the geometry stays directly testable on a plain JVM.</p>
  */
 public final class AltarRuneGeometry {

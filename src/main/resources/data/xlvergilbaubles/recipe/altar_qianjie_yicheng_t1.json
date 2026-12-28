@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_dimension_visit\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_nether\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_dimension_visit\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_nether\"}}",
       "nbt_min": {
         "event_count": 1
       }
     },
     {
       "item": "xlvergilbaubles:event_charm",
-      "nbt": "{tcc_variant:\"xlvergilbaubles:event_kill_shorter\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill_shorter\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10
       }
@@ -41,8 +41,8 @@
     "id": "xlvergilbaubles:qianjie_yicheng",
     "components": {
       "minecraft:custom_data": {
-        "tcc_variant": "xlvergilbaubles:qianjie_yicheng",
-        "tcc_series": "qianjie_tdk"
+        "xlcc_variant": "xlvergilbaubles:qianjie_yicheng",
+        "xlcc_series": "qianjie_tdk"
       }
     }
   }

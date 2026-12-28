@@ -6,7 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.altar.ItemReq;
 import dev.latvian.mods.kubejs.recipe.RecipeScriptContext;
 import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
@@ -51,7 +51,7 @@ import java.util.Map;
  *   '#minecraft:swords'                                            // 物品标签（字符串简写）
  *   Item.of('xlvergilbaubles:event_charm', '{custom_data:{...}}')   // 物品 + 数据组件
  *   { item: 'xlvergilbaubles:event_charm', nbt_min: { event_count: 50 } }  // 带数值下限
- *   { item: 'xlvergilbaubles:kalpas', nbt: '{tcc_variant:"kalpas"}' }      // 带自定义 NBT
+ *   { item: 'xlvergilbaubles:kalpas', nbt: '{xlcc_variant:"kalpas"}' }      // 带自定义 NBT
  *   { tag: 'minecraft:swords', nbt: '{RepairCost:0}' }              // 标签 + NBT 叠加
  * </pre>
  *
@@ -219,7 +219,7 @@ public final class ItemReqComponent implements RecipeComponent<ItemReq> {
         if (stack.isEmpty()) {
             throw new IllegalArgumentException("祭坛材料不能是空栈");
         }
-        // 1.21.1 起自定义 NBT 在 minecraft:custom_data 组件里，只能经 tcclib 的助手读写
+        // 1.21.1 起自定义 NBT 在 minecraft:custom_data 组件里，只能经 xlvlib 的助手读写
         CompoundTag tag = ItemNbtHelper.getTag(stack).copy();
         return new ItemReq(stack.getItem(), tag.isEmpty() ? null : tag, null);
     }

@@ -7,7 +7,7 @@ import java.util.Map;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
+import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
 import com.xlxyvergil.xlvergilbaubles.registry.XlItems;
@@ -143,7 +143,7 @@ public class RecordFragmentRegistry extends SimpleJsonResourceReloadListener {
      * 服务端 → 客户端的同步载荷（{@code {"fragments":[{id,nameKey,condition,shopPrice}...]}}）。
      *
      * <p>残片表来自服务端数据包，客户端不读数据包（双端各读一份必然分叉，且 Forge/NeoForge 的
-     * {@code AddReloadListenerEvent} 只在服务端触发）。参照 tcclib 变体同步
+     * {@code AddReloadListenerEvent} 只在服务端触发）。参照 xlvlib 变体同步
      * （{@code SyncVariantDefinitionsS2CPacket}）的整表下发方式。
      * condition 用 SNBT 字符串承载（{@link XlEventCondition#toNbt()}），客户端 {@code fromNbt} 还原。</p>
      */

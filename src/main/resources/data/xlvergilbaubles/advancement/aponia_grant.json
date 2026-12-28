@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:aponia",
       "components": {
         "minecraft:custom_data": {
-          "tcc_variant": "xlvergilbaubles:aponia",
-          "tcc_series": "aponia_3rd"
+          "xlcc_variant": "xlvergilbaubles:aponia",
+          "xlcc_series": "aponia_3rd"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:aponia",
             "predicates": {
               "minecraft:custom_data": {
-                "tcc_variant": "xlvergilbaubles:aponia",
-                "tcc_series": "aponia_3rd"
+                "xlcc_variant": "xlvergilbaubles:aponia",
+                "xlcc_series": "aponia_3rd"
               }
             }
           }

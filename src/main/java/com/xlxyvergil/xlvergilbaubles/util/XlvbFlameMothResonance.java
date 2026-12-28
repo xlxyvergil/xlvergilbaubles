@@ -6,12 +6,12 @@ import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
-import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
-import com.xlxyvergil.tcclib.weapon.api.ModifierContext;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
-import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierContext;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.items.Griseo;
@@ -31,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
  * {@link XlvbConfig} 中的用户确认值为准，配置重载后各处同步读取新值。真我使用自己既有的
  * {@code zhen_wo.imaginaryResistance}，不在本表内。</p>
  *
- * <p>神之键的附加虚数/魔法伤害不直接读配置：它通过 TCCLib 的
+ * <p>神之键的附加虚数/魔法伤害不直接读配置：它通过 XLVLib 的
  * {@link WeaponModItem#collectModifiersFor} 对<b>主手武器上实际安装的</b>同组逐火之蛾 ItemStack
  * 现场执行该件自己的属性声明，只收集其对虚数抗性属性的修饰符并换算为数值；没有安装同组件就没有值、
  * 效果不生效。未来逐火之蛾宿主把单件改装件的物品数据增量写进自己的声明输出时，这里会自动跟随，

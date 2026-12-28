@@ -633,7 +633,7 @@
   "tooltip.xlvergilbaubles.effect.minecraft.bad_omen": "不祥之兆",
   "tooltip.xlvergilbaubles.effect.minecraft.hero_of_the_village": "村庄英雄",
   "tooltip.xlvergilbaubles.effect.minecraft.darkness": "黑暗",
-  "tooltip.xlvergilbaubles.effect.tcclib.qi_xi_zhe_bi": "气息遮蔽",
+  "tooltip.xlvergilbaubles.effect.xlvlib.qi_xi_zhe_bi": "气息遮蔽",
   "item.xlvergilbaubles.dawn.key_effect": "攻击必定削减目标当前护甲/韧性 %s%%",
   "item.xlvergilbaubles.dawn.key_effect_resistance": "攻击时按实际安装的同组逐火之蛾「科斯魔」自身虚数抗性比例，必定削减目标当前护甲/韧性",
   "item.xlvergilbaubles.heaven_fire_judgment.special": "自损%s%%当前生命值，附加天火流血，血量<40%%无效",
