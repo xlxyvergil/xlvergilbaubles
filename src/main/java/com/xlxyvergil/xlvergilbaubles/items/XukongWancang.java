@@ -379,27 +379,23 @@ public class XukongWancang extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * T3 tooltip 数值：只有客户端当前持有者主手武器确实安装了同组逐火之蛾「维尔薇」实际配对件时，才从该实际
-     * 安装件自身声明现读抗性 R（权威物品读取，支持未来单件成长），乘以本件配置倍率得到占本次枪械基础伤害的
-     * 百分比点数（实际结算为 本次枪械基础伤害 × (R × 倍率) ÷ 100）；解析不到实际配对件时返回 empty，
-     * 绝不拿配置默认值或同步配置猜数。
+     * T3 tooltip 数值：已安装同组逐火之蛾「维尔薇」配对件时，从该实际安装件自身声明现读抗性 R（支持未来单件成长）；
+     * 否则使用维尔薇系列配置值作为默认预览。两者都乘以本件配置倍率得到占本次枪械基础伤害的百分比点数
+     * （实际结算为 本次枪械基础伤害 × (R × 倍率) ÷ 100）。
      */
-    private static OptionalDouble pairedImaginaryPercentForTooltip(ItemStack stack, Profile profile) {
-        OptionalDouble resistance = XlvbFlameMothResonance.tooltipInstalledHostResistance(stack, VillV.class);
-        if (!resistance.isPresent()) {
-            return OptionalDouble.empty();
-        }
+    private static double pairedImaginaryPercentForTooltip(ItemStack stack, Profile profile) {
+        double resistance = XlvbFlameMothResonance.tooltipHostResistance(stack, VillV.class,
+                XlvbFlameMothResonance.Series.VILL_V);
         double scale = profile.imaginaryScale() == null ? 0.0D
                 : Math.max(0.0D, profile.imaginaryScale().getAsDouble());
-        return OptionalDouble.of(Math.max(0.0D, resistance.getAsDouble()) * scale);
+        return Math.max(0.0D, resistance) * scale;
     }
 
     /**
      * T1（金）/ T2（白）为「攻击触发固定额外伤害 + 每秒回弹」+ 固定配置的热量上限 / 散热两条属性；
-     * T3（红）的附加魔法伤害：仅当 tooltip 能从当前持有者主手武器解析到实际安装的同组「维尔薇」配对件时，
-     * 才展示 X = 该安装件自身声明的抗性 × 倍率（占本次枪械基础伤害的百分比）；独立物品栏/无实际配对件只展示
-     * 功能与正面条件文案（.generic），并保留灰色需安装维尔薇限制行；回弹比例与热量属性为固定配置值（回弹不依赖
-     * 同组逐火件），另有转虚数与抗性提示。
+     * T3（红）的附加魔法伤害：X = 维尔薇系列虚数抗性 × 倍率（占本次枪械基础伤害的百分比）；已安装同组维尔薇
+     * 配对件时取该实际安装件自身声明的抗性，独立查看/尚未安装时使用配置值作为默认预览；保留灰色需安装维尔薇
+     * 限制行；回弹比例与热量属性为固定配置值（回弹不依赖同组逐火件），另有转虚数与抗性提示。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -427,15 +423,9 @@ public class XukongWancang extends XlBoundModItem {
                 // T3 虚空万藏·雨众天华（红）：仅实际解析到同武器已安装的维尔薇配对件时才显示由其算出的百分比，否则只显示功能与条件。
                 String ammoRegen = String.format("%.0f", profile.ammoRegenPercent().getAsDouble() * 100.0D);
                 builder.blank();
-                OptionalDouble pairedDamage = pairedImaginaryPercentForTooltip(stack, profile);
-                if (pairedDamage.isPresent()) {
-                    builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.damage",
-                            String.format("%.1f", pairedDamage.getAsDouble()))
-                            .withStyle(ChatFormatting.RED));
-                } else {
-                    builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.damage.generic")
-                            .withStyle(ChatFormatting.RED));
-                }
+                builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.damage",
+                        String.format("%.1f", pairedImaginaryPercentForTooltip(stack, profile)))
+                        .withStyle(ChatFormatting.RED));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
                         Component.translatable("item.xlvergilbaubles.vill_v")).withStyle(ChatFormatting.GRAY));
                 builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.ammo",

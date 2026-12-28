@@ -182,8 +182,7 @@ public class WanwuXiumian extends XlBoundModItem {
 
     /**
      * 由「实际安装的同组苏改装件自身声明的虚数抗性」换算搭配时的补弹比例（比例值，clamp 到 0~1）。
-     * 仅由 tooltip 在解析到真实配对件时调用，传入的 resistance 必须来自 {@link #actualPairedSuResistance}；
-     * 独立物品栏/无实际配对件时不调用本方法，绝不拿配置默认值猜数。
+     * 仅由 tooltip 调用，传入的 resistance 来自 {@link #tooltipSuResistance}（实际安装件或默认配置预览）。
      */
     private static double pairedAmmoRegenFromResistance(Profile profile, double resistance) {
         double percent;
@@ -209,12 +208,12 @@ public class WanwuXiumian extends XlBoundModItem {
     }
 
     /**
-     * tooltip 权威来源解析：仅当客户端当前持有者主手武器确实安装了本神之键同物品同变体、并实际安装了同组
-     * 逐火之蛾「苏」改装件时，才返回从该实际安装件自身声明现读的虚数抗性（支持未来单件成长）；
-     * 独立物品栏/未持有对应武器/无实际配对件时返回 empty，绝不回退到配置默认值推算具体数值。
+     * tooltip 显示用苏系列虚数抗性：已实际安装同组苏改装件时读该件自身声明的抗性（支持未来单件成长），
+     * 否则使用苏系列当前配置值作为默认预览。
      */
-    private static OptionalDouble actualPairedSuResistance(ItemStack tooltipStack) {
-        return XlvbFlameMothResonance.tooltipInstalledHostResistance(tooltipStack, Su.class);
+    private static double tooltipSuResistance(ItemStack tooltipStack) {
+        return XlvbFlameMothResonance.tooltipHostResistance(tooltipStack, Su.class,
+                XlvbFlameMothResonance.Series.SU);
     }
 
     // ================================================================== 属性（声明通道）
@@ -365,8 +364,8 @@ public class WanwuXiumian extends XlBoundModItem {
      * T2（白）：溢疗 + 条件补弹数值（搭配同组逐火之蛾「苏」时为按当前配置苏抗性换算的结果）+ 抗性提示。
      * T3（红）：溢疗 + 命中附加虚数伤害的条件数值（搭配同组苏时为本次枪械基础伤害的 X%，按同步配置预览）+
      * 灰色需安装苏限制行 + 条件补弹数值（搭配同组苏时的结果）+ 转虚数 + 抗性提示 + 必定崩解。
-     * T2/T3 的补弹与 T3 附加伤害都只读实际安装的同组苏自身声明的抗性，不读玩家总属性。正常安装必先有同组苏，
-     * 无配对的防御性回退只用于异常脏数据，不在玩家 tooltip 展示；独立物品栏 tooltip 用正面条件文案说明数值前提。
+     * T2/T3 的补弹与 T3 附加伤害的数值来源是同组苏系列虚数抗性：已安装苏配对件时取该实际件自身声明的抗性，
+     * 独立查看/尚未安装时使用苏系列当前配置值作为默认预览；不读玩家总属性。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -390,16 +389,10 @@ public class WanwuXiumian extends XlBoundModItem {
                 builder.blank();
                 builder.modifier(overheal, "%.0f%%",
                         AttributeHelper.OVERHEAL.value().getDescriptionId(), ChatFormatting.WHITE);
-                OptionalDouble pairedResistance = actualPairedSuResistance(stack);
-                if (pairedResistance.isPresent()) {
-                    String pairedAmmo = String.format("%.1f",
-                            pairedAmmoRegenFromResistance(profile, pairedResistance.getAsDouble()) * 100.0D);
-                    builder.line(Component.translatable("item.xlvergilbaubles.tingzhi_zhijian.special_ammo",
-                            pairedAmmo).withStyle(ChatFormatting.WHITE));
-                } else {
-                    builder.line(Component.translatable("item.xlvergilbaubles.tingzhi_zhijian.special_ammo.generic")
-                            .withStyle(ChatFormatting.WHITE));
-                }
+                String pairedAmmo = String.format("%.1f",
+                        pairedAmmoRegenFromResistance(profile, tooltipSuResistance(stack)) * 100.0D);
+                builder.line(Component.translatable("item.xlvergilbaubles.tingzhi_zhijian.special_ammo",
+                        pairedAmmo).withStyle(ChatFormatting.WHITE));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
                 builder.blank();
@@ -408,27 +401,17 @@ public class WanwuXiumian extends XlBoundModItem {
                 builder.blank();
                 builder.modifier(overheal, "%.0f%%",
                         AttributeHelper.OVERHEAL.value().getDescriptionId(), ChatFormatting.RED);
-                OptionalDouble pairedResistance = actualPairedSuResistance(stack);
-                if (pairedResistance.isPresent()) {
-                    String pairedDamage = String.format("%.1f",
-                            pairedImaginaryPercentFromResistance(profile, pairedResistance.getAsDouble()));
-                    builder.line(Component.translatable("item.xlvergilbaubles.yinguo_zhuanlun.special.damage", pairedDamage)
-                            .withStyle(ChatFormatting.RED));
-                } else {
-                    builder.line(Component.translatable("item.xlvergilbaubles.yinguo_zhuanlun.special.damage.generic")
-                            .withStyle(ChatFormatting.RED));
-                }
+                double pairedResistance = tooltipSuResistance(stack);
+                String pairedDamage = String.format("%.1f",
+                        pairedImaginaryPercentFromResistance(profile, pairedResistance));
+                builder.line(Component.translatable("item.xlvergilbaubles.yinguo_zhuanlun.special.damage", pairedDamage)
+                        .withStyle(ChatFormatting.RED));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
                         Component.translatable("item.xlvergilbaubles.su")).withStyle(ChatFormatting.GRAY));
-                if (pairedResistance.isPresent()) {
-                    String pairedAmmo = String.format("%.1f",
-                            pairedAmmoRegenFromResistance(profile, pairedResistance.getAsDouble()) * 100.0D);
-                    builder.line(Component.translatable("item.xlvergilbaubles.yinguo_zhuanlun.special.ammo", pairedAmmo)
-                            .withStyle(ChatFormatting.RED));
-                } else {
-                    builder.line(Component.translatable("item.xlvergilbaubles.yinguo_zhuanlun.special.ammo.generic")
-                            .withStyle(ChatFormatting.RED));
-                }
+                String pairedAmmo = String.format("%.1f",
+                        pairedAmmoRegenFromResistance(profile, pairedResistance) * 100.0D);
+                builder.line(Component.translatable("item.xlvergilbaubles.yinguo_zhuanlun.special.ammo", pairedAmmo)
+                        .withStyle(ChatFormatting.RED));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
                         .withStyle(ChatFormatting.RED));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")

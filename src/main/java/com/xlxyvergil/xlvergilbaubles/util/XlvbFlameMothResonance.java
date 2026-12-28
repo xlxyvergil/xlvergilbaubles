@@ -233,7 +233,7 @@ public final class XlvbFlameMothResonance {
     /**
      * tooltip 专用：只有客户端当前持有者主手武器确实安装了与本神之键配对的实际同组逐火之蛾改装件时，
      * 才从该实际安装件自身声明读数（{@link #declaredHostResistance(ItemStack)}，支持未来单件成长）；
-     * 独立物品栏/未持有对应武器/无实际配对件时返回 empty，调用方只显示功能与条件，绝不拿配置默认值猜数。
+     * 独立物品栏/未持有对应武器/无实际配对件时返回 empty；调用方可用 {@link #tooltipHostResistance} 回退到系列配置值。
      */
     public static OptionalDouble tooltipInstalledHostResistance(@Nullable ItemStack tooltipStack,
                                                                 @Nullable Class<?> flameMothType) {
@@ -245,6 +245,21 @@ public final class XlvbFlameMothResonance {
             return OptionalDouble.empty();
         }
         return declaredHostResistance(hostStack);
+    }
+
+    /**
+     * tooltip 显示用的虚数抗性：已解析到同武器实际安装的对应逐火之蛾件时，读该件自身声明的抗性（支持未来单件成长）；
+     * 独立查看、尚未搭配或未持有对应武器时，回退到该系列的当前配置值作为默认预览（客户端优先读服务端同步配置，
+     * 未同步时回落本地配置）。
+     */
+    public static double tooltipHostResistance(@Nullable ItemStack tooltipStack,
+                                               @Nullable Class<?> flameMothType,
+                                               @Nullable Series defaultSeries) {
+        OptionalDouble installed = tooltipInstalledHostResistance(tooltipStack, flameMothType);
+        if (installed.isPresent()) {
+            return installed.getAsDouble();
+        }
+        return defaultSeries == null ? 0.0D : defaultSeries.tooltipValue();
     }
 
     /**

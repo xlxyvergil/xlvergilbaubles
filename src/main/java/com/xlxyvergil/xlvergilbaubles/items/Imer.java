@@ -330,30 +330,24 @@ public class Imer extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * T3 元形态的 tooltip 数值：只有客户端当前持有者主手武器确实安装了同组逐火之蛾「千劫」实际配对件时，
-     * 才从该安装件自身声明现读抗性 R（权威物品读取，支持未来单件成长），再乘以本神之键配置倍率得到
-     * 占本次攻击伤害的百分比点数；独立物品栏/无实际配对件返回 empty，绝不拿配置默认值猜数。
+     * T3 元形态的 tooltip 数值：已安装同组逐火之蛾「千劫」配对件时，从该安装件自身声明现读抗性 R
+     * （支持未来单件成长）；否则使用千劫系列配置值作为默认预览。两者都乘以本神之键配置倍率得到占本次攻击伤害的百分比点数。
      */
-    private static OptionalDouble metaMorphImaginaryPercentForTooltip(ItemStack stack) {
-        OptionalDouble resistance = XlvbFlameMothResonance.tooltipInstalledHostResistance(stack, Kalpas.class);
-        if (!resistance.isPresent()) {
-            return OptionalDouble.empty();
-        }
+    private static double metaMorphImaginaryPercentForTooltip(ItemStack stack) {
+        double resistance = XlvbFlameMothResonance.tooltipHostResistance(stack, Kalpas.class,
+                XlvbFlameMothResonance.Series.KALPAS);
         double scale = Math.max(0.0D, XlvbConfig.META_MORPH_IMAGINARY_DAMAGE_SCALE.get());
-        return OptionalDouble.of(Math.max(0.0D, resistance.getAsDouble()) * scale);
+        return Math.max(0.0D, resistance) * scale;
     }
 
     /**
-     * T2 支配之键的 tooltip 数值：只有客户端当前持有者主手武器确实安装了同组逐火之蛾「千劫」实际配对件时，
-     * 才返回从该安装件自身声明现读的虚数抗性点数（实际追加虚数伤害即该点数，四舍五入 4 位后展示）；
-     * 独立物品栏/无实际配对件返回 empty，只显示通用功能与条件文案。
+     * T2 支配之键的 tooltip 数值：已安装同组逐火之蛾「千劫」配对件时，取该安装件自身声明现读的虚数抗性点数；
+     * 否则使用千劫系列配置值作为默认预览（实际追加虚数伤害即该点数，四舍五入 4 位后展示）。
      */
-    private static OptionalDouble dominanceImaginaryDamageForTooltip(ItemStack stack) {
-        OptionalDouble resistance = XlvbFlameMothResonance.tooltipInstalledHostResistance(stack, Kalpas.class);
-        if (!resistance.isPresent()) {
-            return OptionalDouble.empty();
-        }
-        return OptionalDouble.of(Math.round(resistance.getAsDouble() * 10000.0D) / 10000.0D);
+    private static double dominanceImaginaryDamageForTooltip(ItemStack stack) {
+        double resistance = XlvbFlameMothResonance.tooltipHostResistance(stack, Kalpas.class,
+                XlvbFlameMothResonance.Series.KALPAS);
+        return Math.round(Math.max(0.0D, resistance) * 10000.0D) / 10000.0D;
     }
 
     /**
@@ -362,8 +356,8 @@ public class Imer extends XlBoundModItem {
      * 附加虚数伤害 + 抗性提示；T3（红）攻击伤害、生命偷取、抗性提示、附加虚数伤害。
      * T2/T3 的攻伤（以及 T3 生命偷取）用自然语句说明「每点虚数抗性」提高多少：攻伤为点数（配置原值），
      * 生命偷取为比例值 ×100 转成的显示百分比（0.01 → 1.0%）；它们随当前使用者的总虚数抗性在切换主手时刷新。
-     * T3 的附加虚数伤害取决于同武器实际安装的同组「千劫」自身抗性：仅当 tooltip 能解析到当前持有者武器里的
-     * 实际配对件时才展示由该件算出的准确百分比，否则只展示功能与正面条件文案，不用配置默认值虚报数值。
+     * T2/T3 的附加虚数伤害取决于同武器实际安装的同组「千劫」自身抗性；已安装时按实际件自身声明的抗性计算，
+     * 独立查看/尚未安装时使用千劫系列当前配置值作为默认预览。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -387,15 +381,9 @@ public class Imer extends XlBoundModItem {
                         .withStyle(ChatFormatting.WHITE));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
-                OptionalDouble pairedDamage = dominanceImaginaryDamageForTooltip(stack);
-                if (pairedDamage.isPresent()) {
-                    builder.line(Component.translatable("item.xlvergilbaubles.dominance_key.special_damage",
-                            String.format("%.1f", pairedDamage.getAsDouble()))
-                            .withStyle(ChatFormatting.WHITE));
-                } else {
-                    builder.line(Component.translatable("item.xlvergilbaubles.dominance_key.special_damage.generic")
-                            .withStyle(ChatFormatting.WHITE));
-                }
+                builder.line(Component.translatable("item.xlvergilbaubles.dominance_key.special_damage",
+                        String.format("%.1f", dominanceImaginaryDamageForTooltip(stack)))
+                        .withStyle(ChatFormatting.WHITE));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
                         Component.translatable("item.xlvergilbaubles.kalpas")).withStyle(ChatFormatting.GRAY));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.hand_switch_note")
@@ -412,15 +400,9 @@ public class Imer extends XlBoundModItem {
                         .withStyle(ChatFormatting.RED));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
-                OptionalDouble pairedDamage = metaMorphImaginaryPercentForTooltip(stack);
-                if (pairedDamage.isPresent()) {
-                    builder.line(Component.translatable("item.xlvergilbaubles.meta_morph.special_damage",
-                            String.format("%.1f", pairedDamage.getAsDouble()))
-                            .withStyle(ChatFormatting.RED));
-                } else {
-                    builder.line(Component.translatable("item.xlvergilbaubles.meta_morph.special_damage.generic")
-                            .withStyle(ChatFormatting.RED));
-                }
+                builder.line(Component.translatable("item.xlvergilbaubles.meta_morph.special_damage",
+                        String.format("%.1f", metaMorphImaginaryPercentForTooltip(stack)))
+                        .withStyle(ChatFormatting.RED));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
                         Component.translatable("item.xlvergilbaubles.kalpas")).withStyle(ChatFormatting.GRAY));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.hand_switch_note")

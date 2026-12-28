@@ -312,8 +312,8 @@ public class Yuduchen extends XlBoundModItem {
      * T1/T2：定身概率取配置常数；「命中时附加相当于自身护甲值 X% 的虚数伤害」，X 由配置比例 ×100 转成显示百分比
      * （0.30 → 30%、0.50 → 50%）；护甲取命中当下攻击者自身实体护甲值。
      * T3：定身概率仍受攻击者当前总虚数抗性影响；护甲转虚数伤害只在实际搭配同组逐火之蛾「华」时成立。
-     * 仅当 tooltip 能从当前持有者主手武器解析到实际安装的华配对件时，才用 X = 该安装件自身声明的抗性 × 倍率
-     * 展示准确数值；独立物品栏/无实际配对件只展示功能与正面条件文案（.generic），绝不拿配置默认值虚报。
+     * 数值 X = 该系列虚数抗性 × 倍率；已安装华配对件时取该实际安装件自身声明的抗性，独立查看/尚未安装时
+     * 使用华系列当前配置值作为默认预览。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -331,20 +331,13 @@ public class Yuduchen extends XlBoundModItem {
                         fmtPercent(profile.armorImaginaryScale().getAsDouble()))
                         .withStyle(ChatFormatting.GOLD));
             } else {
-                // T3 不识时务：定身概率仍由当前实体抗性驱动；附加伤害说明不预测实际安装件声明值。
+                // T3 不识时务：定身概率仍由当前实体抗性驱动；附加伤害显示配置默认值，配对时按实际安装件抗性计算。
                 builder.line(Component.translatable("item.xlvergilbaubles.transient.key_effect_resistance")
                         .withStyle(ChatFormatting.GOLD));
-                OptionalDouble pairedDamage = pairedArmorImaginaryPercentForTooltip(stack, profile);
-                if (pairedDamage.isPresent()) {
-                    builder.line(Component.translatable(
-                            "item.xlvergilbaubles.transient.key_effect_armor_imaginary_resistance",
-                            String.format("%.1f", pairedDamage.getAsDouble()))
-                            .withStyle(ChatFormatting.GOLD));
-                } else {
-                    builder.line(Component.translatable(
-                            "item.xlvergilbaubles.transient.key_effect_armor_imaginary_resistance.generic")
-                            .withStyle(ChatFormatting.GOLD));
-                }
+                builder.line(Component.translatable(
+                        "item.xlvergilbaubles.transient.key_effect_armor_imaginary_resistance",
+                        String.format("%.1f", pairedArmorImaginaryPercentForTooltip(stack, profile)))
+                        .withStyle(ChatFormatting.GOLD));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
                         Component.translatable("item.xlvergilbaubles.hua")).withStyle(ChatFormatting.GRAY));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
@@ -362,17 +355,14 @@ public class Yuduchen extends XlBoundModItem {
     }
 
     /**
-     * T3 tooltip 数值：只有客户端当前持有者主手武器确实安装了同组逐火之蛾「华」实际配对件时，才从该实际安装件
-     * 自身声明现读抗性 R（权威物品读取，支持未来单件成长），乘以本件配置倍率得到占自身护甲值的百分比点数
-     * （实际结算为 护甲 × (R × 倍率) ÷ 100，故显示百分比点数 = R × 倍率）；解析不到实际配对件时返回 empty，
-     * 绝不拿配置默认值或同步配置猜数。
+     * T3 tooltip 数值：已安装同组逐火之蛾「华」配对件时，从该实际安装件自身声明现读抗性 R（支持未来单件成长）；
+     * 否则使用华系列配置值作为默认预览。两者都乘以本件配置倍率得到占自身护甲值的百分比点数
+     * （实际结算为 护甲 × (R × 倍率) ÷ 100，故显示百分比点数 = R × 倍率）。
      */
-    private static OptionalDouble pairedArmorImaginaryPercentForTooltip(ItemStack stack, Profile profile) {
-        OptionalDouble resistance = XlvbFlameMothResonance.tooltipInstalledHostResistance(stack, Hua.class);
-        if (!resistance.isPresent()) {
-            return OptionalDouble.empty();
-        }
+    private static double pairedArmorImaginaryPercentForTooltip(ItemStack stack, Profile profile) {
+        double resistance = XlvbFlameMothResonance.tooltipHostResistance(stack, Hua.class,
+                XlvbFlameMothResonance.Series.HUA);
         double scale = Math.max(0.0D, profile.armorImaginaryScale().getAsDouble());
-        return OptionalDouble.of(Math.max(0.0D, resistance.getAsDouble()) * scale);
+        return Math.max(0.0D, resistance) * scale;
     }
 }

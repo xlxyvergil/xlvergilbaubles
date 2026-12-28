@@ -10,6 +10,7 @@ import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModItem;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
+import com.xlxyvergil.tcclib.workbench.menu.TeshinShopMenu;
 import com.xlxyvergil.xlvergilbaubles.weapon.XlvbModInstallRules;
 
 import net.minecraft.client.Minecraft;
@@ -101,30 +102,74 @@ public final class LibClientTooltip {
     }
 
     /**
-     * tooltip 用权威来源解析：仅当当前客户端持有者（玩家，或女仆界面绑定的女仆）主手武器确实安装了与本栈
-     * 同物品、同变体的神之键，且同一把武器上还实际安装了同组的对应逐火之蛾改装件时，返回那把武器 NBT 里
-     * 实际安装的逐火件副本（保留其自身 NBT，可支持未来单件成长）。独立物品栏、未持有对应武器或没有实际
-     * 配对件时返回空栈；调用方不得退回配置默认值猜具体数值。
+     * tooltip 用权威来源解析：若工作台改装页正打开且悬停的改装件正安装在该页的武器上，优先从该菜单的已安装槽
+     * 找同组对应逐火之蛾件；否则检查当前客户端持有者（玩家，或女仆界面绑定的女仆）主手武器。返回实际安装的
+     * 逐火件副本（保留其自身 NBT，可支持未来单件成长）。独立物品栏、未持有对应武器或没有实际配对件时返回空栈。
      */
     public static ItemStack resolveInstalledPair(ItemStack stack, Class<?> flameMothType) {
         if (stack == null || stack.isEmpty() || flameMothType == null) {
-            return ItemStack.EMPTY;
-        }
-        LivingEntity wearer = resolveWearer(stack);
-        if (wearer == null) {
             return ItemStack.EMPTY;
         }
         int group = XlvbModInstallRules.groupOf(stack);
         if (group == 0) {
             return ItemStack.EMPTY;
         }
-        for (InstalledWeaponMod installed : InstalledWeaponMods.installedOn(wearer.getMainHandItem())) {
-            ItemStack candidate = installed.stack();
+        ItemStack fromWorkbench = resolvePairFromOpenWorkbench(stack, flameMothType, group);
+        if (!fromWorkbench.isEmpty()) {
+            return fromWorkbench;
+        }
+        LivingEntity wearer = resolveWearer(stack);
+        if (wearer == null) {
+            return ItemStack.EMPTY;
+        }
+        return findPairedFlameMoth(InstalledWeaponMods.installedOn(wearer.getMainHandItem()), flameMothType, group);
+    }
+
+    /**
+     * 工作台改装页悬停的是左侧武器槽绑定武器上的已安装件：从客户端菜单镜像的已安装槽里找同组逐火之蛾件。
+     * 工具提示的物品不在该菜单已安装槽里（同物品同变体）时返回空栈，继续走主手持有者解析。
+     */
+    private static ItemStack resolvePairFromOpenWorkbench(ItemStack stack, Class<?> flameMothType, int group) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.player == null || !(mc.player.containerMenu instanceof TeshinShopMenu menu)) {
+            return ItemStack.EMPTY;
+        }
+        boolean tooltipIsInstalled = false;
+        ItemStack paired = ItemStack.EMPTY;
+        var installed = menu.installedModsContainer();
+        for (int i = 0; i < installed.getContainerSize(); i++) {
+            ItemStack mod = installed.getItem(i);
+            if (mod.isEmpty()) {
+                continue;
+            }
+            if (isSameModVariant(mod, stack)) {
+                tooltipIsInstalled = true;
+            }
+            if (paired.isEmpty() && flameMothType.isInstance(mod.getItem())
+                    && XlvbModInstallRules.groupOf(mod) == group) {
+                paired = mod;
+            }
+        }
+        return tooltipIsInstalled ? paired : ItemStack.EMPTY;
+    }
+
+    private static ItemStack findPairedFlameMoth(List<InstalledWeaponMod> installed, Class<?> flameMothType, int group) {
+        for (InstalledWeaponMod entry : installed) {
+            ItemStack candidate = entry.stack();
             if (flameMothType.isInstance(candidate.getItem())
                     && XlvbModInstallRules.groupOf(candidate) == group) {
                 return candidate;
             }
         }
         return ItemStack.EMPTY;
+    }
+
+    private static boolean isSameModVariant(ItemStack a, ItemStack b) {
+        if (a.getItem() != b.getItem() || !(a.getItem() instanceof WeaponModItem item)) {
+            return false;
+        }
+        WeaponModProfile pa = item.profileOf(a);
+        WeaponModProfile pb = item.profileOf(b);
+        return pa != null && pb != null && pa.variantId().equals(pb.variantId());
     }
 }
