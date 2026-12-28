@@ -26,11 +26,11 @@ side="BOTH"
 # tcclib：属性 / 伤害 / 工具助手来源于它，硬依赖。
 # 自 1.0.0 起不再 jarJar 内嵌，改由玩家安装独立 tcclib（库自身再内嵌 fusedcrit-core，
 # 而 jarJar 只处理一层，本模组再嵌会导致内层永不加载）。
-# TCCLib 0.5.2 起提供共享 combat API。
+# TCCLib 0.5.1 起提供共享 combat API。
 [[dependencies.xlvergilbaubles]]
 modId="tcclib"
 mandatory=true
-versionRange="[0.5.2,1.0.0)"
+versionRange="[0.5.1,1.0.0)"
 ordering="AFTER"
 side="BOTH"
 
