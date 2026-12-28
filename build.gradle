@@ -70,17 +70,19 @@ repositories {
     mavenCentral()
 }
 
+apply from: 'gradle/xlvlib.gradle'
+
 dependencies {
-    // 显式本地路径优先；未发布的库使用相邻工作区的同版本构件。
+    // 显式本地路径优先；否则从 CurseForge 查询正式版。
     def xlvbLocalXlvlibJar = project.findProperty('xlvbLocalXlvlibJar') ?: project.findProperty('localXlvlibJar')
-    if (xlvbLocalXlvlibJar != null || !xlvlib_cf.toString().trim()) {
-        def resolvedXlvlibJar = project.file(xlvbLocalXlvlibJar ?: "../../../TCCLib/TCCLib ${minecraft_version}/tcclib/build/libs/xlvlib-${xlvlib_version}-${minecraft_version}.jar")
+    if (xlvbLocalXlvlibJar != null) {
+        def resolvedXlvlibJar = project.file(xlvbLocalXlvlibJar.toString())
         if (!resolvedXlvlibJar.isFile()) {
             throw new GradleException("XLVLib Mojmap jar not found: ${resolvedXlvlibJar}")
         }
         implementation files(resolvedXlvlibJar)
     } else {
-        implementation "curse.maven:xlvlib-1853695:${xlvlib_cf}"
+        implementation "curse.maven:xlvlib-1853695:${project.ext.resolveXlvlibFileId()}"
     }
 
     // 硬依赖的第三方模组（与 xlvlib 保持同一组坐标，避免两套 API 版本同时上 classpath）
