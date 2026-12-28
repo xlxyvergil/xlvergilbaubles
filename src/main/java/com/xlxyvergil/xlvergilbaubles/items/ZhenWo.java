@@ -11,6 +11,7 @@ import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.compat.maid.MaidCompat;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbSyncedConfig;
 import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
@@ -54,7 +55,7 @@ import net.minecraftforge.fml.DistExecutor;
  *       本类只提供纯函数）；</li>
  *   <li><b>网络与渲染负责</b>：开界 C2S 包 {@code ActivateZhenWoBarrierC2SPacket}、状态广播
  *       {@code XlvbNet#broadcastBarrier} 与客户端 {@code ZhenWoBarrierRenderer} 的结界绘制都已接线。
- *       领域按开界时的绑定最大生命快照直接削减敌方生命。</li>
+ *       领域按开界当下读取的开界者最大生命值（当时 MAX_HEALTH 属性）直接削减敌方生命。</li>
  * </ul>
  *
  * <p>按键激活时查主副手武器。剩余时间按激活者实例保存在服务端内存，不写入改装件。</p>
@@ -295,7 +296,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         if (definition == null || !VARIANT_ID.equals(definition.id().getPath())) return;
         int duration = XlvbConfig.ZHEN_WO_BARRIER_DURATION_SECONDS.get() * 20;
         if (duration <= 0) return;
-        BARRIERS.put(player, new Barrier(player.getServer().getTickCount() + duration, domainHealthLoss(stack)));
+        BARRIERS.put(player, new Barrier(player.getServer().getTickCount() + duration, domainHealthLoss(player)));
         player.setHealth(player.getMaxHealth());
     }
 
@@ -311,7 +312,8 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
     /**
      * tooltip：空行 → 虚数抗性 → 全属性 → 击退抗性 → 减伤 → 四条免疫 → 水/岩浆行走 →
-     * 抗性提升等级 → 伤害吸收 → 空行 → 开界三行 → 每秒生命削减量 → 空行 → 绑定行。
+     * 抗性提升等级 → 伤害吸收 → 空行 → 开界三行 → 每秒生命削减公式 → 绑定行。
+     * 所有数值都取自配置或固定公式，不显示按持有者/开界者属性算出的削减量数字。
      *
      * <p>旧实现整段手写 {@code Component.literal} + {@code withStyle}；这里一律走
      * {@link TooltipBuilder}，键不存在时整行自动跳过（旧实现会漏出原始键）。</p>
@@ -321,7 +323,8 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
         builder.blank();
-        builder.modifier(XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get(), "%.0f",
+        builder.modifier(XlvbSyncedConfig.getDouble("zhen_wo.imaginaryResistance",
+                        XlvbConfig.ZHEN_WO_IMAGINARY_RESISTANCE.get()), "%.0f",
                 XlAttributes.imaginaryDamageResistance().getDescriptionId());
         builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.all_attributes",
                 String.format("%.0f", XlvbConfig.ZHEN_WO_ALL_ATTRIBUTES_PERCENT.get() * 100))
@@ -359,15 +362,21 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.duration.line3",
                 durationSeconds, radiusInt).withStyle(ChatFormatting.RED));
         builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.damage",
-                XlvbConfig.ZHEN_WO_SLOWNESS_AMPLIFIER.get() + 1,
-                String.format("%.2f", domainHealthLoss(stack)))
+                XlvbConfig.ZHEN_WO_SLOWNESS_AMPLIFIER.get() + 1)
                 .withStyle(ChatFormatting.RED));
         // 父类最后追加「需崩坏结晶」行
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
     }
 
-    /** 开界与预览共用绑定快照，不读取持有者或目标的虚数抗性。 */
-    public static float domainHealthLoss(ItemStack stack) {
-        return DirectHealthDamage.snapshot(XlvbBoundAttributeSnapshots.inputMaxHealth(stack));
+    /**
+     * 开界事件当下要记录进本次结界状态的每秒生命削减量：直接读取开界者此刻的 {@code MAX_HEALTH} 属性，
+     * 经 {@link DirectHealthDamage#snapshot(double)} 规整为非负有限 float。
+     *
+     * <p>旧实现读安装时的绑定最大生命快照；现在只在开界当下读一次并存进既有 {@link Barrier} 状态
+     * （之后切换武器不改变本次结界已记录的削减量），不写入改装件 NBT、不每 tick 重算、不新建任何缓存。
+     * 本方法也不读取目标的虚数抗性。</p>
+     */
+    public static float domainHealthLoss(LivingEntity holder) {
+        return DirectHealthDamage.snapshot(holder.getAttributeValue(Attributes.MAX_HEALTH));
     }
 }

@@ -15,7 +15,8 @@ import net.minecraftforge.registries.RegistryObject;
  * 本 mod 的属性注册与注入。
  *
  * <p>当前只有一条：虚数伤害抗性（imaginary_damage_resistance）。它是<b>纯数值点数属性</b>，
- * 默认 20 点、范围 -100 ~ 100，负值表示受到更多虚数伤害；既不是 0..1 比例，也不做百分比显示。
+ * 自身基础默认值 0 点、范围 -100 ~ 100（范围保持不变），负值表示受到更多虚数伤害；既不是 0..1 比例，
+ * 也不做百分比显示。
  * 因此必须直接注册原版 {@link RangedAttribute}，不能走 TAA 的 {@code AttributesLibCompat.create}
  * （那条路径在装有 attributeslib 时返回按 ×100 显示百分比的倍率属性，会把 1 点显示成 100%）。</p>
  */
@@ -27,10 +28,10 @@ public final class XlAttributes {
     public static final DeferredRegister<Attribute> ATTRIBUTES =
             DeferredRegister.create(Registries.ATTRIBUTE, Xlvergilbaubles.MODID);
 
-    /** 纯数值点数：默认 20 点，范围 -100 ~ 100；原生 tooltip 与属性界面直接显示点数。 */
+    /** 纯数值点数：自身基础默认 0 点，范围 -100 ~ 100；原生 tooltip 与属性界面直接显示点数。 */
     public static final RegistryObject<Attribute> IMAGINARY_DAMAGE_RESISTANCE =
             ATTRIBUTES.register("imaginary_damage_resistance", () -> new RangedAttribute(
-                    IMAGINARY_DAMAGE_RESISTANCE_DESC, 20.0D, -100.0D, 100.0D).setSyncable(true));
+                    IMAGINARY_DAMAGE_RESISTANCE_DESC, 0.0D, -100.0D, 100.0D).setSyncable(true));
 
     private XlAttributes() {
     }

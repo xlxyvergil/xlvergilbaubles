@@ -6,20 +6,16 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -40,10 +36,10 @@ import net.minecraft.world.level.Level;
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@link #uuidFor}，RFC 4122 v3）：
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；T2/T3 额外把
- * 「当前虚数抗性 × 每点换算值」加成到最大生命值（值随抗性成长变化，故
- * {@link #dependsOnOtherAttributes()} 为 {@code true}）；三档都有「适应性减伤」——
- * 本节只提供纯函数入口 {@link #adaptationOf} / {@link #adaptDamageFactor}，
+ * <p><b>行为要点</b>：虚数抗性常驻（原生通道取本件自身抗性，经 {@link XlvbFlameMothResonance#ownImaginaryResistance} 纯读 self）；
+ * T2/T3 额外把「本件自身抗性 × 每点生命系数」直接闭合换算成本件原生 MAX_HEALTH 修饰符（四舍五入 4 位），
+ * 由现有装备通道管理施加/移除（不写实体 transient、不读玩家总属性）；{@link #removeVariantModifiers} 仅负责注销适应状态；
+ * 三档都有「适应性减伤」——本节只提供纯函数入口 {@link #adaptationOf} / {@link #adaptDamageFactor}，
  * 运行时状态（最近挨打的类型、层数、过期刻）住在玩家侧的
  * {@code capability.XlAdaptationCapability} 里，<b>按档位分族</b>
  * ——族 id 就是当前档位的 {@link Profile#variantId()}，三档各自独立
@@ -135,52 +131,29 @@ public class Kalpas extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 声明虚数抗性，以及 T2/T3 的最大生命值。真正写入由父类 {@code applyDeclaredEffects} 完成。
-     *
-     * <p>最大生命值 = {@code round(当前虚数抗性 × 每点换算值, 4 位小数)}，旧 {@code AoMie} /
-     * {@code HuajieZhiyan} 的算法原样搬运：先施加抗性再读实体属性值，读到的就是含本次抗性的总值。
-     * 这里没有条件性属性（T1 干脆不声明 MAX_HEALTH，它的 UUID 从头到尾不存在），
-     * 因此不需要补 0.0。</p>
+     * 原生通道输出本件自身抗性（经 {@link XlvbFlameMothResonance#ownImaginaryResistance} 纯读 self）与
+     * T2/T3 由本件自身抗性直接闭合换算的最大生命值（{@link XlvbFlameMothResonance#selfMaxHealthFromResistance}）。
+     * 全部作为该物品原生属性修饰符由现有装备通道管理，不写实体 transient、不读玩家总属性。
      */
-        @Override
+    @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double ownResistance = XlvbFlameMothResonance.ownImaginaryResistance(self);
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
-                resistance, "imaginary_resistance");
-        // 最大生命是按绑定玩家抗性在安装时换算的固化快照，不再随当前持有者变化。
+                ownResistance, "imaginary_resistance");
         if (profile.hasHealth()) {
-            sink.add(Attributes.MAX_HEALTH, AttributeModifier.Operation.ADDITION,
-                    storedBoundHealth(self), "max_health");
+            double health = XlvbFlameMothResonance.selfMaxHealthFromResistance(
+                    ownResistance, profile.healthPerResistance().getAsDouble());
+            sink.add(Attributes.MAX_HEALTH, AttributeModifier.Operation.ADDITION, health, "max_health");
         }
-    }
-
-    /** 安装派生公式：绑定玩家当前总虚数抗性 × 本档每点生命系数，四舍五入到四位小数；写根 NBT。 */
-    public static double captureBoundHealth(ItemStack boundMod, @Nullable LivingEntity boundOwner) {
-        if (boundMod == null || boundMod.isEmpty() || boundOwner == null) {
-            return 0.0D;
-        }
-        Profile profile = xlProfileOf(boundMod);
-        if (profile == null || !profile.hasHealth()) {
-            return 0.0D;
-        }
-        double totalResistance = boundOwner.getAttributeValue(XlAttributes.imaginaryDamageResistance());
-        double health = Math.round(totalResistance * profile.healthPerResistance().getAsDouble() * 10000.0D)
-                / 10000.0D;
-        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_MAX_HEALTH, health);
-        return health;
-    }
-
-    public static double storedBoundHealth(ItemStack stack) {
-        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_MAX_HEALTH);
     }
 
     /**
-     * 卸载：三档虚数抗性全摘，T2/T3 的最大生命值一并摘掉，<b>并注销三族的适应状态</b>。
+     * 卸载/切手时注销三族的适应状态（虚数抗性与最大生命值均为本件原生属性，由现有装备通道自动随装备移除，
+     * 不再需要摘除实体 transient 修饰符）。
      *
      * <p>注销这一步是旧行为：{@code Kalpas} / {@code HuajieZhiyan} / {@code AoMie} 的
      * {@code removeModifiers} 里各有一次 {@code XlAdaptationCapability.unregister(ADAPT_ID)}。
@@ -193,19 +166,8 @@ public class Kalpas extends XlBoundModItem {
     @Override
     protected void removeVariantModifiers(LivingEntity entity) {
         for (Profile profile : PROFILES) {
-            AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(),
-                    uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()));
-            if (profile.hasHealth()) {
-                AttributeHelper.removeModifier(entity, Attributes.MAX_HEALTH,
-                        uuidFor(profile.variantId(), Attributes.MAX_HEALTH));
-            }
             XlAdaptationCapability.unregister(entity, profile.variantId());
         }
-    }
-
-    /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
-    private static String nameOf(Profile profile, String suffix) {
-        return "xlvergilbaubles." + profile.variantId() + "." + suffix;
     }
 
     // ================================================================== 适应性减伤（S5 分派用）
@@ -274,20 +236,17 @@ public class Kalpas extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 虚数抗性 →（T2/T3）最大生命值 → 适应性说明 → 熟食掉落 →
-     * （T2/T3）受虚数抗性影响 → 绑定提示。
-     *
-     * <p>最大生命值行按「持有者当前虚数抗性」现算：客户端用
-     * {@code LibClientTooltip.resolveWearer} 找持有者，找不到（物品在背包里未装配）
-     * 就退回「本改装件自身的抗性 = 固定 1.0 点」。</p>
+     * tooltip：空行 → 本件实际栈自身虚数抗性 →（T2/T3）由同一自身抗性现算出的实际最大生命值数值 →
+     * 适应性说明 → 熟食掉落 → 绑定提示。属性行直接显示数值，不显示换算公式、不读玩家实体或总属性；
+     * 数值从当前实际物品栈 stack 经 {@link XlvbFlameMothResonance#ownImaginaryResistance} 与
+     * {@code selfMaxHealthFromResistance} 计算（与原生声明同源），不用配置默认值冒充强化件。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
-            CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double ownResistance = 1.0D;
+            double ownResistance = XlvbFlameMothResonance.ownImaginaryResistance(stack);
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
@@ -295,17 +254,14 @@ public class Kalpas extends XlBoundModItem {
             builder.modifier(ownResistance, "%.0f",
                     XlAttributes.imaginaryDamageResistance().getDescriptionId(), style);
             if (profile.hasHealth()) {
-                double health = storedBoundHealth(stack);
-                builder.modifier(health, "%.1f", Attributes.MAX_HEALTH.getDescriptionId(), style);
+                double health = XlvbFlameMothResonance.selfMaxHealthFromResistance(
+                        ownResistance, profile.healthPerResistance().getAsDouble());
+                builder.modifier(health, "%.2f", Attributes.MAX_HEALTH.getDescriptionId(), style);
             }
             int adaptPercent = (int) Math.round(profile.adaptFactor().getAsDouble() * 100.0D);
             builder.line(Component.translatable("item.xlvergilbaubles." + profile.variantId() + ".special_adapt",
                     adaptPercent, profile.decaySeconds().getAsInt()).withStyle(style));
             builder.line(Component.translatable("tooltip.xlvergilbaubles.cooked_drops").withStyle(style));
-            if (profile.hasHealth()) {
-                builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
-                        .withStyle(ChatFormatting.LIGHT_PURPLE));
-            }
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);

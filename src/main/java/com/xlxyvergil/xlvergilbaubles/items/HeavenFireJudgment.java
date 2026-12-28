@@ -21,7 +21,7 @@ import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -228,11 +228,16 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * {@code tacAttackEntity}（先按距离分段、再乘爆头倍率），两侧的 {@code (1 + x)} 都乘在同一个
      * 基数的<b>最前面</b>，与后续分段/爆头的乘法可交换，故结果与属性版相同
      * （差异仅剩 {@code double → float} 的截断）。</p>
+     *
+     * <p>special 档的虚数抗性转化部分在<b>本次枪击命中事件当下</b>现读攻击者主手实际安装的同组逐火之蛾
+     * 「凯文」自身声明的虚数抗性（权威物品读取，负值按 0），不读玩家总属性 / NBT 快照 / 缓存；
+     * 未实际安装该件时该部分按 0。</p>
      */
     private static double gunDamageBonus(Profile profile, LivingEntity attacker) {
         double boost = profile.damageBoost() == null ? 0.0D : profile.damageBoost().getAsDouble();
         if (profile == ENDLESS) {
-            boost += XlvbBoundAttributeSnapshots.equippedResistance(attacker, HeavenFireJudgment.class)
+            boost += XlvbFlameMothResonance.installedHostResistance(
+                            attacker, HeavenFireJudgment.class, SummerBeach.class).orElse(0.0D)
                     * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get() / 100.0D;
         }
         return boost;
@@ -272,15 +277,6 @@ public class HeavenFireJudgment extends XlBoundModItem {
     @Override
     public List<String> getWeaponTypeRestriction() {
         return List.of("pistol");
-    }
-
-    /**
-     * 仍走事件驱动刷新：本类已不声明任何属性，但槽位变更时仍要让 TAA 的 TACZ 缓存失效一次
-     * （{@code WeaponModItem#refreshEffects} 的第二步），避免换装瞬间读到旧的枪械属性快照。
-     */
-    @Override
-    public boolean isEventDriven() {
-        return true;
     }
 
     // ================================================================== 事件入口（S5 调用）
@@ -653,13 +649,14 @@ public class HeavenFireJudgment extends XlBoundModItem {
                     healthCost, radius, nearbyBoost, duration).withStyle(ChatFormatting.RED));
             builder.blank();
         } else if (profile == ENDLESS) {
-            // special 天火劫灭·无烬终焉（红字正文）：枪伤总加成 = 配置倍率 + 持有者虚数抗性 × 每点转化率。
+            // special 天火劫灭·无烬终焉（红字正文）：自然语句说明基础枪伤加成与每点自身当前抗性的追加加成；
+            // damageBoost 是比例值（1.0 → ×100 显示 "100%"），每点转化值在结算里直接 /100，配置原值即每点百分比点数。
             builder.blank();
-                double resistanceBonus = XlvbBoundAttributeSnapshots.inputResistance(stack)
-                        * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get();
-            double totalDamageBoost = profile.damageBoost().getAsDouble() * 100.0D + resistanceBonus;
-            builder.modifier(totalDamageBoost, "%.0f%%",
-                    AttributeHelper.BULLET_GUNDAMAGE.getDescriptionId(), ChatFormatting.RED);
+            builder.line(Component.translatable(
+                    "item.xlvergilbaubles.heaven_fire_apocalypse_endless.gun_damage_formula",
+                    String.format("%.0f", profile.damageBoost().getAsDouble() * 100.0D),
+                    String.format("%.1f", XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get()))
+                    .withStyle(ChatFormatting.RED));
             builder.modifier(profile.explosionDamage().getAsDouble() * 100.0D, "%.0f%%",
                     AttributeHelper.EXPLOSION_DAMAGE.getDescriptionId(), ChatFormatting.RED);
             builder.modifier(IGNITE_BONUS, "%.0f",

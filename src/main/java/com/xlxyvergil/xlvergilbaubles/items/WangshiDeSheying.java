@@ -14,7 +14,7 @@ import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -170,11 +170,6 @@ public class WangshiDeSheying extends XlBoundModItem {
         return List.of("sniper");
     }
 
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
     // ================================================================== 事件入口（S5 调用）
 
     /**
@@ -207,8 +202,8 @@ public class WangshiDeSheying extends XlBoundModItem {
      *
      * <ul>
      *   <li>T1 / T2：配置常数 {@code removeChance}，clamp 到 0..1。</li>
-     *   <li>T3：{@code ImaginaryResistanceHelper.getResistanceProbability(attacker, factor)}
-     *       —— 虚数抗性 × {@code sheshaBuffRemovalFactor}（默认 1%），内部已 clamp 到 0..1。</li>
+     *   <li>T3：攻击者主手实际安装的同组逐火之蛾「梅比乌斯」自身声明的虚数抗性 × {@code sheshaBuffRemovalFactor}
+     *       （默认 1%），clamp 到 0..1；未实际安装该件时为 0。</li>
      * </ul>
      */
     public static double buffRemovalChance(@Nullable LivingEntity attacker) {
@@ -217,8 +212,11 @@ public class WangshiDeSheying extends XlBoundModItem {
             return 0.0D;
         }
         if (profile.resistanceBasedChance()) {
+            // 神之键效果：命中事件当下现读攻击者主手实际安装的同组逐火之蛾「梅比乌斯」自身声明的虚数抗性
+            // （权威物品读取，负值按 0），不读玩家总属性 / NBT 快照 / 缓存；未实际安装该件时按 0。
             return Math.max(0.0D, Math.min(1.0D,
-                    XlvbBoundAttributeSnapshots.equippedResistance(attacker, WangshiDeSheying.class)
+                    XlvbFlameMothResonance.installedHostResistance(
+                            attacker, WangshiDeSheying.class, Mebius.class).orElse(0.0D)
                             * XlvbConfig.SHESHA_BUFF_REMOVAL_FACTOR.get()));
         }
         if (profile.removeChance() == null) {
@@ -336,9 +334,11 @@ public class WangshiDeSheying extends XlBoundModItem {
         if (profile != null) {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             if (profile.resistanceBasedChance()) {
-                // T3 舍沙：移除概率由虚数抗性驱动，文案不带数字。
+                // T3 舍沙：移除概率由实际安装的同组逐火之蛾「梅比乌斯」自身抗性驱动，文案不带数字；灰行标明安装条件。
                 builder.line(Component.translatable("item.xlvergilbaubles.infinite.key_effect_resistance")
                         .withStyle(ChatFormatting.GOLD));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
+                        Component.translatable("item.xlvergilbaubles.mebius")).withStyle(ChatFormatting.GRAY));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
                         .withStyle(ChatFormatting.GOLD));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")

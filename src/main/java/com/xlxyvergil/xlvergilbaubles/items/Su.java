@@ -9,15 +9,13 @@ import javax.annotation.Nullable;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -42,7 +40,7 @@ import net.minecraft.world.level.Level;
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 同一栏位只可能戴一个变体，三个变体的 UUID 互不重叠，卸载时按系列整体回收。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；T1/T2 的最大生命值惩罚常驻，
+ * <p><b>行为要点</b>：虚数抗性常驻（点数取本系列独立配置 {@link XlvbFlameMothResonance.Series#SU}）；T1/T2 的最大生命值惩罚常驻，
  * T3 只在手持步枪时生效；抗性提升每 200 tick 续期一次，三档都<b>不受</b>武器门槛限制；
  * 减伤由 S5 的 mitigation 分派器调用 {@link #retainFactor} 现算（本类不加任何静态监听器）。</p>
  */
@@ -137,21 +135,16 @@ public class Su extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 声明虚数抗性与最大生命值乘数。真正写入由父类 {@code applyDeclaredEffects} 统一完成。
-     *
-     * <p>T3 的最大生命值惩罚在「没拿步枪」时声明成 <b>0.0</b> 而不是干脆不声明：
-     * {@code applyDeclaredEffects} 只做「按 UUID 加/改」，从不删除本次没声明的 UUID，
-     * 若切换武器后直接少声明一条，旧惩罚会永远留在玩家身上。0.0 对
-     * {@code MULTIPLY_BASE} 是中性元，效果等于「移除」。</p>
+     * 原生通道输出该系列配置的虚数抗性（三档共用同一个配置值）与本档的最大生命值乘数。
+     * 两者都不依赖使用者当前属性，由 TCCLib 从实际安装件收集；主手/枪型门槛由库统一按限制处理。
      */
-        @Override
+    @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double resistance = XlvbFlameMothResonance.Series.SU.serverValue();
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
         // 条件生命值只在对应步枪主手时生效；安装准入已经保证这一点。
@@ -214,7 +207,8 @@ public class Su extends XlBoundModItem {
      *
      * <p>旧的 {@code IDamageMitigation} 接口在 xlvb 与 tcclib 里都不存在，折叠后由 S5 的
      * mitigation 分派器统一调用本方法 —— 所以这里是静态纯函数，不实现任何接口。
-     * 旧 T1/T2 返回固定 {@code 1 - damageTakenFactor}；旧 T3 按当前虚数抗性现算：
+     * 旧 T1/T2 返回固定 {@code 1 - damageTakenFactor}；T3 在受击事件当下现读主手实际安装的本件自身声明的
+     * 虚数抗性（权威物品读取，负值按 0，不读玩家总属性 / NBT 快照 / 缓存）现算：
      * {@code round((1 - 抗性 × resistanceScale) × 10000) / 10000}，再以
      * {@code minDamageFactor} 兜底。武器门槛三档都是 {@code rifle}。</p>
      */
@@ -235,7 +229,7 @@ public class Su extends XlBoundModItem {
         if (!profile.scaledMitigation()) {
             return (float) (1.0D - profile.damageTakenFactor().getAsDouble());
         }
-        double totalResistance = XlvbBoundAttributeSnapshots.inputResistance(stack);
+        double totalResistance = XlvbFlameMothResonance.declaredHostResistance(stack).orElse(0.0D);
         double baseFactor = 1.0D;
         double factor = Math.round((baseFactor
                 - totalResistance * profile.resistanceScale().getAsDouble()) * 10000.0D) / 10000.0D;
@@ -254,8 +248,9 @@ public class Su extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 虚数抗性 → 最大生命值 →（T1/T2 减伤% / T3 最低伤害）→ 抗性提升 →
-     * （T3 受虚数抗性影响）→ 弹射物免疫 → 绑定提示。
+     * tooltip：空行 → 虚数抗性 → 最大生命值 →（T1/T2 固定减伤% / T3 每点抗性减伤系数与最低伤害保留比例）
+     * → 抗性提升 →（T3 受虚数抗性影响）→ 弹射物免疫 → 绑定提示。全部为配置系数与功能说明，
+     * 不显示按佩戴者属性算出的实时减伤数值。
      *
      * <p>全部走 {@code TooltipBuilder}：百分比行的 {@code attributeslib.modifier.plus/take} 前缀
      * 由库统一格式化，不会出现手写 {@code Component.literal} 的负号符号问题。</p>
@@ -265,8 +260,7 @@ public class Su extends XlBoundModItem {
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
-            CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.Series.SU.tooltipValue();
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
@@ -276,6 +270,9 @@ public class Su extends XlBoundModItem {
             builder.modifierPercent(profile.maxHealthReduction().getAsDouble(), "%.0f%%",
                     Attributes.MAX_HEALTH.getDescriptionId(), style);
             if (profile.scaledMitigation()) {
+                double reductionPerResistancePercent = profile.resistanceScale().getAsDouble() * 100.0D;
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.su.resistance_damage_reduction",
+                        String.format("%.1f", reductionPerResistancePercent)).withStyle(style));
                 int minDamagePercent = (int) (profile.minDamageFactor().getAsDouble() * 100.0D);
                 builder.line(Component.translatable("item.xlvergilbaubles.tianhui.special_damage_limit",
                         minDamagePercent).withStyle(style));

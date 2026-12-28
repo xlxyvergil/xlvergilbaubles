@@ -14,6 +14,7 @@ import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
@@ -143,7 +144,7 @@ public class SummerBeach extends XlBoundModItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double resistance = XlvbFlameMothResonance.Series.SUMMER_BEACH.serverValue();
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
         if (profile.salvation()) {
@@ -179,7 +180,7 @@ public class SummerBeach extends XlBoundModItem {
 
     /**
      * T3 的抗性提升续期：每 200 tick 给 2400 tick，amp 读 {@code salvation.resistanceLevel}
-     * （装备瞬间另有一次固定 amp 2 的发放，见 {@link #onEquip}）。
+     * （成为主手生效件瞬间另有一次固定 amp 2 的发放，见 {@link #onWeaponModActivated}）。
      *
      * <p>旧实现是 {@code PlayerTickEvent.END} 上的静态监听器，本轮折叠进 {@code tickWeaponMod}
      * 以遵守「不加静态监听器」的约束；条件同为「装备中 + 服务端」，行为等价。
@@ -201,14 +202,13 @@ public class SummerBeach extends XlBoundModItem {
     }
 
     /**
-     * 装备瞬间补发一次抗性提升（旧 {@code Salvation.applySideEffects}：装备 / 属性重建时下发
-     * 2400 tick、amp <b>2</b>）。
+     * 成为主手生效件瞬间补发一次抗性提升（旧版装备路径同样下发 2400 tick、amp <b>2</b>）。
      *
      * <p>为什么必须有这一条：{@link #tickWeaponMod} 只在 {@code tickCount % 200 == 0} 时续期，
      * 装备瞬间到下一次续期之间最长有 10 秒完全没有抗性提升；旧实现用两条路径叠在一起
      * （装备瞬间一次 + 每 200 tick 续期），这里补齐装备那一次。</p>
      *
-     * <p>参数与旧的 {@code applySideEffects} 逐条一致：时长 {@code 2 * 60 * 20}（2400 tick）、
+     * <p>参数与旧版装备路径逐条一致：时长 {@code 2 * 60 * 20}（2400 tick）、
      * amp 固定 {@code 2}（旧装备路径传的是字面量 2；续期路径才读配置），
      * {@code false, false, true}（不显示粒子 / 不显示图标 / 显示在背包界面）。只对 T3 生效。</p>
      *
@@ -274,7 +274,7 @@ public class SummerBeach extends XlBoundModItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.Series.SUMMER_BEACH.tooltipValue();
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

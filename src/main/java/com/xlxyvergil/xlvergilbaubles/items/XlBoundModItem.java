@@ -44,13 +44,16 @@ import net.minecraftforge.fml.DistExecutor;
 /**
  * xlvb 武器改装件基类（逐火之蛾 / 神之键 26 个宿主共用）。
  *
- * <p>本类继承 tcclib 0.3.0 的 {@link WeaponModItem}。物品只安装进武器 {@code tcclib_mods}；是否生效由
- * xlvb 的主手生命周期分派器决定。</p>
- *
- * <p>各宿主既有的 {@code declareVariantModifiers} / {@code removeVariantModifiers} 原样保留：
- * 被分派器在主手激活变更时调用，经 {@link #declaredEffects} 的收集模式汇总后幂等写入实体属性。
- * 这是面向「数值随击杀/状态实时变化」的功能型改装件通道；纯静态单属性也可以覆写新的
- * {@code collectModifiers} 走原生物品属性。</p>
+ * <p>本类继承 TCCLib 的 {@link WeaponModItem}。物品只安装进武器 {@code tcclib_mods}，属性分两条通道：</p>
+ * <ul>
+ *   <li><b>原生物品属性通道</b>：不依赖使用者的固定属性由子类覆写 {@link #collectNativeModifiers}，
+ *       TCCLib 从实际安装件收集并施加，面板展示同源。</li>
+ *   <li><b>主手切换瞬态通道</b>：依赖使用者当时属性换算的动态属性由子类覆写
+ *       {@link #declareVariantModifiers}；{@code XlvbRefreshEvents} 只在主手切换后的刷新时刻调用一次，
+ *       经 {@link #declaredEffects} 在实体此刻的属性上收集，再由 {@link #applyDeclaredEffects} 以固定 UUID
+ *       写成 transient 修饰符。切手/卸载时由 {@link #removeVariantModifiers} 摘除；持有期间不追踪变化，
+ *       也不把任何换算结果写入改装件 NBT。</li>
+ * </ul>
  */
 public class XlBoundModItem extends WeaponModItem {
 
@@ -60,7 +63,7 @@ public class XlBoundModItem extends WeaponModItem {
 
     // ================================================================== 属性声明通道
 
-    /** 旧入口：按当前物品栈的变体转调 {@link #declareVariantModifiers}。 */
+    /** 按当前物品栈的变体转调 {@link #declareVariantModifiers}。 */
     protected void declareModifiers(LivingEntity entity, ItemStack stack) {
         ItemVariantDefinition def = definitionOf(stack);
         if (def == null) {
@@ -69,11 +72,11 @@ public class XlBoundModItem extends WeaponModItem {
         declareVariantModifiers(entity, stack, def);
     }
 
-    /** 子类覆写点：向 AttributeHelper 声明/写入本档属性。 */
+    /** 子类覆写点：用 {@code AttributeHelper.applyModifier} 声明本档动态属性，仅在收集模式内执行。 */
     protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
     }
 
-    /** 旧入口：卸载时移除本类挂过的全部属性。 */
+    /** 卸载/切手时移除本类挂过的全部属性（含原生物品 UUID 与 transient 动态 UUID）。 */
     public void removeModifiers(LivingEntity entity) {
         removeVariantModifiers(entity);
     }
@@ -82,11 +85,7 @@ public class XlBoundModItem extends WeaponModItem {
     protected void removeVariantModifiers(LivingEntity entity) {
     }
 
-    /** 声明之外的副作用（直接下发的效果等），只在真正施加时调用。 */
-    protected void applySideEffects(LivingEntity entity, ItemStack stack) {
-    }
-
-    /** 主手持有期间的周期逻辑（旧周期回调 语义）。 */
+    /** 主手持有期间的周期功能逻辑（补弹、续药水效果等）；不得在此重算动态属性。 */
     public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
     }
 
@@ -106,7 +105,7 @@ public class XlBoundModItem extends WeaponModItem {
     public void onOffhandWeaponModDeactivated(LivingEntity entity) {
     }
 
-    /** 刚成为主手生效件时的一次性逻辑（旧 onEquip 语义；不需要绑定）。 */
+    /** 刚成为主手生效件时的一次性功能逻辑（如补发一次增益）；在动态属性施加之后调用。 */
     public void onWeaponModActivated(LivingEntity entity, ItemStack stack) {
     }
 
@@ -138,40 +137,24 @@ public class XlBoundModItem extends WeaponModItem {
         for (Map.Entry<Attribute, AttributeModifier> entry : declared.entries()) {
             applyIfChanged(entity, entry.getKey(), entry.getValue());
         }
-        applySideEffects(entity, stack);
     }
 
-    public final void refreshEffects(LivingEntity entity, ItemStack stack) {
-        rebuildEffects(entity, stack);
-    }
-
-    public final void rebuildEffects(LivingEntity entity, ItemStack stack) {
-        if (entity == null || stack.isEmpty()) {
-            return;
-        }
-        removeModifiers(entity);
-        applyDeclaredEffects(entity, stack);
-    }
-
-    public final void reapplyEffects(LivingEntity entity, ItemStack stack) {
-        applyDeclaredEffects(entity, stack);
-    }
-
-    private static void applyIfChanged(LivingEntity entity, Attribute attribute, AttributeModifier modifier) {
+    private static boolean applyIfChanged(LivingEntity entity, Attribute attribute, AttributeModifier modifier) {
         AttributeInstance instance = entity.getAttributes().getInstance(attribute);
         if (instance == null) {
-            return;
+            return false;
         }
         AttributeModifier existing = instance.getModifier(modifier.getId());
         if (existing != null
                 && existing.getAmount() == modifier.getAmount()
                 && existing.getOperation() == modifier.getOperation()) {
-            return;
+            return true;
         }
         if (existing != null) {
             instance.removeModifier(modifier.getId());
         }
         instance.addTransientModifier(modifier);
+        return true;
     }
 
     public static void invalidateDeclarationCache(LivingEntity entity) {
@@ -193,15 +176,6 @@ public class XlBoundModItem extends WeaponModItem {
         private LivingEntity entity;
         private int tick = Integer.MIN_VALUE;
         private final Map<ItemStack, Multimap<Attribute, AttributeModifier>> byStack = new IdentityHashMap<>();
-    }
-
-    /** 旧事件驱动标记，保留供宿主覆写与分派器读取。 */
-    public boolean isEventDriven() {
-        return false;
-    }
-
-    public boolean dependsOnOtherAttributes() {
-        return false;
     }
 
     // ================================================================== 枪型限制（安装准入时由 tcclib 使用）
@@ -268,8 +242,8 @@ public class XlBoundModItem extends WeaponModItem {
      * {@code WeaponModAttributeHandler} 会在主手物品属性事件里施加，{@code WeaponModStats} 用同一份
      * 原生收集结果统一显示在改装页属性栏，不再由 xlvb 自己写第二份面板数据。
      *
-     * <p>全属性成长、事件触发或依赖其它属性实时读值的部分仍留在 {@link #declareVariantModifiers}，
-     * 由主手生命周期分派器施加，不进入这里的展示。每个宿主按变体覆写本方法。</p>
+     * <p>依赖使用者当前属性换算的动态部分不进入这里，而由 {@link #declareVariantModifiers} 在主手切换后的
+     * 刷新时刻声明为 transient 修饰符。每个宿主按变体覆写本方法。</p>
      */
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
     }

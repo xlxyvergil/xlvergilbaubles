@@ -13,7 +13,7 @@ import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryInfectionHelper;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -141,11 +141,6 @@ public class DizangYuhun extends XlBoundModItem {
         return List.of("melee");
     }
 
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
     // ================================================================== 事件入口（S5 调用）
 
     /**
@@ -201,7 +196,10 @@ public class DizangYuhun extends XlBoundModItem {
         if (configured != null) {
             return Math.max(0.0D, Math.min(1.0D, configured.getAsDouble()));
         }
-        double resistance = XlvbBoundAttributeSnapshots.equippedResistance(attacker, DizangYuhun.class);
+        // 神之键效果：命中事件当下现读攻击者主手实际安装的同组逐火之蛾「科斯魔」自身声明的虚数抗性
+        // （权威物品读取，负值按 0），不读玩家总属性 / NBT 快照 / 缓存；未实际安装该件时按 0。
+        double resistance = XlvbFlameMothResonance.installedHostResistance(
+                attacker, DizangYuhun.class, Kosma.class).orElse(0.0D);
         return Math.max(0.0D, Math.min(1.0D, resistance / 100.0D));
     }
 
@@ -243,9 +241,11 @@ public class DizangYuhun extends XlBoundModItem {
         if (profile != null) {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             if (profile.appliesInfection()) {
-                // T3：文案不带数字，削甲比例来自虚数抗性。
+                // T3：文案不带数字，削甲比例来自实际安装的同组逐火之蛾「科斯魔」自身抗性；灰行标明同武器安装条件。
                 builder.line(Component.translatable("item.xlvergilbaubles.dawn.key_effect_resistance")
                         .withStyle(ChatFormatting.GOLD));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
+                        Component.translatable("item.xlvergilbaubles.kosma")).withStyle(ChatFormatting.GRAY));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
             } else {

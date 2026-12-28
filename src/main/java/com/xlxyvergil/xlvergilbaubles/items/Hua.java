@@ -6,16 +6,13 @@ import java.util.function.DoubleSupplier;
 import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -35,9 +32,10 @@ import net.minecraft.world.level.Level;
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@link #uuidFor}，RFC 4122 v3）。旧实现的三条
  * {@code UUID.fromString} 字面量（旧 {@code Hua.java:30-32}）属于非法十六进制的高危写法，本类不再出现。</p>
  *
- * <p><b>属性要点</b>：虚数抗性常驻；护甲与护甲韧性为<b>条件性</b>属性 —— 只在主手为近战武器时生效。
- * 按「全档兜底」契约，不满足门槛时同样声明 <b>0.0</b>（而不是 {@code removeModifier}）：
- * 父类只会增改本次声明过的 UUID，从不删除未声明项，否则换档/换武器会残留旧修饰符。</p>
+ * <p><b>属性要点</b>：虚数抗性常驻（原生通道取本件自身抗性，经 {@link XlvbFlameMothResonance#ownImaginaryResistance} 纯读 self）。
+ * T1/T2 的护甲与护甲韧性为配置固定比例；T3「浮生」由本件自身抗性直接闭合换算为护甲/护甲韧性总乘比例，
+ * 三档全部作为本件原生属性修饰符经现有装备通道施加/移除（近战门槛由库按武器类型门控；不写实体 transient、
+ * 不读玩家总属性、不写 NBT 快照）。</p>
  */
 public class Hua extends XlBoundModItem {
 
@@ -47,8 +45,9 @@ public class Hua extends XlBoundModItem {
     private static final String VARIANT_HUA = "hua";
     private static final String VARIANT_DUCHEN_ZHI_YU = "duchen_zhi_yu";
     private static final String VARIANT_FUSHENG = "fusheng";
-    /** 安装时按绑定玩家抗性换算并固化的护甲/韧性比例。 */
-    public static final String TAG_BOUND_ARMOR_RATIO = "xlvb_bound_armor_ratio";
+
+    /** T3「浮生」每点虚数抗性转化的护甲/护甲韧性总乘比例（0.01 = +1%）。 */
+    private static final double FUSHENG_ARMOR_RATIO_PER_RESISTANCE = 0.01D;
 
     // ------------------------------------------------------------------ 每变体一份档案
 
@@ -103,9 +102,10 @@ public class Hua extends XlBoundModItem {
     }
 
     /** 档位在当前状态下的护甲加成比例（不含武器门槛判定）。 */
-    private static double armorRatio(Profile profile, LivingEntity entity) {
+    private static double armorRatio(Profile profile, double ownResistance) {
         if (profile.fromResistance()) {
-            return Math.max(0.0D, ImaginaryResistanceHelper.getResistanceValue(entity)) / 100.0D;
+            return XlvbFlameMothResonance.selfArmorRatioFromResistance(
+                    ownResistance, FUSHENG_ARMOR_RATIO_PER_RESISTANCE);
         }
         return profile.armorPercent().getAsDouble();
     }
@@ -113,69 +113,23 @@ public class Hua extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 声明虚数抗性（常驻）与护甲/护甲韧性（近战门槛，否则 0.0 兜底）。
-     *
-     * <p><b>恒声明、值取 0.0</b>：{@code AttributeHelper.removeModifier} 在声明收集模式下是空操作，
-     * 靠它摘不掉；写入 0 值等价于清掉，且不会残留上一档的数值。</p>
+     * 原生通道输出本件自身抗性（经 {@link XlvbFlameMothResonance#ownImaginaryResistance} 纯读 self）以及三档的
+     * 护甲/护甲韧性总乘比例：T1/T2 为配置固定比例，T3「浮生」由本件自身抗性经
+     * {@link XlvbFlameMothResonance#selfArmorRatioFromResistance} 直接闭合换算。全部作为该物品原生属性修饰符
+     * 由现有装备通道管理，不写实体 transient、不读玩家总属性。
      */
-        @Override
+    @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double ownResistance = XlvbFlameMothResonance.ownImaginaryResistance(self);
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
-                resistance, "imaginary_resistance");
-        // T3 不读当前持有者：安装/重装时按绑定玩家换算并写入根 NBT 快照。
-        double ratio = profile.fromResistance() ? storedArmorRatio(self) : profile.armorPercent().getAsDouble();
+                ownResistance, "imaginary_resistance");
+        double ratio = armorRatio(profile, ownResistance);
         sink.add(Attributes.ARMOR, AttributeModifier.Operation.MULTIPLY_TOTAL, ratio, "armor");
         sink.add(Attributes.ARMOR_TOUGHNESS, AttributeModifier.Operation.MULTIPLY_TOTAL, ratio, "armor_toughness");
-    }
-
-    /** 是否为 T3「浮生」——唯一按绑定玩家虚数抗性快照计算护甲的变体。 */
-    public static boolean usesBoundResistanceSnapshot(ItemStack stack) {
-        Profile profile = xlProfileOf(stack);
-        return profile != null && profile.fromResistance();
-    }
-
-    /** 安装/重装时只读绑定玩家当前实击虚数抗性，换算并固化护甲/韧性总乘比例到改装件根 NBT。 */
-    public static double captureBoundArmorRatio(ItemStack boundMod, @Nullable LivingEntity boundOwner) {
-        if (boundMod == null || boundMod.isEmpty() || boundOwner == null) {
-            return 0.0D;
-        }
-        Profile profile = xlProfileOf(boundMod);
-        if (profile == null || !profile.fromResistance()) {
-            return 0.0D;
-        }
-        double ratio = armorRatio(profile, boundOwner);
-        ItemNbtHelper.updateTag(boundMod, tag -> tag.putDouble(TAG_BOUND_ARMOR_RATIO, ratio));
-        return ratio;
-    }
-
-    /** 读取安装时固化的比例；旧数据没有快照时为 0，重新安装一次即可生成。 */
-    public static double storedArmorRatio(ItemStack stack) {
-        CompoundTag tag = stack == null || stack.isEmpty() ? null : ItemNbtHelper.getTag(stack);
-        return tag == null ? 0.0D : Math.max(0.0D, tag.getDouble(TAG_BOUND_ARMOR_RATIO));
-    }
-
-    /** 卸载：三个变体的三条属性 UUID 全摘（多摘不存在的 UUID 是空操作）。 */
-    @Override
-    protected void removeVariantModifiers(LivingEntity entity) {
-        for (Profile profile : PROFILES) {
-            AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(),
-                    uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()));
-            AttributeHelper.removeModifier(entity, Attributes.ARMOR,
-                    uuidFor(profile.variantId(), Attributes.ARMOR));
-            AttributeHelper.removeModifier(entity, Attributes.ARMOR_TOUGHNESS,
-                    uuidFor(profile.variantId(), Attributes.ARMOR_TOUGHNESS));
-        }
-    }
-
-    /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
-    private static String nameOf(Profile profile, String suffix) {
-        return "xlvergilbaubles." + profile.variantId() + "." + suffix;
     }
 
     @Override
@@ -186,31 +140,25 @@ public class Hua extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 虚数抗性 → 护甲% → 护甲韧性% →（T3）受虚数抗性影响 → 绑定提示。
-     *
-     * <p>比例直接交给 {@link TooltipBuilder#modifierPercent}（内部 ×100），配置里存的是比例不再乘 100；
-     * T3 的比例取客户端解析到的持有者实击虚数抗性，取不到持有者时按 0 显示。</p>
+     * tooltip：空行 → 本件实际栈自身虚数抗性（{@link XlvbFlameMothResonance#ownImaginaryResistance}）→
+     * 护甲/护甲韧性实际加成百分比（T3 由同一自身抗性经 {@code selfArmorRatioFromResistance} 现算，与原生声明同源；
+     * T1/T2 为配置固定比例）→ 绑定提示。不读玩家总属性、不用配置默认值冒充强化件。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
-            CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.ownImaginaryResistance(stack);
             ChatFormatting style = profile.tooltipStyle();
-
-            double ratio = profile.fromResistance() ? storedArmorRatio(stack) : profile.armorPercent().getAsDouble();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.blank();
             builder.modifier(resistance, "%.0f",
                     XlAttributes.imaginaryDamageResistance().getDescriptionId(), style);
+            double ratio = armorRatio(profile, resistance);
             builder.modifierPercent(ratio, "%.0f%%", Attributes.ARMOR.getDescriptionId(), style);
             builder.modifierPercent(ratio, "%.0f%%", Attributes.ARMOR_TOUGHNESS.getDescriptionId(), style);
-            builder.onlyIf(profile.fromResistance(), b -> b.line(
-                    Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
-                            .withStyle(ChatFormatting.LIGHT_PURPLE)));
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);

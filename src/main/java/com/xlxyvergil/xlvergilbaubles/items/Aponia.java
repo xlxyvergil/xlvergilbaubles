@@ -16,6 +16,7 @@ import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
@@ -44,7 +45,7 @@ import net.minecraft.tags.FluidTags;
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
  * 每档只有一条虚数抗性，卸载时按系列整体回收。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；手持霰弹枪时可在水面行走
+ * <p><b>行为要点</b>：虚数抗性常驻（点数取本系列独立配置 {@link XlvbFlameMothResonance.Series#APONIA}）；手持霰弹枪时可在水面行走
  * （{@link IFluidWalk}）；枪击命中后按配置几率给目标挂若干随机负面效果 ——
  * 旧实现是 {@code @SubscribeEvent} 静态监听器，这里抽成静态入口
  * {@link #applyDebuffsOnGunHit}，由 S5 的枪击命中分派器调用，本类<b>不加任何静态监听器</b>。</p>
@@ -135,7 +136,7 @@ public class Aponia extends XlBoundModItem implements IFluidWalk {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double resistance = XlvbFlameMothResonance.Series.APONIA.serverValue();
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
     }
@@ -233,7 +234,7 @@ public class Aponia extends XlBoundModItem implements IFluidWalk {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.Series.APONIA.tooltipValue();
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

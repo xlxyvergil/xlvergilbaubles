@@ -3,13 +3,13 @@ package com.xlxyvergil.xlvergilbaubles.items;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
-import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.tcclib.util.AmmoRegenHelper;
 import com.xlxyvergil.tcclib.util.AttributeHelper;
@@ -21,6 +21,7 @@ import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -232,11 +233,6 @@ public class XukongWancang extends XlBoundModItem {
         return List.of("rpg", "mg");
     }
 
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
     // ================================================================== 周期补弹
 
     /** 每 20 tick 给手持重武器补一次弹。 */
@@ -291,7 +287,10 @@ public class XukongWancang extends XlBoundModItem {
      * 任一档、目标未濒死。</p>
      *
      * <p>伤害口径：T1/T2 是配置的固定值（10 / 20）；T3 是
-     * {@code 枪械基础伤害 × (虚数抗性 ÷ 100) × imaginaryDamageScale}，四舍五入到 4 位。
+     * {@code 本次枪械基础伤害 × (R ÷ 100) × imaginaryDamageScale}，四舍五入到 4 位。枪械基础伤害保留原
+     * 主手重武器面板口径（{@code GunTypeChecker.getMainHandGunDamage}）；{@code R} 通过 TCCLib 属性收集接口
+     * 从主手武器上实际安装的同组逐火之蛾「薇尔薇」ItemStack 现场读取其自身声明的虚数抗性（不直接读配置、
+     * 不缓存），未安装时附加魔法伤害为 0。T3 的枪伤转虚数与命中后侵染仍是原有独立效果，不受此门槛影响。
      * <b>三档都走魔法伤害入口</b> {@link #applyMagicBonus}（旧 {@code TccAttributeEvents.applyMagicDamage}）：
      * 原版 {@code magic} 类型、归属攻击者、hurt 前清无敌帧。修复要点：<b>不能</b>改用
      * {@code XlvbImaginaryHandler.applyImaginaryDamage}，那是虚数伤害入口，会被目标的虚数抗性
@@ -323,11 +322,16 @@ public class XukongWancang extends XlBoundModItem {
         if (flat != null) {
             damage = flat.getAsDouble();
         } else {
-            double baseDamage = GunTypeChecker.getMainHandGunDamage(attacker,
-                    GunTypeChecker.ALL_GUN_TYPES);
-        double resistance = XlvbBoundAttributeSnapshots.equippedResistance(attacker, XukongWancang.class);
             double scale = profile.imaginaryScale() == null ? 0.0D : profile.imaginaryScale().getAsDouble();
-            damage = Math.round(baseDamage * (resistance / 100.0D) * scale * 10000.0D) / 10000.0D;
+            OptionalDouble fixedPercent = XlvbFlameMothResonance.installedHostDamagePercent(
+                    attacker, XukongWancang.class, VillV.class, scale);
+            if (!fixedPercent.isPresent()) {
+                damage = 0.0D;
+            } else {
+                double baseDamage = GunTypeChecker.getMainHandGunDamage(attacker,
+                        GunTypeChecker.ALL_GUN_TYPES);
+                damage = Math.round(baseDamage * fixedPercent.getAsDouble() / 100.0D * 10000.0D) / 10000.0D;
+            }
         }
         applyMagicBonus(target, attacker, damage);
 
@@ -375,10 +379,27 @@ public class XukongWancang extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * 效果文案逐行对齐 TCC 1.5.7 的 {@code XukongWancang} / {@code QishiZhijian} /
-     * {@code XukongWancangYZTH}：T1（金）/ T2（白）为「攻击触发额外伤害 + 每秒回弹」+ 热量上限 /
-     * 散热两条属性；T3（红）为按主手重武器面板与抗性动态折算的附加魔法伤害、回弹比例、两条热量属性、
-     * 转虚数与抗性提示。
+     * T3 tooltip 数值：只有客户端当前持有者主手武器确实安装了同组逐火之蛾「维尔薇」实际配对件时，才从该实际
+     * 安装件自身声明现读抗性 R（权威物品读取，支持未来单件成长），乘以本件配置倍率得到占本次枪械基础伤害的
+     * 百分比点数（实际结算为 本次枪械基础伤害 × (R × 倍率) ÷ 100）；解析不到实际配对件时返回 empty，
+     * 绝不拿配置默认值或同步配置猜数。
+     */
+    private static OptionalDouble pairedImaginaryPercentForTooltip(ItemStack stack, Profile profile) {
+        OptionalDouble resistance = XlvbFlameMothResonance.tooltipInstalledHostResistance(stack, VillV.class);
+        if (!resistance.isPresent()) {
+            return OptionalDouble.empty();
+        }
+        double scale = profile.imaginaryScale() == null ? 0.0D
+                : Math.max(0.0D, profile.imaginaryScale().getAsDouble());
+        return OptionalDouble.of(Math.max(0.0D, resistance.getAsDouble()) * scale);
+    }
+
+    /**
+     * T1（金）/ T2（白）为「攻击触发固定额外伤害 + 每秒回弹」+ 固定配置的热量上限 / 散热两条属性；
+     * T3（红）的附加魔法伤害：仅当 tooltip 能从当前持有者主手武器解析到实际安装的同组「维尔薇」配对件时，
+     * 才展示 X = 该安装件自身声明的抗性 × 倍率（占本次枪械基础伤害的百分比）；独立物品栏/无实际配对件只展示
+     * 功能与正面条件文案（.generic），并保留灰色需安装维尔薇限制行；回弹比例与热量属性为固定配置值（回弹不依赖
+     * 同组逐火件），另有转虚数与抗性提示。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -403,21 +424,20 @@ public class XukongWancang extends XlBoundModItem {
                         AttributeHelper.HEAT_COOLING.getDescriptionId(), style);
                 builder.blank();
             } else if (profile == XUKONG_WANCANG_YZTH_PROFILE) {
-                // T3 虚空万藏·雨众天华（红）：先取持有者抗性与主手重武器面板，再算附加魔法伤害。
-                double resistance = 0.0D;
-                double gunDamage = 0.0D;
-                if (level != null && level.isClientSide()) {
-                    LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-                    if (wearer != null) {
-            resistance = XlvbBoundAttributeSnapshots.inputResistance(stack);
-                        gunDamage = GunTypeChecker.getMainHandGunDamage(wearer, GunTypeChecker.ALL_GUN_TYPES);
-                    }
-                }
-                double magicDamage = gunDamage * (resistance / 100.0D) * profile.imaginaryScale().getAsDouble();
+                // T3 虚空万藏·雨众天华（红）：仅实际解析到同武器已安装的维尔薇配对件时才显示由其算出的百分比，否则只显示功能与条件。
                 String ammoRegen = String.format("%.0f", profile.ammoRegenPercent().getAsDouble() * 100.0D);
                 builder.blank();
-                builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.damage",
-                        String.format("%.2f", magicDamage)).withStyle(ChatFormatting.RED));
+                OptionalDouble pairedDamage = pairedImaginaryPercentForTooltip(stack, profile);
+                if (pairedDamage.isPresent()) {
+                    builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.damage",
+                            String.format("%.1f", pairedDamage.getAsDouble()))
+                            .withStyle(ChatFormatting.RED));
+                } else {
+                    builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.damage.generic")
+                            .withStyle(ChatFormatting.RED));
+                }
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
+                        Component.translatable("item.xlvergilbaubles.vill_v")).withStyle(ChatFormatting.GRAY));
                 builder.line(Component.translatable("item.xlvergilbaubles.xukong_wancang_yzth.effect.ammo",
                         ammoRegen).withStyle(ChatFormatting.RED));
                 builder.modifier(profile.heatMax().getAsDouble() * 100.0D, "%.0f%%",

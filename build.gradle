@@ -196,6 +196,10 @@ dependencies {
         exclude group: 'it.unimi.dsi', module: 'fastutil'
         exclude group: 'org.joml', module: 'joml'
     }
+
+    // 纯 Java 单元测试（不启动 Minecraft）；5.10.2 与 1.21.1 线保持一致。
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
 
 // Mixin 接线：refmap 名、配置文件名、manifest 的 MixinConfigs 三处必须逐字一致。
@@ -210,6 +214,11 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     // 屏蔽大量既有 removal/deprecation 警告，保留真正的编译错误。
     options.compilerArgs += ['-nowarn']
+}
+
+// 纯 Java 单元测试。
+tasks.named('test') {
+    useJUnitPlatform()
 }
 
 // pack.mcmeta 的 ${mod_name} 由 Gradle expand 替换；META-INF/mods.toml 用字面量（含中文），

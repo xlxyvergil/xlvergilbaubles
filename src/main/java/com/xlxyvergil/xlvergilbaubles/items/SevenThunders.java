@@ -218,11 +218,6 @@ public class SevenThunders extends XlBoundModItem {
         return List.of("sniper");
     }
 
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
     // ================================================================== 事件入口（S5 调用）
 
     /**

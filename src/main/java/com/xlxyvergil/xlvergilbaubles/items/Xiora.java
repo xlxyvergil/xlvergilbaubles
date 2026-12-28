@@ -14,6 +14,7 @@ import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
@@ -139,7 +140,7 @@ public class Xiora extends XlBoundModItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double resistance = XlvbFlameMothResonance.Series.XIORA.serverValue();
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
         // 安装准入已限定狙击；护甲/移速的档位配置是常驻值。
@@ -247,7 +248,7 @@ public class Xiora extends XlBoundModItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.Series.XIORA.tooltipValue();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.blank();

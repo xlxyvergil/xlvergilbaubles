@@ -20,6 +20,7 @@ import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
@@ -56,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
  * 唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。旧实现里的 {@code UUID.fromString}
  * 字面量（旧 {@code Eden.java:32-33}）曾因非法十六进制触发运行期崩溃，本类不再出现任何字面量 UUID。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻（固定 {@code 1.0} 点）；枪械伤害按配置比例削弱（默认 -80%）；
+ * <p><b>行为要点</b>：虚数抗性常驻（点数取本系列独立配置 {@link XlvbFlameMothResonance.Series#EDEN}）；枪械伤害按配置比例削弱（默认 -80%）；
  * 手枪限制下可由按键触发的 {@link #applyAura} 给半径内玩家与非玩家持有者刷一层随机正面效果。
  * 本类<b>没有 {@code tickWeaponMod}</b>、不加静态监听器，也不做 tick 自动施放。</p>
  */
@@ -154,7 +155,7 @@ public class Eden extends XlBoundModItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double resistance = XlvbFlameMothResonance.Series.EDEN.serverValue();
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
         sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.MULTIPLY_BASE,
@@ -399,7 +400,7 @@ public class Eden extends XlBoundModItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.Series.EDEN.tooltipValue();
             ChatFormatting style = profile.tooltipStyle();
             String prefix = "tooltip.xlvergilbaubles." + profile.variantId();
 

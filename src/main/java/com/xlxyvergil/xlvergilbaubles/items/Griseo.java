@@ -6,19 +6,15 @@ import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.tcclib.util.AttributeHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.tcclib.util.ItemNbtHelper;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -37,15 +33,18 @@ import net.minecraft.world.level.Level;
  *
  * <p><b>属性 UUID 一律由变体 id 派生</b>（{@code XlBoundModItem.uuidFor}，RFC 4122 v3）：
  * 本工程不兼容旧存档，唯一要求是「同一 (变体, 属性) 永远算出同一个 UUID」。
- * 虚数抗性三档各一条；幸运值只有 T3（繁星）一条，其余变体不声明。</p>
+ * 虚数抗性三档都由原生物品属性通道提供本件自身抗性；T3（繁星）的幸运也作为本件原生属性，由该实际物品栈
+ * 自身抗性直接闭合换算后输出，其余变体不声明幸运。</p>
  *
- * <p><b>行为要点</b>：虚数抗性常驻；T3 在手持冲锋枪时把「当前虚数抗性 × 系数」转成幸运值
- * （条件不成立时声明 0.0）；受击冷却由 S5 的 mitigation 分派器调用 {@link #hurtCooldownTicks}
- * 现算，只有主手装有有效的本系列改装件时才返回非 {@code null}。本类不加任何静态监听器。</p>
+ * <p><b>行为要点</b>：虚数抗性常驻；T3 的幸运由本件自身抗性（{@code self} 实际栈）按配置系数向下取整，
+ * 作为本件原生属性修饰符经现有装备通道施加/移除（不写实体 transient、不读玩家总属性、不写改装件 NBT）。
+ * 受击冷却由 S5 的 mitigation 分派器调用
+ * {@link #hurtCooldownTicks} 在受击当下读取使用者此刻的幸运属性现算，只有主手装有有效的本系列改装件时
+ * 才返回非 {@code null}。本类不加任何静态监听器。</p>
  */
 public class Griseo extends XlBoundModItem {
 
-    /** 系列 id：对应 data/xlvergilbaubles/weapon_mods/*.json 里的 series 字段。 */
+    /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
     public static final String SERIES = "griseo_3rd";
 
     private static final String VARIANT_GRISEO = "griseo";
@@ -131,63 +130,24 @@ public class Griseo extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 声明虚数抗性与（仅 T3）幸运值。真正写入由父类 {@code applyDeclaredEffects} 统一完成。
-     *
-     * <p>T3 的幸运值在「没拿冲锋枪」时声明成 <b>0.0</b>：{@code applyDeclaredEffects} 只做
-     * 「按 UUID 加/改」，从不删除本次没声明的 UUID，声明 0.0 才能保证切枪后不残留。</p>
+     * 原生通道输出本件自身抗性（经 {@link XlvbFlameMothResonance#ownImaginaryResistance} 纯读 self）与
+     * T3 繁星由「本件自身抗性」直接闭合换算的幸运（{@link XlvbFlameMothResonance#selfLuckFromResistance}）。
+     * 全部作为该物品的原生属性修饰符由现有装备通道管理，不写实体 transient、不读玩家总属性。
      */
-        @Override
+    @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
         }
-        CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double ownResistance = XlvbFlameMothResonance.ownImaginaryResistance(self);
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
-                resistance, "imaginary_resistance");
-        // 幸运是安装时按绑定玩家抗性换算的固化快照；主手限制由库对物品属性统一门控。
+                ownResistance, "imaginary_resistance");
         if (profile.hasLuck()) {
-            sink.add(Attributes.LUCK, AttributeModifier.Operation.ADDITION, storedBoundLuck(self), "luck");
+            double luck = XlvbFlameMothResonance.selfLuckFromResistance(ownResistance,
+                    profile.luckPerResistance().getAsDouble());
+            sink.add(Attributes.LUCK, AttributeModifier.Operation.ADDITION, luck, "luck");
         }
-    }
-
-    /** 安装派生公式：绑定玩家当前总虚数抗性 × 本档系数，向下取整为幸运；写根 NBT 并返回。 */
-    public static double captureBoundLuck(ItemStack boundMod, @Nullable LivingEntity boundOwner) {
-        if (boundMod == null || boundMod.isEmpty() || boundOwner == null) {
-            return 0.0D;
-        }
-        Profile profile = xlProfileOf(boundMod);
-        if (profile == null || !profile.hasLuck()) {
-            return 0.0D;
-        }
-        double x = boundOwner.getAttributeValue(XlAttributes.imaginaryDamageResistance())
-                * profile.luckPerResistance().getAsDouble();
-        double luck = (int) Math.floor(x);
-        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_LUCK, luck);
-        return luck;
-    }
-
-    public static double storedBoundLuck(ItemStack stack) {
-        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_LUCK);
-    }
-
-    /** 卸载：三个变体的 UUID 全摘（多摘不存在的 UUID 是空操作）。 */
-    @Override
-    protected void removeVariantModifiers(LivingEntity entity) {
-        for (Profile profile : PROFILES) {
-            AttributeHelper.removeModifier(entity, XlAttributes.imaginaryDamageResistance(),
-                    uuidFor(profile.variantId(), XlAttributes.imaginaryDamageResistance()));
-            if (profile.hasLuck()) {
-                AttributeHelper.removeModifier(entity, Attributes.LUCK,
-                        uuidFor(profile.variantId(), Attributes.LUCK));
-            }
-        }
-    }
-
-    /** 修饰符名只用于调试面板显示，带上变体 id 便于排错。 */
-    private static String nameOf(Profile profile, String suffix) {
-        return "xlvergilbaubles." + profile.variantId() + "." + suffix;
     }
 
     // ================================================================== 受击冷却（S5 分派用）
@@ -196,8 +156,9 @@ public class Griseo extends XlBoundModItem {
      * 主手本系列改装件的受击冷却时长（tick）；未生效时返回 {@code null}（表示「本件不参与」）。
      *
      * <p>旧 {@code IDamageMitigation.hurtCooldownTicks} 在 xlvb 与 tcclib 里都不存在，
-     * 折叠后由 S5 的 mitigation 分派器统一调用本方法。T1 读单值配置；T2/T3 的公式为
-     * {@code baseCooldown + (luck / 2) * luckPerTick}，再以 {@code maxCooldown} 封顶。</p>
+     * 折叠后由 S5 的 mitigation 分派器在受击事件里统一调用本方法。T1 读单值配置；T2/T3 的公式为
+     * {@code baseCooldown + (luck / 2) * luckPerTick}，再以 {@code maxCooldown} 封顶；
+     * 幸运取受击当下使用者<b>此刻</b>的 LUCK 属性（含本件 T3 主手提供的部分），不读任何 NBT 或缓存。</p>
      */
     @Nullable
     public static Integer hurtCooldownTicks(LivingEntity wearer) {
@@ -220,7 +181,7 @@ public class Griseo extends XlBoundModItem {
         if (profile.fixedCooldown()) {
             return profile.baseCooldown().getAsInt();
         }
-        int luck = (int) XlvbBoundAttributeSnapshots.equippedLuck(entity, Griseo.class);
+        int luck = (int) entity.getAttributeValue(Attributes.LUCK);
         int cooldown = profile.baseCooldown().getAsInt()
                 + (luck / 2) * profile.luckPerTick().getAsInt();
         return Math.min(cooldown, profile.maxCooldown().getAsInt());
@@ -234,33 +195,34 @@ public class Griseo extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 虚数抗性 → 受击冷却 →（T2/T3 受幸运值影响）。
-     *
-     * <p>冷却行展示基础配置值：{@code appendVariantTooltip} 拿不到持有者实体，
-     * 动态幸运值（旧实现经客户端 tooltip 扩展解析持有者）留给 S10/S11 的客户端扩展，
-     * 这里不引入客户端耦合。</p>
+     * tooltip：自身抗性行与 T3 幸运属性行都从当前实际物品栈 stack 经
+     * {@link XlvbFlameMothResonance#ownImaginaryResistance} / {@code selfLuckFromResistance} 现算（与原生声明同源），
+     * 直接显示属性数值，不显示换算公式、不读玩家实体或总属性；受击冷却在事件时读取持有者当前 LUCK
+     * （含本件原生幸运），此处只展示冷却的配置系数/固定冷却说明。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
-            CompoundTag tag = ItemNbtHelper.getTag(stack);
-            // 旧实现用 TaczCuriosClientTooltip.resolveWearer 解析持有者后实时算；这里用 tcclib 等价入口。
-            LivingEntity wearer = LibClientTooltip.resolveWearer(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.ownImaginaryResistance(stack);
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.blank();
             builder.modifier(resistance, "%.0f",
                     XlAttributes.imaginaryDamageResistance().getDescriptionId(), style);
-            int cooldown = wearer != null
-                    ? computeCooldownTicks(wearer, profile)
-                    : profile.baseCooldown().getAsInt();
-            builder.line(Component.translatable(profile.cooldownLangKey(), cooldown).withStyle(style));
+            if (profile.fixedCooldown()) {
+                builder.line(Component.translatable(profile.cooldownLangKey(),
+                        profile.baseCooldown().getAsInt()).withStyle(style));
+            } else {
+                builder.line(Component.translatable(profile.cooldownLangKey(),
+                        profile.baseCooldown().getAsInt(), profile.luckPerTick().getAsInt(),
+                        profile.maxCooldown().getAsInt()).withStyle(style));
+            }
             if (profile.hasLuck()) {
-                int luck = (int) storedBoundLuck(stack);
+                double luck = XlvbFlameMothResonance.selfLuckFromResistance(resistance,
+                        profile.luckPerResistance().getAsDouble());
                 builder.modifier(luck, "%.0f", Attributes.LUCK.getDescriptionId(), style);
             }
             if (profile.extraLangKey() != null) {

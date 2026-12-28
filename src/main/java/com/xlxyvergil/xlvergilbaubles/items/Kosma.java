@@ -13,6 +13,7 @@ import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
 import net.minecraft.ChatFormatting;
@@ -123,19 +124,17 @@ public class Kosma extends XlBoundModItem implements IFluidWalk {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 声明虚数抗性（常驻）与攻速/攻伤/暴击（仅手持近战武器时非零）。
-     *
-     * <p>近战条件不成立的档位走 {@code else} 分支声明 0.0 —— 这是父类「只增改不删除」语义的
-     * 硬性要求，否则切到远程武器后攻速加成会滞留在实体身上。</p>
+     * 原生通道输出本档配置的系列虚数抗性、攻速/攻伤与暴击；它们都不依赖使用者当前属性，
+     * 主手/近战门槛由 TCCLib 按物品属性统一处理，不写入任何 NBT。
      */
-        @Override
+    @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double resistance = XlvbFlameMothResonance.Series.KOSMA.serverValue();
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADDITION,
                 resistance, "imaginary_resistance");
         // 安装准入已经保证本模块只在近战武器上；常驻属性直接按本档配置输出。
@@ -176,12 +175,6 @@ public class Kosma extends XlBoundModItem implements IFluidWalk {
         return "xlvergilbaubles." + profile.variantId() + "." + suffix;
     }
 
-    /** 攻速/攻伤随主手武器变化，必须事件驱动重算（不能只靠声明通道）。 */
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
     @Override
     public List<String> getWeaponTypeRestriction() {
         return List.of("melee");
@@ -213,7 +206,7 @@ public class Kosma extends XlBoundModItem implements IFluidWalk {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.Series.KOSMA.tooltipValue();
             ChatFormatting style = profile.tooltipStyle();
 
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);

@@ -153,11 +153,6 @@ public class WangshiDeKuqiu extends XlBoundModItem {
         return List.of("shotgun");
     }
 
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
     // ================================================================== 周期光环（周期回调驱动）
 
     /**
