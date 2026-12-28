@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.weapon;
 
-import java.util.Map;
-
 import com.xlxyvergil.tcclib.weapon.WeaponModSlotGroup;
 import com.xlxyvergil.tcclib.weapon.WeaponModSlots;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModInstallContext;
@@ -33,8 +31,16 @@ import net.minecraft.world.item.ItemStack;
  *   <li>终章特殊件：{@code zhen_wo} ↔ {@code heiyuan_baihua}</li>
  * </ol>
  *
- * <p>安装逐火之蛾件时检查当前神之键槽的全部已安装件，安装神之键件时反向检查逐火之蛾槽；另一槽为空、或只有同组
- * 物品时放行，跨组拒绝。事件计数件与 TCC 的普通/特殊/赋能组不参与本规则。同组不同变体按物品 ID 自然放行。</p>
+ * <p><b>安装顺序：先逐火之蛾、再同组神之键。</b>安装逐火之蛾件时检查神之键槽：为空或只有同组物品时放行，
+ * 已有跨组神之键则拒绝。安装神之键件时必须已在同一把武器的逐火之蛾槽安装同组逐火之蛾件：逐火槽为空或
+ * 只有其它组/无法识别的占用时拒绝，且神之键槽已有跨组逐火之蛾时仍拒绝。事件计数件与 TCC 的普通/特殊/
+ * 赋能组不参与本规则；非 xlvb 或未注册宿主保持放行。同组不同变体按物品 ID 自然放行。</p>
+ *
+ * <p><b>卸下联动：</b>由 {@link XlvbModUninstallRules} 监听 TCCLib 的已安装槽位变动事件
+ * （{@code WeaponModSlotChangeHooks}）。逐火之蛾槽的旧件被取下或替换时，先检查点击前玩家主背包 + 快捷栏
+ * 是否至少有两格空位；不足则取消整笔点击（库回滚到点击前状态）；足够则调用 TCCLib 的卸载 API 联动卸下
+ * 神之键槽，原物由库返还背包并随本次点击统一写回。安装顺序已保证逐火之蛾与神之键只能同组搭配，
+ * 因此联动不再区分系列。事件与卸载 API 由 TCCLib 提供，实际移除、返还和回滚都在库的点击事务内完成。</p>
  */
 public final class XlvbModInstallRules {
 
@@ -44,48 +50,19 @@ public final class XlvbModInstallRules {
     private static final String FLAME_MOTH_GROUP = "flame_moth";
     private static final String DIVINE_KEY_GROUP = "divine_key";
 
-    /** 宿主物品注册名（命名空间固定为 xlvergilbaubles）→ 系列组号 1..13。 */
-    private static final Map<String, Integer> ITEM_GROUP = Map.ofEntries(
-            // 1: 狙击 · 渡鸦 ↔ 裁决（整个七雷物品）
-            Map.entry("xiora", 1), Map.entry("seven_thunders", 1),
-            // 2: 狙击 · 梅比乌斯 ↔ 往世的蛇影
-            Map.entry("mebius", 2), Map.entry("wangshi_de_sheying", 2),
-            // 3: 手枪 · 伊甸 ↔ 伊甸之星
-            Map.entry("eden", 3), Map.entry("eden_star", 3),
-            // 4: 手枪 · 凯文 ↔ 天火
-            Map.entry("summer_beach", 4), Map.entry("heaven_fire_judgment", 4),
-            // 5: 冲锋枪 · 格蕾修 ↔ 千界一乘
-            Map.entry("griseo", 5), Map.entry("qianjie_yicheng", 5),
-            // 6: 步枪 · 苏 ↔ 万物休眠
-            Map.entry("su", 6), Map.entry("wanwu_xiumian", 6),
-            // 7: 重武器 · 维尔薇 ↔ 虚空万藏
-            Map.entry("vill_v", 7), Map.entry("xukong_wancang", 7),
-            // 8: 近战 · 华 ↔ 羽渡尘
-            Map.entry("hua", 8), Map.entry("yuduchen", 8),
-            // 9: 近战 · 科斯魔 ↔ 地藏御魂
-            Map.entry("kosma", 9), Map.entry("dizang_yuhun", 9),
-            // 10: 近战 · 千劫 ↔ 伊默尔
-            Map.entry("kalpas", 10), Map.entry("imer", 10),
-            // 11: 霰弹 · 阿波尼亚 ↔ 往世的苦囚
-            Map.entry("aponia", 11), Map.entry("wangshi_de_kuqiu", 11),
-            // 12: 霰弹 · 帕朵菲利斯 ↔ 往世的幻梦
-            Map.entry("pado_philipis", 12), Map.entry("wangshi_de_huanmeng", 12),
-            // 13: 终章特殊件 · 真我 ↔ 黑渊白花
-            Map.entry("zhen_wo", 13), Map.entry("heiyuan_baihua", 13)
-    );
-
     private static boolean registered;
 
     private XlvbModInstallRules() {
     }
 
-    /** 在模组公共构造期调用一次：双端注册到 TCCLib 的通用安装校验器链。 */
+    /** 在模组公共构造期调用一次：双端注册到 TCCLib 的通用安装校验器链，并注册槽位变动监听器（联动卸载）。 */
     public static synchronized void register() {
         if (registered) {
             return;
         }
         registered = true;
         WeaponModInstallRules.register(PRIORITY, XlvbModInstallRules::canInstall);
+        XlvbModUninstallRules.register();
     }
 
     /**
@@ -93,25 +70,34 @@ public final class XlvbModInstallRules {
      * 仅看物品注册 ID，同物品不同档位/NBT 得到相同组号。
      */
     public static int groupOf(ItemStack stack) {
+        return XlvbSeriesTable.groupOfPath(hostPath(stack));
+    }
+
+    /**
+     * 物品注册 ID 的 path 部分（仅 xlvb 命名空间）；空栈、未注册物品或其它模组/原版物品返回 {@code null}。
+     * 只读注册表，不读取 NBT/档位/变体 id，也不修改物品栈。
+     */
+    static String hostPath(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
-            return 0;
+            return null;
         }
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (id == null || !Xlvergilbaubles.MODID.equals(id.getNamespace())) {
-            return 0;
+            return null;
         }
-        return ITEM_GROUP.getOrDefault(id.getPath(), 0);
+        return id.getPath();
     }
 
     /**
      * TCCLib 通用校验器入口。仅当候选卡进入 xlvb 的逐火之蛾或神之键组时检查另一侧槽位；
      * 其它目标组、移除/空候选、未知宿主一律放行，交由库原本的准入检查处理。
+     * 本校验器只约束安装方向，不拦截卸下；卸下联动由 {@link XlvbModUninstallRules} 监听槽位变动事件处理。
      */
     public static boolean canInstall(WeaponModInstallContext context) {
         if (context == null) {
             return true;
         }
-        // 安装成功快照由 TCCLib 安装成功钩子在真实落入槽位时触发；本校验器只做系列配对判定，不在 mayPlace 试探时采样。
+        // 本校验器只做系列配对与「先逐火、再同组神之键」的安装顺序判定，不在 mayPlace 试探时采样或写任何状态。
         return checkSeriesPair(context);
     }
 
@@ -126,6 +112,7 @@ public final class XlvbModInstallRules {
             return true;
         }
         String oppositePath = targetFlame ? DIVINE_KEY_GROUP : FLAME_MOTH_GROUP;
+        boolean sameGroupFlameInstalled = false;
         for (int ordinal = 0; ordinal < context.slotCount(); ordinal++) {
             WeaponModSlotGroup installedGroup = WeaponModSlots.groupOfOrdinal(ordinal);
             if (installedGroup == null || !isOwnGroup(installedGroup.id(), oppositePath)) {
@@ -136,6 +123,13 @@ public final class XlvbModInstallRules {
             if (installedGroupNumber != 0 && installedGroupNumber != candidateGroup) {
                 return false;
             }
+            if (targetDivine && installedGroupNumber == candidateGroup) {
+                sameGroupFlameInstalled = true;
+            }
+        }
+        // 安装神之键前，同组逐火之蛾改装件必须已经实际位于这把武器的逐火槽中。
+        if (targetDivine && !sameGroupFlameInstalled) {
+            return false;
         }
         return true;
     }

@@ -23,12 +23,16 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** 黑渊白花：命中后直接削减生命。削减量为绑定最大生命值乘以配置倍率。 */
+/**
+ * 黑渊白花：命中后直接削减生命。削减量在每次命中结算当下读取攻击者<b>此刻</b>的最大生命值属性乘以配置倍率，
+ * 不读任何 NBT 快照或缓存；主要手/副手适用条件沿用 {@link XlvbModLookup#findFirstHeldStack}（主手优先）。
+ */
 public class HeiyuanBaihua extends XlBoundModItem {
 
     /** 系列 id，与 {@code data/xlvergilbaubles/weapon_mods/*.json} 的 series 一致。 */
@@ -57,12 +61,6 @@ public class HeiyuanBaihua extends XlBoundModItem {
     @Override
     protected void removeVariantModifiers(LivingEntity entity) {
         // 无属性：没有声明过修饰符
-    }
-
-    /** 按实际攻击判定，不限定武器类型。 */
-    @Override
-    public boolean isEventDriven() {
-        return true;
     }
 
     public static boolean isEquipped(@Nullable LivingEntity entity) {
@@ -97,7 +95,7 @@ public class HeiyuanBaihua extends XlBoundModItem {
         ItemStack bound = held(attacker);
         if (bound.isEmpty()) return;
 
-        float loss = healthLoss(bound);
+        float loss = healthLoss(attacker);
         // 枪击额外施加崩解，且附加量为零时仍保留两种状态。
         boolean gun = XlDamageSources.isTaczBulletSource(source) || source.getDirectEntity() instanceof EntityKineticBullet;
         if (loss <= 0.0F && !gun) return;
@@ -109,8 +107,13 @@ public class HeiyuanBaihua extends XlBoundModItem {
         if (gun) XlvbImaginaryHandler.applyCollapse(target, attacker);
     }
 
-    private static float healthLoss(ItemStack stack) {
-        return DirectHealthDamage.snapshot(XlvbBoundAttributeSnapshots.inputMaxHealth(stack)
+    /**
+     * 本次命中要额外削减的生命：直接读取事件攻击者此刻的 {@code MAX_HEALTH} 属性 × 配置倍率。
+     * 旧实现读安装时的绑定最大生命快照，现在改为命中当下实时读取；负值/非有限值仍由
+     * {@link DirectHealthDamage#snapshot(double)} 归零。
+     */
+    private static float healthLoss(LivingEntity attacker) {
+        return DirectHealthDamage.snapshot(attacker.getAttributeValue(Attributes.MAX_HEALTH)
                 * XlvbConfig.HEIYUAN_BAIHUA_IMAGINARY_DAMAGE_SCALE.get());
     }
 
@@ -122,7 +125,8 @@ public class HeiyuanBaihua extends XlBoundModItem {
         builder.line(Component.translatable("item.xlvergilbaubles.heiyuan_baihua.effect.line1")
                 .withStyle(ChatFormatting.RED));
         builder.line(Component.translatable("item.xlvergilbaubles.heiyuan_baihua.effect.line2",
-                String.format("%.2f", healthLoss(stack))).withStyle(ChatFormatting.RED));
+                String.format("%.0f", XlvbConfig.HEIYUAN_BAIHUA_IMAGINARY_DAMAGE_SCALE.get() * 100.0D))
+                .withStyle(ChatFormatting.RED));
         builder.blank();
         builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_imaginary_collapse")
                 .withStyle(ChatFormatting.RED));

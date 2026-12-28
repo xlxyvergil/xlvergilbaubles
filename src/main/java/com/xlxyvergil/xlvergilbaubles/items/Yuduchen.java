@@ -1,11 +1,11 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.function.DoubleSupplier;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
@@ -14,7 +14,7 @@ import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryInfectionHelper;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -168,11 +168,6 @@ public class Yuduchen extends XlBoundModItem {
         return List.of("melee");
     }
 
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
     // ================================================================== 事件入口（S5 调用）
 
     /**
@@ -192,8 +187,8 @@ public class Yuduchen extends XlBoundModItem {
      *
      * <ul>
      *   <li>T1 / T2：配置常数 {@code stopChance}，clamp 到 0..1。</li>
-     *   <li>T3：{@code ImaginaryResistanceHelper.getResistanceProbability(attacker)}
-     *       —— 抗性 ÷ 100，内部已 clamp。</li>
+     *   <li>T3：在命中事件当下现读攻击者主手实际安装的同组逐火之蛾「华」自身声明的虚数抗性（权威物品读取，
+     *       负值按 0），{@code 抗性 ÷ 100}，clamp 到 0..1；不读玩家总属性 / NBT 快照 / 缓存，未实际安装该件时为 0。</li>
      * </ul>
      */
     public static double stopChance(@Nullable LivingEntity attacker) {
@@ -202,9 +197,9 @@ public class Yuduchen extends XlBoundModItem {
             return 0.0D;
         }
         if (profile.resistanceBasedStop()) {
-            ItemStack bound = XlvbBoundAttributeSnapshots.findEquippedBoundStack(attacker, Yuduchen.class);
-            return bound.isEmpty() ? 0.0D
-                    : Math.max(0.0D, Math.min(1.0D, XlvbBoundAttributeSnapshots.inputResistance(bound) / 100.0D));
+            double resistance = XlvbFlameMothResonance.installedHostResistance(
+                    attacker, Yuduchen.class, Hua.class).orElse(0.0D);
+            return Math.max(0.0D, Math.min(1.0D, resistance / 100.0D));
         }
         if (profile.stopChance() == null) {
             return 0.0D;
@@ -215,28 +210,33 @@ public class Yuduchen extends XlBoundModItem {
     /**
      * 本档的护甲折算虚数伤害数值。
      *
-     * <p>口径与旧实现一致：取<b>攻击者</b>护甲（不是目标的），乘 {@code armorImaginaryScale}；
-     * T3 再乘「虚数抗性 ÷ 100」（旧 {@code BushiShiwu} 第 92–94 行）。
-     * <b>本方法不派发伤害</b>。</p>
+     * <p>护甲取<b>攻击者此刻</b>的实体护甲值（负值按 0，与旧口径一致）。
+     * T1/T2：附加虚数伤害 = 当前护甲 × {@code armorImaginaryScale}（不依赖虚数抗性，保持原样）。
+     * T3「不识时务」：沿用 {@code 当前护甲 × (R ÷ 100) × armorImaginaryScale}，其中 {@code R} 通过 TCCLib
+     * 属性收集接口从主手武器上实际安装的同组逐火之蛾「华」ItemStack 现场读取其自身声明的虚数抗性（不直接读
+     * 配置、不缓存），未安装时附加伤害为 0，但不影响上文定身概率与下方侵染；实际伤害 = 当前护甲 × 百分比
+     * 点数 ÷ 100。<b>本方法不派发伤害</b>，也不读任何 NBT 快照或缓存。</p>
      */
     public static float computeImaginaryDamage(@Nullable LivingEntity attacker) {
         Profile profile = profileOfWearer(attacker);
         if (profile == null || attacker == null) {
             return 0.0F;
         }
-        ItemStack bound = XlvbBoundAttributeSnapshots.findEquippedBoundStack(attacker, Yuduchen.class);
-        if (bound.isEmpty()) {
-            return 0.0F;
-        }
-        double armor = XlvbBoundAttributeSnapshots.inputArmor(bound);
+        double armor = Math.max(0.0D, attacker.getAttributeValue(Attributes.ARMOR));
         double scale = Math.max(0.0D, profile.armorImaginaryScale().getAsDouble());
         if (armor <= 0.0D || scale <= 0.0D) {
             return 0.0F;
         }
-        double damage = armor * scale;
+        double damage;
         if (profile.scalesWithResistance()) {
-            double resistance = XlvbBoundAttributeSnapshots.inputResistance(bound);
-            damage *= resistance / 100.0D;
+            OptionalDouble fixedPercent = XlvbFlameMothResonance.installedHostDamagePercent(
+                    attacker, Yuduchen.class, Hua.class, scale);
+            if (!fixedPercent.isPresent()) {
+                return 0.0F;
+            }
+            damage = armor * fixedPercent.getAsDouble() / 100.0D;
+        } else {
+            damage = armor * scale;
         }
         return (float) (Math.round(damage * 10000.0D) / 10000.0D);
     }
@@ -307,6 +307,14 @@ public class Yuduchen extends XlBoundModItem {
 
     // ================================================================== tooltip
 
+    /**
+     * tooltip：用自然语句说明护甲转虚数伤害，不展示按攻击者属性算出的绝对伤害值。
+     * T1/T2：定身概率取配置常数；「命中时附加相当于自身护甲值 X% 的虚数伤害」，X 由配置比例 ×100 转成显示百分比
+     * （0.30 → 30%、0.50 → 50%）；护甲取命中当下攻击者自身实体护甲值。
+     * T3：定身概率仍受攻击者当前总虚数抗性影响；护甲转虚数伤害只在实际搭配同组逐火之蛾「华」时成立。
+     * 仅当 tooltip 能从当前持有者主手武器解析到实际安装的华配对件时，才用 X = 该安装件自身声明的抗性 × 倍率
+     * 展示准确数值；独立物品栏/无实际配对件只展示功能与正面条件文案（.generic），绝不拿配置默认值虚报。
+     */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
@@ -318,21 +326,27 @@ public class Yuduchen extends XlBoundModItem {
                 String stopChance = String.format("%.0f", profile.stopChance().getAsDouble() * 100.0D);
                 builder.line(Component.translatable("item.xlvergilbaubles.transient.key_effect", stopChance)
                         .withStyle(ChatFormatting.GOLD));
-                double imaginaryDamage = XlvbBoundAttributeSnapshots.inputArmor(stack)
-                        * profile.armorImaginaryScale().getAsDouble();
                 builder.line(Component.translatable(
                         "item.xlvergilbaubles.transient.key_effect_armor_imaginary_damage",
-                        String.format("%.2f", imaginaryDamage)).withStyle(ChatFormatting.GOLD));
+                        fmtPercent(profile.armorImaginaryScale().getAsDouble()))
+                        .withStyle(ChatFormatting.GOLD));
             } else {
-                // T3 不识时务：概率由虚数抗性驱动（文案不带数字），附加伤害再乘「抗性 ÷ 100」。
+                // T3 不识时务：定身概率仍由当前实体抗性驱动；附加伤害说明不预测实际安装件声明值。
                 builder.line(Component.translatable("item.xlvergilbaubles.transient.key_effect_resistance")
                         .withStyle(ChatFormatting.GOLD));
-                double imaginaryDamage = XlvbBoundAttributeSnapshots.inputArmor(stack)
-                        * (XlvbBoundAttributeSnapshots.inputResistance(stack) / 100.0D)
-                        * profile.armorImaginaryScale().getAsDouble();
-                builder.line(Component.translatable(
-                        "item.xlvergilbaubles.transient.key_effect_armor_imaginary_resistance",
-                        String.format("%.2f", imaginaryDamage)).withStyle(ChatFormatting.GOLD));
+                OptionalDouble pairedDamage = pairedArmorImaginaryPercentForTooltip(stack, profile);
+                if (pairedDamage.isPresent()) {
+                    builder.line(Component.translatable(
+                            "item.xlvergilbaubles.transient.key_effect_armor_imaginary_resistance",
+                            String.format("%.1f", pairedDamage.getAsDouble()))
+                            .withStyle(ChatFormatting.GOLD));
+                } else {
+                    builder.line(Component.translatable(
+                            "item.xlvergilbaubles.transient.key_effect_armor_imaginary_resistance.generic")
+                            .withStyle(ChatFormatting.GOLD));
+                }
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
+                        Component.translatable("item.xlvergilbaubles.hua")).withStyle(ChatFormatting.GRAY));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
             }
@@ -345,5 +359,20 @@ public class Yuduchen extends XlBoundModItem {
     /** 比例 → 百分比文本，只用于 tooltip 占位符（0.3 → "30"）。 */
     private static String fmtPercent(double ratio) {
         return String.format("%.0f", ratio * 100.0D);
+    }
+
+    /**
+     * T3 tooltip 数值：只有客户端当前持有者主手武器确实安装了同组逐火之蛾「华」实际配对件时，才从该实际安装件
+     * 自身声明现读抗性 R（权威物品读取，支持未来单件成长），乘以本件配置倍率得到占自身护甲值的百分比点数
+     * （实际结算为 护甲 × (R × 倍率) ÷ 100，故显示百分比点数 = R × 倍率）；解析不到实际配对件时返回 empty，
+     * 绝不拿配置默认值或同步配置猜数。
+     */
+    private static OptionalDouble pairedArmorImaginaryPercentForTooltip(ItemStack stack, Profile profile) {
+        OptionalDouble resistance = XlvbFlameMothResonance.tooltipInstalledHostResistance(stack, Hua.class);
+        if (!resistance.isPresent()) {
+            return OptionalDouble.empty();
+        }
+        double scale = Math.max(0.0D, profile.armorImaginaryScale().getAsDouble());
+        return OptionalDouble.of(Math.max(0.0D, resistance.getAsDouble()) * scale);
     }
 }

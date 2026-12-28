@@ -12,7 +12,7 @@ import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -142,11 +142,6 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
         return List.of("shotgun");
     }
 
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
     // ================================================================== 事件入口（S5 调用）
 
     /**
@@ -174,15 +169,18 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
     }
 
     /**
-     * 触发概率 = {@code ImaginaryResistanceHelper.getResistanceProbability(attacker)}（虚数抗性 ÷ 100，clamp 0..1）。
-     * 三档共用同一概率，只差倍率。
+     * 触发概率 = 攻击者主手实际安装的同组逐火之蛾「帕朵菲利斯」自身声明的虚数抗性 ÷ 100（权威物品读取，clamp 0..1）。
+     * 三档共用同一概率，只差倍率；未实际安装该件时概率为 0。
      */
     public static double triggerChance(@Nullable LivingEntity attacker) {
         if (profileOfWearer(attacker) == null) {
             return 0.0D;
         }
+        // 神之键效果：命中事件当下现读实际安装的同组帕朵菲利斯自身声明抗性（权威物品读取，负值按 0），
+        // 不读玩家总属性 / NBT 快照 / 缓存；未实际安装该件时按 0。
         return Math.max(0.0D, Math.min(1.0D,
-                XlvbBoundAttributeSnapshots.equippedResistance(attacker, WangshiDeHuanmeng.class) / 100.0D));
+                XlvbFlameMothResonance.installedHostResistance(
+                        attacker, WangshiDeHuanmeng.class, PadoPhilipis.class).orElse(0.0D) / 100.0D));
     }
 
     /** 本档触发时的伤害倍率；未装配返回 1.0（不放大）。 */
@@ -268,6 +266,8 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
             TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
             builder.line(Component.translatable("item.xlvergilbaubles.dream.key_effect",
                     String.format("%.1f", profile.damageMultiplier().getAsDouble())).withStyle(ChatFormatting.GOLD));
+            builder.line(Component.translatable("tooltip.xlvergilbaubles.flame_moth_required",
+                    Component.translatable("item.xlvergilbaubles.pado_philipis")).withStyle(ChatFormatting.GRAY));
             if (profile.convertsGunDamage()) {
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
                         .withStyle(ChatFormatting.GOLD));

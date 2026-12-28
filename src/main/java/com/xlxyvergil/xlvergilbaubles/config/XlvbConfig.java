@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 本 mod 的 COMMON 配置。
  *
- * <p><b>只承载 xlvb（神之键 / 虚数机制）自己的配置</b>：共 76 个段、214 个键，集中在这一个 {@link ForgeConfigSpec}。
+ * <p><b>只承载 xlvb（神之键 / 虚数机制）自己的配置</b>：共 80 个段、237 个键，集中在这一个配置 spec。
  * 枪械、祝福、商店、方块、融合、Riven 等配置归 TCC，不在本类。
  * 段名使用叶子段名，不带宽前缀；键名统一为短驼峰（如 {@code xiora.armorMultiplier}）。</p>
  *
@@ -50,6 +50,8 @@ public final class XlvbConfig {
     // 三个变体共用一套语义，只差数值，所以按变体分段而不是沿用旧工程那个把所有物品塞进
     // 一个巨型 vill_v 段的写法。键名沿用本工程既有的 camelCase 风格。
 
+    /** raven_3rd（樱）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数；用户已确认默认 58.0。 */
+    public static final ModConfigSpec.DoubleValue XIORA_IMAGINARY_RESISTANCE;
     /** T1「希奥拉」护甲乘数。 */
     public static final ModConfigSpec.DoubleValue XIORA_ARMOR_MULTIPLIER;
     /** T1「希奥拉」移速乘数。 */
@@ -81,7 +83,7 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- zhen_wo（真我，特殊阶单变体）
 
-    /** 真我提供的虚数抗性点数。 */
+    /** 真我提供的虚数抗性点数（独立配置，用户已确认默认 80.0）。 */
     public static final ModConfigSpec.DoubleValue ZHEN_WO_IMAGINARY_RESISTANCE;
     /** 真我提供的全属性提升比例（乘法，0.5 = +50%）。 */
     public static final ModConfigSpec.DoubleValue ZHEN_WO_ALL_ATTRIBUTES_PERCENT;
@@ -107,6 +109,8 @@ public final class XlvbConfig {
     // 三个变体共用「最大生命值惩罚 + 虚数抗性 + 抗性提升」一套语义，只差数值与
     // T3 的「按抗性折算减伤」算法。默认值与上下界与旧工程一致，键名改短驼峰。
 
+    /** su_3rd（苏）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数；用户已确认默认 70.0。 */
+    public static final ModConfigSpec.DoubleValue SU_IMAGINARY_RESISTANCE;
     /** T1「苏」的最大生命值乘数（负数 = 惩罚）。 */
     public static final ModConfigSpec.DoubleValue SU_MAX_HEALTH_REDUCTION;
     /** T1「苏」的伤害承受比例：保留 (1 - 本值)。 */
@@ -132,6 +136,8 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- griseo_3rd 系列（T1 griseo / T2 huishi_zhijuan / T3 fanxing）
 
+    /** griseo_3rd（格蕾修）全系列提供的基础虚数抗性点数；用户已确认默认 52.0。 */
+    public static final ModConfigSpec.DoubleValue GRISEO_IMAGINARY_RESISTANCE;
     /** T1「格蕾修」的受击冷却（tick）。 */
     public static final ModConfigSpec.IntValue GRISEO_HURT_COOLDOWN_TICKS;
 
@@ -153,8 +159,10 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- heaven_fire_3rd 系列（T1 summer_beach / T2 brahma_beasts / T3 salvation）
     //
-    // T1/T2 是纯属性改装件，旧工程里 summer_beach 段只有 push/pop、没有任何键，这里也不造键。
+    // 既有键只覆盖 T3 的减伤/抗性提升；新增的系列共享基础虚数抗性挂在 T1 的 summer_beach 段。
 
+    /** heaven_fire_3rd（凯文）全系列提供的基础虚数抗性点数；用户已确认默认 75.0。 */
+    public static final ModConfigSpec.DoubleValue SUMMER_BEACH_IMAGINARY_RESISTANCE;
     /** T3「救世」的伤害承受比例：保留 (1 - 本值)。 */
     public static final ModConfigSpec.DoubleValue SALVATION_DAMAGE_REDUCTION;
     /** T3「救世」抗性提升效果等级。 */
@@ -164,6 +172,8 @@ public final class XlvbConfig {
     //
     // 三档同一套语义（旧 Aponia / Jielv / ShenzuiZhijian 逐行同构），只有数值不同。
 
+    /** aponia_3rd（阿波尼亚）全系列提供的基础虚数抗性点数；用户已确认默认 68.0。 */
+    public static final ModConfigSpec.DoubleValue APONIA_IMAGINARY_RESISTANCE;
     /** T1「阿波尼亚」：枪击命中后触发负面效果的几率。 */
     public static final ModConfigSpec.DoubleValue APONIA_DEBUFF_CHANCE;
     /** T1「阿波尼亚」：负面效果持续秒数。 */
@@ -187,6 +197,8 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- kalpas_3rd 系列（T1 kalpas / T2 huajie_zhiyan / T3 aomie）
 
+    /** kalpas_3rd（千劫）全系列提供的基础虚数抗性点数；用户已确认默认 72.0。 */
+    public static final ModConfigSpec.DoubleValue KALPAS_IMAGINARY_RESISTANCE;
     /** T1「千劫」：每层适应性减伤比例。 */
     public static final ModConfigSpec.DoubleValue KALPAS_ADAPT_FACTOR;
     /** T1「千劫」：适应性的保留秒数（超时清空记忆）。 */
@@ -216,6 +228,8 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- kosma_3rd 系列（T1 kosma / T2 liming_zhi_shao / T3 xuguang）
 
+    /** kosma_3rd（科斯魔）全系列提供的基础虚数抗性点数；用户已确认默认 56.0。 */
+    public static final ModConfigSpec.DoubleValue KOSMA_IMAGINARY_RESISTANCE;
     /** T1「科斯摩」：手持近战武器时的攻速加成。 */
     public static final ModConfigSpec.DoubleValue KOSMA_ATTACK_SPEED_PERCENT;
     /** T1「科斯摩」：手持近战武器时的攻击力加成。 */
@@ -237,6 +251,8 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- eden_3rd 系列（T1 eden / T2 cuiyao_zhi_ge / T3 huangjin）
 
+    /** eden_3rd（伊甸）全系列提供的基础虚数抗性点数；用户已确认默认 66.0。 */
+    public static final ModConfigSpec.DoubleValue EDEN_IMAGINARY_RESISTANCE;
     /** T1「伊甸」：光环作用半径（格）。 */
     public static final ModConfigSpec.DoubleValue EDEN_AURA_RANGE;
     /** T1「伊甸」：技能冷却秒数（按键发动后进入冷却）。 */
@@ -272,6 +288,8 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- hua_3rd 系列（T1 hua / T2 duchen_zhi_yu / T3 fusheng）
 
+    /** hua_3rd（华）全系列提供的基础虚数抗性点数；用户已确认默认 66.0。 */
+    public static final ModConfigSpec.DoubleValue HUA_IMAGINARY_RESISTANCE;
     /** T1「华」：手持近战武器时的护甲/韧性加成比例。 */
     public static final ModConfigSpec.DoubleValue HUA_ARMOR_PERCENT;
     /** T2「渡尘之羽」：手持近战武器时的护甲/韧性加成比例。 */
@@ -280,6 +298,8 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- mebius_3rd 系列（T1 mebius / T2 shijie_zhi_she / T3 wuxian）
 
+    /** mebius_3rd（梅比乌斯）全系列提供的基础虚数抗性点数；用户已确认默认 54.0。 */
+    public static final ModConfigSpec.DoubleValue MEBIUS_IMAGINARY_RESISTANCE;
     /** T1「梅比乌斯」：每击杀一种实体类型的全属性乘算加成比例。 */
     public static final ModConfigSpec.DoubleValue MEBIUS_PER_TYPE_BONUS;
     /** T1「梅比乌斯」：实体类型记录上限（NBT 键数量上限）。 */
@@ -295,6 +315,8 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- pado_3rd 系列（T1 pado_philipis / T2 lueji_zhi_shou / T3 kongmeng）
 
+    /** pado_3rd（帕朵菲利斯）全系列提供的基础虚数抗性点数；用户已确认默认 50.0。 */
+    public static final ModConfigSpec.DoubleValue PADO_PHILIPIS_IMAGINARY_RESISTANCE;
     /** T1「帕朵菲利斯」：钓到下界之星/龙蛋的概率（比例）。 */
     public static final ModConfigSpec.DoubleValue PADO_PHILIPIS_SPECIAL_FISH_CHANCE;
     /** T2「掠集之兽」：钓到下界之星/龙蛋的概率（比例）。 */
@@ -322,6 +344,8 @@ public final class XlvbConfig {
 
     // ---------------------------------------------------------- vill_v_3rd 系列（T1 vill_v / T2 yuxi_zhixia / T3 luoxuan）
 
+    /** vill_v_3rd（薇尔薇）全系列提供的基础虚数抗性点数；用户已确认默认 64.0。 */
+    public static final ModConfigSpec.DoubleValue VILL_V_IMAGINARY_RESISTANCE;
     /** T1「维尔薇」：黄心吸收量（1 点 = 1 颗黄心的血量）。 */
     public static final ModConfigSpec.IntValue VILL_V_ABSORPTION_AMOUNT;
     /** T1「维尔薇」：黄心补满间隔（秒）。 */
@@ -669,6 +693,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「希奥拉」（xiora）—— 手持狙击枪时生效的护甲/移速，以及气息遮蔽")
                 .push("xiora");
+        XIORA_IMAGINARY_RESISTANCE = builder
+                .comment("raven_3rd（樱）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 58.0）")
+                .defineInRange("imaginaryResistance", 58.0D, -100.0D, 100.0D);
         XIORA_ARMOR_MULTIPLIER = builder
                 .comment("护甲乘数 (默认: -0.2 = 护甲降低20%)")
                 .defineInRange("armorMultiplier", -0.2D, -1.0D, 100.0D);
@@ -721,8 +748,8 @@ public final class XlvbConfig {
         builder.comment("特殊阶「真我」（zhen_wo）—— 结界与减伤")
                 .push("zhen_wo");
         ZHEN_WO_IMAGINARY_RESISTANCE = builder
-                .comment("虚数抗性点数 (默认: 60.0)")
-                .defineInRange("imaginaryResistance", 60.0D, -100.0D, 100.0D);
+                .comment("虚数抗性点数 (用户已确认默认: 80.0)")
+                .defineInRange("imaginaryResistance", 80.0D, -100.0D, 100.0D);
         ZHEN_WO_ALL_ATTRIBUTES_PERCENT = builder
                 .comment("全属性提升比例（乘法）(默认: 0.5 = +50%)")
                 .defineInRange("allAttributesPercent", 0.5D, -1.0D, 100.0D);
@@ -756,6 +783,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「苏」（su）—— 最大生命值惩罚与虚数抗性")
                 .push("su");
+        SU_IMAGINARY_RESISTANCE = builder
+                .comment("su_3rd（苏）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 70.0）")
+                .defineInRange("imaginaryResistance", 70.0D, -100.0D, 100.0D);
         SU_MAX_HEALTH_REDUCTION = builder
                 .comment("最大生命值乘数 (默认: -0.3 = 最大生命降低30%)")
                 .defineInRange("maxHealthReduction", -0.3D, -1.0D, 0.0D);
@@ -800,6 +830,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「格蕾修」（griseo）—— 受击冷却")
                 .push("griseo");
+        GRISEO_IMAGINARY_RESISTANCE = builder
+                .comment("griseo_3rd（格蕾修）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 52.0）")
+                .defineInRange("imaginaryResistance", 52.0D, -100.0D, 100.0D);
         GRISEO_HURT_COOLDOWN_TICKS = builder
                 .comment("手持枪械时的受击冷却 (tick, 默认: 10)")
                 .defineInRange("hurtCooldownTicks", 10, 1, 12000);
@@ -836,6 +869,13 @@ public final class XlvbConfig {
 
         // ------------------------------------------------------ heaven_fire_3rd 系列
 
+        builder.comment("T1「夏日海滩」（summer_beach）/ T2「梵天百兽」—— 与 T3「救世」共用同一份逐火之蛾系列基础虚数抗性")
+                .push("summer_beach");
+        SUMMER_BEACH_IMAGINARY_RESISTANCE = builder
+                .comment("heaven_fire_3rd（凯文）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 75.0）")
+                .defineInRange("imaginaryResistance", 75.0D, -100.0D, 100.0D);
+        builder.pop();
+
         builder.comment("T3「救世」（salvation）—— 击退抗性、抗性提升与减伤")
                 .push("salvation");
         SALVATION_DAMAGE_REDUCTION = builder
@@ -850,6 +890,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「阿波尼亚」（aponia）—— 枪击命中后按几率施加随机负面效果")
                 .push("aponia");
+        APONIA_IMAGINARY_RESISTANCE = builder
+                .comment("aponia_3rd（阿波尼亚）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 68.0）")
+                .defineInRange("imaginaryResistance", 68.0D, -100.0D, 100.0D);
         APONIA_DEBUFF_CHANCE = builder
                 .comment("触发几率 (默认: 0.05)")
                 .defineInRange("debuffChance", 0.05D, 0.0D, 1.0D);
@@ -891,6 +934,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「千劫」（kalpas）—— 近战武器的适应性减伤")
                 .push("kalpas");
+        KALPAS_IMAGINARY_RESISTANCE = builder
+                .comment("kalpas_3rd（千劫）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 72.0）")
+                .defineInRange("imaginaryResistance", 72.0D, -100.0D, 100.0D);
         KALPAS_ADAPT_FACTOR = builder
                 .comment("每层适应性减伤比例 (默认: 0.2)")
                 .defineInRange("adaptFactor", 0.2D, 0.0D, 1.0D);
@@ -935,6 +981,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「科斯摩」（kosma）—— 手持近战武器时的攻速 / 攻击力加成")
                 .push("kosma");
+        KOSMA_IMAGINARY_RESISTANCE = builder
+                .comment("kosma_3rd（科斯魔）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 56.0）")
+                .defineInRange("imaginaryResistance", 56.0D, -100.0D, 100.0D);
         KOSMA_ATTACK_SPEED_PERCENT = builder
                 .comment("攻速加成百分数 (0.08 = +8%, 默认: 0.08)")
                 .defineInRange("attackSpeedPercent", 0.08D, -10.0D, 100.0D);
@@ -973,6 +1022,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「伊甸」（eden）—— 手枪限制；周期光环给附近玩家与女仆随机正面效果")
                 .push("eden");
+        EDEN_IMAGINARY_RESISTANCE = builder
+                .comment("eden_3rd（伊甸）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 66.0）")
+                .defineInRange("imaginaryResistance", 66.0D, -100.0D, 100.0D);
         EDEN_AURA_RANGE = builder
                 .comment("光环作用半径（格，默认: 36）")
                 .defineInRange("auraRange", 36.0D, 1.0D, 512.0D);
@@ -1032,6 +1084,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「华」（hua）—— 近战限制；手持近战武器时按比例提升护甲与护甲韧性")
                 .push("hua");
+        HUA_IMAGINARY_RESISTANCE = builder
+                .comment("hua_3rd（华）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 66.0）")
+                .defineInRange("imaginaryResistance", 66.0D, -100.0D, 100.0D);
         HUA_ARMOR_PERCENT = builder
                 .comment("护甲/韧性加成比例，总乘算法（默认: 0.20 = 提升 20%）")
                 .defineInRange("armorPercent", 0.20D, -10.0D, 100.0D);
@@ -1048,6 +1103,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「梅比乌斯」（mebius）—— 狙击限制；按击杀过的实体类型数量累加全属性")
                 .push("mebius");
+        MEBIUS_IMAGINARY_RESISTANCE = builder
+                .comment("mebius_3rd（梅比乌斯）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 54.0）")
+                .defineInRange("imaginaryResistance", 54.0D, -100.0D, 100.0D);
         MEBIUS_PER_TYPE_BONUS = builder
                 .comment("每击杀一种实体类型的全属性乘算加成比例（默认: 0.001 = 0.1%）")
                 .defineInRange("perTypeBonus", 0.001D, 0.0D, 100.0D);
@@ -1080,6 +1138,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「帕朵菲利斯」（pado_philipis）—— 霰弹枪限制；钓鱼出特殊鱼获、抗性触发掉落翻倍")
                 .push("pado_philipis");
+        PADO_PHILIPIS_IMAGINARY_RESISTANCE = builder
+                .comment("pado_3rd（帕朵菲利斯）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 50.0）")
+                .defineInRange("imaginaryResistance", 50.0D, -100.0D, 100.0D);
         PADO_PHILIPIS_SPECIAL_FISH_CHANCE = builder
                 .comment("钓到下界之星/龙蛋的概率（比例，默认: 0.0001 = 0.01%）")
                 .defineInRange("specialFishChance", 0.0001D, 0.0D, 1.0D);
@@ -1133,6 +1194,9 @@ public final class XlvbConfig {
 
         builder.comment("T1「维尔薇」（vill_v）—— 重武器限制；周期性补满黄心")
                 .push("vill_v");
+        VILL_V_IMAGINARY_RESISTANCE = builder
+                .comment("vill_v_3rd（薇尔薇）全系列（T1/T2/T3 共用）提供的基础虚数抗性点数（用户已确认默认: 64.0）")
+                .defineInRange("imaginaryResistance", 64.0D, -100.0D, 100.0D);
         VILL_V_ABSORPTION_AMOUNT = builder
                 .comment("黄心吸收量（1 点 = 1 颗黄心的血量，默认: 100）")
                 .defineInRange("absorptionAmount", 100, 1, 100000);
@@ -1661,7 +1725,7 @@ public final class XlvbConfig {
         builder.comment("special「黑渊白花」（heiyuan_baihua）—— 终章件；手持时直接攻击或投射物每段造成生命损失后追加一次生命削减，不含状态伤害")
                 .push("heiyuan_baihua");
         HEIYUAN_BAIHUA_IMAGINARY_DAMAGE_SCALE = builder
-                .comment("生命削减倍率（默认: 1.0；削减量 = 绑定最大生命值 × 本倍率）")
+                .comment("生命削减倍率（默认: 1.0；削减量 = 命中时攻击者当前最大生命值 × 本倍率）")
                 .defineInRange("imaginaryDamageScale", 1.0D, 0.0D, 1000.0D);
         builder.pop();
 

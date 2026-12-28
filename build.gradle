@@ -146,6 +146,10 @@ dependencies {
     runtimeOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
     runtimeOnly "curse.maven:lootr-361276:${lootr_cf}"
     runtimeOnly "curse.maven:touhou-little-maid-355044:${touhou_maid_cf}"
+
+    // 纯 Java 单元测试（不启动 Minecraft）；与 1.20.1 线保持一致。
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -240,4 +244,9 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.addAll(['-Xmaxerrs', '400'])
     // 屏蔽既有 removal 警告，保留完整错误列表。
     options.compilerArgs.addAll(['-nowarn'])
+}
+
+// 纯 Java 单元测试（XlvbSkeletonTest；公式测试由 D 在 XlvbDerivedMathTest 补充）。
+tasks.named('test') {
+    useJUnitPlatform()
 }

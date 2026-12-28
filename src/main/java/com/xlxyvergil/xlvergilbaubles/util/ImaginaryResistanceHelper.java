@@ -7,8 +7,8 @@ import net.minecraft.world.entity.LivingEntity;
  * 虚数抗性的读侧工具（旧 {@code tcc.helpers.ImaginaryResistanceHelper} 的读侧部分）。
  *
  * <p><b>成长进度功能已删除</b>：旧版让玩家凭击杀、生存天数、维度停留、附魔等行为积攒虚数抗性的规则
- * 已整体移除。虚数抗性只有固定的基础点数，不读取任何 {@code Progress_*} NBT；宿主常驻抗性统一为
- * {@code 1.0} 点，真我的固定抗性另由配置决定。</p>
+ * 已整体移除。属性自身基础默认值为 0，不读取任何 {@code Progress_*} NBT；各逐火之蛾系列的常驻抗性由各自的
+ * 独立配置提供（见 {@link XlvbFlameMothResonance.Series}），真我使用自己的配置；本类只读取实体此刻的属性值。</p>
  */
 public final class ImaginaryResistanceHelper {
 

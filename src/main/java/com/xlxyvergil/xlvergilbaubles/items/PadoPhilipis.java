@@ -14,7 +14,7 @@ import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.compat.lootr.LootrCompat;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -115,7 +115,7 @@ public class PadoPhilipis extends XlBoundModItem {
             return;
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
-        double resistance = 1.0D;
+        double resistance = XlvbFlameMothResonance.Series.PADO_PHILIPIS.serverValue();
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
                 resistance, "imaginary_resistance");
     }
@@ -203,8 +203,10 @@ public class PadoPhilipis extends XlBoundModItem {
         if (equipped.isEmpty() || xlProfileOf(equipped) == null) {
             return 0;
         }
+        // 逐火之蛾自身效果：击杀掉落结算当下现读击杀者主手实际安装的本件自身声明的虚数抗性（负值按 0），
+        // 不读玩家总属性 / NBT 快照 / 缓存。
         double chance = Math.max(0.0D, Math.min(1.0D,
-                XlvbBoundAttributeSnapshots.inputResistance(equipped) / 100.0D));
+                XlvbFlameMothResonance.declaredHostResistance(equipped).orElse(0.0D) / 100.0D));
         if (attacker.getRandom().nextDouble() >= chance) {
             return 0;
         }
@@ -240,7 +242,7 @@ public class PadoPhilipis extends XlBoundModItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.Series.PADO_PHILIPIS.tooltipValue();
             ChatFormatting style = profile.tooltipStyle();
             String prefix = "tooltip.xlvergilbaubles." + profile.variantId();
 

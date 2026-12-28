@@ -34,14 +34,15 @@ import net.minecraft.world.level.Level;
  * 「幸运是否派生暴击」与「是否把枪械伤害转成虚数」：</p>
  * <ul>
  *     <li>T1：只有幸运（{@code LUCK} ADDITION，配置值 20）。</li>
- *     <li>T2：幸运 + 派生暴击率 / 暴击伤害（每点幸运 × 0.01 / × 0.02），后两者读<b>当前幸运属性</b>，
- *         因此声明 {@link #dependsOnOtherAttributes()} = true，与 {@code Kalpas} 的跨档派生同一套机制。</li>
+ *     <li>T2：固定幸运（原生通道）+ 派生暴击率 / 暴击伤害（每点幸运 × 0.01 / × 0.02）；暴击由
+ *         {@link #declareVariantModifiers} 在主手切换后的刷新时刻读取使用者<b>当前幸运属性</b>换算并声明。</li>
  *     <li>T3：同 T2（幸运配置值 40），额外在命中时按幸运折算崩解概率。</li>
  * </ul>
  *
- * <p><b>全档兜底声明</b>：三条属性（LUCK / CRIT_CHANCE / CRIT_DAMAGE）在<b>三档</b>都会声明 ——
- * 不生效时声明 {@code 0.0}。T1 本来没有暴击，仍然声明 0.0，是因为声明引擎只增改、
- * 从不删除未声明的 UUID，否则同一条链上换档会残留上一档的数值。</p>
+ * <p><b>静态 / 动态分工</b>：三档的固定幸运值走原生物品属性通道；T2/T3 的暴击率与暴击伤害依赖实体幸运属性，
+ * 由 {@link #declareVariantModifiers} 声明固定 UUID 的 transient 修饰符，{@link #removeVariantModifiers}
+ * 按三档全部 UUID 统一摘除。T3 的崩解概率属于命中触发效果，在事件当下读取攻击者此刻的幸运属性现算，
+ * 不读任何 NBT 快照或缓存。</p>
  *
  * <p><b>事件折叠</b>：T3 旧实现的 {@code EntityHurtByGunEvent.Pre}（转虚数）与
  * {@code Post}（崩解判定）都折叠成静态入口：转虚数通过
@@ -148,63 +149,54 @@ public class QianjieYicheng extends XlBoundModItem {
     // ================================================================== 属性（声明通道）
 
     /**
-     * 声明幸运与（T2/T3 的）派生暴击。
-     *
-     * <p>顺序与旧实现一致：先施加幸运，再读<b>当前</b>幸运属性算暴击 —— 读取发生在同一个声明通道内，
-     * 靠 {@link #dependsOnOtherAttributes()} = true 让引擎在属性写入后再收集一次。</p>
-     *
-     * <p>不满足武器限制时三条属性全部声明 {@code 0.0}（不是 return，更不是 removeModifier）。</p>
+     * 原生通道只输出本档固定配置的幸运值（本体武器限制由库对物品属性统一门控）；
+     * T2/T3 的暴击依赖当前实体幸运属性，改由 {@link #declareVariantModifiers} 声明 transient。
      */
-        @Override
+    @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
         Profile profile = xlProfileOf(self);
         if (profile == null) {
             return;
         }
-        // 本档固定幸运值常驻；暴击由安装时绑定玩家幸运换算并固化的快照输出。
         sink.add(AttributeHelper.LUCK, AttributeModifier.Operation.ADD_VALUE,
                 profile.luck().getAsInt(), "luck");
-        double critChance = storedBoundCritChance(self);
-        double critDamage = storedBoundCritDamage(self);
-        sink.add(AttributeHelper.CRIT_CHANCE, AttributeModifier.Operation.ADD_VALUE, critChance, "crit_chance");
-        sink.add(AttributeHelper.CRIT_DAMAGE, AttributeModifier.Operation.ADD_VALUE, critDamage, "crit_damage");
     }
 
-    /** 安装派生公式：只读绑定玩家当前总幸运（非负），按本档每点幸运系数换算暴击率/暴伤并固化。 */
-    public static void captureBoundCrit(ItemStack boundMod, @Nullable LivingEntity boundOwner) {
-        if (boundMod == null || boundMod.isEmpty() || boundOwner == null) {
+    /**
+     * T2/T3 的派生暴击：只在主手切换后的刷新时刻，读取使用者当时的幸运属性（非负，与旧换算口径一致），
+     * 按「幸运 × 每点系数」换算暴击率与暴击伤害并声明为固定 UUID 的 transient 修饰符。
+     * 旧实现先施加幸运再读；现在固定幸运由原生通道随主手装备生效，本方法在切手后的 ServerTick END 刷新时
+     * 读取实体此刻真实的 LUCK 属性（已含本件原生幸运），主手不变期间不重算。
+     * T1 不派生暴击，不声明任何 transient 属性；切手/卸载由 {@link #removeVariantModifiers} 全档摘除。
+     */
+    @Override
+    protected void declareVariantModifiers(LivingEntity entity, ItemStack stack, ItemVariantDefinition definition) {
+        Profile profile = xlProfileOf(stack);
+        if (profile == null || (profile.critChancePerLuck() == null && profile.critDamagePerLuck() == null)) {
             return;
         }
-        Profile profile = xlProfileOf(boundMod);
-        if (profile == null) {
-            return;
-        }
-        double effectiveLuck = Math.max(0.0D, boundOwner.getAttributeValue(AttributeHelper.LUCK));
+        double effectiveLuck = Math.max(0.0D, entity.getAttributeValue(AttributeHelper.LUCK));
         DoubleSupplier chancePerLuck = profile.critChancePerLuck();
         DoubleSupplier damagePerLuck = profile.critDamagePerLuck();
-        double critChance = chancePerLuck == null ? 0.0D : chancePerLuck.getAsDouble() * effectiveLuck;
-        double critDamage = damagePerLuck == null ? 0.0D : damagePerLuck.getAsDouble() * effectiveLuck;
-        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_CRIT_CHANCE, critChance);
-        XlvbBoundAttributeSnapshots.putDouble(boundMod, XlvbBoundAttributeSnapshots.TAG_CRIT_DAMAGE, critDamage);
+        if (chancePerLuck != null) {
+            AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_CHANCE, chancePerLuck.getAsDouble() * effectiveLuck,
+                    uuidFor(profile.variantId(), AttributeHelper.CRIT_CHANCE), nameOf(profile, "crit_chance"),
+                    AttributeModifier.Operation.ADD_VALUE);
+        }
+        if (damagePerLuck != null) {
+            AttributeHelper.applyModifier(entity, AttributeHelper.CRIT_DAMAGE, damagePerLuck.getAsDouble() * effectiveLuck,
+                    uuidFor(profile.variantId(), AttributeHelper.CRIT_DAMAGE), nameOf(profile, "crit_damage"),
+                    AttributeModifier.Operation.ADD_VALUE);
+        }
     }
 
-    public static double storedBoundCritChance(ItemStack stack) {
-        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_CRIT_CHANCE);
-    }
-
-    public static double storedBoundCritDamage(ItemStack stack) {
-        return XlvbBoundAttributeSnapshots.getDouble(stack, XlvbBoundAttributeSnapshots.TAG_CRIT_DAMAGE);
-    }
-
-    /** 卸载：三个变体的三条属性 UUID 全摘。 */
+    /** 卸载：三个变体的暴击率/暴击伤害临时属性 UUID 全摘；固定幸运走原生通道，随主手装备自动移除。 */
     @Override
     protected void removeVariantModifiers(LivingEntity entity) {
         if (entity == null) {
             return;
         }
         for (Profile profile : PROFILES) {
-            AttributeHelper.removeModifier(entity, AttributeHelper.LUCK,
-                    uuidFor(profile.variantId(), AttributeHelper.LUCK));
             AttributeHelper.removeModifier(entity, AttributeHelper.CRIT_CHANCE,
                     uuidFor(profile.variantId(), AttributeHelper.CRIT_CHANCE));
             AttributeHelper.removeModifier(entity, AttributeHelper.CRIT_DAMAGE,
@@ -215,11 +207,6 @@ public class QianjieYicheng extends XlBoundModItem {
     @Override
     public List<String> getWeaponTypeRestriction() {
         return List.of("smg");
-    }
-
-    @Override
-    public boolean isEventDriven() {
-        return true;
     }
 
     // ================================================================== 事件入口（S5 调用）
@@ -257,7 +244,8 @@ public class QianjieYicheng extends XlBoundModItem {
      * {@code XlvbImaginaryHandler.onGunHurtPost}（NORMAL）之后，保证「这一发已被转成虚数」已经生效。</p>
      *
      * <p>崩解概率 = {@code collapseBaseChance + (幸运 ÷ 10) × collapsePerLuck}，四舍五入到 4 位；
-     * 幸运取攻击者<b>当前</b>幸运属性（含本改装件自己给的 40 点），负值按 0。</p>
+     * 幸运在命中事件当下直接读取攻击者<b>此刻</b>的 LUCK 属性（含本件原生提供的固定幸运值），负值按 0，
+     * 不读任何 NBT 快照或缓存。</p>
      *
      * <p>旧实现此处的侵染调用（{@code ImaginaryConversionHelper.applyInfection(event, attacker)}）
      * <b>不再重复写</b>：新管线里任何虚数伤害命中都会由 {@code XlvbImaginaryHandler} 的
@@ -277,7 +265,7 @@ public class QianjieYicheng extends XlBoundModItem {
         if (profile == null || !profile.convertsGunDamage()) {
             return;
         }
-        double luck = XlvbBoundAttributeSnapshots.equippedLuck(attacker, QianjieYicheng.class);
+        double luck = Math.max(0.0D, attacker.getAttributeValue(AttributeHelper.LUCK));
         double chance = Math.round((XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
                 + (luck / 10.0D) * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get()) * 10000.0D) / 10000.0D;
         if (chance <= 0.0D) {
@@ -291,9 +279,9 @@ public class QianjieYicheng extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * 效果文案逐行对齐 TCC 1.5.7 的 {@code QianjieYicheng} / {@code YongjieZhijian} /
-     * {@code ShijieFanyan}：T1 只有幸运（金）；T2 幸运 + 幸运折算的暴击率/暴击伤害（白）与
-     * 「效果受到幸运值影响」；T3 同结构（红）并按持有者当前幸运动态显示崩解概率与转虚数。
+     * T1 只有固定的配置幸运值（金）；T2/T3 展示固定幸运值，并用自然语句说明每点幸运提高多少暴击率与暴击伤害
+     * （配置比例值已 ×100 转成显示百分比，白/红）；不显示按持有者幸运算出的实时总值；T3 另示崩解概率说明与
+     * 转虚数说明，并注明动态主手属性只在主手切换后刷新、触发效果在命中时按当时属性结算。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -308,37 +296,36 @@ public class QianjieYicheng extends XlBoundModItem {
                 builder.modifier(luck, "%.0f", AttributeHelper.LUCK.value().getDescriptionId(), ChatFormatting.GOLD);
                 builder.blank();
             } else if (profile == YONGJIE_ZHIJIAN) {
-                // T2 永劫之键（白）：幸运 + 幸运折算的暴击率 / 暴击伤害 + 幸运影响提示。
+                // T2 永劫之键（白）：固定幸运 + 每点幸运提高暴击率/暴击伤害（比例 ×100 转百分比）+ 幸运影响提示。
                 builder.blank();
                 builder.modifier(luck, "%.0f", AttributeHelper.LUCK.value().getDescriptionId(), ChatFormatting.WHITE);
-                builder.modifier(storedBoundCritChance(stack), "%.2f",
-                        AttributeHelper.CRIT_CHANCE.value().getDescriptionId(), ChatFormatting.WHITE);
-                builder.modifier(storedBoundCritDamage(stack), "%.2f",
-                        AttributeHelper.CRIT_DAMAGE.value().getDescriptionId(), ChatFormatting.WHITE);
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.qianjie.crit_per_luck",
+                        String.format("%.1f", profile.critChancePerLuck().getAsDouble() * 100.0D),
+                        String.format("%.1f", profile.critDamagePerLuck().getAsDouble() * 100.0D))
+                        .withStyle(ChatFormatting.WHITE));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_luck")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.hand_switch_note")
+                        .withStyle(ChatFormatting.GRAY));
                 builder.blank();
             } else if (profile == SHIJIE_FANYAN) {
-                // T3 千界一乘·视界反演（红）：幸运取配置值，暴击与崩解概率按持有者当前幸运动态计算。
+                // T3 千界一乘·视界反演（红）：幸运取配置值；暴击为每点幸运提高的百分比，崩解概率为自然语句说明。
                 builder.blank();
-                double critChance = 0.0D;
-                double critDamage = 0.0D;
-                int actualLuck = (int) XlvbBoundAttributeSnapshots.inputLuck(stack);
-                double collapseChance = (XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get()
-                        + (actualLuck / 10.0D) * XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get()) * 100.0D;
-                critChance = storedBoundCritChance(stack);
-                critDamage = storedBoundCritDamage(stack);
                 builder.modifier(luck, "%.0f", AttributeHelper.LUCK.value().getDescriptionId(), ChatFormatting.RED);
-                builder.modifier(critChance, "%.2f",
-                        AttributeHelper.CRIT_CHANCE.value().getDescriptionId(), ChatFormatting.RED);
-                builder.modifier(critDamage, "%.2f",
-                        AttributeHelper.CRIT_DAMAGE.value().getDescriptionId(), ChatFormatting.RED);
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.qianjie.crit_per_luck",
+                        String.format("%.1f", profile.critChancePerLuck().getAsDouble() * 100.0D),
+                        String.format("%.1f", profile.critDamagePerLuck().getAsDouble() * 100.0D))
+                        .withStyle(ChatFormatting.RED));
                 builder.line(Component.translatable("item.xlvergilbaubles.shijie_fanyan.special",
-                        String.format("%.1f", collapseChance)).withStyle(ChatFormatting.RED));
+                        String.format("%.0f", XlvbConfig.SHIJIE_FANYAN_COLLAPSE_BASE_CHANCE.get() * 100.0D),
+                        String.format("%.0f", XlvbConfig.SHIJIE_FANYAN_COLLAPSE_PER_LUCK.get() * 100.0D))
+                        .withStyle(ChatFormatting.RED));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_to_imaginary")
                         .withStyle(ChatFormatting.RED));
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_luck")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
+                builder.line(Component.translatable("tooltip.xlvergilbaubles.hand_switch_note")
+                        .withStyle(ChatFormatting.GRAY));
                 builder.blank();
             }
         }

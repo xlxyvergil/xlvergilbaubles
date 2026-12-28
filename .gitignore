@@ -31,4 +31,4 @@ release-notes.md
 # 本地开发脚手架（不随源码发布）
 .mcdev/
 PLAN.md
-/src/test
+/%SystemDrive%

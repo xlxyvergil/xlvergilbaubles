@@ -17,6 +17,7 @@ import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbRefreshEvents;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryResistanceHelper;
 
@@ -129,8 +130,10 @@ public class Mebius extends XlBoundModItem {
     // ================================================================== 原生属性（tcclib 统一施加与展示）
 
     /**
-     * 虚数抗性常驻 1.0 点；全属性成长按安装件自身 NBT 的击杀类型数现算，所有非黑名单属性
-     * 经 tcclib 原生通道输出（ADD_MULTIPLIED_BASE 对应旧 MULTIPLY_BASE）。面板与实际持有加成同源。
+     * 虚数抗性常驻值取本系列独立配置（{@link XlvbFlameMothResonance.Series#MEBIUS}）；
+     * 全属性成长是独立功能：击杀类型计数存改装件自身 NBT，每次收集物品属性时按计数现算，
+     * 所有非黑名单属性经 TCCLib 原生通道输出（ADD_MULTIPLIED_BASE 对应旧 MULTIPLY_BASE），
+     * 面板与实际持有加成同源。
      */
     @Override
     protected void collectNativeModifiers(ItemStack self, ItemVariantDefinition definition, ModifierSink sink) {
@@ -140,7 +143,7 @@ public class Mebius extends XlBoundModItem {
         }
         CompoundTag tag = ItemNbtHelper.getTag(self);
         sink.add(XlAttributes.imaginaryDamageResistance(), AttributeModifier.Operation.ADD_VALUE,
-                1.0D, "imaginary_resistance");
+                XlvbFlameMothResonance.Series.MEBIUS.serverValue(), "imaginary_resistance");
         double bonus = countIn(tag) * profile.perTypeBonus().getAsDouble();
         if (bonus == 0.0D || !Double.isFinite(bonus)) {
             return;
@@ -156,11 +159,6 @@ public class Mebius extends XlBoundModItem {
                         "all_attributes/" + entry.getKey().location());
             }
         }
-    }
-
-    @Override
-    public boolean isEventDriven() {
-        return true;
     }
 
     @Override
@@ -226,7 +224,8 @@ public class Mebius extends XlBoundModItem {
             return false;
         }
         if (recorded[0]) {
-            // 重读安装件拿更新后的 NBT 副本并立即重建全属性（同 UUID 幂等更新成长值）
+            // 计数已写回主手武器的改装件 NBT。这里只登记内部刷新，避免把同一把武器的 NBT 变化误判为换装；
+            // 成长属性由 TCCLib 原生物品属性通道按更新后的 NBT 现算，不需要切手或重登。
             XlvbRefreshEvents.resync(killer);
         }
         return recorded[0];
@@ -246,7 +245,7 @@ public class Mebius extends XlBoundModItem {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
             CompoundTag tag = ItemNbtHelper.getTag(stack);
-            double resistance = 1.0D;
+            double resistance = XlvbFlameMothResonance.Series.MEBIUS.tooltipValue();
             ChatFormatting style = profile.tooltipStyle();
             String prefix = "item.xlvergilbaubles." + profile.variantId();
             double perType = profile.perTypeBonus().getAsDouble() * 100.0D;

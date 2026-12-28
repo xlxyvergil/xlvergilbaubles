@@ -1,7 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
-import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -11,42 +9,31 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import com.xlxyvergil.tcclib.weapon.WeaponMods;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.tcclib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.tcclib.weapon.api.WeaponModProfile;
+import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.XlBoundModItem;
+import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * xlvb 武器改装件的功能型属性分派器。
- *
- * <p>旧的饰品属性声明由 tcclib 负责「佩戴 → 声明/移除」；0.3.0 去除饰品框架后，
- * 逐火之蛾/神之键的成长型属性（真我固定 +50% 全属性、梅比乌斯按击杀类型成长等）改由
- * 本类按<b>主手武器的已安装改装件</b>施加：</p>
- * <ul>
- *   <li>主手切换（LivingEquipmentChangeEvent）是唯一常规触发点；</li>
- *   <li>登录/重生/换维度主动同步一次，覆盖主手未变化的场景；</li>
- *   <li>服务端按生物的持有状态驱动改装件，生成或读档时补一次同步，
- *       并为已激活改装件执行周期效果（旧周期回调）；</li>
- *   <li>死亡/退出/移除时撤销全部 xlvb 修饰符，避免残留；</li>
- *   <li>药水效果增减只对当前确有生效件的实体在 tick 末重建一次属性。</li>
- * </ul>
- *
- * <p>属性挂在真实持有者的 transient 修饰符上；卸载后仍由各宿主既有的
- * {@code removeVariantModifiers} 清理。安装/卸下/升级只发生在工作台界面，这时主手不是该武器，
- * 因此不需要额外的改装事件回调。</p>
+ * 主手切换后的服务端临时属性刷新：先按固定 UUID 移除上一把主手上由本模组施加的全部 transient 修饰符，
+ * 再按当前使用者此刻的属性声明并施加当前主手已安装件的动态修饰符。刷新推迟到本 tick END（原生装备属性
+ * 更新之后）执行一次；持有期间不监听属性、药水效果或 NBT 变化，也不做结构指纹比较。
+ * 伤害与触发功能在各事件当下直接读取当前主手与使用者属性，不读取本类的激活簿记，也没有主手数值缓存。
  */
 public final class XlvbRefreshEvents {
 
@@ -56,10 +43,13 @@ public final class XlvbRefreshEvents {
     /** 副手白名单功能件（目前仅 Xiora 的气息遮蔽）。只驱动周期 tick，绝不声明属性。 */
     private static final WeakHashMap<LivingEntity, List<ActiveMod>> OFFHAND_FUNCTIONAL = new WeakHashMap<>();
 
-    /** 药水效果导致派生源属性变化、待 tick 末重建的实体。 */
-    private static final Set<LivingEntity> PENDING_DERIVED = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** 待在本 tick END 重算主手的实体（主手切换事件、登录/重生/换维）。 */
+    private static final Set<LivingEntity> PENDING_MAIN = Collections.newSetFromMap(new IdentityHashMap<>());
 
-    /** 内部计数写回后的预期装备快照：用于区分同一把武器的 NBT 更新与真正的换装。 */
+    /** 待在本 tick END 只重建副手功能白名单的实体；绝不影响主手。 */
+    private static final Set<LivingEntity> PENDING_OFFHAND = Collections.newSetFromMap(new IdentityHashMap<>());
+
+    /** 内部计数写回后的预期装备内容：仅用于识别同一把武器的 NBT 刷新，不触发重新声明。 */
     private static final WeakHashMap<LivingEntity, Map<EquipmentSlot, ItemStack>> INTERNAL_REFRESH = new WeakHashMap<>();
 
     private XlvbRefreshEvents() {
@@ -69,8 +59,8 @@ public final class XlvbRefreshEvents {
     }
 
     /**
-     * 登记一次「同一把武器的内部计数写回」。下一次该槽位的装备事件若新栈与快照完全一致，
-     * 说明只是一次数据刷新（如 survival_time 每秒落盘），不是换装，跳过 resync 以免打断主手效果。
+     * 登记一次「同一把武器的内部计数写回」。下一次该槽位的装备事件若新栈与这里记录的内容完全一致，
+     * 说明只是一次数据刷新（如 survival_time 每秒落盘、梅比乌斯击杀计数写回），不是换装，跳过重算。
      */
     public static void markInternalRefresh(LivingEntity entity, ItemStack weapon) {
         if (entity == null || weapon == null || weapon.isEmpty() || entity.level().isClientSide()) {
@@ -100,6 +90,22 @@ public final class XlvbRefreshEvents {
         return snapshot != null && ItemStack.matches(snapshot, to);
     }
 
+    /** 排程一次主手重算（本 tick END 执行；一实体一 tick 至多一次）。 */
+    public static void requestMainSync(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        PENDING_MAIN.add(entity);
+    }
+
+    /** 排程一次仅副手功能白名单重建；不触碰主手动态属性。 */
+    public static void requestOffhandSync(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        PENDING_OFFHAND.add(entity);
+    }
+
     // ================================================================== 主手切换 / 登录
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
@@ -109,27 +115,31 @@ public final class XlvbRefreshEvents {
             return;
         }
         EquipmentSlot slot = event.getSlot();
-        if (slot != EquipmentSlot.MAINHAND && slot != EquipmentSlot.OFFHAND) {
-            return;
-        }
-        // 已激活的持有者即使换成空手也要走卸载；普通生物换装不建立空缓存。
-        if (!ACTIVE.containsKey(entity) && !OFFHAND_FUNCTIONAL.containsKey(entity)
-                && InstalledWeaponMods.installedOn(event.getTo()).isEmpty()) {
-            return;
-        }
-        if (consumeInternalRefresh(entity, slot, event.getTo())) {
-            return;
-        }
         if (slot == EquipmentSlot.MAINHAND) {
-            resync(entity);
-        } else {
-            resyncOffhand(entity);
+            if (consumeInternalRefresh(entity, EquipmentSlot.MAINHAND, event.getTo())) {
+                return;
+            }
+            // 从未激活且新主手没有任何已安装改装件：没有需要清理或赋予的动态属性。
+            if (!ACTIVE.containsKey(entity) && !PENDING_MAIN.contains(entity)
+                    && InstalledWeaponMods.installedOn(event.getTo()).isEmpty()) {
+                return;
+            }
+            requestMainSync(entity);
+        } else if (slot == EquipmentSlot.OFFHAND) {
+            if (consumeInternalRefresh(entity, EquipmentSlot.OFFHAND, event.getTo())) {
+                return;
+            }
+            if (!OFFHAND_FUNCTIONAL.containsKey(entity) && !PENDING_OFFHAND.contains(entity)
+                    && InstalledWeaponMods.installedOn(event.getTo()).isEmpty()) {
+                return;
+            }
+            requestOffhandSync(entity);
         }
     }
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        resync(event.getEntity());
+        requestMainSync(event.getEntity());
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
             XlvbEventCounter.recordDimension(player);
         }
@@ -137,7 +147,7 @@ public final class XlvbRefreshEvents {
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        resync(event.getEntity());
+        requestMainSync(event.getEntity());
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
             XlvbEventCounter.recordTransition(player);
         }
@@ -145,7 +155,7 @@ public final class XlvbRefreshEvents {
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        resync(event.getEntity());
+        requestMainSync(event.getEntity());
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
             XlvbEventCounter.recordTransition(player);
         }
@@ -160,7 +170,7 @@ public final class XlvbRefreshEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!entity.level().isClientSide()) {
+        if (entity != null && !entity.level().isClientSide()) {
             clear(entity);
         }
     }
@@ -168,13 +178,27 @@ public final class XlvbRefreshEvents {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onServerStopped(ServerStoppedEvent event) {
         ZhenWo.clearBarriers();
+        // 尽力按实体摘除本轮 transient 修饰符与逐件清理；随后无条件清空全部簿记。
+        Set<LivingEntity> tracked = Collections.newSetFromMap(new IdentityHashMap<>());
+        tracked.addAll(ACTIVE.keySet());
+        tracked.addAll(OFFHAND_FUNCTIONAL.keySet());
+        tracked.addAll(PENDING_MAIN);
+        tracked.addAll(PENDING_OFFHAND);
+        for (LivingEntity entity : tracked) {
+            try {
+                clear(entity);
+            } catch (RuntimeException exception) {
+                Xlvergilbaubles.LOGGER.warn("[XLVB] clear on server stop failed for {}", entity, exception);
+            }
+        }
         ACTIVE.clear();
         OFFHAND_FUNCTIONAL.clear();
-        PENDING_DERIVED.clear();
+        PENDING_MAIN.clear();
+        PENDING_OFFHAND.clear();
         INTERNAL_REFRESH.clear();
     }
 
-    // ================================================================== 每 tick 激活 / 周期 / 派生重建
+    // ================================================================== 每 tick 周期回调（不做结构指纹检测）
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingTick(EntityTickEvent.Post event) {
@@ -190,75 +214,82 @@ public final class XlvbRefreshEvents {
         }
         List<ActiveMod> active = ACTIVE.get(entity);
         List<ActiveMod> offhand = OFFHAND_FUNCTIONAL.get(entity);
-        if (active == null && offhand == null) {
-            // 跳过空手生物；生成、读档或非装备事件取得武器时补同步。
-            if (entity.getMainHandItem().isEmpty() && entity.getOffhandItem().isEmpty()) {
-                return;
+
+        // 首次补同步：只处理「从未建立过状态」的实体（生成/读档已持武器且装备事件尚未到达）；
+        // 不比较改装件或属性的任何变化，主手不变绝不重算已生效状态。
+        if (active == null && !PENDING_MAIN.contains(entity)) {
+            ItemStack mainStack = entity.getMainHandItem();
+            if (WeaponMods.hasModsKey(mainStack) && !InstalledWeaponMods.installedOn(mainStack).isEmpty()) {
+                requestMainSync(entity);
             }
-            if (InstalledWeaponMods.installedOn(entity.getMainHandItem()).isEmpty()
-                    && InstalledWeaponMods.installedOn(entity.getOffhandItem()).isEmpty()) {
-                return;
-            }
-            resync(entity);
-            active = ACTIVE.get(entity);
-            offhand = OFFHAND_FUNCTIONAL.get(entity);
         }
-        if (active != null) {
+        if (offhand == null && !PENDING_OFFHAND.contains(entity)) {
+            ItemStack offStack = entity.getOffhandItem();
+            if (offStack != entity.getMainHandItem() && WeaponMods.hasModsKey(offStack)
+                    && !InstalledWeaponMods.installedOn(offStack).isEmpty()) {
+                requestOffhandSync(entity);
+            }
+        }
+
+        active = ACTIVE.get(entity);
+        offhand = OFFHAND_FUNCTIONAL.get(entity);
+        if (active != null && !PENDING_MAIN.contains(entity)) {
             for (ActiveMod mod : active) {
                 mod.item().tickWeaponMod(entity, mod.stack());
             }
         }
-        if (offhand != null) {
+        if (offhand != null && !PENDING_OFFHAND.contains(entity)) {
             for (ActiveMod mod : offhand) {
                 mod.item().tickOffhandWeaponMod(entity, mod.stack());
             }
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onEffectAdded(MobEffectEvent.Added event) {
-        markDerived(event.getEntity());
-    }
-
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onEffectRemove(MobEffectEvent.Remove event) {
-        markDerived(event.getEntity());
-    }
-
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onEffectExpired(MobEffectEvent.Expired event) {
-        markDerived(event.getEntity());
-    }
-
-    private static void markDerived(LivingEntity entity) {
-        if (entity == null || entity.level().isClientSide() || !ACTIVE.containsKey(entity)) {
-            return;
-        }
-        PENDING_DERIVED.add(entity);
-    }
-
-    /** 在 ServerTick END（所有实体属性/效果本 tick 结算之后）统一重建派生属性。 */
+    /** ServerTick Post（END）：所有实体本 tick 的装备事件与原生属性写入完成后，统一冲刷 pending。 */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onServerTick(ServerTickEvent.Post event) {
-        if (PENDING_DERIVED.isEmpty()) {
+        flushPending();
+    }
+
+    private static void flushPending() {
+        if (PENDING_MAIN.isEmpty() && PENDING_OFFHAND.isEmpty()) {
             return;
         }
-        List<LivingEntity> batch = new ArrayList<>(PENDING_DERIVED);
-        PENDING_DERIVED.clear();
-        for (LivingEntity entity : batch) {
-            if (entity == null || entity.level().isClientSide() || !entity.isAlive() || entity.isRemoved()) {
-                continue;
+        if (!PENDING_MAIN.isEmpty()) {
+            List<LivingEntity> batch = new ArrayList<>(PENDING_MAIN);
+            PENDING_MAIN.clear();
+            for (LivingEntity entity : batch) {
+                if (entity == null) {
+                    continue;
+                }
+                if (entity.level().isClientSide() || entity.isDeadOrDying() || entity.isRemoved()
+                        || !entity.isAlive()) {
+                    clear(entity);
+                    continue;
+                }
+                try {
+                    resyncNow(entity);
+                } catch (RuntimeException exception) {
+                    Xlvergilbaubles.LOGGER.warn("[XLVB] main-hand activation failed for {}", entity, exception);
+                }
             }
-            List<ActiveMod> active = ACTIVE.get(entity);
-            if (active == null || active.isEmpty()) {
-                continue;
-            }
-            // 与旧周期刷新的派生属性重算等价：只重算依赖其它属性当前值的派生件，
-            // 不做 removeModifiers，避免误触发卡路帕斯适应层数等清理副作用。
-            XlBoundModItem.invalidateDeclarationCache(entity);
-            for (ActiveMod mod : active) {
-                if (mod.item().dependsOnOtherAttributes()) {
-                    mod.item().reapplyEffects(entity, mod.stack());
+        }
+        if (!PENDING_OFFHAND.isEmpty()) {
+            List<LivingEntity> batch = new ArrayList<>(PENDING_OFFHAND);
+            PENDING_OFFHAND.clear();
+            for (LivingEntity entity : batch) {
+                if (entity == null) {
+                    continue;
+                }
+                if (entity.level().isClientSide() || entity.isDeadOrDying() || entity.isRemoved()
+                        || !entity.isAlive()) {
+                    clear(entity);
+                    continue;
+                }
+                try {
+                    rebuildOffhandFunctional(entity);
+                } catch (RuntimeException exception) {
+                    Xlvergilbaubles.LOGGER.warn("[XLVB] offhand functional rebuild failed for {}", entity, exception);
                 }
             }
         }
@@ -267,8 +298,12 @@ public final class XlvbRefreshEvents {
     // ================================================================== 核心同步
 
     /**
-     * 按实体当前主手武器重新同步：先撤销旧生效件的全部修饰符，再对主手武器里的每个
-     * xlvb 改装件执行声明与激活钩子。可由梅比乌斯击杀计数写回后调用，刷新成长全属性。
+     * 外部入口（梅比乌斯击杀计数写回后调用）。
+     *
+     * <p>主手未变时<b>不重算</b>任何动态属性：登记当前主手的内部刷新内容（使紧随其后的计数写回装备事件
+     * 被识别为同一把武器的数据刷新，而不是换装），并原样返回当前生效列表。梅比乌斯成长走 TCCLib 原生
+     * 物品属性通道，每次收集都从改装件 NBT 现算，不依赖这里重新施加。若尚未建立主手激活，仅排程一次
+     * END 激活并返回空列表。</p>
      *
      * @return 当前生效的改装件列表（只读）
      */
@@ -276,7 +311,49 @@ public final class XlvbRefreshEvents {
         if (entity == null || entity.level().isClientSide()) {
             return List.of();
         }
-        clearMain(entity);
+        List<ActiveMod> current = ACTIVE.get(entity);
+        ItemStack main = entity.getMainHandItem();
+        if (current == null) {
+            if (!main.isEmpty() && !InstalledWeaponMods.installedOn(main).isEmpty()) {
+                requestMainSync(entity);
+            }
+            return List.of();
+        }
+        if (!PENDING_MAIN.contains(entity) && !main.isEmpty()) {
+            markInternalRefresh(entity, main);
+        }
+        // 主手不变：不重算动态属性，也不重建副手。
+        return current;
+    }
+
+    /**
+     * 单次激活（ServerTick END 执行）：按固定 UUID 移除旧主手全部 transient 修饰符 → 清空声明暂存 →
+     * 读取实体当前主手的已安装改装件 → 逐件声明（在实体当前属性上收集本轮修饰符）→ 统一施加 transient
+     * 修饰符 → 一次性激活钩子 → 重建副手功能白名单。不保存任何临时效果数值，不做结构指纹；此后直到
+     * 下一次主手切换前不再重算这些动态属性。
+     */
+    private static List<ActiveMod> resyncNow(LivingEntity entity) {
+        PENDING_MAIN.remove(entity);
+        PENDING_OFFHAND.remove(entity);
+        if (entity == null || entity.level().isClientSide()) {
+            return List.of();
+        }
+
+        // 先撤销旧改装件的固定 UUID 修饰符，再计算新主手效果。
+        List<ActiveMod> previous = ACTIVE.remove(entity);
+        if (previous != null) {
+            for (ActiveMod mod : previous) {
+                try {
+                    mod.item().removeModifiers(entity);
+                } catch (RuntimeException exception) {
+                    Xlvergilbaubles.LOGGER.warn("[XLVB] removeModifiers failed for {} on {}", mod.item(), entity,
+                            exception);
+                }
+            }
+        }
+        XlBoundModItem.invalidateDeclarationCache(entity);
+
+        // 读取实体当前主手已安装的 xlvb 改装件（保持槽位顺序）。
         List<InstalledWeaponMod> installed = InstalledWeaponMods.installedOn(entity.getMainHandItem());
         List<ActiveMod> active = new ArrayList<>();
         for (InstalledWeaponMod mod : installed) {
@@ -288,29 +365,39 @@ public final class XlvbRefreshEvents {
             if (profile == null) {
                 continue;
             }
-            // 每个宿主自己的 declareVariantModifiers 已按 profile.variantId() 分支；
-            // 副本栈只读，周期/重建复用同一副本即可（变体 NBT 不会变化）。
-            XlBoundModItem.invalidateDeclarationCache(entity);
-            item.applyDeclaredEffects(entity, stack);
-            item.onWeaponModActivated(entity, stack);
             active.add(new ActiveMod(item, stack));
         }
         List<ActiveMod> view = List.copyOf(active);
+
         ACTIVE.put(entity, view);
-        rebuildOffhandFunctional(entity);
-        // 两遍声明（沿用旧周期刷新的做法）：
-        // 第一遍已把各件静态/写方修饰符真正挂到实体上；清掉本 tick 声明缓存后，
-        // 第二遍只重算 dependsOnOtherAttributes 的读方，让它们看到第一遍写入后的属性值。
-        XlBoundModItem.invalidateDeclarationCache(entity);
+
+        // 第一遍只做声明收集：全部修饰符都基于本轮施加前实体此刻的属性计算，避免同轮输出互相影响输入。
         for (ActiveMod mod : view) {
-            if (mod.item().dependsOnOtherAttributes()) {
-                mod.item().reapplyEffects(entity, mod.stack());
+            mod.item().declaredEffects(entity, mod.stack());
+        }
+        for (ActiveMod mod : view) {
+            try {
+                mod.item().applyDeclaredEffects(entity, mod.stack());
+            } catch (RuntimeException exception) {
+                Xlvergilbaubles.LOGGER.warn("[XLVB] applyDeclaredEffects failed for {} on {}", mod.item(), entity,
+                        exception);
             }
         }
+        for (ActiveMod mod : view) {
+            try {
+                mod.item().onWeaponModActivated(entity, mod.stack());
+            } catch (RuntimeException exception) {
+                Xlvergilbaubles.LOGGER.warn("[XLVB] onWeaponModActivated failed for {} on {}", mod.item(), entity,
+                        exception);
+            }
+        }
+
+        // 副手功能白名单独立重建（原有 Xiora 等行为）。
+        rebuildOffhandFunctional(entity);
         return view;
     }
 
-    /** 副手白名单重扫：只重建 OFFHAND_FUNCTIONAL；不触碰主手 ACTIVE、不声明/移除任何原生属性。 */
+    /** 副手白名单重扫：只重建 OFFHAND_FUNCTIONAL；不触碰主手状态、主手属性或动态声明。 */
     private static void rebuildOffhandFunctional(LivingEntity entity) {
         List<ActiveMod> previous = OFFHAND_FUNCTIONAL.remove(entity);
         List<ActiveMod> offhand = new ArrayList<>();
@@ -347,21 +434,22 @@ public final class XlvbRefreshEvents {
         }
     }
 
-    /** 仅副手变化：只更新副手功能白名单，不重新应用主手属性或主手 onEquip。 */
+    /** 仅副手变化：立即只更新副手功能白名单，不重新应用主手属性或主手 onEquip。 */
     public static void resyncOffhand(LivingEntity entity) {
         if (entity == null || entity.level().isClientSide()) {
             return;
         }
+        PENDING_OFFHAND.remove(entity);
         rebuildOffhandFunctional(entity);
     }
 
-    /** 撤销主手生效件、重置派生状态；不触碰副手列表（由 resync 随后按新副手重建）。 */
+    /** 撤销主手生效件、清空主手激活簿记；不触碰副手功能列表。 */
     private static void clearMain(LivingEntity entity) {
         if (entity == null) {
             return;
         }
+        PENDING_MAIN.remove(entity);
         List<ActiveMod> previous = ACTIVE.remove(entity);
-        PENDING_DERIVED.remove(entity);
         if (previous != null) {
             for (ActiveMod mod : previous) {
                 try {
@@ -374,13 +462,15 @@ public final class XlvbRefreshEvents {
         XlBoundModItem.invalidateDeclarationCache(entity);
     }
 
-    /** 撤销实体身上全部 xlvb 武器改装件属性并清掉跟踪状态（登出、死亡、实体移除）。 */
+    /** 撤销实体身上全部 xlvb 主手 transient 修饰符与副手功能件，并清掉所有跟踪状态（登出、死亡、移除）。 */
     public static void clear(LivingEntity entity) {
         if (entity == null) {
             return;
         }
         clearMain(entity);
         INTERNAL_REFRESH.remove(entity);
+        PENDING_MAIN.remove(entity);
+        PENDING_OFFHAND.remove(entity);
         List<ActiveMod> previousOffhand = OFFHAND_FUNCTIONAL.remove(entity);
         if (previousOffhand != null) {
             for (ActiveMod mod : previousOffhand) {

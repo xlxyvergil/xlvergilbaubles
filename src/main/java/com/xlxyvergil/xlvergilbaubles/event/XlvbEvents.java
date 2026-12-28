@@ -51,8 +51,6 @@ public final class XlvbEvents {
         }
         registered = true;
         com.xlxyvergil.xlvergilbaubles.defense.DamageMitigation.register();
-        // 安装成功快照钩子（读取实际安装者属性；不在准入试探/绑定玩家处采样）
-        XlvbBoundSnapshotInstaller.register();
 
         // 枪械域：EntityHurtByGunEvent.Pre / .Post、EntityKillByGunEvent
         gameBus.register(XlvbGunEvents.class);
@@ -60,8 +58,9 @@ public final class XlvbEvents {
         gameBus.register(XlvbMeleeEvents.class);
         // 节拍域：PlayerTickEvent / ServerTickEvent
         gameBus.register(XlvbTickEvents.class);
-        // 刷新域：LivingEquipmentChange、MobEffect Added/Remove/Expired
-        // → 脏标记 → ServerTickEvent(END) 冲销，补齐「派生属性随底层属性变化重算」的接线缺口。
+        // 主手激活域：LivingEquipmentChange（主手切换）/ 登录、重生、换维 → pending
+        // → ServerTickEvent.Post(END) 单次冲刷，只管理实体 transient 动态属性修饰符。
+        // 不做结构指纹检测、不监听 MobEffect / 持有者属性变化，主手不变不重算；功能效果由各触发事件实时计算。
         gameBus.register(XlvbRefreshEvents.class);
         // 配方产出的武器改装件绑定到触发合成的玩家（祭坛自定义配方在成品算出时另行绑定）。
         // 杂项域：LivingHeal / LivingDeath / MobEffectEvent / 钓鱼 / 掉落 / 传送
@@ -90,6 +89,4 @@ public final class XlvbEvents {
 
     }
 }
-
-
 

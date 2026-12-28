@@ -155,11 +155,6 @@ public class EdenStar extends XlBoundModItem {
         return List.of("pistol");
     }
 
-    @Override
-    public boolean isEventDriven() {
-        return true;
-    }
-
     // ================================================================== 事件入口（S5 调用）
 
     /**
