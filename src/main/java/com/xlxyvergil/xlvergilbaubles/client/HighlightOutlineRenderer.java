@@ -3,6 +3,8 @@ package com.xlxyvergil.xlvergilbaubles.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -58,29 +60,27 @@ public final class HighlightOutlineRenderer {
         Matrix4f mat = event.getPoseStack().last().pose();
         Vec3 camPos = event.getCamera().getPosition();
 
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableCull();
-        // 穿墙可见：高亮的意义就在于此
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.lineWidth(LINE_WIDTH);
-
-        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
-        for (BlockPos pos : positions) {
-            renderBoxEdges(builder, mat,
-                    pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z,
-                    red, green, blue);
-        }
-        BufferUploader.drawWithShader(builder.buildOrThrow());
-
-        RenderSystem.lineWidth(1.0F);
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableCull();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
+        FxRenderSafety.run(() -> {
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableCull();
+            // The outline intentionally remains visible through walls.
+            RenderSystem.disableDepthTest();
+            RenderSystem.depthMask(false);
+            RenderSystem.lineWidth(LINE_WIDTH);
+            try (ByteBufferBuilder storage = new ByteBufferBuilder((Math.min(positions.size(), 4096) * 24 + 1) * 16)) {
+                BufferBuilder builder = new BufferBuilder(storage, VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
+                for (BlockPos pos : positions) {
+                    renderBoxEdges(builder, mat,
+                            pos.getX() - camPos.x, pos.getY() - camPos.y, pos.getZ() - camPos.z,
+                            red, green, blue);
+                }
+                try (MeshData mesh = builder.build()) {
+                    if (mesh != null) BufferUploader.drawWithShader(mesh);
+                }
+            }
+        });
     }
 
     /** 一个单位立方体的 12 条棱（相机相对坐标）。 */

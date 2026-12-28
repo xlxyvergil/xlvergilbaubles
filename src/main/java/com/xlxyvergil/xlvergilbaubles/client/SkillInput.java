@@ -38,7 +38,10 @@ public final class SkillInput {
             // 退出世界后残留的高亮坐标会让渲染器对着不存在的方块继续画 30 秒线框
             HighlightSkillKeys.clearAll();
         } else {
-            ZhenWoBarrierClientData.tick();
+            ZhenWoBarrierClientData.ensureWorld();
+            if (!minecraft.isPaused()) {
+                ZhenWoBarrierClientData.tick();
+            }
         }
 
         // 先把各组按键的排队点击都抽干，再判条件：否则未手持对应武器时按的那一下会攒着，等切回武器后补触发

@@ -154,6 +154,8 @@ public class Xlvergilbaubles {
         modBus.addListener(XlvbNetSync::onConfigReload);
         NeoForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogin);
         NeoForge.EVENT_BUS.addListener(XlvbNetSync::onPlayerLogout);
+        NeoForge.EVENT_BUS.addListener(XlvbNetSync::onStartTracking);
+        NeoForge.EVENT_BUS.addListener(XlvbNetSync::onChangedDimension);
 
         NeoForge.EVENT_BUS.addListener(XlvbNetSync::onDatapackSync);
 

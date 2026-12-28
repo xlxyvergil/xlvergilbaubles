@@ -3,7 +3,8 @@ package com.xlxyvergil.xlvergilbaubles.client;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-import java.util.Iterator;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -26,11 +27,24 @@ public final class ZhenWoBarrierClientData {
     /** 实体 id → 状态（并发安全：包处理线程只 set，客户端 tick 线程读写）。 */
     private static final Map<Integer, State> STATES = new ConcurrentHashMap<>();
 
+    private static ClientLevel stateWorld;
+
+    /** 包与 tick 均在客户端主线程处理；先切世界再写包，防止 tick 清掉新状态。 */
+    public static void ensureWorld() {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (stateWorld != current) {
+            STATES.clear();
+            stateWorld = current;
+        }
+    }
+
     private ZhenWoBarrierClientData() {
     }
 
     /** 收到服务端同步：{@code remainingTicks <= 0} 视为「结束」直接删除。 */
     public static void set(int entityId, int remainingTicks, double radius) {
+        ensureWorld();
+        if (stateWorld == null) return;
         if (remainingTicks <= 0) {
             STATES.remove(entityId);
             return;
@@ -40,35 +54,29 @@ public final class ZhenWoBarrierClientData {
 
     /** 该实体当前的剩余 tick（未知返回 0）。 */
     public static int ticksLeft(int entityId) {
+        ensureWorld();
         State state = STATES.get(entityId);
         return state == null ? 0 : state.remainingTicks;
     }
 
     /** 该实体当前生效的结界半径（未知返回 fallback）。 */
     public static double radius(int entityId, double fallback) {
+        ensureWorld();
         State state = STATES.get(entityId);
         return state == null ? fallback : state.radius;
     }
 
     /** 每个客户端 tick 递减一次；归零的条目当场移除。 */
     public static void tick() {
-        if (STATES.isEmpty()) {
-            return;
-        }
-        Iterator<Map.Entry<Integer, State>> iterator = STATES.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<Integer, State> entry = iterator.next();
-            int left = entry.getValue().remainingTicks() - 1;
-            if (left <= 0) {
-                iterator.remove();
-            } else {
-                entry.setValue(new State(left, entry.getValue().radius()));
-            }
-        }
+        STATES.forEach((id, ignored) -> STATES.computeIfPresent(id, (key, state) -> {
+            int left = state.remainingTicks() - 1;
+            return left <= 0 ? null : new State(left, state.radius());
+        }));
     }
 
     /** 退出世界 / 断线时清空。 */
     public static void clear() {
         STATES.clear();
+        stateWorld = null;
     }
 }
