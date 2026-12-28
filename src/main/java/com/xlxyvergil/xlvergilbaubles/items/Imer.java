@@ -350,12 +350,19 @@ public class Imer extends XlBoundModItem {
         return Math.round(Math.max(0.0D, resistance) * 10000.0D) / 10000.0D;
     }
 
+    /** tooltip 用：同武器上实际安装的同组「千劫」自身声明的虚数抗性（未安装时回退系列配置预览）。 */
+    private static double tooltipResistance(ItemStack stack) {
+        return XlvbFlameMothResonance.tooltipHostResistance(stack, Kalpas.class,
+                XlvbFlameMothResonance.Series.KALPAS);
+    }
+
     /**
      * 效果文案逐行对齐 TCC 1.5.7 的 {@code Imer} / {@code DominanceKey} / {@code MetaMorph}：
      * T1（金）攻击伤害百分比 + 「效果受到最大生命值影响」；T2（白）按虚数抗性折算的攻击伤害 +
      * 附加虚数伤害 + 抗性提示；T3（红）攻击伤害、生命偷取、抗性提示、附加虚数伤害。
-     * T2/T3 的攻伤（以及 T3 生命偷取）用自然语句说明「每点虚数抗性」提高多少：攻伤为点数（配置原值），
-     * 生命偷取为比例值 ×100 转成的显示百分比（0.01 → 1.0%）；它们随当前使用者的总虚数抗性在切换主手时刷新。
+     * T2/T3 的攻伤（以及 T3 生命偷取）都是真实的属性修饰符，文案直接把「抗性 × 每点系数」算成总值，
+     * 用属性修饰符行显示（不再写「每点抗性提高多少」的公式句）；抗性取实际安装的「千劫」声明值，
+     * 独立查看时回退系列配置值预览。
      * T2/T3 的附加虚数伤害取决于同武器实际安装的同组「千劫」自身抗性；已安装时按实际件自身声明的抗性计算，
      * 独立查看/尚未安装时使用千劫系列当前配置值作为默认预览。
      */
@@ -374,11 +381,11 @@ public class Imer extends XlBoundModItem {
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
                 builder.blank();
             } else if (profile == DOMINANCE_KEY) {
-                // T2 支配之键（白）：每点千劫抗性提高配置点数攻伤；附加虚数伤害仅实际解析到已安装的同组千劫时显示准确点数。
+                // T2 支配之键（白）：攻伤属性修饰符 = 千劫虚数抗性 × 每点系数，直接显示总值。
+                double resistance = tooltipResistance(stack);
                 builder.blank();
-                builder.line(Component.translatable("item.xlvergilbaubles.dominance_key.attack_per_resistance",
-                        String.format("%.2f", profile.attackPerResistance().getAsDouble()))
-                        .withStyle(ChatFormatting.WHITE));
+                builder.modifier(attackValueFor(profile, resistance), "%.1f",
+                        Attributes.ATTACK_DAMAGE.value().getDescriptionId(), ChatFormatting.WHITE);
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
                 builder.line(Component.translatable("item.xlvergilbaubles.dominance_key.special_damage",
@@ -390,14 +397,13 @@ public class Imer extends XlBoundModItem {
                         .withStyle(ChatFormatting.GRAY));
                 builder.blank();
             } else if (profile == META_MORPH) {
-                // T3 Meta-Morph（红）：每点抗性提高 1.00 点攻伤；生命偷取比例 ×100 转显示百分比；附加虚数伤害为条件数值。
+                // T3 Meta-Morph（红）：攻伤与生命偷取均为属性修饰符，直接显示「抗性 × 每点系数」的总值。
+                double resistance = tooltipResistance(stack);
                 builder.blank();
-                builder.line(Component.translatable("item.xlvergilbaubles.meta_morph.attack_per_resistance",
-                        String.format("%.2f", META_MORPH_ATTACK_PER_RESISTANCE))
-                        .withStyle(ChatFormatting.RED));
-                builder.line(Component.translatable("item.xlvergilbaubles.meta_morph.life_steal_per_resistance",
-                        String.format("%.1f", profile.lifeStealPerResistance().getAsDouble() * 100.0D))
-                        .withStyle(ChatFormatting.RED));
+                builder.modifier(attackValueFor(profile, resistance), "%.1f",
+                        Attributes.ATTACK_DAMAGE.value().getDescriptionId(), ChatFormatting.RED);
+                builder.modifierPercent(lifeStealFor(profile, resistance), "%.1f%%",
+                        AttributeHelper.LIFE_STEAL.value().getDescriptionId(), ChatFormatting.RED);
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
                 builder.line(Component.translatable("item.xlvergilbaubles.meta_morph.special_damage",

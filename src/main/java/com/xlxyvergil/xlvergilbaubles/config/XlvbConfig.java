@@ -613,21 +613,19 @@ public final class XlvbConfig {
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_JUDGMENT_DAMAGE_BOOST;
     /** T1「天火·裁决」：开火后扣除的当前生命值比例（负数为扣血）。 */
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_JUDGMENT_HEALTH_COST;
-    /** T1「天火·裁决」：开火后自身流血持续时间（秒）。 */
-    public static final ModConfigSpec.IntValue HEAVEN_FIRE_JUDGMENT_BLEEDING_DURATION_SECONDS;
-    /** 天火系列（`heaven_fire_tdk` 段，三档共用）：目标处于燃烧状态时的枪伤加成（比例）。 */
-    public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_BURNING_DAMAGE_BONUS;
+    /** T1「天火·裁决」：目标处于燃烧状态时的枪伤加成（比例）。 */
+    public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_JUDGMENT_BURNING_DAMAGE_BONUS;
 
     /** T2「天火·天启」：枪械伤害加成（比例）。 */
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_DAMAGE_BOOST;
     /** T2「天火·天启」：爆炸伤害加成（比例）。 */
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_EXPLOSION_DAMAGE;
+    /** T2「天火·天启」：目标处于燃烧状态时的枪伤加成（比例）。 */
+    public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_BURNING_DAMAGE_BONUS;
     /** T2「天火·天启」：开火后扣除的最大生命值比例（负数为扣血）。 */
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_HEALTH_COST;
     /** T2「天火·天启」：装配梵天百兽时扣血比例的减免量。 */
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_BRAHMA_BEASTS_HEALTH_COST_REDUCTION;
-    /** T2「天火·天启」：天启延迟效果持续时间（秒）。 */
-    public static final ModConfigSpec.IntValue HEAVEN_FIRE_APOCALYPSE_DELAY_SECONDS;
     /** T2「天火·天启」：近周增益半径（格）。 */
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_APOCALYPSE_NEARBY_RADIUS;
     /** T2「天火·天启」：近周增益等级（0 = I 级）。 */
@@ -639,6 +637,8 @@ public final class XlvbConfig {
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_ENDLESS_DAMAGE_BOOST;
     /** special「天火·天启·无尽」：爆炸伤害加成（比例）。 */
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_ENDLESS_EXPLOSION_DAMAGE;
+    /** special「天火·天启·无尽」：目标处于燃烧状态时的枪伤加成（比例）。 */
+    public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_ENDLESS_BURNING_DAMAGE_BONUS;
     /** special「天火·天启·无尽」：每点虚数抗性转换的枪伤加成（比例）。 */
     public static final ModConfigSpec.DoubleValue HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT;
     /** special「天火·天启·无尽」：近周增益半径（格）。 */
@@ -1651,25 +1651,17 @@ public final class XlvbConfig {
                 .defineInRange("infectionDurationSeconds", 15, 1, 3600);
         builder.pop();
 
-        // 系列级键放在系列段里：它不属于任何单档，若挂在 T1 段下，改 T2/T3 的手感也要去 T1 段找，是误导。
-        builder.comment("天火系列（tcc_tdk）共用 —— 「裁决」「天启」「无尽」三档按同一份生效，同时只算一次，不叠加")
-                .push("heaven_fire_tdk");
-        HEAVEN_FIRE_BURNING_DAMAGE_BONUS = builder
-                .comment("目标命中前已处于燃烧状态时的枪伤加成（比例，默认: 0.5 = +50%）")
-                .defineInRange("burningDamageBonus", 0.5D, 0.0D, 1000.0D);
-        builder.pop();
-
-        builder.comment("T1「天火·裁决」（heaven_fire_judgment）—— 手枪限制；满血 40% 以上才生效，开火自伤并自流血")
+        builder.comment("T1「天火·裁决」（heaven_fire_judgment）—— 手枪限制；满血 40% 以上才生效，开火单次自伤")
                 .push("heaven_fire_judgment");
         HEAVEN_FIRE_JUDGMENT_DAMAGE_BOOST = builder
                 .comment("枪械伤害加成（比例，默认: 0.5 = +50%）")
                 .defineInRange("damageBoost", 0.5D, 0.0D, 1000.0D);
+        HEAVEN_FIRE_JUDGMENT_BURNING_DAMAGE_BONUS = builder
+                .comment("目标命中前已处于燃烧状态时的枪伤加成（比例，默认: 0.5 = +50%）")
+                .defineInRange("burningDamageBonus", 0.5D, 0.0D, 1000.0D);
         HEAVEN_FIRE_JUDGMENT_HEALTH_COST = builder
-                .comment("开火后扣除的当前生命值比例（负数=扣血，默认: -0.3 = 扣当前生命 30%）")
+                .comment("开火后单次直接扣除的当前生命值比例（负数=扣血，默认: -0.3 = 扣当前生命 30%）")
                 .defineInRange("healthCost", -0.3D, -1.0D, 1.0D);
-        HEAVEN_FIRE_JUDGMENT_BLEEDING_DURATION_SECONDS = builder
-                .comment("开火后施加在自身的天火流血持续时间（秒，默认: 5）")
-                .defineInRange("bleedingDurationSeconds", 5, 1, 600);
         builder.pop();
 
         builder.comment("T2「天火·天启」（heaven_fire_apocalypse）—— 手枪限制；满血才生效，开火透支生命并给近周玩家增益")
@@ -1680,15 +1672,15 @@ public final class XlvbConfig {
         HEAVEN_FIRE_APOCALYPSE_EXPLOSION_DAMAGE = builder
                 .comment("爆炸伤害加成（比例，默认: 1.0 = +100%）")
                 .defineInRange("explosionDamage", 1.0D, 0.0D, 1000.0D);
+        HEAVEN_FIRE_APOCALYPSE_BURNING_DAMAGE_BONUS = builder
+                .comment("目标命中前已处于燃烧状态时的枪伤加成（比例，默认: 1.0 = +100%）")
+                .defineInRange("burningDamageBonus", 1.0D, 0.0D, 1000.0D);
         HEAVEN_FIRE_APOCALYPSE_HEALTH_COST = builder
-                .comment("开火后扣除的最大生命值比例（负数=扣血，默认: -1.0 = 只留 1%，最少留 1 点）")
+                .comment("开火后单次直接扣除的最大生命值比例（负数=扣血，默认: -1.0 = 只留 1%，最少留 1 点）")
                 .defineInRange("healthCost", -1.0D, -1.0D, 1.0D);
         HEAVEN_FIRE_APOCALYPSE_BRAHMA_BEASTS_HEALTH_COST_REDUCTION = builder
                 .comment("主手持有梵天百兽改装件时的扣血比例减免量（比例，默认: 0.6；与原 -1.0 叠加后为 -0.4）")
                 .defineInRange("brahmaBeastsHealthCostReduction", 0.6D, 0.0D, 1.0D);
-        HEAVEN_FIRE_APOCALYPSE_DELAY_SECONDS = builder
-                .comment("开火后施加的天启延迟效果持续时间（秒，默认: 3）")
-                .defineInRange("delaySeconds", 3, 1, 60);
         HEAVEN_FIRE_APOCALYPSE_NEARBY_RADIUS = builder
                 .comment("近周增益的半径（格，默认: 32；含主手持有者自己，与旧实现一致）")
                 .defineInRange("nearbyRadius", 32.0D, 1.0D, 512.0D);
@@ -1708,6 +1700,9 @@ public final class XlvbConfig {
         HEAVEN_FIRE_ENDLESS_EXPLOSION_DAMAGE = builder
                 .comment("爆炸伤害加成（比例，默认: 1.0 = +100%）")
                 .defineInRange("explosionDamage", 1.0D, 0.0D, 1000.0D);
+        HEAVEN_FIRE_ENDLESS_BURNING_DAMAGE_BONUS = builder
+                .comment("目标命中前已处于燃烧状态时的枪伤加成（比例，默认: 2.0 = +200%）")
+                .defineInRange("burningDamageBonus", 2.0D, 0.0D, 1000.0D);
         HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT = builder
                 .comment("每点虚数抗性转换的枪伤加成（比例，默认: 1.0 = 抗性 1 点换 +1%）")
                 .defineInRange("imaginaryResistanceDamagePerPoint", 1.0D, 0.0D, 1000.0D);

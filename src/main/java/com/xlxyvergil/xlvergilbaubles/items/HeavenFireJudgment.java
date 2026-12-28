@@ -1,43 +1,40 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 
 import javax.annotation.Nullable;
 
-import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
-import com.tacz.guns.config.common.AmmoConfig;
-import com.tacz.guns.entity.EntityKineticBullet;
-import com.xlxyvergil.xlvergilbaubles.client.LibClientTooltip;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
-import com.xlxyvergil.xlvlib.registry.LibMobEffects;
-import com.xlxyvergil.xlvlib.util.AttributeHelper;
-import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
-import com.xlxyvergil.xlvlib.util.LibEffectValues;
-import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
+import com.xlxyvergil.xlvergilbaubles.weapon.XlvbModInstallRules;
+import com.xlxyvergil.xlvlib.combat.HealthWriteScope;
+import com.xlxyvergil.xlvlib.registry.LibMobEffects;
+import com.xlxyvergil.xlvlib.util.AttributeHelper;
+import com.xlxyvergil.xlvlib.util.LibEffectValues;
+import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierContext;
+import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
  * 神之键「天火」系列（{@link #SERIES} = {@code heaven_fire_tdk}）的三档合一物品类。
@@ -46,24 +43,26 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * {@code HeavenFireApocalypseEndless}（special）。三者都<b>只认手枪</b>（{@code pistol}），
  * 差别在于「以生命值换伤害」的三段递进：</p>
  * <ul>
- *   <li>T1 裁决：生命值高于 40% 时常驻枪伤、每开一枪扣当前生命并给<b>自己</b>挂天火流血
- *       （旧实现的流血施加在攻击者身上，不是目标 —— 已按旧实现保留）。</li>
- *   <li>T2 天启：<b>满血</b>时常驻枪伤 + 爆伤，开火后把生命透支到配置比例（默认只留 1%，
- *       最少留 1 点）、施加天启延迟，并给半径内所有玩家（含自己）天启增益。</li>
- *   <li>special 天启·无尽：只要拿手枪就常驻枪伤（另加虚数抗性转化）+ 爆伤，枪伤整体转虚数，
+ *   <li>T1 裁决：生命值高于 40% 时枪伤 +50%（<b>事件期判定血量门</b>）、每开一枪单次直接扣当前生命
+ *       （强制写血，绕过战斗规则，不再挂流血等持续扣血 buff）。</li>
+ *   <li>T2 天启：常驻枪伤 +100%、爆炸伤害 +100%、点燃 +2（<b>属性修饰符</b>），开火后把生命单次直接透支到配置比例
+ *       （默认只留 1%，最少留 1 点，强制写血），并给半径内所有玩家（含自己）天启增益。</li>
+ *   <li>special 天启·无尽：常驻枪伤（配置值 + 同组「凯文」虚数抗性换算）、爆炸伤害、点燃（<b>属性修饰符</b>），枪伤整体转虚数，
  *       命中必定追加虚数崩解，并给半径内玩家更高等级的天启增益。</li>
  * </ul>
  *
- * <p><b>与旧实现的关键差异（有意）</b>：旧 T1/T2 用 {@code removeModifiers} 表达「生命值不满足条件，
- * 这一档没有属性」，并要求外部 {@code HeavenFireHealthListener} 在受伤/回血时重新判定。
- * 但生命值每 tick 都在变，属性却只在装备变更时重算：掉血后本应消失的加成会一直留着，回满也不会
- * 自动恢复。所以「跟随生命值变化」的那部分<b>完全不走属性通道</b> —— 本类不再声明
- * {@code BULLET_GUNDAMAGE} / {@code EXPLOSION_DAMAGE} / {@code IGNITE} 这三条属性，改为在命中事件里
- * 用<b>事件时刻</b>的生命值现场判定（{@link #applyVariantHitBonuses} / {@link #applyVariantExplosionBonus}），
- * 不再依赖任何属性缓存或 tick 轮询。</p>
+ * <p><b>属性与事件的分工</b>：能静态确定的数值全部走 xlvlib 原生物品属性通道（{@link #collectModifiers}）：</p>
+ * <ul>
+ *   <li>{@code IGNITE}（+2.0，ADD_VALUE）：三档常驻，TAA 以 &gt;= 2.0 判真后由 TACZ 在命中时按枪械数据点燃目标；</li>
+ *   <li>{@code EXPLOSION_DAMAGE}（ADD_MULTIPLIED_BASE）：T2/T3 常驻，TAA 开火计算枪械属性时读取并写进子弹的爆炸当量；</li>
+ *   <li>{@code BULLET_GUNDAMAGE}（ADD_MULTIPLIED_BASE）：T2 常驻配置值；T3 常驻配置值 + 同组逐火之蛾「凯文」
+ *       实际声明的虚数抗性 × 每点转化率 ÷ 100，两项合并进<b>同一条</b>修饰符。</li>
+ * </ul>
+ * <p>只有需要<b>事件时刻</b>判定的部分留在事件里：T1 的枪伤（生命值比例 &gt; 40% 才生效，
+ * {@link #applyVariantHitBonuses}）、三档对燃烧目标的枪伤加成（{@link #applyBurningBonus}），以及命中后效与转伤门。</p>
  *
- * <p><b>效果不在本工程注册</b>：{@code heaven_fire_bleeding} / {@code heaven_fire_apocalypse_buff} /
- * {@code heaven_fire_apocalypse_delay} 已搬进 xlvlib（{@link LibMobEffects}），这里只施加、不定义。</p>
+ * <p><b>效果不在本工程注册</b>：{@code heaven_fire_apocalypse_buff} 已搬进 xlvlib（{@link LibMobEffects}），
+ * 这里只施加、不定义。扣血不再依赖任何持续效果，全部是单次强制写血。</p>
  *
  * <p><b>事件折叠</b>（本类不写任何 {@code @SubscribeEvent}）：</p>
  * <ul>
@@ -71,10 +70,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  *       {@link ImaginaryConversionHelper#registerConversionGate}。</li>
  *   <li>{@link #applyBurningBonus(EntityHurtByGunEvent.Pre)}：燃烧目标枪伤加成（旧
  *       {@code HeavenFireBurningBonusHandler}），S5 在 {@code EventPriority.LOW} 调用。</li>
- *   <li>{@link #applyVariantHitBonuses(EntityHurtByGunEvent.Pre)}：三档的枪伤 / 点燃加成，
- *       同一个 {@code LOW} 处理器里紧接燃烧加成之后调用（现场判定生命值门）。</li>
- *   <li>{@link #applyVariantExplosionBonus(LivingIncomingDamageEvent)}：三档的爆伤加成。TACZ 的弹药爆炸
- *       不经过枪械事件，只能在这里改（S5 的 {@code XlvbGunEvents} 里有对应入口）。</li>
+ *   <li>{@link #applyVariantHitBonuses(EntityHurtByGunEvent.Pre)}：T1 的枪伤加成，同一个 {@code LOW} 处理器里
+ *       紧接燃烧加成之后调用（现场判定生命值门）；T2/T3 的枪伤已是常驻属性，不在这里再乘一次。</li>
  *   <li>{@link #applyJudgmentAftermath} / {@link #applyApocalypseAftermath} /
  *       {@link #applyEndlessAftermath}：{@code Post} 后的后效，S5 按档位分派。</li>
  * </ul>
@@ -92,11 +89,8 @@ public class HeavenFireJudgment extends XlBoundModItem {
     private static final String BRAHMA_BEASTS_VARIANT = "brahma_beasts";
 
     /**
-     * IGNITE 加成硬编码 +2.0：{@code taa:ignitefire} 是 RangedAttribute、默认 1.0、范围 0.01~3.0，
-     * 旧三档都写死 2.0（&gt;= 2.0 才点燃），旧实现也没有配置键，故保持一致。
-     *
-     * <p>属性删除后本常量<b>不再参与任何判定</b>，只作为 {@link #igniteSeconds} 等价推导里的历史值保留
-     * （旧的「+2 点燃效果」tooltip 行已改成行为文案）。</p>
+     * IGNITE 加成硬编码 +2.0（三档常驻，作为属性修饰符声明）：{@code taa:ignitefire} 是 RangedAttribute、
+     * 默认 1.0、范围 0.01~3.0，旧三档都写死 2.0（&gt;= 2.0 才点燃），旧实现也没有配置键，故保持一致。
      */
     private static final double IGNITE_BONUS = 2.0D;
 
@@ -106,9 +100,9 @@ public class HeavenFireJudgment extends XlBoundModItem {
     /** 档位档案：该档没有的曲线传 {@code null}，避免为本批不存在的数值编造配置键。 */
     private record Profile(String variantId,
                            @Nullable DoubleSupplier damageBoost,
+                           DoubleSupplier burningDamage,
                            @Nullable DoubleSupplier explosionDamage,
                            @Nullable DoubleSupplier healthCost,
-                           @Nullable IntSupplier bleedingSeconds,
                            @Nullable DoubleSupplier nearbyRadius,
                            @Nullable IntSupplier nearbyPotionAmplifier,
                            @Nullable IntSupplier nearbyDurationSeconds,
@@ -117,9 +111,9 @@ public class HeavenFireJudgment extends XlBoundModItem {
 
     private static final Profile JUDGMENT = new Profile(VARIANT_JUDGMENT,
             () -> XlvbConfig.HEAVEN_FIRE_JUDGMENT_DAMAGE_BOOST.get(),
+            () -> XlvbConfig.HEAVEN_FIRE_JUDGMENT_BURNING_DAMAGE_BONUS.get(),
             null,
             () -> XlvbConfig.HEAVEN_FIRE_JUDGMENT_HEALTH_COST.get(),
-            () -> XlvbConfig.HEAVEN_FIRE_JUDGMENT_BLEEDING_DURATION_SECONDS.get(),
             null,
             null,
             null,
@@ -127,9 +121,9 @@ public class HeavenFireJudgment extends XlBoundModItem {
 
     private static final Profile APOCALYPSE = new Profile(VARIANT_APOCALYPSE,
             () -> XlvbConfig.HEAVEN_FIRE_APOCALYPSE_DAMAGE_BOOST.get(),
+            () -> XlvbConfig.HEAVEN_FIRE_APOCALYPSE_BURNING_DAMAGE_BONUS.get(),
             () -> XlvbConfig.HEAVEN_FIRE_APOCALYPSE_EXPLOSION_DAMAGE.get(),
             () -> XlvbConfig.HEAVEN_FIRE_APOCALYPSE_HEALTH_COST.get(),
-            null,
             () -> XlvbConfig.HEAVEN_FIRE_APOCALYPSE_NEARBY_RADIUS.get(),
             () -> XlvbConfig.HEAVEN_FIRE_APOCALYPSE_NEARBY_POTION_AMPLIFIER.get(),
             () -> XlvbConfig.HEAVEN_FIRE_APOCALYPSE_NEARBY_DURATION_SECONDS.get(),
@@ -137,8 +131,8 @@ public class HeavenFireJudgment extends XlBoundModItem {
 
     private static final Profile ENDLESS = new Profile(VARIANT_ENDLESS,
             () -> XlvbConfig.HEAVEN_FIRE_ENDLESS_DAMAGE_BOOST.get(),
+            () -> XlvbConfig.HEAVEN_FIRE_ENDLESS_BURNING_DAMAGE_BONUS.get(),
             () -> XlvbConfig.HEAVEN_FIRE_ENDLESS_EXPLOSION_DAMAGE.get(),
-            null,
             null,
             () -> XlvbConfig.HEAVEN_FIRE_ENDLESS_NEARBY_RADIUS.get(),
             () -> XlvbConfig.HEAVEN_FIRE_ENDLESS_NEARBY_POTION_AMPLIFIER.get(),
@@ -217,56 +211,70 @@ public class HeavenFireJudgment extends XlBoundModItem {
         return true;
     }
 
-    // ================================================================== 属性（事件期现场判定）
+    /**
+     * 强制写血：经 xlvlib 的 {@link HealthWriteScope} 标记一次精确写入，绕过共享战斗规则（减伤、受击冷却）
+     * 与普通受击流程，把生命值直接写成给定值。自伤（T1 自损、T2 生命透支）用它，避免被自身减伤/受击冷却削减。
+     */
+    private static void forceWriteHealth(LivingEntity entity, float health) {
+        float clamped = Mth.clamp(health, 0.0F, entity.getMaxHealth());
+        HealthWriteScope.run(entity, clamped, () -> entity.setHealth(clamped));
+    }
+
+    // ================================================================== 属性（原生通道）
 
     /**
-     * 三档的枪伤加成倍率（{@code damageBoost}，special 档再加「虚数抗性 × 每点转化率」）。
-     *
-     * <p><b>与旧属性的等价推导</b>：旧实现在 {@code BULLET_GUNDAMAGE} 上挂
-     * {@code AttributeModifier.Operation.ADD_MULTIPLIED_BASE}（值记为 {@code x}），TAA 的
-     * {@code PropertyCalculator.calculateDamage} 把它折进每段伤害，即</p>
-     * <pre>{@code damage' = damage × (1 + x)}</pre>
-     * <p>本方法供 {@link #applyVariantHitBonuses} 在 {@code EntityHurtByGunEvent.Pre} 里改
-     * {@code setBaseAmount(base × (1 + x))}：TACZ 只有在 Pre 之后才把 {@code baseAmount} 交给
-     * {@code tacAttackEntity}（先按距离分段、再乘爆头倍率），两侧的 {@code (1 + x)} 都乘在同一个
-     * 基数的<b>最前面</b>，与后续分段/爆头的乘法可交换，故结果与旧属性版一致
-     * （差异仅剩 {@code double → float} 的截断）。</p>
-     *
-     * <p>special 档的虚数抗性转化部分在<b>本次枪击命中事件当下</b>现读攻击者主手实际安装的同组逐火之蛾
-     * 「凯文」自身声明的虚数抗性（权威物品读取，负值按 0），不读玩家总属性 / NBT 快照 / 缓存；
-     * 未实际安装该件时该部分按 0。</p>
+     * 常驻属性修饰符，全部经 xlvlib 原生物品属性通道输出（运行时属性与「武器属性加成」面板同源）：
+     * <ul>
+     *   <li>{@code IGNITE} +2.0（ADD_VALUE）：三档常驻；</li>
+     *   <li>{@code EXPLOSION_DAMAGE}（ADD_MULTIPLIED_BASE）：T2/T3 配置比例；TAA 在开火计算枪械属性时读取，
+     *       写进子弹的爆炸当量，命中爆炸时不再需要任何事件；</li>
+     *   <li>{@code BULLET_GUNDAMAGE}（ADD_MULTIPLIED_BASE）：T2 配置比例；T3 配置比例 + 同武器上实际安装的
+     *       同组逐火之蛾「凯文」自身声明的虚数抗性 × 每点转化率 ÷ 100；T1 需要血量门，不声明属性，
+     *       走 {@link #applyVariantHitBonuses} 事件。</li>
+     * </ul>
      */
-    private static double gunDamageBonus(Profile profile, LivingEntity attacker) {
-        double boost = profile.damageBoost() == null ? 0.0D : profile.damageBoost().getAsDouble();
-        if (profile == ENDLESS) {
-            boost += XlvbFlameMothResonance.installedHostResistance(
-                            attacker, HeavenFireJudgment.class, SummerBeach.class).orElse(0.0D)
-                    * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get() / 100.0D;
+    @Override
+    protected void collectModifiers(ItemStack self, ItemVariantDefinition definition, WeaponModProfile profile,
+                                    ModifierContext ctx, ModifierSink sink) {
+        Profile variant = xlProfileOf(self);
+        if (variant == null) {
+            return;
         }
-        return boost;
+        sink.add(AttributeHelper.IGNITE, AttributeModifier.Operation.ADD_VALUE,
+                IGNITE_BONUS, "ignite");
+        if (variant.explosionDamage() != null) {
+            sink.add(AttributeHelper.EXPLOSION_DAMAGE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                    variant.explosionDamage().getAsDouble(), "explosion_damage");
+        }
+        if (variant == APOCALYPSE) {
+            sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                    variant.damageBoost().getAsDouble(), "gun_damage");
+        } else if (variant == ENDLESS) {
+            double boost = variant.damageBoost() == null ? 0.0D : variant.damageBoost().getAsDouble();
+            boost += pairedKevinResistance(self, ctx)
+                    * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get() / 100.0D;
+            sink.add(AttributeHelper.BULLET_GUNDAMAGE, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                    boost, "gun_damage");
+        }
     }
 
     /**
-     * 这一枪的点燃时长（秒），取 TACZ 枪数据里的 {@code bullet.ignite_entity_time}。
-     *
-     * <p><b>旧属性 → 事件的语义换算</b>：{@code taa:ignitefire} 是个开关，TAA 的
-     * {@code EntityAttributeHelper.convertDoubleToBoolean} 以 {@code value >= 2.0} 判真
-     * （旧值 {@link #IGNITE_BONUS} = 2.0），为真时 TACZ 把子弹的 {@code igniteEntity} 打开，
-     * 命中时自己用弹药数据里的时长点燃。这里直接做「命中时点燃」，
-     * 时长取同一份枪数据，等价。</p>
-     *
-     * <p><b>已知差异（有意）</b>：TAA 还能按属性改 {@code IGNITE_ENTITY_TIME}（附件
-     * {@code IgniteModifier}），本实现不叠加该项，时长恒等于枪数据原值。</p>
+     * 同武器上实际安装的同组逐火之蛾「凯文」自身声明的虚数抗性（按该安装件自身属性声明读数，不读配置默认值、
+     * 不读玩家总属性、不缓存）；未安装同组凯文时返回 0。与 tooltip 的
+     * {@link XlvbFlameMothResonance#tooltipHostResistance} 同口径。
      */
-    private static int igniteSeconds(EntityHurtByGunEvent.Pre event) {
-        ResourceLocation gunId = event.getGunId();
-        if (gunId == null) {
-            return 0;
+    private static double pairedKevinResistance(ItemStack self, @Nullable ModifierContext ctx) {
+        if (ctx == null) {
+            return 0.0D;
         }
-        return TimelessAPI.getCommonGunIndex(gunId)
-                .map(index -> index.getBulletData())
-                .map(bulletData -> bulletData.getIgniteEntityTime())
-                .orElse(0);
+        int group = XlvbModInstallRules.groupOf(self);
+        for (InstalledWeaponMod installed : ctx.installedOnSameWeapon()) {
+            ItemStack host = installed.stack();
+            if (host.getItem() instanceof SummerBeach && XlvbModInstallRules.groupOf(host) == group) {
+                return XlvbFlameMothResonance.declaredHostResistance(host).orElse(0.0D);
+            }
+        }
+        return 0.0D;
     }
 
     /** 当前生效的天火系列改装件栈；未装配返回 {@code null}。 */
@@ -317,11 +325,12 @@ public class HeavenFireJudgment extends XlBoundModItem {
         if (target == null || !target.isOnFire()) {
             return false;
         }
-        double bonus = XlvbConfig.HEAVEN_FIRE_BURNING_DAMAGE_BONUS.get();
-        if (bonus <= 0.0D) {
+        Profile profile = profileOfWearer(attacker);
+        if (profile == null) {
             return false;
         }
-        if (!isSeriesWorn(attacker)) {
+        double bonus = profile.burningDamage().getAsDouble();
+        if (bonus <= 0.0D) {
             return false;
         }
         event.setBaseAmount(event.getBaseAmount() * (float) (1.0D + bonus));
@@ -329,24 +338,16 @@ public class HeavenFireJudgment extends XlBoundModItem {
     }
 
     /**
-     * 三档的枪伤 / 点燃加成（现场判定版，替代旧的三条属性声明）。
+     * T1 裁决的枪伤加成（血量门在事件时刻现场判定）。
      *
-     * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}，
-     * {@code EventPriority.LOW} —— S5 的 {@code XlvbGunEvents} 把它与燃烧加成串在同一个处理器里
-     * （燃烧先读、点燃后写，与 TACZ 原生「先判伤害、再点燃目标」的时序一致）；攻击者非空且非客户端、
-     * 装配本系列任一档、主手枪械类型符合 {@link #getWeaponTypeRestriction()}、
-     * 且<b>本事件发生这一刻</b>的生命值满足该档的门（{@link #healthGateSatisfied}）。</p>
+     * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Pre}，{@code EventPriority.LOW} ——
+     * S5 的 {@code XlvbGunEvents} 在燃烧加成之后调用；只处理 T1：攻击者非空且非客户端、主手安装件为
+     * {@code heaven_fire_judgment} 档、<b>本事件发生这一刻</b>的生命值比例 &gt; 40%（{@link #healthGateSatisfied}）。</p>
      *
-     * <p><b>为什么必须在事件里</b>：生命值每 tick 都在变，属性只在装备变更时重算 ——
-     * 掉血后本应消失的加成会一直留着，回满也不会自动恢复。</p>
+     * <p>T2/T3 的枪伤、三档的点燃、T2/T3 的爆炸伤害都是常驻属性修饰符（见 {@link #collectModifiers}），
+     * 不在这里再乘一次。T1 的点燃同样是常驻 IGNITE 属性，由 TAA/TACZ 在命中时按枪械数据点燃。</p>
      *
-     * <p><b>同一发子弹只改一次</b>：TACZ 对每一发子弹的每一次命中只发一次 {@code Pre}，
-     * 且只有 {@code Pre} 有 {@code setBaseAmount}。致死命中的路径同样是
-     * Pre →（伤害致死）→ {@code Kill}，而 {@code EntityKillByGunEvent} 没有任何 setter、
-     * 也不会再发 {@code Post}，所以这里改完就同时覆盖了致死与非致死两条路径，
-     * 不需要（也不应该）在 Post / Kill 里补一次。</p>
-     *
-     * @return 是否命中了本系列的档位
+     * @return 是否改写了伤害
      */
     public static boolean applyVariantHitBonuses(EntityHurtByGunEvent.Pre event) {
         if (event == null) {
@@ -357,87 +358,20 @@ public class HeavenFireJudgment extends XlBoundModItem {
             return false;
         }
         ItemStack worn = wornStack(attacker);
-        if (worn == null || !(worn.getItem() instanceof HeavenFireJudgment item)) {
+        if (worn == null || !(worn.getItem() instanceof HeavenFireJudgment)) {
             return false;
         }
         Profile profile = xlProfileOf(worn);
-        if (profile == null) {
+        if (profile != JUDGMENT) {
             return false;
         }
         if (!healthGateSatisfied(profile, attacker)) {
             return false;
         }
-
-        double boost = gunDamageBonus(profile, attacker);
+        double boost = profile.damageBoost() == null ? 0.0D : profile.damageBoost().getAsDouble();
         if (boost != 0.0D) {
             event.setBaseAmount(event.getBaseAmount() * (float) (1.0D + boost));
         }
-
-        int seconds = igniteSeconds(event);
-        if (seconds > 0 && AmmoConfig.IGNITE_ENTITY.get()) {
-            Entity target = event.getHurtEntity();
-            if (target != null && target.isAlive()) {
-                target.igniteForSeconds((float) (seconds));
-            }
-        }
-        return true;
-    }
-
-    /**
-     * 三档的爆伤加成（现场判定版）。
-     *
-     * <p><b>(事件, 优先级, 触发条件)</b>：{@code LivingIncomingDamageEvent}，{@code EventPriority.NORMAL}
-     * —— 伤害源带 {@code minecraft:is_explosion} 标签、<b>直接实体是 TACZ 子弹</b>
-     * （{@code ProjectileExplosion} 构造时把 {@code DamageSource} 传了 {@code null}，于是
-     * {@code Explosion.getDirectSourceEntity()} 就是子弹本身，射手只能经
-     * {@link EntityKineticBullet#getOwner()} 取）、装配本系列、主手枪械类型符合、
-     * 且<b>本事件这一刻</b>的生命值满足该档的门。</p>
-     *
-     * <p><b>为什么不能走枪械事件</b>：TACZ 的弹药爆炸在 {@code ProjectileExplosion.explode} 里
-     * 逐实体 {@code entity.hurt(...)}，根本不经过 {@code EntityHurtByGunEvent}；爆炸当量
-     * {@code power} 是 private final、没有 setter，{@code ExplosionEvent} 也只能取消或改受影响
-     * 实体列表。既便宜又能改数值的拦截点只有 {@code LivingIncomingDamageEvent}。</p>
-     *
-     * <p><b>等价推导</b>：旧 {@code EXPLOSION_DAMAGE} 的 {@code MULTIPLY_BASE x} 让 TAA 把子弹的
-     * 爆炸 {@code power} 乘 {@code (1 + x)}；爆炸对单个实体的伤害是 {@code (1 - strength) × power}
-     * （{@code ProjectileExplosion}:{@code double damage = 1.0D - strength}）的线性函数，
-     * 对 {@code power} 乘 {@code (1 + x)} 与对本笔伤害乘 {@code (1 + x)} 完全等价。</p>
-     *
-     * <p><b>唯一已知差异（有意）</b>：属性版对爆炸范围内的非生物实体（船、矿车、盔甲架等）同样
-     * 生效；事件版只覆盖 {@code LivingEntity}（非生物受伤不发 {@code LivingIncomingDamageEvent}），
-     * 对实际玩法无影响。</p>
-     *
-     * @return 是否改写了伤害
-     */
-    public static boolean applyVariantExplosionBonus(LivingIncomingDamageEvent event) {
-        if (event == null) {
-            return false;
-        }
-        DamageSource source = event.getSource();
-        if (source == null || !source.is(DamageTypeTags.IS_EXPLOSION)) {
-            return false;
-        }
-        if (!(source.getDirectEntity() instanceof EntityKineticBullet bullet)
-                || !(bullet.getOwner() instanceof LivingEntity owner)
-                || owner.level().isClientSide()) {
-            return false;
-        }
-        ItemStack worn = wornStack(owner);
-        if (worn == null || !(worn.getItem() instanceof HeavenFireJudgment item)) {
-            return false;
-        }
-        Profile profile = xlProfileOf(worn);
-        if (profile == null || profile.explosionDamage() == null) {
-            return false;
-        }
-        if (!healthGateSatisfied(profile, owner)) {
-            return false;
-        }
-        double boost = profile.explosionDamage().getAsDouble();
-        if (boost == 0.0D) {
-            return false;
-        }
-        event.setAmount(event.getAmount() * (float) (1.0D + boost));
         return true;
     }
 
@@ -463,8 +397,8 @@ public class HeavenFireJudgment extends XlBoundModItem {
     }
 
     /**
-     * T1 裁决的开火后效：扣当前生命 + 给<b>自己</b>挂天火流血（旧
-     * {@code HeavenFireJudgment.onGunHurt}）。
+     * T1 裁决的开火后效：单次直接扣当前生命（{@link #forceWriteHealth}，旧
+     * {@code HeavenFireJudgment.onGunHurt}）；不再挂天火流血等持续扣血 buff。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}，默认优先级 ——
      * 装配 T1、服务端、生命值比例 &gt; 40%、配置扣血比例 &lt; 0 且当前生命足够扣。</p>
@@ -482,19 +416,14 @@ public class HeavenFireJudgment extends XlBoundModItem {
         float currentHealth = attacker.getHealth();
         float healthToDeduct = (float) (currentHealth * (-healthCost));
         if (healthToDeduct > 0.0F && currentHealth > healthToDeduct) {
-            attacker.setHealth(currentHealth - healthToDeduct);
-        }
-
-        int bleedingSeconds = profile.bleedingSeconds() == null ? 0 : profile.bleedingSeconds().getAsInt();
-        if (bleedingSeconds > 0) {
-            attacker.addEffect(new MobEffectInstance(LibMobEffects.HEAVEN_FIRE_BLEEDING,
-                    bleedingSeconds * 20, 0, false, false, true));
+            forceWriteHealth(attacker, currentHealth - healthToDeduct);
         }
     }
 
     /**
-     * T2 天启的开火后效：把生命透支到配置比例（旧 -1.0 → 只留 1%，最少留 1 点）、
-     * 施加天启延迟、并给近周玩家天启增益（旧 {@code HeavenFireApocalypse.onGunHurt}）。
+     * T2 天启的开火后效：单次直接透支生命到配置比例（{@link #forceWriteHealth}，旧 -1.0 → 只留 1%，
+     * 最少留 1 点）、并给近周玩家天启增益（旧 {@code HeavenFireApocalypse.onGunHurt}）；
+     * 不再挂天启延迟/流血 buff。
      *
      * <p><b>(事件, 优先级, 触发条件)</b>：{@code EntityHurtByGunEvent.Post}，默认优先级 ——
      * 装配 T2、服务端、<b>满血</b>。</p>
@@ -519,11 +448,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
         if (newHealth < 1.0F) {
             newHealth = 1.0F;
         }
-        attacker.setHealth(newHealth);
-
-        int delaySeconds = XlvbConfig.HEAVEN_FIRE_APOCALYPSE_DELAY_SECONDS.get();
-        attacker.addEffect(new MobEffectInstance(LibMobEffects.HEAVEN_FIRE_APOCALYPSE_DELAY,
-                delaySeconds * 20, 0, false, false, true));
+        forceWriteHealth(attacker, newHealth);
 
         grantNearbyBuff(attacker, profile);
     }
@@ -599,11 +524,11 @@ public class HeavenFireJudgment extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * 效果文案逐行对齐 TCC 1.5.7 的 {@code HeavenFireJudgment} / {@code HeavenFireApocalypse} /
-     * {@code HeavenFireApocalypseEndless} 三个类的 appendHoverText：属性修饰符行（枪械伤害 / 爆炸伤害 /
-     * 点燃）、燃烧加成、各档 special 文案、转虚数与崩解行均照搬上游的句式、参数格式、颜色与顺序。
-     * 数值读本模组同名配置项（默认值与 TCC 1.5.7 一致）；无尽档的枪械伤害加成按上游口径把
-     * 「每点虚数抗性转化」并入首行总加成。
+     * 效果文案：常驻的数值一律用属性修饰符行（{@code TooltipBuilder#modifier}）显示——三档点燃、
+     * T2 的枪伤/爆炸伤害、T3 的枪伤/爆炸伤害；其中 T3 的枪伤把「配置值 + 同组「凯文」虚数抗性 × 每点转化率」
+     * 先算成总值再显示，不再写「每点加多少」的公式句。只有 T1 的枪伤需要血量门、由命中事件结算，
+     * 保持行为文案（「血量比例高于40%时生效」）。燃烧加成、各档 special 文案、转虚数与崩解行沿用
+     * TCC 1.5.7 上游的句式、参数格式、颜色与顺序。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -615,12 +540,13 @@ public class HeavenFireJudgment extends XlBoundModItem {
         }
 
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
-        String burningBonus = String.format("%.0f", XlvbConfig.HEAVEN_FIRE_BURNING_DAMAGE_BONUS.get() * 100.0D);
+        String burningBonus = String.format("%.0f", profile.burningDamage().getAsDouble() * 100.0D);
         if (profile == JUDGMENT) {
-            // T1 天火圣裁（白）：+枪械伤害、+点燃、对燃烧目标加伤、自损当前生命。
+            // T1 天火圣裁（白）：枪械伤害（事件期血量门，行为文案）、+2 点燃（属性）、对燃烧目标加伤、自损当前生命。
             builder.blank();
-            builder.modifier(profile.damageBoost().getAsDouble() * 100.0D, "%.0f%%",
-                    AttributeHelper.BULLET_GUNDAMAGE.value().getDescriptionId(), ChatFormatting.WHITE);
+            builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_judgment.damage",
+                    String.format("%.0f", profile.damageBoost().getAsDouble() * 100.0D))
+                    .withStyle(ChatFormatting.WHITE));
             builder.modifier(IGNITE_BONUS, "%.0f",
                     AttributeHelper.IGNITE.value().getDescriptionId(), ChatFormatting.GOLD);
             builder.line(Component.translatable("item.xlvergilbaubles.heaven_fire_burning_bonus", burningBonus)
@@ -631,11 +557,11 @@ public class HeavenFireJudgment extends XlBoundModItem {
                     .withStyle(ChatFormatting.WHITE));
             builder.blank();
         } else if (profile == APOCALYPSE) {
-            // T2 天火劫灭（红）：+枪械伤害、+爆炸伤害、+点燃（金）、燃烧加成（金）、special（红）。
+            // T2 天火劫灭（红）：枪械伤害 / 爆炸伤害 / 点燃都是常驻属性修饰符；燃烧加成（金）、special（红）。
             builder.blank();
-            builder.modifier(profile.damageBoost().getAsDouble() * 100.0D, "%.0f%%",
+            builder.modifierPercent(profile.damageBoost().getAsDouble(), "%.0f%%",
                     AttributeHelper.BULLET_GUNDAMAGE.value().getDescriptionId(), ChatFormatting.RED);
-            builder.modifier(profile.explosionDamage().getAsDouble() * 100.0D, "%.0f%%",
+            builder.modifierPercent(profile.explosionDamage().getAsDouble(), "%.0f%%",
                     AttributeHelper.EXPLOSION_DAMAGE.value().getDescriptionId(), ChatFormatting.RED);
             builder.modifier(IGNITE_BONUS, "%.0f",
                     AttributeHelper.IGNITE.value().getDescriptionId(), ChatFormatting.GOLD);
@@ -652,15 +578,17 @@ public class HeavenFireJudgment extends XlBoundModItem {
                     healthCost, radius, nearbyBoost, duration).withStyle(ChatFormatting.RED));
             builder.blank();
         } else if (profile == ENDLESS) {
-            // special 天火劫灭·无烬终焉（红字正文）：自然语句说明基础枪伤加成与每点自身当前抗性的追加加成；
-            // damageBoost 是比例值（1.0 → ×100 显示 "100%"），每点转化值在结算里直接 /100，配置原值即每点百分比点数。
+            // special 天火劫灭·无烬终焉（红字正文）：枪伤总值 = 配置基础值 + 同组「凯文」虚数抗性 × 每点转化率 ÷ 100，
+            // 与 collectModifiers 里声明的 BULLET_GUNDAMAGE 同口径，合并成一条属性修饰符行显示。
+            double pairedResistance = XlvbFlameMothResonance.tooltipHostResistance(stack, SummerBeach.class,
+                    XlvbFlameMothResonance.Series.SUMMER_BEACH);
+            double gunDamage = profile.damageBoost().getAsDouble()
+                    + pairedResistance * XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get()
+                    / 100.0D;
             builder.blank();
-            builder.line(Component.translatable(
-                    "item.xlvergilbaubles.heaven_fire_apocalypse_endless.gun_damage_formula",
-                    String.format("%.0f", profile.damageBoost().getAsDouble() * 100.0D),
-                    String.format("%.1f", XlvbConfig.HEAVEN_FIRE_ENDLESS_IMAGINARY_RESISTANCE_DAMAGE_PER_POINT.get()))
-                    .withStyle(ChatFormatting.RED));
-            builder.modifier(profile.explosionDamage().getAsDouble() * 100.0D, "%.0f%%",
+            builder.modifierPercent(gunDamage, "%.0f%%",
+                    AttributeHelper.BULLET_GUNDAMAGE.value().getDescriptionId(), ChatFormatting.RED);
+            builder.modifierPercent(profile.explosionDamage().getAsDouble(), "%.0f%%",
                     AttributeHelper.EXPLOSION_DAMAGE.value().getDescriptionId(), ChatFormatting.RED);
             builder.modifier(IGNITE_BONUS, "%.0f",
                     AttributeHelper.IGNITE.value().getDescriptionId(), ChatFormatting.GOLD);

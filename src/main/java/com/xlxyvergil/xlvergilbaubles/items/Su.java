@@ -248,7 +248,7 @@ public class Su extends XlBoundModItem {
     // ================================================================== tooltip
 
     /**
-     * tooltip：空行 → 虚数抗性 → 最大生命值 →（T1/T2 固定减伤% / T3 每点抗性减伤系数与最低伤害保留比例）
+     * tooltip：空行 → 虚数抗性 → 最大生命值 →（T1/T2 固定减伤% / T3 由自身虚数抗性换算出的总减伤%与最低伤害保留比例）
      * → 抗性提升 →（T3 受虚数抗性影响）→ 弹射物免疫 → 绑定提示。全部为配置系数与功能说明，
      * 不显示按佩戴者属性算出的实时减伤数值。
      *
@@ -270,9 +270,12 @@ public class Su extends XlBoundModItem {
             builder.modifierPercent(profile.maxHealthReduction().getAsDouble(), "%.0f%%",
                     Attributes.MAX_HEALTH.value().getDescriptionId(), style);
             if (profile.scaledMitigation()) {
-                double reductionPerResistancePercent = profile.resistanceScale().getAsDouble() * 100.0D;
+                // 与 retainFactor 同口径：实际减伤 = 1 - max(最低伤害保留比例, 1 - 本件自身虚数抗性 × 系数)
+                double factor = Math.max(profile.minDamageFactor().getAsDouble(),
+                        1.0D - resistance * profile.resistanceScale().getAsDouble());
+                double reductionPercent = (1.0D - factor) * 100.0D;
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.su.resistance_damage_reduction",
-                        String.format("%.1f", reductionPerResistancePercent)).withStyle(style));
+                        String.format("%.0f", reductionPercent)).withStyle(style));
                 int minDamagePercent = (int) (profile.minDamageFactor().getAsDouble() * 100.0D);
                 builder.line(Component.translatable("item.xlvergilbaubles.tianhui.special_damage_limit",
                         minDamagePercent).withStyle(style));

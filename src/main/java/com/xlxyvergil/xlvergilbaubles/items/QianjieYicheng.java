@@ -280,8 +280,9 @@ public class QianjieYicheng extends XlBoundModItem {
 
     /**
      * T1 只有固定的配置幸运值（金）；T2/T3 展示固定幸运值，并用自然语句说明每点幸运提高多少暴击率与暴击伤害
-     * （配置比例值已 ×100 转成显示百分比，白/红）；不显示按持有者幸运算出的实时总值；T3 另示崩解概率说明与
-     * 转虚数说明，并注明动态主手属性只在主手切换后刷新、触发效果在命中时按当时属性结算。
+     * （配置比例值已 ×100 转成显示百分比，白/红）。这两条暴击属性是动态的——刷新时按佩戴者「总幸运」属性
+     * （含其他幸运来源）换算，所以保留「每点幸运提高」的公式句；T3 另示崩解概率说明与转虚数说明，
+     * 并注明动态主手属性只在主手切换后刷新、触发效果在命中时按当时属性结算。
      */
     @Override
     protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
@@ -296,7 +297,7 @@ public class QianjieYicheng extends XlBoundModItem {
                 builder.modifier(luck, "%.0f", AttributeHelper.LUCK.value().getDescriptionId(), ChatFormatting.GOLD);
                 builder.blank();
             } else if (profile == YONGJIE_ZHIJIAN) {
-                // T2 永劫之键（白）：固定幸运 + 每点幸运提高暴击率/暴击伤害（比例 ×100 转百分比）+ 幸运影响提示。
+                // T2 永劫之键（白）：固定幸运 + 每点幸运提高暴击率/暴击伤害（动态加成，保留公式句）+ 幸运影响提示。
                 builder.blank();
                 builder.modifier(luck, "%.0f", AttributeHelper.LUCK.value().getDescriptionId(), ChatFormatting.WHITE);
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.qianjie.crit_per_luck",
@@ -309,7 +310,7 @@ public class QianjieYicheng extends XlBoundModItem {
                         .withStyle(ChatFormatting.GRAY));
                 builder.blank();
             } else if (profile == SHIJIE_FANYAN) {
-                // T3 千界一乘·视界反演（红）：幸运取配置值；暴击为每点幸运提高的百分比，崩解概率为自然语句说明。
+                // T3 千界一乘·视界反演（红）：幸运取配置值；暴击为每点幸运提高的百分比（动态加成），崩解概率为自然语句说明。
                 builder.blank();
                 builder.modifier(luck, "%.0f", AttributeHelper.LUCK.value().getDescriptionId(), ChatFormatting.RED);
                 builder.line(Component.translatable("tooltip.xlvergilbaubles.qianjie.crit_per_luck",
