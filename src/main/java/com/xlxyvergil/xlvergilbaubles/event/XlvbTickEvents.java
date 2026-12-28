@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
-import com.xlxyvergil.xlvergilbaubles.defense.GriseoCooldowns;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
@@ -70,10 +69,6 @@ public final class XlvbTickEvents {
             return;
         }
         // 成就进度脏刷新随成就链删除（S5），这里不再有每 10 tick 的拉链
-        // 每秒清理一次，不扫描世界实体，也不依赖下一次受击触发。
-        if (serverTickCounter % 20L == 0L) {
-            GriseoCooldowns.SERVER.prune(server.overworld().getGameTime());
-        }
         if (serverTickCounter % 200L != 0L) {
             return;
         }

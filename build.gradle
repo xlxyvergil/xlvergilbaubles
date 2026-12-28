@@ -23,7 +23,6 @@ minecraft {
     accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
     // 双端实测必须让客户端与服务端各用独立目录：共用 run/ 时两个进程会抢同一份
     // logs/latest.log 与 world/（服务端持有 session.lock，客户端进服即崩或被踢）。
-    // gameTestServer/data 仍用 run/，它们不会与 client/server 同时启动。
     runs {
         client {
             workingDirectory project.file('run-client')
@@ -35,9 +34,6 @@ minecraft {
             workingDirectory project.file('run-server')
             source sourceSets.main
             args '--nogui'
-        }
-        gameTestServer {
-            workingDirectory project.file('run')
         }
         data {
             workingDirectory project.file('run')
@@ -113,13 +109,12 @@ repositories {
 }
 
 dependencies {
-    testImplementation 'junit:junit:4.13.2'
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // 默认解析正式发行的 SRG 构件；本地 override 须使用 official 映射 dev jar。
+    // 显式本地路径优先；未发布的库使用相邻工作区的同版本构件。
     def xlvbLocalTcclibJar = project.findProperty('xlvbLocalTcclibJar') ?: project.findProperty('localTcclibJar')
-    if (xlvbLocalTcclibJar != null) {
-        def resolvedTcclibJar = project.file(xlvbLocalTcclibJar.toString())
+    if (xlvbLocalTcclibJar != null || !tcclib_cf.toString().trim()) {
+        def resolvedTcclibJar = project.file(xlvbLocalTcclibJar ?: "../../../TCCLib/TCCLib ${minecraft_version}/tcclib/build/devlibs/tcclib-${tcclib_version}-${minecraft_version}.jar")
         if (!resolvedTcclibJar.isFile()) {
             throw new GradleException("TCCLib official-mapped dev jar not found: ${resolvedTcclibJar}")
         }

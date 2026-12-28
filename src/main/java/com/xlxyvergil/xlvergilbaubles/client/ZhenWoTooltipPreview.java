@@ -1,37 +1,24 @@
 package com.xlxyvergil.xlvergilbaubles.client;
 
-import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
+import com.xlxyvergil.xlvergilbaubles.items.XlvbBoundAttributeSnapshots;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-/**
- * 「真我」tooltip 的客户端数值预览。
- *
- * <p>单独成类的原因很硬：{@link Minecraft} 只在客户端存在，把它塞进物品类会让专用服务器
- * 在加载物品类时就触发客户端类的解析。物品侧通过 {@code DistExecutor} 延迟引用这里，
- * 服务端分支永远不会加载本类。</p>
- *
- * <p>光柱结算：{@code 虚数抗性 / 100 * 最大生命}。</p>
- */
+/** 兼容旧版客户端预览入口，返回已装配真我的每秒生命削减量。 */
 @OnlyIn(Dist.CLIENT)
 public final class ZhenWoTooltipPreview {
 
     private ZhenWoTooltipPreview() {
     }
 
-    /** 本地玩家的武器装有真我时返回光柱一击的伤害，否则 0。 */
+    @Deprecated
     public static double imaginaryDamage() {
         Player local = Minecraft.getInstance().player;
-        if (local == null || !ZhenWo.isEquipped(local)) {
-            return 0.0D;
-        }
-        double resistance = local.getAttributeValue(XlAttributes.imaginaryDamageResistance());
-        double maxHealth = local.getAttributeValue(Attributes.MAX_HEALTH);
-        return (resistance / 100.0D) * maxHealth;
+        return local == null ? 0.0D : ZhenWo.domainHealthLoss(
+                XlvbBoundAttributeSnapshots.findEquippedBoundStack(local, ZhenWo.class));
     }
 }

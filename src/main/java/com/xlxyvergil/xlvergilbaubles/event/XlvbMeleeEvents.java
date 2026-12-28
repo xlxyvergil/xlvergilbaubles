@@ -1,210 +1,47 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
 import javax.annotation.Nullable;
-
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
-import com.xlxyvergil.xlvergilbaubles.defense.DamageMitigation;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
-import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
 import com.xlxyvergil.xlvergilbaubles.items.Imer;
-import com.xlxyvergil.xlvergilbaubles.items.WangshiDeHuanmeng;
 import com.xlxyvergil.xlvergilbaubles.items.Yuduchen;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
-
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/**
- * 近战 / 通用受击事件分派器。
- *
- * <p><b>为什么分两档（HIGH + NORMAL）</b>：{@code LivingHurtEvent} 的 LOW 与 LOWEST 已分别由
- * 虚数抗性（{@link XlvbImaginaryHandler}）与 tcclib 的吸血/溢疗只读层处理。按
- * 「改写 amount 的一律上移」规则，本类拿到两档：</p>
- * <ul>
- *   <li>{@code HIGH} = <b>观察组</b>：HeiyuanBaihua / DizangYuhun / Imer / Yuduchen 的
- *       近战追加虚数伤害。这四个入口<b>都不读</b> {@code event.getAmount()}，只做
- *       「目标被近战命中」的旁路结算，放哪一档都不影响本次伤害数值。</li>
- *   <li>{@code NORMAL} = <b>改写组</b>：王的幻梦增幅、苦痛适应、Su/SummerBeach/ZhenWo 减伤
- *       （都在 {@code LivingHurtEvent}，护甲之前，改的是原始伤害），以及 Griseo 受击冷却
- *       （在 {@code LivingDamageEvent}，护甲与吸收之后，改的是最终伤害 —— 阶段选择的理由见
- *       {@link #onLivingDamageCooldown}）。一次命中每条流水线只改一次 amount，
- *       不存在两个互不相知的处理器同时改同一份数值。</li>
- * </ul>
- */
+/** XLVB-specific barrier cancellation and melee bonus; amount handling lives in TCCLib. */
 public final class XlvbMeleeEvents {
+    private XlvbMeleeEvents() { }
 
-    private XlvbMeleeEvents() {
-    }
-
-    // ------------------------------------------------------------------ HIGHEST：真我结界整次取消
-
-    /**
-     * 服务端在 {@code LivingAttackEvent} 取消结界持有者的本次伤害。
-     * 这里只查激活集合，不检查安装槽，也不负责计时。直接改血和独立命中后效不经过此判定。
-     */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLivingAttackBarrier(LivingAttackEvent event) {
         LivingEntity target = event.getEntity();
-        if (target.level().isClientSide) {
-            return;
-        }
-        // 激活时校验手持武器，受击时读取服务端按 UUID 维护的结界状态。
-        if (ZhenWo.isBarrierActiveWearer(target)) {
-            event.setCanceled(true);
-        }
+        if (!target.level().isClientSide && ZhenWo.isBarrierActiveWearer(target)) event.setCanceled(true);
     }
 
-    // ------------------------------------------------------------------ HIGH：追加虚数伤害
-
-    /**
-     * 近战命中后追加虚数伤害（观察组，不改本次 amount）。
-     *
-     * <p>守卫链：服务端 → 受击者存活 → 伤害源是原版近战类型
-     * （{@code player_attack} / {@code mob_attack}，排除子弹、魔法溅射、爆炸、虚数自伤）
-     * → 攻击者可解析且不是受击者本人。</p>
-     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onLivingHurtImaginaryBonus(LivingHurtEvent event) {
         LivingEntity target = event.getEntity();
-        if (target.level().isClientSide || target.isDeadOrDying()) {
-            return;
-        }
+        if (target.level().isClientSide || target.isDeadOrDying()) return;
         DamageSource source = event.getSource();
-        if (source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) {
-            return;
-        }
+        if (source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) return;
         LivingEntity attacker = resolveMeleeAttacker(source);
-        if (attacker == null || attacker == target) {
-            return;
-        }
-        HeiyuanBaihua.onMeleeHurt(attacker, target);
+        if (attacker == null || attacker == target) return;
         DizangYuhun.onMeleeHurt(attacker, target);
         Imer.onMeleeHurt(attacker, target);
         Yuduchen.onMeleeHurt(attacker, target);
     }
 
-    // ------------------------------------------------------------------ NORMAL：数值改写
-
-    /**
-     * 受击数值改写（NORMAL）。固定在一条流水线上，顺序如下：
-     * <ol>
-     *   <li>攻击方增幅（王的幻梦，含一次掷骰，一次命中只调一次）；</li>
-     *   <li>受击方适应（苦痛，逐次叠层减伤）；</li>
-     *   <li>受击方减免（Su / SummerBeach / ZhenWo 的 {@code retainFactor} 相乘）。</li>
-     * </ol>
-     *
-     * <p>受击冷却<b>不在这条流水线里</b>：它要按「最终伤害」（护甲与吸收之后）判断并置 0，
-     * 因此单独挂在 {@link #onLivingDamageCooldown}（{@code LivingDamageEvent}）。</p>
-     *
-     * <p>虚数伤害单独走一条，但<b>不是早退</b>：它的元素抗性由 {@link XlvbImaginaryHandler}
-     * 在 LOW 结算一次（本类在它之前，故这里不碰抗性），而「王的幻梦增伤 / 适应 / 实体减免」
-     * 三段照样要走 —— 旧 {@code DamageResistanceHandler} 对伤害来源没有任何过滤，
-     * 虚数伤害同样吃这几段，漏掉就等于给虚数伤害开了免减伤的后门。</p>
-     *
-     * <p><b>本方法不取消事件</b>：它只按倍率改写 amount。</p>
-     */
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onLivingHurtAmount(LivingHurtEvent event) {
-        LivingEntity target = event.getEntity();
-        if (target.level().isClientSide || target.isDeadOrDying()) {
-            return;
-        }
-        float amount = event.getAmount();
-        if (amount <= 0.0F) {
-            return;
-        }
-        DamageSource source = event.getSource();
-        // 虚数伤害也要吃「王的幻梦」的增伤：旧 LaZhiYan 在 LivingHurtEvent 里经
-        // isActiveAttackSource 认可虚数源，转虚数后的枪伤同样按倍率放大。
-        // 抗性仍由 XlvbImaginaryHandler(LOW) 单独结算，这里只乘伤、不重复结算。
-        if (source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) {
-            LivingEntity imaginaryAttacker = resolveSourceEntity(source);
-            if (imaginaryAttacker != null && imaginaryAttacker != target) {
-                amount = WangshiDeHuanmeng.amplifyDamage(imaginaryAttacker, amount);
-            }
-            // 旧实现里虚数伤害同样吃适应/比例减伤（DamageResistanceHandler 无来源过滤），
-            // 这里补回这两段；抗性已在 XlvbImaginaryHandler(LOW) 结算，不重复。
-            float imaginaryAmount = amount;
-            imaginaryAmount = DamageMitigation.factors(target, source, imaginaryAmount);
-            event.setAmount(imaginaryAmount);
-            return;
-        }
-
-        LivingEntity attacker = resolveSourceEntity(source);
-        if (attacker != null && attacker != target) {
-            amount = WangshiDeHuanmeng.amplifyDamage(attacker, amount);
-        }
-        amount = DamageMitigation.factors(target, source, amount);
-        event.setAmount(amount);
-    }
-
-    /**
-     * Griseo 的受击冷却（{@code LivingDamageEvent}）：冷却期内把<b>最终伤害置 0</b>，
-     * 否则实际扣血后开始计时。
-     *
-     * <p><b>为什么挂在 {@code LivingDamageEvent}</b>（1.20.1 与 1.21.1 的阶段差异）：
-     * 1.20.1 的 {@code LivingHurtEvent} 是 {@code actuallyHurt} 开头、护甲与吸收<b>之前</b>的事件，
-     * 在那里把 amount 置 0 会让 {@code actuallyHurt} 直接 {@code return}（护甲耐久、吸收、
-     * 魔法抗性结算全被跳过），而且拿到的只是「原始伤害」，不是最终伤害。{@code LivingDamageEvent}
-     * 则是护甲 / 魔法吸收 / 吸收值都结算完、真正扣血之前的最后一站：{@code ForgeHooks.onLivingDamage}
-     * 把改写后的值交回 {@code LivingEntity#actuallyHurt}（字节码顺序是
-     * {@code f1 = onLivingDamage(...)} → {@code if (f1 != 0) setHealth(getHealth() - f1)}），
-     * 所以这里 {@code setAmount(0F)} 的含义正是「这一击成立、但不扣血」。</p>
-     *
-     * <p><b>置 0 后仍走击退 / 动画</b>：{@code LivingDamageEvent} 在 {@code hurt()} 内部的
-     * {@code actuallyHurt} 里派发，返回后 {@code hurt()} 继续执行 {@code markHurt()}（受击动画）、
-     * 击退、受击音效，它们都不看本次扣血量。相比之下 1.21.1 的
-     * {@code LivingIncomingDamageEvent} 只有「护甲之前」这一站，两个版本只能各取本地最合适的位置，
-     * 语义（零伤害、保留后效、不进冷却）保持一致即可。</p>
-     *
-     * <p><b>完全免伤不启动冷却</b>：这里的 amount 已经是护甲与吸收之后的最终伤害，
-     * 它 ≤ 0 说明这一击本来就不扣血，不该消耗冷却 —— 旧 {@code DamageResistanceHandler:48-52}
-     * 同样是在 {@code combinedRetain <= 0} 时置 0 后直接 return、不进冷却。
-     * 真我结界那种「整次取消」走的是 {@code LivingAttackEvent}，根本到不了这里，天然不消耗冷却。</p>
-     */
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onLivingDamageCooldown(LivingDamageEvent event) {
-        LivingEntity target = event.getEntity();
-        if (target.level().isClientSide || target.isDeadOrDying()) {
-            return;
-        }
-        event.setAmount(DamageMitigation.cooldown(target, event.getAmount()));
-    }
-
-    // ------------------------------------------------------------------ 内部工具
-
-    /**
-     * 解析「造成伤害的生物」，不做近战/远程判断。
-     */
-    @Nullable
-    private static LivingEntity resolveSourceEntity(DamageSource source) {
-        if (source.getEntity() instanceof LivingEntity living) {
-            return living;
-        }
-        if (source.getDirectEntity() instanceof LivingEntity living) {
-            return living;
-        }
-        return null;
-    }
-
-    /**
-     * 近战攻击源的解析：只有原版 {@code player_attack} / {@code mob_attack} 两种伤害类型算近战。
-     *
-     * <p>比旧实现（「直接实体是生物」）更严，理由是 S5 的溅射伤害用
-     * {@link XlDamageSources#magicDamage} 构造、直接实体也是攻击者本人，若沿用旧判定，
-     * 溅射会把四件近战改装件的后效整条链再触发一遍。</p>
-     */
     @Nullable
     private static LivingEntity resolveMeleeAttacker(DamageSource source) {
-        if (!source.is(DamageTypes.PLAYER_ATTACK) && !source.is(DamageTypes.MOB_ATTACK)) {
-            return null;
-        }
-        return resolveSourceEntity(source);
+        if (!source.is(DamageTypes.PLAYER_ATTACK) && !source.is(DamageTypes.MOB_ATTACK)) return null;
+        if (source.getEntity() instanceof LivingEntity living) return living;
+        if (source.getDirectEntity() instanceof LivingEntity living) return living;
+        return null;
     }
 }
