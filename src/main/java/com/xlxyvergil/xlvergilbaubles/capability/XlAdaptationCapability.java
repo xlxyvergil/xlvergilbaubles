@@ -168,6 +168,8 @@ public final class XlAdaptationCapability {
      * {@code counts} 里；两者必须同时清空。</p>
      */
     public static final class AdaptInstance {
+        // 防止持续生成新伤害类型时，单个实体的内存和存档无限增长。
+        static final int MAX_TYPES = 256;
 
         private double adaptFactor;
         private int decayTicks;
@@ -237,6 +239,9 @@ public final class XlAdaptationCapability {
                 counts.put(hitKey, count);
                 return count;
             }
+            if (memory.size() >= MAX_TYPES) {
+                counts.remove(memory.remove(memory.size() - 1));
+            }
             memory.add(0, hitKey);
             counts.put(hitKey, 1);
             return 1;
@@ -266,14 +271,13 @@ public final class XlAdaptationCapability {
             instance.lastHitTick = tag.getLong(TAG_LAST_HIT);
             if (tag.contains(TAG_MEMORY, Tag.TAG_LIST)) {
                 ListTag list = tag.getList(TAG_MEMORY, Tag.TAG_STRING);
-                for (int i = 0; i < list.size(); i++) {
-                    instance.memory.add(list.getString(i));
-                }
-            }
-            if (tag.contains(TAG_COUNTS, Tag.TAG_COMPOUND)) {
                 CompoundTag countTag = tag.getCompound(TAG_COUNTS);
-                for (String key : countTag.getAllKeys()) {
-                    instance.counts.put(key, countTag.getInt(key));
+                // 旧档按最近使用顺序存储；跳过重复键和没有对应记忆的孤立计数。
+                for (int i = 0; i < list.size() && instance.memory.size() < MAX_TYPES; i++) {
+                    String key = list.getString(i);
+                    if (instance.counts.containsKey(key)) continue;
+                    instance.memory.add(key);
+                    instance.counts.put(key, Math.max(1, Math.min(instance.maxAdaptCount, countTag.getInt(key))));
                 }
             }
             return instance;

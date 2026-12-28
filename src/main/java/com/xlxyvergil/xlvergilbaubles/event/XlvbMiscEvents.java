@@ -9,7 +9,7 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.HurtCooldownTracker;
+import com.xlxyvergil.xlvergilbaubles.defense.GriseoCooldowns;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
@@ -579,7 +579,7 @@ public final class XlvbMiscEvents {
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onServerStopped(ServerStoppedEvent event) {
-        HurtCooldownTracker.clearAll();
+        GriseoCooldowns.SERVER.clear();
     }
 
     private static void blockTeleport(EntityTeleportEvent event, @Nullable Entity entity) {

@@ -1,5 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
+import com.xlxyvergil.xlvergilbaubles.defense.GriseoCooldowns;
+import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
+
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.util.AimChargeTracker;
 
@@ -14,7 +17,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 /**
  * S5 的节拍分派器。
  *
- * <p>只做三件与事件无关、必须按 tick 驱动的事：</p>
+ * <p>按 tick 维护真我结界及以下状态：</p>
  * <ul>
  *   <li><b>七雷开镜计时</b>：{@link AimChargeTracker#tick} 每 tick 推进一次连续开镜 tick 数
  *       （旧工程住在 {@code RavenKeyAimHandler}，本工程不新建注册入口，挂在这里）。</li>
@@ -29,7 +32,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * （{@code EdenSeriesSkillC2SPacket} → {@link com.xlxyvergil.xlvergilbaubles.items.Eden#applyAura}），
  * tick 侧不再自动施放，避免「自动放一次 + 按键再放一次」。</p>
  *
- * <p>这些职责都只读服务端状态，不参与任何数值改写，优先级取 NORMAL（与 §2.0 的
+ * <p>结界在服务端推进并结算效果，优先级取 NORMAL（与 §2.0 的
  * 事件分档无关，tick 事件不与 LivingHurt / Gun 事件共用优先级队列）。</p>
  */
 public final class XlvbTickEvents {
@@ -49,6 +52,7 @@ public final class XlvbTickEvents {
             return;
         }
         // 伊甸光环已有意移除：旧 Eden 没有 tickWeaponMod，光环只由按键触发（见类 javadoc）
+        ZhenWo.tickBarrier(player);
         AimChargeTracker.tick(player);
         XlAdaptationCapability.tickDecay(player);
     }
@@ -59,6 +63,10 @@ public final class XlvbTickEvents {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return;
+        }
+        // 每秒清理一次，不扫描世界实体，也不依赖下一次受击触发。
+        if (serverTickCounter % 20L == 0L) {
+            GriseoCooldowns.SERVER.prune(server.overworld().getGameTime());
         }
         if (serverTickCounter % 200L != 0L) {
             return;

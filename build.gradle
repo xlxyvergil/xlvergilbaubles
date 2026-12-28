@@ -71,6 +71,7 @@ repositories {
 }
 
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
     // 默认解析正式发行的 Mojmap 构件；本地联调仍可显式指定 jar。
     def xlvbLocalTcclibJar = project.findProperty('xlvbLocalTcclibJar') ?: project.findProperty('localTcclibJar')
     if (xlvbLocalTcclibJar != null) {
@@ -188,6 +189,10 @@ neoForge {
 // runData 输出挂进资源源集，随 jar 打包（勿手动改 generated 文件）。
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+// ModDev 默认只给 main 提供映射后的游戏类；测试也要解析减伤方法的实体参数。
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
+
 // 服务端控制台接终端 stdin：moddev 的 JavaExec 默认不接 stdin，
 // 不接的话终端里敲 op/list 等控制台命令全部石沉大海。
 tasks.named('runServer', JavaExec) {
@@ -225,9 +230,8 @@ jar {
                 "Implementation-Title"    : project.name,
                 "Implementation-Version"  : project.jar.archiveVersion,
                 "Implementation-Vendor"   : mod_authors,
-                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-                // 1.21.1 的 NeoForge 靠 MANIFEST 属性发现 mixin 配置，缺这行 mixins.json 不会被加载。
-                "MixinConfigs"            : "META-INF/xlvergilbaubles.mixins.json"
+                // Mixin 在 neoforge.mods.toml 的 [[mixins]] 注册，开发环境和发布包共用一个入口。
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
 }

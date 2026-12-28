@@ -84,6 +84,7 @@ public record ActivateZhenWoBarrierC2SPacket() implements CustomPacketPayload {
             LAST_ACCEPTED_TICK.put(player.getUUID(), now);
 
             // 服务端复核：装配 / 存活 / 结界是否已在生效，全部在 activateByKey 内部重新判定
+            if (ZhenWo.isBarrierActiveWearer(player)) return;
             ZhenWo.activateByKey(player);
 
             int remainingTicks = barrierTicks(player);
@@ -95,7 +96,7 @@ public record ActivateZhenWoBarrierC2SPacket() implements CustomPacketPayload {
         });
     }
 
-    /** 玩家当前由真我武器改装件维持的结界剩余 tick（未持有/无结界返回 0）。 */
+    /** 服务端玩家的结界剩余 tick，切走武器不清零。 */
     public static int barrierTicks(ServerPlayer player) {
         return ZhenWo.barrierTicksOf(player);
     }

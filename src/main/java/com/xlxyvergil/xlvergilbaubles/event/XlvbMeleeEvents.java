@@ -2,21 +2,15 @@ package com.xlxyvergil.xlvergilbaubles.event;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.HurtCooldownTracker;
-import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
+import com.xlxyvergil.xlvergilbaubles.defense.DamageMitigation;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
-import com.xlxyvergil.xlvergilbaubles.items.Griseo;
 import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
 import com.xlxyvergil.xlvergilbaubles.items.Imer;
-import com.xlxyvergil.xlvergilbaubles.items.Kalpas;
-import com.xlxyvergil.xlvergilbaubles.items.Su;
-import com.xlxyvergil.xlvergilbaubles.items.SummerBeach;
 import com.xlxyvergil.xlvergilbaubles.items.WangshiDeHuanmeng;
 import com.xlxyvergil.xlvergilbaubles.items.Yuduchen;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -100,7 +94,7 @@ public final class XlvbMeleeEvents {
      *   <li>攻击方增幅（王的幻梦，含一次掷骰，一次命中只调一次）；</li>
      *   <li>受击方适应（苦痛，逐次叠层减伤）；</li>
      *   <li>受击方减免（Su / SummerBeach / ZhenWo 的 {@code retainFactor} 相乘）；</li>
-     *   <li>受击冷却（Griseo：冷却期内把最终伤害置 0，否则本次开始计时）。</li>
+     *   <li>受击冷却（Griseo：冷却期内把最终伤害置 0，否则实际扣血后开始计时）。</li>
      * </ol>
      *
      * <p>虚数伤害单独走一条，但<b>不是早退</b>：它的元素抗性由 {@link XlvbImaginaryHandler}
@@ -109,7 +103,7 @@ public final class XlvbMeleeEvents {
      * 虚数伤害同样吃这几段，漏掉就等于给虚数伤害开了免减伤的后门。</p>
      *
      * <p><b>本方法不再取消事件</b>：冷却期内是「把最终伤害置 0」，不是 {@code setCanceled}。
-     * 见 {@link #applyHurtCooldown}。</p>
+     * 仅在实际扣血后开始计时。</p>
      */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingHurtAmount(LivingIncomingDamageEvent event) {
@@ -132,10 +126,8 @@ public final class XlvbMeleeEvents {
             }
             // 旧实现里虚数伤害同样吃适应/比例减伤/受击冷却（DamageResistanceHandler 无来源过滤），
             // 这里补回这三段；抗性已在 XlvbImaginaryHandler(LOW) 结算，不重复。
-            amount = applyAdaptation(target, source, amount);
-            amount = applyRetention(target, source, amount);
-            amount = applyHurtCooldown(target, amount);
-            event.setAmount(amount);
+            amount = DamageMitigation.factors(target, source, amount);
+            event.setAmount(DamageMitigation.cooldown(target, amount));
             return;
         }
 
@@ -143,10 +135,8 @@ public final class XlvbMeleeEvents {
         if (attacker != null && attacker != target) {
             amount = WangshiDeHuanmeng.amplifyDamage(attacker, amount);
         }
-        amount = applyAdaptation(target, source, amount);
-        amount = applyRetention(target, source, amount);
-        amount = applyHurtCooldown(target, amount);
-        event.setAmount(amount);
+        amount = DamageMitigation.factors(target, source, amount);
+        event.setAmount(DamageMitigation.cooldown(target, amount));
     }
 
     // ------------------------------------------------------------------ 内部工具
@@ -178,95 +168,5 @@ public final class XlvbMeleeEvents {
             return null;
         }
         return resolveSourceEntity(source);
-    }
-
-    /**
-     * 苦痛适应：同一伤害类型连续受击逐次叠层，层数在 {@code maxCount} 封顶，
-     * {@code decayTicks} 内没再挨同一类型的打即过期（衰减由 {@code XlvbTickEvents} 驱动）。
-     *
-     * <p><b>族 id 取当前档位</b>（{@link Kalpas.Adaptation#id()}，即 {@code kalpas} /
-     * {@code huajie_zhiyan} / {@code aomie}）：旧 {@code Kalpas} / {@code HuajieZhiyan} /
-     * {@code AoMie} 每档注册一个独立 id，进化换档等于换族、从 0 重来。用全局常量会让三档共用一族，
-     * 进化后直接继承旧层数。</p>
-     *
-     * <p><b>bypass 早退</b>：{@code BYPASSES_INVULNERABILITY} / {@code BYPASSES_EFFECTS} 的伤害
-     * 不参与适应，也不叠层 —— 旧 {@code AdaptationEventHandler} 在叠层前就整段 return，
-     * 否则虚空类（无视无敌帧 / 无视效果减免）的伤害也会把层数喂上去，等于免费叠减伤。</p>
-     *
-     * <p>未装配 / 主手不是近战时<b>不删条目</b>，只是本次不参与结算：条目会在
-     * {@code decayTicks} 内被节拍清扫自然过期。这样「切一下枪再切回来」不会把已经攒下的
-     * 层数清掉（旧版切武器不重登记，层数同样保留，只是它继续生效——那是旧版的 bug，
-     * 本工程的门在 {@link Kalpas#adaptationOf} 里）。真正卸下改装件时才由
-     * {@code Kalpas#removeVariantModifiers} 逐族注销。</p>
-     */
-    private static float applyAdaptation(LivingEntity target, DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || source.is(DamageTypeTags.BYPASSES_EFFECTS)) {
-            return amount;
-        }
-        Kalpas.Adaptation adaptation = Kalpas.adaptationOf(target);
-        if (adaptation == null) {
-            return amount;
-        }
-        int stacks = XlAdaptationCapability.recordHit(
-                target,
-                adaptation.id(),
-                source.getMsgId(),
-                adaptation.adaptFactor(),
-                adaptation.decayTicks(),
-                adaptation.maxCount());
-        return amount * Kalpas.adaptDamageFactor(stacks, adaptation.adaptFactor());
-    }
-
-    /** 受击方减免：三个 {@code retainFactor} 返回 null 表示「不参与」，非 null 时相乘。 */
-    private static float applyRetention(LivingEntity target, DamageSource source, float amount) {
-        float result = amount;
-        Float su = Su.retainFactor(target, source, result);
-        if (su != null) {
-            result *= su;
-        }
-        Float summer = SummerBeach.retainFactor(target, source, result);
-        if (summer != null) {
-            result *= summer;
-        }
-        Float zhenWo = ZhenWo.retainFactor(target, source, result);
-        if (zhenWo != null) {
-            result *= zhenWo;
-        }
-        return result;
-    }
-
-    /**
-     * Griseo 的受击冷却：{@code hurtCooldownTicks} 返回非 null 时，先看目标是否仍在冷却，
-     * 在冷却则本次伤害置 0，否则本次开始计时。
-     *
-     * <p><b>为什么置 0 而不是取消事件</b>：旧 {@code DamageResistanceHandler:48-52} 在冷却期是
-     * {@code event.setNewDamage(0.0F)}；本工程先前误改成了 {@code setCanceled(true)}，这里改回置 0。
-     * 取消会让 {@code LivingEntity#hurt} 在事件处直接 return，连带拦掉击退、受击动画、护甲损耗等
-     * 原版后效；置 0 只抹掉血量变化，后续流程照走。1.21.1 的
-     * {@code LivingIncomingDamageEvent} 支持 {@code setAmount(...)}（写入
-     * {@code DamageContainer#setNewDamage}），而 {@code LivingEntity#hurt} 在事件之后会
-     * {@code amount = container.getNewDamage()}，所以 0 会一路带下去：{@code actuallyHurt} 里
-     * {@code if (f1 != 0.0F)} 直接跳过扣血，其余（击退 / {@code markHurt} / 受击音效）不受影响。</p>
-     *
-     * <p><b>完全免伤不启动冷却</b>：{@code amount} 传进来时已经过适应与三件改装件减免相乘，
-     * 「结算后实际伤害 ≤ 0」（典型例子是真我结界激活时 {@code ZhenWo.retainFactor} 返回 0）
-     * 说明这一击根本没扣血，不该消耗冷却。旧实现同样在 {@code combinedRetain <= 0} 时
-     * 置 0 后直接 return、不进冷却。这里用「伤害是否为 0」判据，不去反查
-     * {@code ZhenWo.retainFactor} 的返回值，避免事件层与物品层互相依赖。</p>
-     */
-    private static float applyHurtCooldown(LivingEntity target, float amount) {
-        Integer cooldownTicks = Griseo.hurtCooldownTicks(target);
-        if (cooldownTicks == null || cooldownTicks <= 0) {
-            return amount;
-        }
-        if (HurtCooldownTracker.isInCooldown(target)) {
-            return 0.0F;
-        }
-        if (amount <= 0.0F) {
-            return amount;
-        }
-        HurtCooldownTracker.start(target, cooldownTicks);
-        return amount;
     }
 }
