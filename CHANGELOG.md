@@ -10,6 +10,26 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.2.3-1.21.1
+
+适用于 NeoForge 1.21.1，需要 XLVLib 0.5.1。
+
+- **依赖库更名为 XLVLib**：库的 modid 由 `tcclib` 改为 `xlvlib`，本模组同步迁移全部包名、资源命名空间、模型谓词、语言键与 NBT 字段（变体键改为 `xlcc_variant` / `xlcc_series`，已安装改装件列表改为 `xlvlib_mods`）。旧存档中的 `tcclib:` 物品与旧 NBT 键不自动迁移，升级前请先备份。
+- **战斗结算统一走 XLVLib 共享 combat API**：减伤结算、真我屏障与黑渊白花改用库的统一接口，不再自带混入式减伤挂钩；真我屏障激活期间不会被清除。
+- **运行时效果改读已安装改装件**：免疫、减伤与联动效果按武器上实际安装的改装件实时计算；取消安装者属性快照，主手临时属性与事件计数实时求值，卸下或替换逐火之蛾时会联动卸下神之键。
+- **神之键联动比例**：未搭配时显示配置值，搭配逐火之蛾后按实际逐火之蛾件属性计算；tooltip 改为功能说明。
+- **渲染与同步修复**：真我屏障在玩家开始被追踪与切换维度时重新同步；特效绘制后恢复 GL 渲染状态，修复轮廓高亮与屏障渲染的状态泄漏。
+- 清理旧版 Curios 命名与过时的饰品保护标签。
+
+For NeoForge 1.21.1; requires XLVLib 0.5.1.
+
+- **Dependency renamed to XLVLib**: the library mod id changed from `tcclib` to `xlvlib`; all packages, resource namespaces, model predicates, language keys and NBT fields were migrated (variant keys are now `xlcc_variant` / `xlcc_series`, installed weapon mods are stored under `xlvlib_mods`). Old `tcclib:` items and NBT keys are not migrated automatically; back up saves before upgrading.
+- **Combat resolution routed through the shared XLVLib combat API**: damage mitigation, the Zhen Wo barrier and Heiyuan Baihua now use the library's unified combat interface instead of bundled mitigation mixins; an active Zhen Wo barrier is protected from removal.
+- **Runtime effects read installed weapon mods**: immunity, mitigation and synergy effects are computed in real time from the mods actually installed on the weapon. Installer attribute snapshots were removed; temporary main-hand attributes and event counters are evaluated live, and removing or replacing a Flame-Chaser mod uninstalls the linked Divine Key.
+- **Divine Key synergy ratio**: shows the configured value when unpaired and is derived from the actual Flame-Chaser piece stats when paired; tooltips now describe the function.
+- **Rendering and sync fixes**: Zhen Wo barriers resync when a player starts being tracked or changes dimension; FX drawing restores GL render state, fixing state leaks in outline highlights and barrier rendering.
+- Cleaned up legacy Curios naming and obsolete accessory protection tags.
+
 ## v1.2.2-1.21.1
 
 适用于 NeoForge 1.21.1。
