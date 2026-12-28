@@ -1,5 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
+import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -151,6 +153,7 @@ public final class XlvbRefreshEvents {
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        ZhenWo.forgetBarrier(event.getEntity());
         clear(event.getEntity());
     }
 
@@ -164,6 +167,7 @@ public final class XlvbRefreshEvents {
 
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onServerStopped(ServerStoppedEvent event) {
+        ZhenWo.clearBarriers();
         ACTIVE.clear();
         OFFHAND_FUNCTIONAL.clear();
         PENDING_DERIVED.clear();
@@ -251,7 +255,7 @@ public final class XlvbRefreshEvents {
                 continue;
             }
             // 与旧周期刷新的派生属性重算等价：只重算依赖其它属性当前值的派生件，
-            // 不做 removeModifiers，避免误触发真我结界/卡路帕斯适应层数等清理副作用。
+            // 不做 removeModifiers，避免误触发卡路帕斯适应层数等清理副作用。
             XlBoundModItem.invalidateDeclarationCache(entity);
             for (ActiveMod mod : active) {
                 if (mod.item().dependsOnOtherAttributes()) {

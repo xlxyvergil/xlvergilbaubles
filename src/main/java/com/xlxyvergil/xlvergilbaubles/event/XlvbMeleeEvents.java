@@ -2,21 +2,15 @@ package com.xlxyvergil.xlvergilbaubles.event;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.tcclib.util.HurtCooldownTracker;
-import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
 import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
+import com.xlxyvergil.xlvergilbaubles.defense.DamageMitigation;
 import com.xlxyvergil.xlvergilbaubles.items.DizangYuhun;
-import com.xlxyvergil.xlvergilbaubles.items.Griseo;
 import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
 import com.xlxyvergil.xlvergilbaubles.items.Imer;
-import com.xlxyvergil.xlvergilbaubles.items.Kalpas;
-import com.xlxyvergil.xlvergilbaubles.items.Su;
-import com.xlxyvergil.xlvergilbaubles.items.SummerBeach;
 import com.xlxyvergil.xlvergilbaubles.items.WangshiDeHuanmeng;
 import com.xlxyvergil.xlvergilbaubles.items.Yuduchen;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -137,8 +131,7 @@ public final class XlvbMeleeEvents {
             // 旧实现里虚数伤害同样吃适应/比例减伤（DamageResistanceHandler 无来源过滤），
             // 这里补回这两段；抗性已在 XlvbImaginaryHandler(LOW) 结算，不重复。
             float imaginaryAmount = amount;
-            imaginaryAmount = applyAdaptation(target, source, imaginaryAmount);
-            imaginaryAmount = applyRetention(target, source, imaginaryAmount);
+            imaginaryAmount = DamageMitigation.factors(target, source, imaginaryAmount);
             event.setAmount(imaginaryAmount);
             return;
         }
@@ -147,14 +140,13 @@ public final class XlvbMeleeEvents {
         if (attacker != null && attacker != target) {
             amount = WangshiDeHuanmeng.amplifyDamage(attacker, amount);
         }
-        amount = applyAdaptation(target, source, amount);
-        amount = applyRetention(target, source, amount);
+        amount = DamageMitigation.factors(target, source, amount);
         event.setAmount(amount);
     }
 
     /**
      * Griseo 的受击冷却（{@code LivingDamageEvent}）：冷却期内把<b>最终伤害置 0</b>，
-     * 否则本次开始计时。
+     * 否则实际扣血后开始计时。
      *
      * <p><b>为什么挂在 {@code LivingDamageEvent}</b>（1.20.1 与 1.21.1 的阶段差异）：
      * 1.20.1 的 {@code LivingHurtEvent} 是 {@code actuallyHurt} 开头、护甲与吸收<b>之前</b>的事件，
@@ -182,18 +174,7 @@ public final class XlvbMeleeEvents {
         if (target.level().isClientSide || target.isDeadOrDying()) {
             return;
         }
-        Integer cooldownTicks = Griseo.hurtCooldownTicks(target);
-        if (cooldownTicks == null || cooldownTicks <= 0) {
-            return;
-        }
-        if (HurtCooldownTracker.isInCooldown(target)) {
-            event.setAmount(0.0F);
-            return;
-        }
-        if (event.getAmount() <= 0.0F) {
-            return;
-        }
-        HurtCooldownTracker.start(target, cooldownTicks);
+        event.setAmount(DamageMitigation.cooldown(target, event.getAmount()));
     }
 
     // ------------------------------------------------------------------ 内部工具
@@ -225,61 +206,5 @@ public final class XlvbMeleeEvents {
             return null;
         }
         return resolveSourceEntity(source);
-    }
-
-    /**
-     * 苦痛适应：同一伤害类型连续受击逐次叠层，层数在 {@code maxCount} 封顶，
-     * {@code decayTicks} 内没再挨同一类型的打即过期（衰减由 {@code XlvbTickEvents} 驱动）。
-     *
-     * <p><b>族 id 取当前档位</b>（{@link Kalpas.Adaptation#id()}，即 {@code kalpas} /
-     * {@code huajie_zhiyan} / {@code aomie}）：旧 {@code Kalpas} / {@code HuajieZhiyan} /
-     * {@code AoMie} 每档注册一个独立 id，进化换档等于换族、从 0 重来。用全局常量会让三档共用一族，
-     * 进化后直接继承旧层数。</p>
-     *
-     * <p><b>bypass 早退</b>：{@code BYPASSES_INVULNERABILITY} / {@code BYPASSES_EFFECTS} 的伤害
-     * 不参与适应，也不叠层 —— 旧 {@code AdaptationEventHandler} 在叠层前就整段 return，
-     * 否则虚空类（无视无敌帧 / 无视效果减免）的伤害也会把层数喂上去，等于免费叠减伤。</p>
-     *
-     * <p>未装配 / 主手不是近战时<b>不删条目</b>，只是本次不参与结算：条目会在
-     * {@code decayTicks} 内被节拍清扫自然过期。这样「切一下枪再切回来」不会把已经攒下的
-     * 层数清掉（旧版切武器不重登记，层数同样保留，只是它继续生效——那是旧版的 bug，
-     * 本工程的门在 {@link Kalpas#adaptationOf} 里）。真正卸下改装件时才由
-     * {@code Kalpas#removeVariantModifiers} 逐族注销。</p>
-     */
-    private static float applyAdaptation(LivingEntity target, DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || source.is(DamageTypeTags.BYPASSES_EFFECTS)) {
-            return amount;
-        }
-        Kalpas.Adaptation adaptation = Kalpas.adaptationOf(target);
-        if (adaptation == null) {
-            return amount;
-        }
-        int stacks = XlAdaptationCapability.recordHit(
-                target,
-                adaptation.id(),
-                source.getMsgId(),
-                adaptation.adaptFactor(),
-                adaptation.decayTicks(),
-                adaptation.maxCount());
-        return amount * Kalpas.adaptDamageFactor(stacks, adaptation.adaptFactor());
-    }
-
-    /** 受击方减免：三个 {@code retainFactor} 返回 null 表示「不参与」，非 null 时相乘。 */
-    private static float applyRetention(LivingEntity target, DamageSource source, float amount) {
-        float result = amount;
-        Float su = Su.retainFactor(target, source, result);
-        if (su != null) {
-            result *= su;
-        }
-        Float summer = SummerBeach.retainFactor(target, source, result);
-        if (summer != null) {
-            result *= summer;
-        }
-        Float zhenWo = ZhenWo.retainFactor(target, source, result);
-        if (zhenWo != null) {
-            result *= zhenWo;
-        }
-        return result;
     }
 }

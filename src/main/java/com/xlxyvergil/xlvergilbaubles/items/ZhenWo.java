@@ -1,11 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.items;
 
-import java.util.HashSet;
+import com.google.common.collect.MapMaker;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
@@ -41,7 +38,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.DistExecutor;
 
 /**
@@ -50,10 +46,10 @@ import net.minecraftforge.fml.DistExecutor;
  * <p>这是全 mod 机制最重的一件：结界 + 队友治疗 + 敌对减速 + 虚数光柱伤害 + 负面效果免疫。
  * 本类只做<b>物品侧</b>，边界写在这里，避免同一件事被两处各写一半：</p>
  * <ul>
- *   <li><b>本类负责</b>：三条属性修饰符、{@code tickWeaponMod} 里的结界维护/抗性续期/伤害吸收保底、
+ *   <li><b>本类负责</b>：三条属性修饰符、{@code tickWeaponMod} 里的抗性续期/伤害吸收保底、
  *       结界内的队友治疗与敌对减速、{@code isInsideActiveBarrier} 判定、{@code activateByKey}
  *       的「开结界」入口、tooltip；</li>
- *   <li><b>事件层负责</b>：{@code MobEffectEvent.Applicable} 的负面效果否决（{@code event.XlvbImmunityEvents}）、
+ *   <li><b>事件层负责</b>：{@code MobEffectEvent.Applicable} 的负面效果否决（{@code event.XlvbMiscEvents}）、
  *       {@link #retainFactor} 在伤害链上的分派（旧类是静态
  *       {@code @SubscribeEvent}，折叠后统一由 {@code XlvbMeleeEvents} 的 mitigation 分派器调用，
  *       本类只提供纯函数）；</li>
@@ -62,7 +58,7 @@ import net.minecraftforge.fml.DistExecutor;
  *       光柱那一击是<b>瞬时结算</b>（见 {@link #strikeTarget}），不做延迟回填。</li>
  * </ul>
  *
- * <p>按键激活时查主副手武器。剩余时间按实体 UUID 保存在服务端内存，不写入改装件。</p>
+ * <p>按键激活时查主副手武器。剩余时间按激活者实例保存在服务端内存，不写入改装件。</p>
  */
 public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
@@ -87,14 +83,17 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         return true;
     }
 
-    /** 旧版物品计时键；当前结界计时使用 {@code BARRIER_TICKS}。 */
+    /** 旧版物品计时键，仅保留兼容性。 */
     public static final String BARRIER_KEY = "tcc_zhen_wo_barrier";
 
-    /** 真我结界激活中的持有者（仅服务端维护），供结界判定与外部查询使用。 */
-    private static final Set<UUID> ACTIVE_BARRIER_WEARERS = new HashSet<>();
-
-    /** 服务端剩余 tick。主手优先维护，只有副手装有真我时由副手回调维护。 */
-    private static final Map<UUID, Integer> BARRIER_TICKS = new ConcurrentHashMap<>();
+    // 弱键按对象身份匹配，不按可复用的实体数字 ID 比较；切枪不结束，重生实例不继承。
+    private static final Map<LivingEntity, Barrier> BARRIERS = new MapMaker().weakKeys().makeMap();
+    private record Barrier(int expiresAt, float strikeDamage) {
+        int remaining(int now) {
+            // 用差值支持服务器 tick 计数跨过 Integer.MAX_VALUE。
+            return Math.max(0, expiresAt - now);
+        }
+    }
 
     public ZhenWo(Properties properties) {
         super(properties, "zhen_wo");
@@ -136,17 +135,6 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         }
     }
 
-    /**
-     * 离开主手时退出结界激活集。常驻属性已是原生物品属性，不再需要手动摘除修饰符。
-     */
-    @Override
-    protected void removeVariantModifiers(LivingEntity entity) {
-        if (entity == null) {
-            return;
-        }
-        endBarrier(entity);
-    }
-
     // ================================================================== 减伤（S5 分派用）
 
     /**
@@ -167,7 +155,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         if (definition == null || !VARIANT_ID.equals(definition.id().getPath())) {
             return null;
         }
-        if (BARRIER_TICKS.getOrDefault(wearer.getUUID(), 0) > 0) {
+        if (isBarrierActiveWearer(wearer)) {
             return 0.0F;
         }
         return (float) (1.0D - XlvbConfig.ZHEN_WO_DAMAGE_TAKEN_FACTOR.get());
@@ -175,25 +163,12 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
     // ================================================================== 周期维持（tick 通道）
 
-    /**
-     * 结界维护 + 抗性续期 + 伤害吸收保底。
-     *
-     * <p>顺序：非服务端 / 濒死返回 →
-     * 同步激活集 → 每 200 tick 续期抗性提升 → 按间隔抬伤害吸收 → 结界倒计时与结界内效果。
-     * 计时归零时结束；当前卸载回调也会调用 {@code endBarrier}。</p>
-     */
+    /** 主手被动仅负责抗性续期和吸收保底，主动结界独立计时。 */
     @Override
     public void tickWeaponMod(LivingEntity entity, ItemStack stack) {
         if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
             return;
         }
-        int barrierTicks = BARRIER_TICKS.getOrDefault(entity.getUUID(), 0);
-        if (barrierTicks > 0) {
-            ACTIVE_BARRIER_WEARERS.add(entity.getUUID());
-        } else {
-            ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
-        }
-
         // 每 10 秒续期抗性提升（单次 2 分钟）；卸下后不再续期，自然到期
         if (entity.tickCount % 200 == 0) {
             entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 2 * 60 * 20,
@@ -206,63 +181,27 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
             float target = XlvbConfig.ZHEN_WO_ABSORPTION_AMOUNT.get().floatValue();
             entity.setAbsorptionAmount(Math.max(entity.getAbsorptionAmount(), target));
         }
-
-        if (barrierTicks > 0) {
-            int remaining = barrierTicks - 1;
-            if (remaining <= 0) {
-                endBarrier(entity);
-                return;
-            }
-            BARRIER_TICKS.put(entity.getUUID(), remaining);
-            // 结界展开期间持有者自身每 tick 回满血
-            entity.setHealth(entity.getMaxHealth());
-            applyBarrierEffects(entity);
-        }
     }
 
-    /**
-     * 副手也允许承载真我的按键结界：主手已有真我时由 tickWeaponMod 维护，副手入口只负责
-     * 主手没有真我时的结界倒计时与展开效果，不额外叠加主手被动。
-     */
-    @Override
-    public boolean supportsOffhandFunction() {
-        return true;
+    /** 由服务端玩家 tick 唯一驱动，不依赖当前主副手或装备刷新。 */
+    public static void tickBarrier(ServerPlayer player) {
+        Barrier barrier = BARRIERS.get(player);
+        if (barrier == null) return;
+        if (!player.isAlive() || barrierTicksOf(player) == 0) {
+            forgetBarrier(player);
+            XlvbNet.broadcastBarrier(player, 0, XlvbConfig.ZHEN_WO_BARRIER_RADIUS.get());
+            return;
+        }
+        if (player.getHealth() < player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+        applyBarrierEffects(player, barrier.strikeDamage());
     }
 
-    @Override
-    public void tickOffhandWeaponMod(LivingEntity entity, ItemStack stack) {
-        if (entity == null || entity.level().isClientSide() || entity.isDeadOrDying()) {
-            return;
-        }
-        if (!MaidCompat.isPlayerOrMaid(entity)) {
-            endBarrier(entity);
-            return;
-        }
-        if (!XlvbModLookup.findFirstEquippedStack(entity, s -> s.getItem() instanceof ZhenWo).isEmpty()) {
-            // 主手也持有真我：主手 tickWeaponMod 已经维护同一个结界，避免每 tick 双重扣减。
-            return;
-        }
-        int barrierTicks = BARRIER_TICKS.getOrDefault(entity.getUUID(), 0);
-        if (barrierTicks > 0) {
-            ACTIVE_BARRIER_WEARERS.add(entity.getUUID());
-            int remaining = barrierTicks - 1;
-            if (remaining <= 0) {
-                endBarrier(entity);
-                return;
-            }
-            BARRIER_TICKS.put(entity.getUUID(), remaining);
-            entity.setHealth(entity.getMaxHealth());
-            applyBarrierEffects(entity);
-        } else {
-            ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
-        }
+    public static void forgetBarrier(LivingEntity entity) {
+        BARRIERS.remove(entity);
     }
 
-    @Override
-    public void onOffhandWeaponModDeactivated(LivingEntity entity) {
-        if (entity != null) {
-            endBarrier(entity);
-        }
+    public static void clearBarriers() {
+        BARRIERS.clear();
     }
 
     /**
@@ -271,7 +210,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
      * <p>整体按 20 tick 周期执行（旧实现同）：半径范围查询很贵，不能每 tick 做。
      * 治疗与减速参数全部来自配置。</p>
      */
-    private void applyBarrierEffects(LivingEntity owner) {
+    private static void applyBarrierEffects(LivingEntity owner, float damage) {
         if (owner.tickCount % 20 != 0) {
             return;
         }
@@ -297,7 +236,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
             if (target.isDeadOrDying()) {
                 continue;
             }
-            strikeTarget(owner, target);
+            strikeTarget(owner, target, damage);
         }
     }
 
@@ -320,10 +259,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
      * <p>旧实现的「延迟 20 tick 后结算」没有回填，这里仍是<b>瞬时结算</b>，伤害数值不变；
      * 结界本体的绘制在客户端 {@code ZhenWoBarrierRenderer}，与本方法无关。</p>
      */
-    private static void strikeTarget(LivingEntity owner, LivingEntity target) {
-        ItemStack bound = XlvbModLookup.findFirstHeldStack(owner, s -> s.getItem() instanceof ZhenWo);
-        float imaginaryResistance = (float) XlvbBoundAttributeSnapshots.inputResistance(bound);
-        float damage = (imaginaryResistance / 100.0F) * (float) XlvbBoundAttributeSnapshots.inputMaxHealth(bound);
+    private static void strikeTarget(LivingEntity owner, LivingEntity target, float damage) {
         XlvbImaginaryHandler.applyImaginaryDamage(target,
                 XlDamageSources.imaginaryDamageMelee(owner.level(), owner), damage);
     }
@@ -346,120 +282,43 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
     /** 该实体当前是否为结界激活中的持有者（不校验距离，仅服务端有意义）。 */
     public static boolean isBarrierActiveWearer(LivingEntity entity) {
-        if (entity == null || entity.level().isClientSide()) {
-            return false;
-        }
-        if (ACTIVE_BARRIER_WEARERS.isEmpty()) {
-            return false;
-        }
-        return ACTIVE_BARRIER_WEARERS.contains(entity.getUUID());
+        return barrierTicksOf(entity) > 0;
     }
 
-    /**
-     * 该实体是否站在某个激活中的结界里。
-     *
-     * <p>遍历同维度玩家 + 附近存活的女仆，逐个判「手持装有真我的武器 + 结界计时 &gt; 0 + 距离内」。
-     * 后者必须单列：这类实体不是 {@link Player}，不会出现在 {@code level.players()} 里。</p>
-     */
+    /** 范围判定只查实际开界者。范围内的友军不会继承开界者的无敌状态。 */
     public static boolean isInsideActiveBarrier(LivingEntity entity) {
-        if (entity == null || entity.level().isClientSide()) {
-            return false;
-        }
-        Level level = entity.level();
+        if (entity == null || entity.level().isClientSide() || BARRIERS.isEmpty()) return false;
         double radius = XlvbConfig.ZHEN_WO_BARRIER_RADIUS.get();
-        double radiusSq = radius * radius;
-        Vec3 pos = entity.position();
-        for (Player player : level.players()) {
-            if (isActiveBarrierWearer(player, pos, radiusSq)) {
-                return true;
-            }
-        }
-        for (LivingEntity maid : MaidCompat.getMaidsNear(level,
-                new AABB(pos, pos).inflate(radius), LivingEntity::isAlive)) {
-            if (isActiveBarrierWearer(maid, pos, radiusSq)) {
+        for (Player owner : entity.level().players()) {
+            if (owner.isAlive() && isBarrierActiveWearer(owner) && owner.distanceToSqr(entity) <= radius * radius) {
                 return true;
             }
         }
         return false;
     }
 
-    private static boolean isActiveBarrierWearer(LivingEntity wearer, Vec3 pos, double radiusSq) {
-        if (wearer == null || !wearer.isAlive()) {
-            return false;
-        }
-        ItemStack stack = XlvbModLookup.findFirstHeldStack(wearer,
-                s -> s.getItem() instanceof ZhenWo);
-        if (stack.isEmpty()) {
-            return false;
-        }
-        if (BARRIER_TICKS.getOrDefault(wearer.getUUID(), 0) <= 0) {
-            return false;
-        }
-        return wearer.distanceToSqr(pos) <= radiusSq;
-    }
-
     // ================================================================== 开结界
 
-    /**
-     * 技能键入口（服务端）：只做「开」这一件事。
-     *
-     * <p>开启条件只看「当前是否已经开着」：已开启时按键静默无效（不续期、不重启、也不关闭），
-     * 没有冷却、没有自动触发。唯一结束途径是计时走完。</p>
-     */
+    /** 双手仅在激活时校验。重复按键不续时；切换武器不改变光柱伤害。 */
     public static void activateByKey(ServerPlayer player) {
-        if (player == null || player.isDeadOrDying()) {
-            return;
-        }
-        ItemStack stack = XlvbModLookup.findFirstHeldStack(player,
-                s -> s.getItem() instanceof ZhenWo);
-        if (stack.isEmpty()) {
-            return;
-        }
-        if (BARRIER_TICKS.getOrDefault(player.getUUID(), 0) > 0) {
-            return;
-        }
-        // 开启前强制同步主手生效件：保证本 tick 起的 tickWeaponMod 一定在 ACTIVE 表里，
-        // 不依赖此前装备事件/客户端缓存是否已把真我登记进来。
-        com.xlxyvergil.xlvergilbaubles.event.XlvbRefreshEvents.resync(player);
-        activateBarrier(player, stack);
-    }
-
-    /** 当前由真我结界保护的剩余 tick；没有结界返回 0。 */
-    public static int barrierTicksOf(@Nullable LivingEntity entity) {
-        if (entity == null || entity.level().isClientSide()) {
-            return 0;
-        }
-        return Math.max(0, BARRIER_TICKS.getOrDefault(entity.getUUID(), 0));
-    }
-
-    /**
-     * 结束结界：撤掉服务端计时/激活标记，并对曾激活的玩家广播 0 tick，
-     * 让追踪该玩家的客户端立即停画结界（卸下、切手、死亡、自然结束共用）。
-     */
-    private static void endBarrier(@Nullable LivingEntity entity) {
-        if (entity == null) {
-            return;
-        }
-        ACTIVE_BARRIER_WEARERS.remove(entity.getUUID());
-        Integer previous = BARRIER_TICKS.remove(entity.getUUID());
-        if (previous != null && previous > 0 && entity instanceof ServerPlayer player) {
-            try {
-                XlvbNet.broadcastBarrier(player, 0, XlvbConfig.ZHEN_WO_BARRIER_RADIUS.get());
-            } catch (RuntimeException ignored) {
-                // 玩家正在退出/服务端关闭时连接可能已不可用；客户端本身也会清空本地状态
-            }
-        }
-    }
-
-    /** 真正开界：写计时、入激活集、回满血。后续治疗/减速由持有者的 {@code tickWeaponMod} 维持。 */
-    private static void activateBarrier(ServerPlayer player, ItemStack stack) {
+        if (player == null || !player.isAlive() || player.hasDisconnected() || isBarrierActiveWearer(player)) return;
+        ItemStack stack = XlvbModLookup.findFirstHeldStack(player, s -> s.getItem() instanceof ZhenWo);
+        ItemVariantDefinition definition = stack.isEmpty() ? null : definitionOf(stack);
+        if (definition == null || !VARIANT_ID.equals(definition.id().getPath())) return;
         int duration = XlvbConfig.ZHEN_WO_BARRIER_DURATION_SECONDS.get() * 20;
-        BARRIER_TICKS.put(player.getUUID(), duration);
-        ACTIVE_BARRIER_WEARERS.add(player.getUUID());
+        if (duration <= 0) return;
+        float damage = ((float) XlvbBoundAttributeSnapshots.inputResistance(stack) / 100.0F)
+                * (float) XlvbBoundAttributeSnapshots.inputMaxHealth(stack);
+        BARRIERS.put(player, new Barrier(player.getServer().getTickCount() + duration, damage));
         player.setHealth(player.getMaxHealth());
-        // 客户端展现不在这里做：结界状态由 XlvbNet.broadcastBarrier 广播（开界 C2S 路径在
-        // ActivateZhenWoBarrierC2SPacket 里广播，登录补发见 XlvbNetSync），客户端
-        // ZhenWoBarrierRenderer 按服务端下发的时长绘制结界。光柱打击特效不在这条同步链上。
+    }
+
+    /** 到期判定使用服务端时钟，即使本 tick 尚未执行玩家回调也不会多保护一击。 */
+    public static int barrierTicksOf(@Nullable LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide()) return 0;
+        Barrier barrier = BARRIERS.get(entity);
+        if (barrier == null || entity.getServer() == null) return 0;
+        return barrier.remaining(entity.getServer().getTickCount());
     }
 
     // ================================================================== tooltip

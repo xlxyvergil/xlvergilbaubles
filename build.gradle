@@ -113,6 +113,7 @@ repositories {
 }
 
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     // 默认解析正式发行的 SRG 构件；本地 override 须使用 official 映射 dev jar。
