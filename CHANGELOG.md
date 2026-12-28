@@ -20,6 +20,10 @@
 - **神之键联动比例**：未搭配时显示配置值，搭配逐火之蛾后按实际逐火之蛾件属性计算；tooltip 改为功能说明。
 - **渲染与同步修复**：真我屏障在玩家开始被追踪与切换维度时重新同步；特效绘制后恢复 GL 渲染状态，修复轮廓高亮与屏障渲染的状态泄漏。
 - 清理旧版 Curios 命名与过时的饰品保护标签。
+- **天火三档数值加成回归属性修饰符**：T2/T3 的枪械伤害、爆炸伤害与三档点燃改为常驻属性修饰符，T3 的枪械伤害把同组「凯文」虚数抗性的换算并入同一条 `BULLET_GUNDAMAGE`；仅 T1 的血量门枪伤与三档对燃烧目标的增伤留在枪械命中事件里。武器属性加成面板恢复显示天火各项加成。
+- **天火燃烧增伤分档**：对燃烧目标的枪伤增伤改为逐档配置 —— T1 +50% / T2 +100% / T3 +200%，移除原来的系列共用键。
+- **天火自伤改为单次强制写血**：T1 自损 30% 当前生命、T2 单次透支到配置比例（默认留 1%，保留梵天百兽减免），不再被自身减伤或受击冷却削减；不再施加天火流血与天启延迟 buff，相关配置键、语言键与流血伤害类型标签一并移除。
+- **Tooltip 显示调整**：静态属性加成合并为总值并用属性修饰符行显示（天火 T3 枪伤、伊默尔攻伤与生命偷取）；千界一乘恢复「每点幸运提高」的动态公式；苏·天慧改为显示由自身虚数抗性静态算出的总减伤。
 
 For Forge 1.20.1; requires XLVLib 0.5.1.
 
@@ -29,6 +33,10 @@ For Forge 1.20.1; requires XLVLib 0.5.1.
 - **Divine Key synergy ratio**: shows the configured value when unpaired and is derived from the actual Flame-Chaser piece stats when paired; tooltips now describe the function.
 - **Rendering and sync fixes**: Zhen Wo barriers resync when a player starts being tracked or changes dimension; FX drawing restores GL render state, fixing state leaks in outline highlights and barrier rendering.
 - Cleaned up legacy Curios naming and obsolete accessory protection tags.
+- **Heaven Fire bonuses restored to attribute modifiers**: T2/T3 gun damage, explosion damage and the ignite bonus on all tiers are permanent attribute modifiers again, with T3 folding the same-group "Kevin" Imaginary Resistance conversion into the same `BULLET_GUNDAMAGE` modifier; only T1's health-gated gun damage and all tiers' burning-target bonus stay in the gun hit event. The weapon attribute panel lists these bonuses again.
+- **Per-tier burning-target bonus for Heaven Fire**: +50% (T1) / +100% (T2) / +200% (T3), replacing the old series-wide config key.
+- **Heaven Fire self-damage is a single forced health write**: T1 loses 30% of current health once; T2 drains directly to the configured ratio (1% left by default, Brahma Beasts reduction preserved). It is no longer reduced by the wearer's own mitigation or hurt cooldown. Heaven Fire Bleeding and Apocalypse Delay are no longer applied; their config keys, language keys and bleeding damage-type tag entries were removed.
+- **Tooltip display adjustments**: static bonuses are computed to totals and shown as attribute-modifier lines (Heaven Fire T3 gun damage, Imer attack damage and life steal); Qianjie Yicheng restores the dynamic per-point Luck formula; Su's Tianhui shows the statically computed total damage reduction from its own Imaginary Resistance.
 
 ## v1.2.2-1.20.1
 
