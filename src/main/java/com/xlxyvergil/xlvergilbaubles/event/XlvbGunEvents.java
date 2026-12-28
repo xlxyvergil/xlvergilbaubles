@@ -6,7 +6,6 @@ import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
 import com.xlxyvergil.xlvergilbaubles.items.HeavenFireJudgment;
-import com.xlxyvergil.xlvergilbaubles.items.HeiyuanBaihua;
 import com.xlxyvergil.xlvergilbaubles.items.QianjieYicheng;
 import com.xlxyvergil.xlvergilbaubles.items.SevenThunders;
 import com.xlxyvergil.xlvergilbaubles.items.WangshiDeHuanmeng;
@@ -214,7 +213,6 @@ public final class XlvbGunEvents {
         }
 
         // 2. 后效类改装件（各自内部判定装配 + 枪种）
-        HeiyuanBaihua.onGunHurt(attacker, target);
         QianjieYicheng.onGunHurtPost(attacker, target);
         WanwuXiumian.onGunHurtPost(attacker, target);
         XukongWancang.onGunHurtPost(attacker, target);

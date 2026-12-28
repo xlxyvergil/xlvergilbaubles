@@ -17,8 +17,7 @@ import com.xlxyvergil.tcclib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.tcclib.weapon.api.ModifierSink;
 import com.xlxyvergil.xlvergilbaubles.attribute.XlAttributes;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
-import com.xlxyvergil.xlvergilbaubles.core.XlDamageSources;
-import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
+import com.xlxyvergil.tcclib.combat.DirectHealthDamage;
 import com.xlxyvergil.xlvergilbaubles.network.XlvbNet;
 
 import net.minecraft.ChatFormatting;
@@ -42,7 +41,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * 神之键「真我」（{@link #SERIES} = {@code finale_3rd}，单变体 {@link #VARIANT_ID}）。
  *
- * <p>这是全 mod 机制最重的一件：结界 + 队友治疗 + 敌对减速 + 虚数光柱伤害 + 负面效果免疫。
+ * <p>这是全 mod 机制最重的一件：结界 + 队友治疗 + 敌对减速 + 直接削减生命 + 负面效果免疫。
  * 本类只做<b>物品侧</b>，边界写在这里，避免同一件事被两处各写一半：</p>
  * <ul>
  *   <li><b>本类负责</b>：三条属性修饰符、{@code tickWeaponMod} 里的抗性续期/伤害吸收保底、
@@ -54,8 +53,7 @@ import net.minecraft.world.phys.AABB;
  *       本类只提供纯函数）；</li>
  *   <li><b>网络与渲染负责</b>：开界 C2S 包 {@code ActivateZhenWoBarrierC2SPacket}、状态广播
  *       {@code XlvbNet#broadcastBarrier} 与客户端 {@code ZhenWoBarrierRenderer} 的结界绘制都已接线。
- *       旧实现里「粉色光柱在第 20 tick 结算」的时序没有回填，光柱那一击仍是<b>瞬时结算</b>
- *       （见 {@link #strikeTarget}），伤害公式与旧实现一致。</li>
+ *       领域按开界时的绑定最大生命快照直接削减敌方生命。</li>
  * </ul>
  *
  * <p>按键激活时查主副手武器。剩余时间按激活者实例保存在服务端内存，不写入改装件。</p>
@@ -88,7 +86,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
     // 弱键按对象身份匹配，不按可复用的实体数字 ID 比较；切枪不结束，重生实例不继承。
     private static final Map<LivingEntity, Barrier> BARRIERS = new MapMaker().weakKeys().makeMap();
-    private record Barrier(int expiresAt, float strikeDamage) {
+    private record Barrier(int expiresAt, float healthLoss) {
         int remaining(int now) {
             // 用差值支持服务器 tick 计数跨过 Integer.MAX_VALUE。
             return Math.max(0, expiresAt - now);
@@ -192,7 +190,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
             return;
         }
         if (player.getHealth() < player.getMaxHealth()) player.setHealth(player.getMaxHealth());
-        applyBarrierEffects(player, barrier.strikeDamage());
+        applyBarrierEffects(player, barrier.healthLoss());
     }
 
     public static void forgetBarrier(LivingEntity entity) {
@@ -204,12 +202,12 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     }
 
     /**
-     * 结界内每 20 tick 结算一次：治疗友军、给敌对目标减速、并对每个敌对目标打一发虚数伤害。
+     * 结界内每 20 tick 结算一次：治疗友军、给敌对目标减速、直接削减敌对目标的当前生命。
      *
      * <p>整体按 20 tick 周期执行（旧实现同）：半径范围查询很贵，不能每 tick 做。
      * 治疗与减速参数全部来自配置。</p>
      */
-    private static void applyBarrierEffects(LivingEntity owner, float damage) {
+    private static void applyBarrierEffects(LivingEntity owner, float healthLoss) {
         if (owner.tickCount % 20 != 0) {
             return;
         }
@@ -235,7 +233,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
             if (target.isDeadOrDying()) {
                 continue;
             }
-            strikeTarget(owner, target, damage);
+            DirectHealthDamage.strike(owner, target, healthLoss);
         }
     }
 
@@ -250,17 +248,6 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
             return true;
         }
         return owner.getLastHurtByMob() == target;
-    }
-
-    /**
-     * 对单个目标结算虚数伤害（旧实现由粉色光柱在第 20 tick 调用，公式逐字保留）。
-     *
-     * <p>旧实现的「延迟 20 tick 后结算」没有回填，这里仍是<b>瞬时结算</b>，伤害数值不变；
-     * 结界本体的绘制在客户端 {@code ZhenWoBarrierRenderer}，与本方法无关。</p>
-     */
-    private static void strikeTarget(LivingEntity owner, LivingEntity target, float damage) {
-        XlvbImaginaryHandler.applyImaginaryDamage(target,
-                XlDamageSources.imaginaryDamageMelee(owner.level(), owner), damage);
     }
 
     /** 治疗结界内的友军：玩家回满血与饱食度/饱和度，女仆回满血。 */
@@ -298,7 +285,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
     // ================================================================== 开结界
 
-    /** 双手仅在激活时校验。重复按键不续时；切换武器不改变光柱伤害。 */
+    /** 双手仅在激活时校验。重复按键不续时；切换武器不改变每秒生命削减量。 */
     public static void activateByKey(ServerPlayer player) {
         if (player == null || !player.isAlive() || player.hasDisconnected() || isBarrierActiveWearer(player)) return;
         ItemStack stack = XlvbModLookup.findFirstHeldStack(player, s -> s.getItem() instanceof ZhenWo);
@@ -306,9 +293,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         if (definition == null || !VARIANT_ID.equals(definition.id().getPath())) return;
         int duration = XlvbConfig.ZHEN_WO_BARRIER_DURATION_SECONDS.get() * 20;
         if (duration <= 0) return;
-        float damage = ((float) XlvbBoundAttributeSnapshots.inputResistance(stack) / 100.0F)
-                * (float) XlvbBoundAttributeSnapshots.inputMaxHealth(stack);
-        BARRIERS.put(player, new Barrier(player.getServer().getTickCount() + duration, damage));
+        BARRIERS.put(player, new Barrier(player.getServer().getTickCount() + duration, domainHealthLoss(stack)));
         player.setHealth(player.getMaxHealth());
     }
 
@@ -324,7 +309,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
 
     /**
      * tooltip：空行 → 虚数抗性 → 全属性 → 击退抗性 → 减伤 → 四条免疫 → 水/岩浆行走 →
-     * 抗性提升等级 → 伤害吸收 → 空行 → 开界三行 → 虚数伤害 → 受虚数抗性影响 → 空行 → 绑定行。
+     * 抗性提升等级 → 伤害吸收 → 空行 → 开界三行 → 每秒生命削减量 → 空行 → 绑定行。
      *
      * <p>旧实现整段手写 {@code Component.literal} + {@code withStyle}；这里一律走
      * {@link TooltipBuilder}，键不存在时整行自动跳过（旧实现会漏出原始键）。</p>
@@ -373,24 +358,14 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
                 durationSeconds, radiusInt).withStyle(ChatFormatting.RED));
         builder.line(Component.translatable("item.xlvergilbaubles.zhen_wo.effect.damage",
                 XlvbConfig.ZHEN_WO_SLOWNESS_AMPLIFIER.get() + 1,
-                String.format("%.2f", resolveImaginaryDamage(stack, level)))
+                String.format("%.2f", domainHealthLoss(stack)))
                 .withStyle(ChatFormatting.RED));
-        builder.line(Component.translatable("tooltip.xlvergilbaubles.affected_by_imaginary_resistance")
-                .withStyle(ChatFormatting.LIGHT_PURPLE));
         // 父类最后追加「需崩坏结晶」行
         super.appendVariantTooltip(stack, level, tooltip, flag, definition);
     }
 
-    /**
-     * 持有者当前的虚数伤害预览（光柱一击的伤害）；非本地/无持有者时为 0。
-     *
-     * <p>旧实现直接调 {@code TaczCuriosClientTooltip.resolveWearer(stack)}；这里等价地取
-     * 「本地玩家是否手持装有真我的武器」，客户端专属的 {@code Minecraft} 访问被封在
-     * {@code client.ZhenWoTooltipPreview} 里，经物理端判定延迟解析，
-     * 服务端永远不会触碰那个类。</p>
-     */
-    private static double resolveImaginaryDamage(ItemStack stack, @Nullable Level level) {
-        return (XlvbBoundAttributeSnapshots.inputResistance(stack) / 100.0D)
-                * XlvbBoundAttributeSnapshots.inputMaxHealth(stack);
+    /** 开界与预览共用绑定快照，不读取持有者或目标的虚数抗性。 */
+    public static float domainHealthLoss(ItemStack stack) {
+        return DirectHealthDamage.snapshot(XlvbBoundAttributeSnapshots.inputMaxHealth(stack));
     }
 }

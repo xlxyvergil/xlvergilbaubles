@@ -9,7 +9,6 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
-import com.xlxyvergil.xlvergilbaubles.defense.GriseoCooldowns;
 import com.xlxyvergil.tcclib.util.LibEffectGuard;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
@@ -573,15 +572,6 @@ public final class XlvbMiscEvents {
      * <p>{@link EdenStar#blocksTeleport} 内部已做「服务端 + 玩家或女仆」过滤，
      * 这里只补一层空值保护；返回 true 时取消事件（Forge 的传送事件被取消即不传送）。</p>
      */
-    /**
-     * 服务器停止时清空受击冷却表：冷却按世界 gameTime 记录，换存档后 tick 原点不同，
-     * 不清空会把旧时间戳误判成「仍在冷却中」（旧 {@code DamageResistanceHandler.onServerStopped} 的等价实现）。
-     */
-    @SubscribeEvent(priority = EventPriority.NORMAL)
-    public static void onServerStopped(ServerStoppedEvent event) {
-        GriseoCooldowns.SERVER.clear();
-    }
-
     private static void blockTeleport(EntityTeleportEvent event, @Nullable Entity entity) {
         if (entity == null || entity.level().isClientSide) {
             return;

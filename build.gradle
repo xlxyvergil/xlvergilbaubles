@@ -71,11 +71,10 @@ repositories {
 }
 
 dependencies {
-    testImplementation 'junit:junit:4.13.2'
-    // 默认解析正式发行的 Mojmap 构件；本地联调仍可显式指定 jar。
+    // 显式本地路径优先；未发布的库使用相邻工作区的同版本构件。
     def xlvbLocalTcclibJar = project.findProperty('xlvbLocalTcclibJar') ?: project.findProperty('localTcclibJar')
-    if (xlvbLocalTcclibJar != null) {
-        def resolvedTcclibJar = project.file(xlvbLocalTcclibJar.toString())
+    if (xlvbLocalTcclibJar != null || !tcclib_cf.toString().trim()) {
+        def resolvedTcclibJar = project.file(xlvbLocalTcclibJar ?: "../../../TCCLib/TCCLib ${minecraft_version}/tcclib/build/libs/tcclib-${tcclib_version}-${minecraft_version}.jar")
         if (!resolvedTcclibJar.isFile()) {
             throw new GradleException("TCCLib Mojmap jar not found: ${resolvedTcclibJar}")
         }
@@ -188,10 +187,6 @@ neoForge {
 
 // runData 输出挂进资源源集，随 jar 打包（勿手动改 generated 文件）。
 sourceSets.main.resources { srcDir 'src/generated/resources' }
-
-// ModDev 默认只给 main 提供映射后的游戏类；测试也要解析减伤方法的实体参数。
-sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
-sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
 
 // 服务端控制台接终端 stdin：moddev 的 JavaExec 默认不接 stdin，
 // 不接的话终端里敲 op/list 等控制台命令全部石沉大海。

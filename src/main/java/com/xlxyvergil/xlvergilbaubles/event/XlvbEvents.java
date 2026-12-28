@@ -50,6 +50,7 @@ public final class XlvbEvents {
             return;
         }
         registered = true;
+        com.xlxyvergil.xlvergilbaubles.defense.DamageMitigation.register();
         // 安装成功快照钩子（读取实际安装者属性；不在准入试探/绑定玩家处采样）
         XlvbBoundSnapshotInstaller.register();
 

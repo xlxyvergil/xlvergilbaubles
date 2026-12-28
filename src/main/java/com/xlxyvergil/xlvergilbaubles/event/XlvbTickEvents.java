@@ -1,6 +1,5 @@
 package com.xlxyvergil.xlvergilbaubles.event;
 
-import com.xlxyvergil.xlvergilbaubles.defense.GriseoCooldowns;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 
 import com.xlxyvergil.xlvergilbaubles.capability.XlAdaptationCapability;
@@ -63,10 +62,6 @@ public final class XlvbTickEvents {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return;
-        }
-        // 每秒清理一次，不扫描世界实体，也不依赖下一次受击触发。
-        if (serverTickCounter % 20L == 0L) {
-            GriseoCooldowns.SERVER.prune(server.overworld().getGameTime());
         }
         if (serverTickCounter % 200L != 0L) {
             return;

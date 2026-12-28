@@ -624,7 +624,7 @@ public final class XlvbConfig {
     /** special「天火·天启·无尽」：近周增益持续时间（秒）。 */
     public static final ModConfigSpec.IntValue HEAVEN_FIRE_ENDLESS_NEARBY_DURATION_SECONDS;
 
-    /** special「黑渊白花」：虚数伤害倍率（比例，作用于 最大生命 × 虚数抗性%）。 */
+    /** special「黑渊白花」：生命削减倍率，保留旧配置键。 */
     public static final ModConfigSpec.DoubleValue HEIYUAN_BAIHUA_IMAGINARY_DAMAGE_SCALE;
 
     /** {@code fish_food_tags.tags}：判定为「鱼类」的物品标签。 */
@@ -1658,10 +1658,10 @@ public final class XlvbConfig {
                 .defineInRange("nearbyDurationSeconds", 15, 1, 3600);
         builder.pop();
 
-        builder.comment("special「黑渊白花」（heiyuan_baihua）—— 终章件；攻击附加虚数伤害（侵染层数按 special 档自动 9 级）")
+        builder.comment("special「黑渊白花」（heiyuan_baihua）—— 终章件；手持时直接攻击或投射物每段造成生命损失后追加一次生命削减，不含状态伤害")
                 .push("heiyuan_baihua");
         HEIYUAN_BAIHUA_IMAGINARY_DAMAGE_SCALE = builder
-                .comment("虚数伤害倍率（比例，默认: 1.0；伤害 = 最大生命 × 虚数抗性% × 本倍率）")
+                .comment("生命削减倍率（默认: 1.0；削减量 = 绑定最大生命值 × 本倍率）")
                 .defineInRange("imaginaryDamageScale", 1.0D, 0.0D, 1000.0D);
         builder.pop();
 
