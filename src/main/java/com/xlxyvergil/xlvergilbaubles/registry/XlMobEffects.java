@@ -1,6 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvergilbaubles.effect.HeavenFireApocalypseBuffEffect;
 import com.xlxyvergil.xlvergilbaubles.effect.ImaginaryCollapseEffect;
 import com.xlxyvergil.xlvergilbaubles.effect.ImaginaryInfectionEffect;
 import net.minecraft.core.registries.Registries;
@@ -11,12 +12,11 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
- * 本 mod 的效果注册表。
+ * 本 mod 的效果注册表：虚数两个效果与天火强化。
  *
- * <p><b>只注册虚数两个效果。</b>其余 18 个旧 {@code tcc} 效果已在 {@code xlvlib}
- * （{@code com.xlxyvergil.xlvlib.registry.LibMobEffects}）注册，这里再注册一遍会直接抛
- * "duplicate registry entry"。本类只补 xlvlib 没有的虚数体系：{@code imaginary_infection}
- * 与 {@code imaginary_collapse}。</p>
+ * <p>通用标记效果 {@code qi_xi_zhe_bi} 仍在 {@code xlvlib}
+ * （{@code com.xlxyvergil.xlvlib.registry.LibMobEffects}）；其余内容专用效果均由所属内容模组注册，
+ * 这里不重复注册。</p>
  */
 public final class XlMobEffects {
 
@@ -33,6 +33,11 @@ public final class XlMobEffects {
             "imaginary_collapse",
             ImaginaryCollapseEffect::new);
 
+    /** 天火强化：每级使枪械伤害提高 50%，属性修饰符在 common setup 后绑定。 */
+    public static final RegistryObject<MobEffect> HEAVEN_FIRE_APOCALYPSE_BUFF = MOB_EFFECTS.register(
+            "heaven_fire_apocalypse_buff",
+            HeavenFireApocalypseBuffEffect::new);
+
     private XlMobEffects() {
     }
 
@@ -47,6 +52,9 @@ public final class XlMobEffects {
     private static void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             if (IMAGINARY_INFECTION.get() instanceof ImaginaryInfectionEffect effect) {
+                effect.initModifiers();
+            }
+            if (HEAVEN_FIRE_APOCALYPSE_BUFF.get() instanceof HeavenFireApocalypseBuffEffect effect) {
                 effect.initModifiers();
             }
         });

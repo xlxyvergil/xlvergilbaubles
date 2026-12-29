@@ -9,15 +9,15 @@ import javax.annotation.Nullable;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.xlxyvergil.xlvergilbaubles.client.TooltipBuilder;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
+import com.xlxyvergil.xlvergilbaubles.effect.HeavenFireApocalypseBuffEffect;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbImaginaryHandler;
+import com.xlxyvergil.xlvergilbaubles.registry.XlMobEffects;
 import com.xlxyvergil.xlvergilbaubles.util.ImaginaryConversionHelper;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbFlameMothResonance;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.weapon.XlvbModInstallRules;
 import com.xlxyvergil.xlvlib.combat.HealthWriteScope;
-import com.xlxyvergil.xlvlib.registry.LibMobEffects;
 import com.xlxyvergil.xlvlib.util.AttributeHelper;
-import com.xlxyvergil.xlvlib.util.LibEffectValues;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMod;
 import com.xlxyvergil.xlvlib.weapon.api.ModifierContext;
@@ -61,8 +61,8 @@ import net.minecraft.world.level.Level;
  * <p>只有需要<b>事件时刻</b>判定的部分留在事件里：T1 的枪伤（生命值比例 &gt; 40% 才生效，
  * {@link #applyVariantHitBonuses}）、三档对燃烧目标的枪伤加成（{@link #applyBurningBonus}），以及命中后效与转伤门。</p>
  *
- * <p><b>效果不在本工程注册</b>：{@code heaven_fire_apocalypse_buff} 已搬进 xlvlib（{@link LibMobEffects}），
- * 这里只施加、不定义。扣血不再依赖任何持续效果，全部是单次强制写血。</p>
+ * <p><b>效果在本工程注册</b>：{@code xlvergilbaubles:heaven_fire_apocalypse_buff} 由 {@link XlMobEffects} 注册，
+ * 这里只施加。扣血不再依赖任何持续效果，全部是单次强制写血。</p>
  *
  * <p><b>事件折叠</b>（本类不写任何 {@code @SubscribeEvent}）：</p>
  * <ul>
@@ -516,7 +516,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
                 attacker.getBoundingBox().inflate(radius),
                 candidate -> candidate.isAlive() && candidate.distanceToSqr(attacker) <= radiusSq);
         for (Player player : nearbyPlayers) {
-            player.addEffect(new MobEffectInstance(LibMobEffects.HEAVEN_FIRE_APOCALYPSE_BUFF.get(),
+            player.addEffect(new MobEffectInstance(XlMobEffects.HEAVEN_FIRE_APOCALYPSE_BUFF.get(),
                     durationSeconds * 20, amplifier, false, false, true));
         }
     }
@@ -570,7 +570,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
             // 同上：显示自损的最大生命值百分比（100），不带负号。
             String healthCost = String.format("%.0f", Math.abs(profile.healthCost().getAsDouble()) * 100.0D);
             String radius = String.format("%.0f", profile.nearbyRadius().getAsDouble());
-            int totalNearbyBoost = (int) (LibEffectValues.value(LibEffectValues.KEY_HEAVEN_FIRE_APOCALYPSE_BUFF)
+            int totalNearbyBoost = (int) (HeavenFireApocalypseBuffEffect.DEFAULT_VALUE_PER_LEVEL
                     * 100.0D * (profile.nearbyPotionAmplifier().getAsInt() + 1));
             String nearbyBoost = String.format("%+d", totalNearbyBoost);
             String duration = String.format("%d", profile.nearbyDurationSeconds().getAsInt());
