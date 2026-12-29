@@ -57,7 +57,7 @@ public class Xlvergilbaubles {
         // 配置：COMMON，只在本模组自己的 SPEC 上扩展（见 XlvbConfig 类注释）
         XlvbConfig.register(modContainer);
 
-        // 效果注册：本切片只挂虚数两件，其余 18 件在 xlvlib
+        // 效果注册：本 mod 注册虚数两件与天火强化；通用标记效果 qi_xi_zhe_bi 在 xlvlib
         XlMobEffects.register(modBus);
         XlSounds.register(modBus);
 

@@ -55,12 +55,10 @@ versionRange="[1.2.0,)"
 ordering="AFTER"
 side="BOTH"
 
-# TAA（TaczAttributeAdd）：1.21.1 线已不调用它的 AttributesLibCompat#create
-# （taa 的 1.21.1 产物里没有这个类），源码只在注释里提到它，因此降为可选：
-# 装了照旧，不装也不会 NoClassDefFoundError。
+# TAA（TaczAttributeAdd）：枪械伤害、后坐力、装填等属性由本模组直接使用，硬依赖。
 [[dependencies.${mod_id}]]
 modId="taa"
-type="optional"
+type="required"
 versionRange="[1.4.10,)"
 ordering="NONE"
 side="BOTH"
