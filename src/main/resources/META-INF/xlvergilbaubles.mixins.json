@@ -13,7 +13,6 @@
     "LivingEntityEffectProtectionMixin",
     "MerchantResultSlotMixin",
     "MobEffectInstanceDurationAccessor",
-    "QiXiZheBiMixin",
     "QiXiZheBiTargetingMixin",
     "RaidMixin"
   ],
