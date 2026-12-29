@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import com.xlxyvergil.xlvlib.registry.LibRarities;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
@@ -24,7 +25,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
  * 客户端直接读自己那份配方表（见 {@code XlShopClientCatalog}），
  * 所以<b>没有自定义目录同步包</b>，界面与结算天然同源。与 TaczCurios 的口径一致。</p>
  *
- * <p><b>排序</b>：价格升序 → 物品注册名的 path 字典序 → 配方 id 兜底。数据包里不写排序号。</p>
+ * <p><b>排序</b>：稀有度固定顺序（LibRarities.orderOf）→ 价格升序 → 物品注册名的 path 字典序 → 配方 id 兜底。数据包里不写排序号。</p>
  */
 public final class XlShopCatalog {
 
@@ -111,11 +112,15 @@ public final class XlShopCatalog {
     }
 
     /**
-     * 价格升序 → 物品 path 字典序 → 配方 id 兜底。
+     * 稀有度固定顺序 → 价格升序 → 物品 path 字典序 → 配方 id 兜底。
      *
      * <p>用 path 而不是完整注册名比较：同 modid 的物品前缀一样，只比 path 才符合直觉。</p>
      */
     private static final Comparator<ShopEntryRecipe> ORDER = (a, b) -> {
+        int byRarity = Integer.compare(LibRarities.orderOf(a.stack()), LibRarities.orderOf(b.stack()));
+        if (byRarity != 0) {
+            return byRarity;
+        }
         int byPrice = Integer.compare(a.price(), b.price());
         if (byPrice != 0) {
             return byPrice;
