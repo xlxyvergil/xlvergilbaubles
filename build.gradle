@@ -71,6 +71,7 @@ repositories {
 }
 
 apply from: 'gradle/xlvlib.gradle'
+apply from: 'gradle/fusedcrit.gradle'
 
 dependencies {
     // 显式本地路径优先；否则从 CurseForge 查询正式版。
@@ -142,7 +143,7 @@ dependencies {
     // 把 tacz / taa / fusedcritical 声明成 required，缺一个 dev 服就起不来。
     // runtimeOnly 不会进产物 jar，也不内嵌，只补运行时 classpath。
     // Fused Critical（fusedcrit-core）：slug=fused-critical，projectId=1859610
-    runtimeOnly "curse.maven:fused-critical-1859610:${fusedcrit_file}"
+    runtimeOnly "curse.maven:fused-critical-1859610:${project.ext.resolveFusedCritFileId()}"
     runtimeOnly "curse.maven:timeless-and-classics-zero-1028108:${tacz_curse_version}"
     // TAA：与 compileOnly 同源，保证 dev 运行时加载官方 1.4.10。
     runtimeOnly "curse.maven:taczattributeadd-1393583:${taa_cf}"
