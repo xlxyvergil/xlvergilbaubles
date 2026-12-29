@@ -13,7 +13,6 @@
     "ImaginaryDeathDropMixin",
     "LivingEntityEffectProtectionMixin",
     "MobEffectInstanceDurationAccessor",
-    "QiXiZheBiMixin",
     "QiXiZheBiTargetingMixin",
     "MerchantResultSlotMixin",
     "RaidMixin"

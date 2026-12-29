@@ -24,7 +24,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * {@code items/Xiora.java}）的核心卖点不是「隐身图标」，而是<b>脱战</b>：
  * 施加的同一刻把 64 格内所有以持有者为目标的生物解绑，之后靠
  * {@link com.xlxyvergil.xlvergilbaubles.mixin.QiXiZheBiTargetingMixin} +
- * {@link com.xlxyvergil.xlvergilbaubles.mixin.QiXiZheBiMixin} 拦住重新锁定；
+ * xlvlib 的 {@code QiXiZheBiMixin}（基础隐身）拦住重新锁定；
  * 一旦持有者出手（任何生物以它为伤害来源受伤），剩余时长压到 5 秒收尾。</p>
  *
  * <p><b>效果本体不在这里</b>：{@code LibMobEffects.QI_XI_ZHE_BI}（xlvlib）是纯标记效果，
