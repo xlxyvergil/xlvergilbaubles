@@ -109,6 +109,7 @@ repositories {
 }
 
 apply from: 'gradle/xlvlib.gradle'
+apply from: 'gradle/fusedcrit.gradle'
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
@@ -143,7 +144,7 @@ dependencies {
     //
     // 坐标走 CurseForge（slug: fused-critical，projectId 1859610）。
     // 旧本地 maven 坐标 com.xlxyvergil:fusedcrit-core-* 公网不存在，CI 上会让 runtimeClasspath 解析失败。
-    runtimeOnly fg.deobf("curse.maven:fused-critical-1859610:${fusedcrit_file}")
+    runtimeOnly fg.deobf("curse.maven:fused-critical-1859610:${project.ext.resolveFusedCritFileId()}")
 
     // Patchouli：可选前置（mods.toml 里 mandatory=false）。
     // 手册、多方块世界可视化、祭坛配方页都由它提供；没装的玩家只是没有手册，
