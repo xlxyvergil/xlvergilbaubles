@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import com.xlxyvergil.xlvlib.registry.LibRarities;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.EventCharm;
 import com.xlxyvergil.xlvergilbaubles.items.RecordFragment;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * 客户端直接读自己那份配方表（见 {@link XlShopClientCatalog}），
  * 所以<b>没有自定义目录同步包</b>，界面与结算天然同源。与 TaczCurios 的口径一致。</p>
  *
- * <p><b>排序</b>：价格升序 → 物品注册名的 path 字典序 → 配方 id 兜底。数据包里不写排序号。</p>
+ * <p><b>排序</b>：稀有度固定顺序（LibRarities.orderOf）→ 价格升序 → 物品注册名的 path 字典序 → 配方 id 兜底。数据包里不写排序号。</p>
  *
  * <p><b>1.21.1 迁移点</b>：{@code RecipeManager#getAllRecipesFor} 返回
  * {@code List<RecipeHolder<ShopEntryRecipe>>} —— 配方 id 由 holder 提供（配方本体不再持有 id）；
@@ -121,12 +122,16 @@ public final class XlShopCatalog {
     }
 
     /**
-     * 价格升序 → 物品 path 字典序 → 配方 id 兜底。
+     * 稀有度固定顺序 → 价格升序 → 物品 path 字典序 → 配方 id 兜底。
      *
      * <p>两端都走这一个比较器，客户端与服务端的列表顺序因此逐条相同；
      * 即便不同，购买请求带的也是配方 id 而不是下标，不会买错货。</p>
      */
     private static final Comparator<RecipeHolder<ShopEntryRecipe>> ORDER = (a, b) -> {
+        int byRarity = Integer.compare(LibRarities.orderOf(a.value().stack()), LibRarities.orderOf(b.value().stack()));
+        if (byRarity != 0) {
+            return byRarity;
+        }
         int byPrice = Integer.compare(a.value().price(), b.value().price());
         if (byPrice != 0) {
             return byPrice;
