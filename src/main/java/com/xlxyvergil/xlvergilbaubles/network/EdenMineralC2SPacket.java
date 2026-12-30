@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 /**
  * 「按下伊甸·矿物牵引键」的客户端意图（C2S，空载荷，Forge 1.20.1）。
  *
- * <p>服务端复核链：正在装配伊甸 / 璀耀之歌 / 黄金之一 → 冷却未到 → 搬运成功才扣冷却。
+ * <p>服务端复核链：正在装配伊甸 / 璀耀之歌 / 黄金之一 → 冷却未到 → 搬运矿石或清除流体成功才扣冷却。
  * 不要求手持手枪；与光环技能键（默认 B）是两套独立的键与冷却。</p>
  */
 public record EdenMineralC2SPacket() {
@@ -39,8 +39,8 @@ public record EdenMineralC2SPacket() {
     private static final String KEY_MOVED = "message.xlvergilbaubles.mineral.moved";
 
     private static final String FALLBACK_COOLDOWN = "技能冷却中，还需 %s 秒";
-    private static final String FALLBACK_NONE = "半径 32 格内没有可牵引的矿物";
-    private static final String FALLBACK_MOVED = "已牵引 %s 个矿物";
+    private static final String FALLBACK_NONE = "半径 32 格内没有可牵引的矿物或可清除的流体";
+    private static final String FALLBACK_MOVED = "已牵引 %s 个矿物，清除 %s 格流体";
 
     public static void encode(EdenMineralC2SPacket packet, FriendlyByteBuf buf) {
         // 无载荷
@@ -86,14 +86,14 @@ public record EdenMineralC2SPacket() {
             return;
         }
 
-        int moved = Eden.gatherOres(level, player);
-        if (moved <= 0) {
+        Eden.MineralResult result = Eden.gatherOresAndDrain(level, player);
+        if (result.moved() == 0 && result.cleared() == 0) {
             player.displayClientMessage(message(KEY_NONE, FALLBACK_NONE), true);
             return;
         }
 
         player.getPersistentData().putLong(COOLDOWN_KEY, now + COOLDOWN_TICKS);
-        player.displayClientMessage(message(KEY_MOVED, FALLBACK_MOVED, moved), true);
+        player.displayClientMessage(message(KEY_MOVED, FALLBACK_MOVED, result.moved(), result.cleared()), true);
         player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 0.9F);
     }
 

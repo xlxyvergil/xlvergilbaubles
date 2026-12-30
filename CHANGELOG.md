@@ -10,6 +10,24 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.2.5-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1 (Java 17)。本次构建使用 XLVLib 0.5.4。
+
+- 伊甸的「矿物牵引」（默认 V）现在会同时清除以玩家为中心、半径 32 格球形范围内的水、岩浆及其他独立流体方块，包括源头和流动部分。清除时不触发邻居更新，范围外的流体仍可能在后续更新时流入。
+- **即使没有矿石也会清除流体**，请留意附近的水池和流体设施。只要搬运了矿石或清除了流体，技能就会进入 10 秒冷却，并显示两项数量。
+- 矿石改为逐块搬运，确定落点后才回填原位。没有落点时，矿石留在原处。
+
+### English
+
+For Forge 1.20.1 (Java 17). Built with XLVLib 0.5.4.
+
+- Eden’s ore attraction skill (default: V) now clears water, lava and other standalone fluid blocks within a 32-block sphere around the player. It removes both source and flowing blocks without notifying neighbors. Fluids outside the area can still flow back after later updates.
+- **The skill clears fluids even when there are no ores.** Take care near pools and fluid systems. Moving ore or clearing fluid starts the 10-second cooldown and displays both counts.
+- Ores now move one block at a time. Each ore stays in place until a destination is found.
+
 ## v1.2.4-1.20.1
 
 ### 中文

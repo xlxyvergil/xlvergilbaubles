@@ -40,6 +40,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -279,14 +280,20 @@ public class Eden extends XlBoundModItem {
     /**
      * 把玩家周围球体半径 {@link #MINERAL_RADIUS} 内的矿石搬到身边，返回实际搬运的方块数。
      *
-     * <p>流程：扫描 {@code #forge:ores} → 按 6 个方位分组 → 先从原地删除
-     * （{@code UPDATE_CLIENTS}，不触发邻居更新）→ 再按组沿该方位、从玩家 1 格外开始
-     * 依次<b>强制替换</b>（组内按原距离由近到远）。玩家自身占据的脚部/头部两格会被跳过。</p>
+     * <p>按原距离由近到远逐块寻找落点。找到后才回填原位并放置矿石，
+     * 两次写入均使用 UPDATE_CLIENTS；没有落点时保留原矿。</p>
      */
     public static int gatherOres(ServerLevel level, Player player) {
+        return gatherOresAndDrain(level, player).moved();
+    }
+
+    public record MineralResult(int moved, int cleared) {}
+
+    public static MineralResult gatherOresAndDrain(ServerLevel level, Player player) {
         if (level == null || player == null) {
-            return 0;
+            return new MineralResult(0, 0);
         }
+        int cleared = 0;
         BlockPos center = player.blockPosition();
         double maxDistSq = (double) MINERAL_RADIUS * MINERAL_RADIUS;
 
@@ -299,6 +306,14 @@ public class Eden extends XlBoundModItem {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
+            // 仅清除独立流体方块，不删除含水方块。同步客户端，跳过邻居通知和形状更新。
+            if (state.getBlock() instanceof LiquidBlock) {
+                if (level.setBlock(pos.immutable(), Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) {
+                    cleared++;
+                }
+                continue;
+            }
             if (!state.is(ORE_TAG)) {
                 continue;
             }
@@ -309,7 +324,7 @@ public class Eden extends XlBoundModItem {
             ores.add(new Ore(pos.immutable(), state, distSq));
         }
         if (ores.isEmpty()) {
-            return 0;
+            return new MineralResult(0, cleared);
         }
         // 近的矿物先落位（占住玩家身边 1 格），远的沿同方向继续向外
         ores.sort(Comparator.comparingDouble(Ore::distSq));
@@ -317,25 +332,21 @@ public class Eden extends XlBoundModItem {
             ores = new ArrayList<>(ores.subList(0, MINERAL_MAX_COUNT));
         }
 
+        // 先保留所有原矿位置，搬走后才允许后续矿石占用。
+        Set<BlockPos> reserved = new HashSet<>();
         for (Ore ore : ores) {
-            // 原地回填含矿基岩：深板岩矿→深板岩、下界岩矿→下界岩、其余→石头，
-            // 避免挖走矿石后留下空气挖空地下
-            level.setBlock(ore.pos(), groundFor(ore.state()), Block.UPDATE_CLIENTS);
+            reserved.add(ore.pos());
         }
-
-        // 落点：每块矿物沿「它原来相对玩家」的方向径向飞回，停在玩家周围 1 格起的位置。
-        // 直接替换落点方块（不要求空气），只有基岩不破坏；计数只算真正放下的。
         BlockPos feet = player.blockPosition();
         BlockPos head = feet.above();
         Vec3 origin = Vec3.atCenterOf(feet);
-        Set<BlockPos> placed = new HashSet<>();
         int placedCount = 0;
         for (Ore ore : ores) {
-            if (placeOre(level, origin, ore, feet, head, placed)) {
+            if (placeOre(level, origin, ore, feet, head, reserved)) {
                 placedCount++;
             }
         }
-        return placedCount;
+        return new MineralResult(placedCount, cleared);
     }
 
     /**
@@ -346,7 +357,7 @@ public class Eden extends XlBoundModItem {
      * 返回是否真的放下——计数只统计成功放置的，避免「提示搬了 N 个但周围找不到」。</p>
      */
     private static boolean placeOre(ServerLevel level, Vec3 origin, Ore ore,
-                                    BlockPos feet, BlockPos head, Set<BlockPos> placed) {
+                                    BlockPos feet, BlockPos head, Set<BlockPos> reserved) {
         Vec3 dir = new Vec3(ore.pos().getX() + 0.5D - origin.x,
                 ore.pos().getY() + 0.5D - origin.y,
                 ore.pos().getZ() + 0.5D - origin.z);
@@ -360,14 +371,22 @@ public class Eden extends XlBoundModItem {
             if (target.equals(feet) || target.equals(head) || level.isOutsideBuildHeight(target)) {
                 continue;
             }
-            if (placed.contains(target)) {
+            if (target.equals(ore.pos())) {
+                return false; // 已在最近落点，不推远也不重复计数
+            }
+            if (reserved.contains(target) || level.getBlockState(target).is(Blocks.BEDROCK)) {
                 continue;
             }
-            if (level.getBlockState(target).is(Blocks.BEDROCK)) {
-                continue;
+            if (level.getBlockState(ore.pos()) != ore.state()
+                    || !level.setBlock(ore.pos(), groundFor(ore.state()), Block.UPDATE_CLIENTS)) {
+                return false;
             }
-            placed.add(target);
-            level.setBlock(target, ore.state(), Block.UPDATE_ALL);
+            if (!level.setBlock(target, ore.state(), Block.UPDATE_CLIENTS)) {
+                level.setBlock(ore.pos(), ore.state(), Block.UPDATE_CLIENTS);
+                return false;
+            }
+            reserved.remove(ore.pos());
+            reserved.add(target);
             return true;
         }
         return false;
