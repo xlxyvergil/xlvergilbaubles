@@ -10,6 +10,24 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.2.4-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1 (Java 17)。建议搭配 XLVLib 0.5.4。
+
+- 商店目录按 XLVLib 统一的稀有度顺序排列。
+- 「天火强化」改由 XLVerGilBaubles 注册，效果 ID 为 `xlvergilbaubles:heaven_fire_apocalypse_buff`。自定义数据包如引用旧 ID，请同步更新。
+- 「气息遮蔽」的基础隐身逻辑移至 XLVLib。构建时自动解析兼容的 XLVLib 和 Fused Critical Core 发行版。
+
+### English
+
+For Forge 1.20.1 (Java 17). Recommended with XLVLib 0.5.4.
+
+- The shop catalog now follows XLVLib rarity ordering.
+- XLVerGilBaubles now registers the Heaven Fire buff as `xlvergilbaubles:heaven_fire_apocalypse_buff`. Update custom datapacks that reference the previous ID.
+- XLVLib now handles base invisibility for Qi Xi Zhe Bi. Builds resolve compatible releases of XLVLib and Fused Critical Core automatically.
+
 ## v1.2.3-1.20.1
 
 适用于 Forge 1.20.1，需要 XLVLib 0.5.1。
