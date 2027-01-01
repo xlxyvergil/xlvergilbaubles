@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:imer_to_dominance_key",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:imer",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:meta_morph",
-          "xlcc_series": "imer_tdk"
+          "xlcc_series": "imer"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:imer",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:meta_morph",
-                "xlcc_series": "imer_tdk"
+                "xlcc_series": "imer"
               }
             }
           }

@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:su_grant",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:su",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:juezhe",
-          "xlcc_series": "su_3rd"
+          "xlcc_series": "su"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:su",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:juezhe",
-                "xlcc_series": "su_3rd"
+                "xlcc_series": "su"
               }
             }
           }

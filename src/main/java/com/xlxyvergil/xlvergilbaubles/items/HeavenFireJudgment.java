@@ -146,8 +146,12 @@ public class HeavenFireJudgment extends XlBoundModItem {
         ImaginaryConversionHelper.registerConversionGate(HeavenFireJudgment::shouldConvert);
     }
 
-    public HeavenFireJudgment(Properties properties) {
-        super(properties, "heaven_fire_apocalypse", "heaven_fire_apocalypse_endless", "heaven_fire_judgment");
+    public HeavenFireJudgment() {
+        super("heaven_fire_apocalypse", "heaven_fire_apocalypse_endless", "heaven_fire_judgment");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "heaven_fire_apocalypse", "heaven_fire_apocalypse_endless", "heaven_fire_judgment");
     }
 
     // ================================================================== 档位解析
@@ -175,7 +179,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof HeavenFireJudgment);
+                stack -> HeavenFireJudgment.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -234,7 +238,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * </ul>
      */
     @Override
-    protected void collectModifiers(ItemStack self, ItemVariantDefinition definition, WeaponModProfile profile,
+    public void collectModifiers(ItemStack self, ItemVariantDefinition definition, WeaponModProfile profile,
                                     ModifierContext ctx, ModifierSink sink) {
         Profile variant = xlProfileOf(self);
         if (variant == null) {
@@ -270,7 +274,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
         int group = XlvbModInstallRules.groupOf(self);
         for (InstalledWeaponMod installed : ctx.installedOnSameWeapon()) {
             ItemStack host = installed.stack();
-            if (host.getItem() instanceof SummerBeach && XlvbModInstallRules.groupOf(host) == group) {
+            if (SummerBeach.is(host) && XlvbModInstallRules.groupOf(host) == group) {
                 return XlvbFlameMothResonance.declaredHostResistance(host).orElse(0.0D);
             }
         }
@@ -281,7 +285,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
     @Nullable
     private static ItemStack wornStack(LivingEntity entity) {
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof HeavenFireJudgment);
+                stack -> HeavenFireJudgment.is(stack));
         return worn == null || worn.isEmpty() ? null : worn;
     }
 
@@ -358,7 +362,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
             return false;
         }
         ItemStack worn = wornStack(attacker);
-        if (worn == null || !(worn.getItem() instanceof HeavenFireJudgment)) {
+        if (worn == null || !(HeavenFireJudgment.is(worn))) {
             return false;
         }
         Profile profile = xlProfileOf(worn);
@@ -490,7 +494,7 @@ public class HeavenFireJudgment extends XlBoundModItem {
     /** 旧 {@code BrahmaBeasts.isEquipped(attacker)}：装配「梵天百兽」（夏日海滩系列 T2）时减免扣血。 */
     private static boolean isBrahmaBeastsWorn(LivingEntity entity) {
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity, stack -> {
-            if (!(stack.getItem() instanceof SummerBeach)) {
+            if (!(SummerBeach.is(stack))) {
                 return false;
             }
             ItemVariantDefinition definition = definitionOf(stack);
@@ -531,11 +535,11 @@ public class HeavenFireJudgment extends XlBoundModItem {
      * TCC 1.5.7 上游的句式、参数格式、颜色与顺序。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile == null) {
-            super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+            super.appendTooltip(stack, level, tooltip, flag, definition);
             return;
         }
 
@@ -607,6 +611,6 @@ public class HeavenFireJudgment extends XlBoundModItem {
             builder.line(Component.translatable("tooltip.xlvergilbaubles.always_imaginary_collapse")
                     .withStyle(ChatFormatting.RED));
         }
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

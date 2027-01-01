@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
   "target": {
-    "item": "xlvergilbaubles:eden",
+    "item": "xlvergilbaubles:flame_moth",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:cuiyao_zhi_ge\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_block"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"pistol\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
@@ -33,11 +33,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:eden",
+    "id": "xlvergilbaubles:flame_moth",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:huangjin",
-        "xlcc_series": "eden_3rd"
+        "xlcc_series": "eden"
       }
     }
   }

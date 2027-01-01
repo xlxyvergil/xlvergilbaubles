@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:griseo_to_huishi_zhijuan",
   "target": {
-    "item": "xlvergilbaubles:griseo",
+    "item": "xlvergilbaubles:flame_moth",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:huishi_zhijuan\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_block"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10800
@@ -33,11 +33,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:griseo",
+    "id": "xlvergilbaubles:flame_moth",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:fanxing",
-        "xlcc_series": "griseo_3rd"
+        "xlcc_series": "griseo"
       }
     }
   }

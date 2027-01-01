@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:kosma_grant",
   "target": {
-    "item": "xlvergilbaubles:kosma",
+    "item": "xlvergilbaubles:flame_moth",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:kosma\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_ingot"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
       "nbt_min": {
         "event_count": 100
@@ -33,11 +33,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:kosma",
+    "id": "xlvergilbaubles:flame_moth",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:liming_zhi_shao",
-        "xlcc_series": "kosma_3rd"
+        "xlcc_series": "kosma"
       }
     }
   }

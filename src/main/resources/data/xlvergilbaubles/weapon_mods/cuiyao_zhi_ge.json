@@ -1,9 +1,14 @@
 {
   "series": "eden_3rd",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:eden",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "eden",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.cuiyao_zhi_ge",
   "evolutionTarget": "huangjin"

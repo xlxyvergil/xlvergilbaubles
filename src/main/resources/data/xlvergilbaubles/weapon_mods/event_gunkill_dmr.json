@@ -1,10 +1,10 @@
 {
   "series": "event",
-  "slotGroups": ["xlvergilbaubles:event_record"],
+  "slotGroup": "xlvergilbaubles:event_record",
+  "group": "event_charm",
   "translationKey": "item.xlvergilbaubles.event_gunkill_dmr",
   "rarity": "minecraft:rare",
   "icon": "xlvergilbaubles:event_charm",
-  "modelPredicateValue": 24,
   "eventType": "gunkill",
   "shopPrice": 0,
   "eventCond": {

@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:yuxi_zhixia_grant",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:vill_v",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:luoxuan",
-          "xlcc_series": "vill_v_3rd"
+          "xlcc_series": "vill_v"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:vill_v",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:luoxuan",
-                "xlcc_series": "vill_v_3rd"
+                "xlcc_series": "vill_v"
               }
             }
           }

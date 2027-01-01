@@ -1,9 +1,15 @@
 {
   "series": "vill_v_3rd",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:vill_v",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "vill_v",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rpg",
+      "xlvlib:mg"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.yuxi_zhixia",
   "evolutionTarget": "luoxuan"

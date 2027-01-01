@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:aponia",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:aponia",
-          "xlcc_series": "aponia_3rd"
+          "xlcc_series": "aponia"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:aponia",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:aponia",
-                "xlcc_series": "aponia_3rd"
+                "xlcc_series": "aponia"
               }
             }
           }

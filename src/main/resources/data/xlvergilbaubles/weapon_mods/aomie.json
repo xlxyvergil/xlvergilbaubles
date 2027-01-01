@@ -1,9 +1,14 @@
 {
   "series": "kalpas_3rd",
   "tier": 3,
-  "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:kalpas",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "kalpas",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:melee"
+    ]
+  },
   "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.aomie"
 }

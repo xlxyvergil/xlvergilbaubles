@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:wanwu_xiumian_to_tingzhi_zhijian",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:wanwu_xiumian",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:yinguo_zhuanlun",
-          "xlcc_series": "wanwu_tdk"
+          "xlcc_series": "wanwu_xiumian"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:wanwu_xiumian",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:yinguo_zhuanlun",
-                "xlcc_series": "wanwu_tdk"
+                "xlcc_series": "wanwu_xiumian"
               }
             }
           }

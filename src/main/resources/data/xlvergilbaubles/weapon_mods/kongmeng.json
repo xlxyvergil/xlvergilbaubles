@@ -1,9 +1,14 @@
 {
   "series": "pado_3rd",
   "tier": 3,
-  "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:pado_philipis",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "pado_philipis",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
   "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.kongmeng"
 }

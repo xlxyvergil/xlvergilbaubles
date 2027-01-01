@@ -32,6 +32,7 @@ import com.xlxyvergil.xlvergilbaubles.items.XukongWancang;
 import com.xlxyvergil.xlvergilbaubles.items.Yuduchen;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 import net.minecraft.core.registries.Registries;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -56,81 +57,19 @@ public final class XlItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(Registries.ITEM, Xlvergilbaubles.MODID);
 
-    // ---------------------------------------------------------------- tcc_3rd 的 13 个宿主物品
+    // ---------------------------------------------------------------- 三个槽组宿主物品（与槽组完整 ID 相同）
 
-    public static final DeferredHolder<Item, Item> XIORA =
-            ITEMS.register("xiora", () -> new Xiora(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> SUMMER_BEACH =
-            // ：旧 SummerBeach / BrahmaBeasts / Salvation 三个类都带，三档共用本 id，不能丢
-            ITEMS.register("summer_beach", () -> new SummerBeach(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> GRISEO =
-            ITEMS.register("griseo", () -> new Griseo(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> KALPAS =
-            ITEMS.register("kalpas", () -> new Kalpas(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> SU =
-            ITEMS.register("su", () -> new Su(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> VILL_V =
-            ITEMS.register("vill_v", () -> new VillV(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> APONIA =
-            ITEMS.register("aponia", () -> new Aponia(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> EDEN =
-            ITEMS.register("eden", () -> new Eden(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> KOSMA =
-            ITEMS.register("kosma", () -> new Kosma(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> MEBIUS =
-            ITEMS.register("mebius", () -> new Mebius(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> HUA =
-            ITEMS.register("hua", () -> new Hua(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> PADO_PHILIPIS =
-            ITEMS.register("pado_philipis", () -> new PadoPhilipis(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> ZHEN_WO =
-            ITEMS.register("zhen_wo", () -> new ZhenWo(new Item.Properties().stacksTo(1)));
+    /** 逐火之蛾宿主（槽组 xlvergilbaubles:flame_moth）；具体变体由完整定义 ID 区分。 */
+    public static final DeferredHolder<Item, Item> FLAME_MOTH =
+            ITEMS.register("flame_moth", () -> new WeaponModItem(new Item.Properties().stacksTo(1)));
 
-    // ---------------------------------------------------------------- tcc_tdk 的 13 个宿主物品
+    /** 神之键宿主（槽组 xlvergilbaubles:divine_key）。 */
+    public static final DeferredHolder<Item, Item> DIVINE_KEY =
+            ITEMS.register("divine_key", () -> new WeaponModItem(new Item.Properties().stacksTo(1)));
 
-    public static final DeferredHolder<Item, Item> SEVEN_THUNDERS =
-            ITEMS.register("seven_thunders", () -> new SevenThunders(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> HEAVEN_FIRE_JUDGMENT =
-            ITEMS.register("heaven_fire_judgment",
-                    () -> new HeavenFireJudgment(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> QIANJIE_YICHENG =
-            ITEMS.register("qianjie_yicheng", () -> new QianjieYicheng(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> IMER =
-            ITEMS.register("imer", () -> new Imer(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> WANWU_XIUMIAN =
-            ITEMS.register("wanwu_xiumian", () -> new WanwuXiumian(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> XUKONG_WANCANG =
-            ITEMS.register("xukong_wancang", () -> new XukongWancang(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> WANGSHI_DE_KUQIU =
-            ITEMS.register("wangshi_de_kuqiu", () -> new WangshiDeKuqiu(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> EDEN_STAR =
-            ITEMS.register("eden_star", () -> new EdenStar(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> DIZANG_YUHUN =
-            ITEMS.register("dizang_yuhun", () -> new DizangYuhun(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> WANGSHI_DE_SHEYING =
-            ITEMS.register("wangshi_de_sheying",
-                    () -> new WangshiDeSheying(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> YUDUCHEN =
-            ITEMS.register("yuduchen", () -> new Yuduchen(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> WANGSHI_DE_HUANMENG =
-            ITEMS.register("wangshi_de_huanmeng",
-                    () -> new WangshiDeHuanmeng(new Item.Properties().stacksTo(1)));
-    public static final DeferredHolder<Item, Item> HEIYUAN_BAIHUA =
-            ITEMS.register("heiyuan_baihua", () -> new HeiyuanBaihua(new Item.Properties().stacksTo(1)));
-
-    // ---------------------------------------------------------------- 事件改装件（event 系列宿主）
-
-    /**
-     * 事件改装件：一件物品承载全部 {@code event_*} 变体。
-     *
-     * <p>它不是「进化链」的一员，而是同一物品挂 19 个变体定义（{@code weapon_mods/event_*.json}），
-     * 由 {@code xlcc_variant} 区分，占 {@code tcc_event} 槽位。</p>
-     *
-     * <p><b>stack 上限 1：</b>计数与计时都存在物品 NBT 里，堆叠会让两份进度互相覆盖。
-     * 稀有度不写死 —— 与别的宿主一样由变体定义的 {@code rarity} 决定。</p>
-     */
-    public static final DeferredHolder<Item, Item> EVENT_CHARM =
-            ITEMS.register("event_charm", () -> new EventCharm(new Item.Properties().stacksTo(1)));
+    /** 事件记录宿主（槽组 xlvergilbaubles:event_record）；事件卡可交易，保留火焰抗性。 */
+    public static final DeferredHolder<Item, Item> EVENT_RECORD =
+            ITEMS.register("event_record", () -> new WeaponModItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     /** 空白刻印：普通道具，无任务数据，不能安装或计数；与主条件记录一起参与祭坛合成。 */
     public static final DeferredHolder<Item, Item> BLANK_INSCRIPTION =
@@ -199,13 +138,7 @@ public final class XlItems {
      * <p>创造页与客户端模型谓词都按这个顺序消费；改变顺序会直接改变创造页排版。</p>
      */
     public static List<DeferredHolder<Item, Item>> orderedHosts() {
-        return List.of(
-                XIORA, SUMMER_BEACH, GRISEO, KALPAS, SU, VILL_V, APONIA, EDEN, KOSMA, MEBIUS, HUA,
-                PADO_PHILIPIS, ZHEN_WO,
-                SEVEN_THUNDERS, HEAVEN_FIRE_JUDGMENT, QIANJIE_YICHENG, IMER, WANWU_XIUMIAN,
-                XUKONG_WANCANG, WANGSHI_DE_KUQIU, EDEN_STAR, DIZANG_YUHUN, WANGSHI_DE_SHEYING,
-                YUDUCHEN, WANGSHI_DE_HUANMENG, HEIYUAN_BAIHUA,
-                // 事件改装件：19 个 event_* 变体共用这一个宿主，不与任何进化链相邻
-                EVENT_CHARM);
+        return List.of(FLAME_MOTH, DIVINE_KEY, EVENT_RECORD);
     }
 }
+

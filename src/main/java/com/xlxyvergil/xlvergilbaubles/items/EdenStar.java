@@ -91,8 +91,12 @@ public class EdenStar extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(EDEN_STAR, TUNTIAN_ZHIJIAN, QIDIAN_CHONGGOU);
 
-    public EdenStar(Properties properties) {
-        super(properties, "eden_star", "qidian_chonggou", "tuntian_zhijian");
+    public EdenStar() {
+        super("eden_star", "qidian_chonggou", "tuntian_zhijian");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "eden_star", "qidian_chonggou", "tuntian_zhijian");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -118,7 +122,7 @@ public class EdenStar extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof EdenStar);
+                stack -> EdenStar.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -258,7 +262,7 @@ public class EdenStar extends XlBoundModItem {
      * 「伤害转化为虚数伤害」。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -272,6 +276,6 @@ public class EdenStar extends XlBoundModItem {
             builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

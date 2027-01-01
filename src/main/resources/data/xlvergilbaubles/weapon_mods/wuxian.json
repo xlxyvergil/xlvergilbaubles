@@ -1,9 +1,14 @@
 {
   "series": "mebius_3rd",
   "tier": 3,
-  "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:mebius",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "mebius",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:sniper"
+    ]
+  },
   "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.wuxian"
 }

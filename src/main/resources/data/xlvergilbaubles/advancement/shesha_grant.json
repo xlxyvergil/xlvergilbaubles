@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:wangshi_de_sheying_to_si_zhi_yi",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:wangshi_de_sheying",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:shesha",
-          "xlcc_series": "sheying_tdk"
+          "xlcc_series": "wangshi_de_sheying"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:wangshi_de_sheying",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:shesha",
-                "xlcc_series": "sheying_tdk"
+                "xlcc_series": "wangshi_de_sheying"
               }
             }
           }

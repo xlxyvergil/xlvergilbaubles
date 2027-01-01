@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:kalpas_grant",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:kalpas",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:huajie_zhiyan",
-          "xlcc_series": "kalpas_3rd"
+          "xlcc_series": "kalpas"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:kalpas",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:huajie_zhiyan",
-                "xlcc_series": "kalpas_3rd"
+                "xlcc_series": "kalpas"
               }
             }
           }

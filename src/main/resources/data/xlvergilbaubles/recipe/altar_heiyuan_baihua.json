@@ -5,60 +5,60 @@
   },
   "ingredients": [
     {
-      "item": "xlvergilbaubles:yuduchen",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\"}"
     },
     {
-      "item": "xlvergilbaubles:heaven_fire_judgment",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\"}"
     },
     {
-      "item": "xlvergilbaubles:seven_thunders",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\"}"
     },
     {
-      "item": "xlvergilbaubles:wangshi_de_huanmeng",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:la_zhi_yan\"}"
     },
     {
-      "item": "xlvergilbaubles:imer",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:meta_morph\"}"
     },
     {
-      "item": "xlvergilbaubles:eden_star",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:qidian_chonggou\"}"
     },
     {
-      "item": "xlvergilbaubles:wangshi_de_kuqiu",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:shenen_jiejie\"}"
     },
     {
-      "item": "xlvergilbaubles:wangshi_de_sheying",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\"}"
     },
     {
-      "item": "xlvergilbaubles:qianjie_yicheng",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\"}"
     },
     {
-      "item": "xlvergilbaubles:xukong_wancang",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:xukong_wancang_yzth\"}"
     },
     {
-      "item": "xlvergilbaubles:wanwu_xiumian",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:yinguo_zhuanlun\"}"
     },
     {
-      "item": "xlvergilbaubles:dizang_yuhun",
+      "item": "xlvergilbaubles:divine_key",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:yuhun_shixian\"}"
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:heiyuan_baihua",
+    "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:heiyuan_baihua",
-        "xlcc_series": "finale_tdk"
+        "xlcc_series": "heiyuan_baihua"
       }
     }
   },

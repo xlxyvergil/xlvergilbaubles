@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:hua_to_duchen_zhi_yu",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:hua",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:fusheng",
-          "xlcc_series": "hua_3rd"
+          "xlcc_series": "hua"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:hua",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:fusheng",
-                "xlcc_series": "hua_3rd"
+                "xlcc_series": "hua"
               }
             }
           }

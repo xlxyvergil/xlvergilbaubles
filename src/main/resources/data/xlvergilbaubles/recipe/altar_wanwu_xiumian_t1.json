@@ -23,14 +23,14 @@
       "item": "minecraft:diamond"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:zombie_villager\"}}",
       "nbt_min": {
         "event_count": 100
       }
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill_shorter\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10
@@ -38,11 +38,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:wanwu_xiumian",
+    "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:wanwu_xiumian",
-        "xlcc_series": "wanwu_tdk"
+        "xlcc_series": "wanwu_xiumian"
       }
     }
   }

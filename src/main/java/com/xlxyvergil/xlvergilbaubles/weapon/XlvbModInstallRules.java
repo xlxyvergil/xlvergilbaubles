@@ -6,7 +6,6 @@ import com.xlxyvergil.xlvlib.weapon.api.WeaponModInstallContext;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModInstallRules;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -81,7 +80,10 @@ public final class XlvbModInstallRules {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!(stack.getItem() instanceof com.xlxyvergil.xlvlib.weapon.api.WeaponModItem)) {
+            return null;
+        }
+        ResourceLocation id = com.xlxyvergil.xlvlib.weapon.WeaponModNbt.readVariantId(stack);
         if (id == null || !Xlvergilbaubles.MODID.equals(id.getNamespace())) {
             return null;
         }

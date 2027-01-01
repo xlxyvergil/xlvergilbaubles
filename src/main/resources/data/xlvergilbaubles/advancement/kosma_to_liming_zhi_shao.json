@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:kosma_grant",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:kosma",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:liming_zhi_shao",
-          "xlcc_series": "kosma_3rd"
+          "xlcc_series": "kosma"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:kosma",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:liming_zhi_shao",
-                "xlcc_series": "kosma_3rd"
+                "xlcc_series": "kosma"
               }
             }
           }

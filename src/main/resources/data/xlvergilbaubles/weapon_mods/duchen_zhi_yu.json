@@ -1,9 +1,14 @@
 {
   "series": "hua_3rd",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:hua",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "hua",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:melee"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.duchen_zhi_yu",
   "evolutionTarget": "fusheng"

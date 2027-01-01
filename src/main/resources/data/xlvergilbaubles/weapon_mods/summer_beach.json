@@ -1,9 +1,14 @@
 {
   "series": "heaven_fire_3rd",
   "tier": 1,
-  "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:summer_beach",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "summer_beach",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.summer_beach",
   "evolutionTarget": "brahma_beasts"

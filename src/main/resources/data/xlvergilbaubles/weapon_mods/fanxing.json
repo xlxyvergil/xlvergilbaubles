@@ -1,9 +1,14 @@
 {
   "series": "griseo_3rd",
   "tier": 3,
-  "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:griseo",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "griseo",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:smg"
+    ]
+  },
   "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.fanxing"
 }

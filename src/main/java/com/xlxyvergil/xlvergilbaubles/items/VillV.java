@@ -85,8 +85,12 @@ public class VillV extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(VILL_V, YUXI_ZHIXIA, LUOXUAN);
 
-    public VillV(Properties properties) {
-        super(properties, "luoxuan", "vill_v", "yuxi_zhixia");
+    public VillV() {
+        super("luoxuan", "vill_v", "yuxi_zhixia");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "luoxuan", "vill_v", "yuxi_zhixia");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -190,7 +194,7 @@ public class VillV extends XlBoundModItem {
      * <p>旧 T3 的文案里多一个前导空参数，本批三档统一为「间隔秒数 + 吸收量」两个参数。</p>
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -210,6 +214,6 @@ public class VillV extends XlBoundModItem {
             builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

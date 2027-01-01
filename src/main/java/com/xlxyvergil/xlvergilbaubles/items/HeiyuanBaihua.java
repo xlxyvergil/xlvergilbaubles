@@ -41,8 +41,12 @@ public class HeiyuanBaihua extends XlBoundModItem {
     /** 唯一变体 id。 */
     public static final String VARIANT_ID = "heiyuan_baihua";
 
-    public HeiyuanBaihua(Properties properties) {
-        super(properties, "heiyuan_baihua");
+    public HeiyuanBaihua() {
+        super("heiyuan_baihua");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "heiyuan_baihua");
     }
 
     // ================================================================== 属性（声明通道）
@@ -68,7 +72,7 @@ public class HeiyuanBaihua extends XlBoundModItem {
     }
 
     private static ItemStack held(@Nullable LivingEntity entity) {
-        return XlvbModLookup.findFirstHeldStack(entity, stack -> stack.getItem() instanceof HeiyuanBaihua);
+        return XlvbModLookup.findFirstHeldStack(entity, stack -> HeiyuanBaihua.is(stack));
     }
 
     /** 只认本次伤害的归属，不能用上次攻击者为环境伤害补归属。 */
@@ -118,7 +122,7 @@ public class HeiyuanBaihua extends XlBoundModItem {
     }
 
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
         builder.blank();
@@ -131,6 +135,6 @@ public class HeiyuanBaihua extends XlBoundModItem {
         builder.line(Component.translatable("tooltip.xlvergilbaubles.gun_imaginary_collapse")
                 .withStyle(ChatFormatting.RED));
         builder.blank();
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

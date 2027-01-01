@@ -1,9 +1,14 @@
 {
   "series": "wanwu_tdk",
   "tier": 1,
-  "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:wanwu_xiumian",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "wanwu_xiumian",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rifle"
+    ]
+  },
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.wanwu_xiumian",
   "evolutionTarget": "tingzhi_zhijian"

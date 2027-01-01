@@ -1,10 +1,10 @@
 {
   "series": "event",
-  "slotGroups": ["xlvergilbaubles:event_record"],
+  "slotGroup": "xlvergilbaubles:event_record",
+  "group": "event_charm",
   "translationKey": "item.xlvergilbaubles.event_dimension_visit_the_nether",
   "rarity": "minecraft:uncommon",
   "icon": "xlvergilbaubles:event_charm",
-  "modelPredicateValue": 59,
   "eventType": "dimension_visit",
   "shopPrice": 0,
   "eventCond": {

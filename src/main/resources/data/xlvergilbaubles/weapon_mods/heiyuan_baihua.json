@@ -1,9 +1,9 @@
 {
   "series": "finale_tdk",
   "tier": "special",
-  "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:heiyuan_baihua",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "heiyuan_baihua",
   "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.heiyuan_baihua"
 }

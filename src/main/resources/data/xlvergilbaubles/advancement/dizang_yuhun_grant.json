@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:dizang_yuhun",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:dizang_yuhun",
-          "xlcc_series": "dizang_tdk"
+          "xlcc_series": "dizang_yuhun"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:dizang_yuhun",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:dizang_yuhun",
-                "xlcc_series": "dizang_tdk"
+                "xlcc_series": "dizang_yuhun"
               }
             }
           }

@@ -1,9 +1,14 @@
 {
   "series": "seven_thunders_tdk",
   "tier": 1,
-  "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:seven_thunders",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "seven_thunders",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:sniper"
+    ]
+  },
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.seven_thunders",
   "evolutionTarget": "seven_thunders_thunder_seen"

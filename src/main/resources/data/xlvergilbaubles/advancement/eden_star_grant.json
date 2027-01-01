@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:eden_star",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:eden_star",
-          "xlcc_series": "eden_tdk"
+          "xlcc_series": "eden_star"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:eden_star",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:eden_star",
-                "xlcc_series": "eden_tdk"
+                "xlcc_series": "eden_star"
               }
             }
           }

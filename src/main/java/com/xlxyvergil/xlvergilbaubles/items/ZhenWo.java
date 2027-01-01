@@ -94,14 +94,18 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
         }
     }
 
-    public ZhenWo(Properties properties) {
-        super(properties, "zhen_wo");
+    public ZhenWo() {
+        super("zhen_wo");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "zhen_wo");
     }
 
     /** 主手武器是否装有真我。 */
     public static boolean isEquipped(LivingEntity entity) {
         return entity != null && !XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof ZhenWo).isEmpty();
+                stack -> ZhenWo.is(stack)).isEmpty();
     }
 
     // ================================================================== 原生属性（xlvlib 统一施加与展示）
@@ -148,7 +152,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
             return null;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
-                s -> s.getItem() instanceof ZhenWo);
+                s -> ZhenWo.is(s));
         ItemVariantDefinition definition = stack.isEmpty() ? null : definitionOf(stack);
         if (definition == null || !VARIANT_ID.equals(definition.id().getPath())) {
             return null;
@@ -289,7 +293,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
     /** 双手仅在激活时校验。重复按键不续时；切换武器不改变每秒生命削减量。 */
     public static void activateByKey(ServerPlayer player) {
         if (player == null || !player.isAlive() || player.hasDisconnected() || isBarrierActiveWearer(player)) return;
-        ItemStack stack = XlvbModLookup.findFirstHeldStack(player, s -> s.getItem() instanceof ZhenWo);
+        ItemStack stack = XlvbModLookup.findFirstHeldStack(player, s -> ZhenWo.is(s));
         ItemVariantDefinition definition = stack.isEmpty() ? null : definitionOf(stack);
         if (definition == null || !VARIANT_ID.equals(definition.id().getPath())) return;
         int duration = XlvbConfig.ZHEN_WO_BARRIER_DURATION_SECONDS.get() * 20;
@@ -317,7 +321,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
      * {@link TooltipBuilder}，键不存在时整行自动跳过（旧实现会漏出原始键）。</p>
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         TooltipBuilder builder = TooltipBuilder.of(stack, tooltip);
         builder.blank();
@@ -363,7 +367,7 @@ public class ZhenWo extends XlBoundModItem implements IFluidWalk {
                 XlvbConfig.ZHEN_WO_SLOWNESS_AMPLIFIER.get() + 1)
                 .withStyle(ChatFormatting.RED));
         // 父类最后追加「需崩坏结晶」行
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 
     /**

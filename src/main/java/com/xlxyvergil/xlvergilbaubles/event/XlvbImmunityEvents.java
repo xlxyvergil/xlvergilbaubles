@@ -184,7 +184,7 @@ public final class XlvbImmunityEvents {
 
     /** 真我：单变体宿主，没有档位差异，按物品判定即可（与旧 {@code ZhenWo.isEquipped} 等价）。 */
     private static boolean isZhenWo(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() instanceof ZhenWo;
+        return !stack.isEmpty() && ZhenWo.is(stack);
     }
 
     /** 伊甸系：{@link Eden} 的 {@code eden} / {@code cuiyao_zhi_ge} / {@code huangjin} 三档。 */

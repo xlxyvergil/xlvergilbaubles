@@ -23,14 +23,14 @@
       "item": "minecraft:diamond"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_craft\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 1200
       }
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill_taller\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10
@@ -38,11 +38,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:vill_v",
+    "id": "xlvergilbaubles:flame_moth",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:vill_v",
-        "xlcc_series": "vill_v_3rd"
+        "xlcc_series": "vill_v"
       }
     }
   }

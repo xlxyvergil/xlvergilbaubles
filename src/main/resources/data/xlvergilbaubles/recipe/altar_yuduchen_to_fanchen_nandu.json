@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:yuduchen_grant",
   "target": {
-    "item": "xlvergilbaubles:yuduchen",
+    "item": "xlvergilbaubles:divine_key",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:yuduchen\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_ingot"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_nether\"}}",
       "nbt_min": {
         "event_count": 500
@@ -33,11 +33,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:yuduchen",
+    "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:fanchen_nandu",
-        "xlcc_series": "yuduchen_tdk"
+        "xlcc_series": "yuduchen"
       }
     }
   }

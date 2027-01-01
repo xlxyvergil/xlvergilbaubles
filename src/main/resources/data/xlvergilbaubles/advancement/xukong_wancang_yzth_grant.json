@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:qishi_zhijian_grant",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:xukong_wancang",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:xukong_wancang_yzth",
-          "xlcc_series": "xukong_tdk"
+          "xlcc_series": "xukong_wancang"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:xukong_wancang",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:xukong_wancang_yzth",
-                "xlcc_series": "xukong_tdk"
+                "xlcc_series": "xukong_wancang"
               }
             }
           }

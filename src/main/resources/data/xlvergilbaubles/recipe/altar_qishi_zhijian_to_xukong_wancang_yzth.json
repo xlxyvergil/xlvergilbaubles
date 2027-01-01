@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:qishi_zhijian_grant",
   "target": {
-    "item": "xlvergilbaubles:xukong_wancang",
+    "item": "xlvergilbaubles:divine_key",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:qishi_zhijian\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_block"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 21600
@@ -33,11 +33,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:xukong_wancang",
+    "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:xukong_wancang_yzth",
-        "xlcc_series": "xukong_tdk"
+        "xlcc_series": "xukong_wancang"
       }
     }
   }

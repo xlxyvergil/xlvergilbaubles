@@ -81,7 +81,7 @@ public final class XlShopCatalog {
         for (XlShopEntry entry : built) {
             if (entry.host() instanceof RecordFragment) {
                 fragments++;
-            } else if (entry.host() instanceof EventCharm) {
+            } else if (entry.host() == com.xlxyvergil.xlvergilbaubles.registry.XlItems.EVENT_RECORD.get()) {
                 charms++;
             }
         }

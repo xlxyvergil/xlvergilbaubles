@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:qianjie_to_yongjie_zhijian",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:qianjie_yicheng",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:shijie_fanyan",
-          "xlcc_series": "qianjie_tdk"
+          "xlcc_series": "qianjie_yicheng"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:qianjie_yicheng",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:shijie_fanyan",
-                "xlcc_series": "qianjie_tdk"
+                "xlcc_series": "qianjie_yicheng"
               }
             }
           }

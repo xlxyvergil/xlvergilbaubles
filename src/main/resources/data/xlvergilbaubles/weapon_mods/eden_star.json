@@ -1,9 +1,14 @@
 {
   "series": "eden_tdk",
   "tier": 1,
-  "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:eden_star",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "eden_star",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.eden_star",
   "evolutionTarget": "tuntian_zhijian"

@@ -112,8 +112,12 @@ public class Yuduchen extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(YUDUCHEN, FANCHEN_NANDU, BUSHI_SHIWU);
 
-    public Yuduchen(Properties properties) {
-        super(properties, "bushi_shiwu", "fanchen_nandu", "yuduchen");
+    public Yuduchen() {
+        super("bushi_shiwu", "fanchen_nandu", "yuduchen");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "bushi_shiwu", "fanchen_nandu", "yuduchen");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -139,7 +143,7 @@ public class Yuduchen extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof Yuduchen);
+                stack -> Yuduchen.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -316,7 +320,7 @@ public class Yuduchen extends XlBoundModItem {
      * 使用华系列当前配置值作为默认预览。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -346,7 +350,7 @@ public class Yuduchen extends XlBoundModItem {
             builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 
     /** 比例 → 百分比文本，只用于 tooltip 占位符（0.3 → "30"）。 */

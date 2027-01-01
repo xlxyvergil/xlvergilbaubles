@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:thunder_seen",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:seven_thunders",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:judgement_key",
-          "xlcc_series": "seven_thunders_tdk"
+          "xlcc_series": "seven_thunders"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:seven_thunders",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:judgement_key",
-                "xlcc_series": "seven_thunders_tdk"
+                "xlcc_series": "seven_thunders"
               }
             }
           }

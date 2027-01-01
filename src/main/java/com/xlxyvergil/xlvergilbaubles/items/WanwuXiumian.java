@@ -113,8 +113,12 @@ public class WanwuXiumian extends XlBoundModItem {
     private static final List<Profile> PROFILES =
             List.of(WANWU_XIUMIAN, TINGZHI_ZHIJIAN, YINGUO_ZHUANLUN);
 
-    public WanwuXiumian(Properties properties) {
-        super(properties, "tingzhi_zhijian", "wanwu_xiumian", "yinguo_zhuanlun");
+    public WanwuXiumian() {
+        super("tingzhi_zhijian", "wanwu_xiumian", "yinguo_zhuanlun");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "tingzhi_zhijian", "wanwu_xiumian", "yinguo_zhuanlun");
     }
 
     /** 取栈对应的档位档案；无效变体返回 {@code null}。 */
@@ -140,7 +144,7 @@ public class WanwuXiumian extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof WanwuXiumian);
+                stack -> WanwuXiumian.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -368,7 +372,7 @@ public class WanwuXiumian extends XlBoundModItem {
      * 独立查看/尚未安装时使用苏系列当前配置值作为默认预览；不读玩家总属性。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -422,6 +426,6 @@ public class WanwuXiumian extends XlBoundModItem {
             }
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

@@ -81,8 +81,12 @@ public class Hua extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(HUA, DUCHEN_ZHI_YU, FUSHENG);
 
-    public Hua(Properties properties) {
-        super(properties, "duchen_zhi_yu", "fusheng", "hua");
+    public Hua() {
+        super("duchen_zhi_yu", "fusheng", "hua");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "duchen_zhi_yu", "fusheng", "hua");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -145,7 +149,7 @@ public class Hua extends XlBoundModItem {
      * T1/T2 为配置固定比例）→ 绑定提示。不读玩家总属性、不用配置默认值冒充强化件。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -161,6 +165,6 @@ public class Hua extends XlBoundModItem {
             builder.modifierPercent(ratio, "%.0f%%", Attributes.ARMOR_TOUGHNESS.value().getDescriptionId(), style);
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

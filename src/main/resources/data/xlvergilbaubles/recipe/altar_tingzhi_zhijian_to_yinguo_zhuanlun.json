@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:wanwu_xiumian_to_tingzhi_zhijian",
   "target": {
-    "item": "xlvergilbaubles:wanwu_xiumian",
+    "item": "xlvergilbaubles:divine_key",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:tingzhi_zhijian\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_block"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{attacker:{healthMax:8},target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
@@ -33,11 +33,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:wanwu_xiumian",
+    "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:yinguo_zhuanlun",
-        "xlcc_series": "wanwu_tdk"
+        "xlcc_series": "wanwu_xiumian"
       }
     }
   }

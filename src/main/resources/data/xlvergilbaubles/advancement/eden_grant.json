@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:eden",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:eden",
-          "xlcc_series": "eden_3rd"
+          "xlcc_series": "eden"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:eden",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:eden",
-                "xlcc_series": "eden_3rd"
+                "xlcc_series": "eden"
               }
             }
           }

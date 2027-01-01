@@ -63,6 +63,19 @@ public final class XlvbModLookup {
         return ItemStack.EMPTY;
     }
 
+    /** 行为分发：按完整定义 ID 取得 XLVB 家族行为（仅有效可安装卡）。 */
+    public static com.xlxyvergil.xlvergilbaubles.items.XlBoundModItem behaviorOf(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof com.xlxyvergil.xlvlib.weapon.api.WeaponModItem item)) {
+            return null;
+        }
+        if (item.profileOf(stack) == null) {
+            return null;
+        }
+        net.minecraft.resources.ResourceLocation id = com.xlxyvergil.xlvlib.weapon.WeaponModNbt.readVariantId(stack);
+        return id != null && com.xlxyvergil.xlvlib.weapon.api.VariantBehaviors.get(id)
+                instanceof com.xlxyvergil.xlvergilbaubles.items.XlBoundModItem behavior ? behavior : null;
+    }
+
     public static List<ItemStack> equippedStacks(LivingEntity entity) {
         if (entity == null) {
             return List.of();

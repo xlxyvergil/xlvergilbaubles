@@ -121,7 +121,7 @@ public final class XlvbEventCounter {
         List<EventSite> result = new ArrayList<>();
         for (InstalledWeaponMod mod : installed) {
             ItemStack stack = mod.stack();
-            if (!(stack.getItem() instanceof EventCharm)) {
+            if (!(EventCharm.is(stack))) {
                 continue;
             }
             ResourceLocation variantId = variantIdOf(stack);

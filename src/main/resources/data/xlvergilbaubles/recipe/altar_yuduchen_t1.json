@@ -23,14 +23,14 @@
       "item": "minecraft:diamond"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_raid\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 2
       }
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:illager\"}}",
       "nbt_min": {
         "event_count": 5
@@ -38,11 +38,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:yuduchen",
+    "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:yuduchen",
-        "xlcc_series": "yuduchen_tdk"
+        "xlcc_series": "yuduchen"
       }
     }
   }

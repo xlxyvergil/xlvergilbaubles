@@ -1,9 +1,14 @@
 {
   "series": "yuduchen_tdk",
   "tier": 1,
-  "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:yuduchen",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "yuduchen",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:melee"
+    ]
+  },
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.yuduchen",
   "evolutionTarget": "fanchen_nandu"

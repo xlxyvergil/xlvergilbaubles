@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:wangshi_de_huanmeng",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:wangshi_de_huanmeng",
-          "xlcc_series": "huanmeng_tdk"
+          "xlcc_series": "wangshi_de_huanmeng"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:wangshi_de_huanmeng",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:wangshi_de_huanmeng",
-                "xlcc_series": "huanmeng_tdk"
+                "xlcc_series": "wangshi_de_huanmeng"
               }
             }
           }

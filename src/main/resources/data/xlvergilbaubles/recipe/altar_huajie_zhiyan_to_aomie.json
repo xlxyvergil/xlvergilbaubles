@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:kalpas_to_huajie_zhiyan",
   "target": {
-    "item": "xlvergilbaubles:kalpas",
+    "item": "xlvergilbaubles:flame_moth",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:huajie_zhiyan\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_block"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
@@ -33,11 +33,11 @@
     }
   ],
   "result": {
-    "id": "xlvergilbaubles:kalpas",
+    "id": "xlvergilbaubles:flame_moth",
     "components": {
       "minecraft:custom_data": {
         "xlcc_variant": "xlvergilbaubles:aomie",
-        "xlcc_series": "kalpas_3rd"
+        "xlcc_series": "kalpas"
       }
     }
   }

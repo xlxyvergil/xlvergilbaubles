@@ -139,8 +139,12 @@ public class XukongWancang extends XlBoundModItem {
     private static final Set<LivingEntity> MAGIC_BONUS_GUARD =
             Collections.newSetFromMap(new IdentityHashMap<>());
 
-    public XukongWancang(Properties properties) {
-        super(properties, "qishi_zhijian", "xukong_wancang", "xukong_wancang_yzth");
+    public XukongWancang() {
+        super("qishi_zhijian", "xukong_wancang", "xukong_wancang_yzth");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "qishi_zhijian", "xukong_wancang", "xukong_wancang_yzth");
     }
 
     /** 取栈对应的档位档案；无效变体返回 {@code null}。 */
@@ -166,7 +170,7 @@ public class XukongWancang extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof XukongWancang);
+                stack -> XukongWancang.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -398,7 +402,7 @@ public class XukongWancang extends XlBoundModItem {
      * 限制行；回弹比例与热量属性为固定配置值（回弹不依赖同组逐火件），另有转虚数与抗性提示。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -442,6 +446,6 @@ public class XukongWancang extends XlBoundModItem {
             }
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

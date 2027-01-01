@@ -1,9 +1,14 @@
 {
   "series": "pado_3rd",
   "tier": 1,
-  "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:pado_philipis",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "pado_philipis",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.pado_philipis",
   "evolutionTarget": "lueji_zhi_shou"

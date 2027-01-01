@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:mebius_grant",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:mebius",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:shijie_zhi_she",
-          "xlcc_series": "mebius_3rd"
+          "xlcc_series": "mebius"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:mebius",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:shijie_zhi_she",
-                "xlcc_series": "mebius_3rd"
+                "xlcc_series": "mebius"
               }
             }
           }

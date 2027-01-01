@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:heaven_fire_judgment",
+      "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:heaven_fire_judgment",
-          "xlcc_series": "heaven_fire_tdk"
+          "xlcc_series": "heaven_fire_judgment"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:heaven_fire_judgment",
+            "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:heaven_fire_judgment",
-                "xlcc_series": "heaven_fire_tdk"
+                "xlcc_series": "heaven_fire_judgment"
               }
             }
           }

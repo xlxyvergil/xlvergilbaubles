@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:griseo_grant",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:griseo",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:huishi_zhijuan",
-          "xlcc_series": "griseo_3rd"
+          "xlcc_series": "griseo"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:griseo",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:huishi_zhijuan",
-                "xlcc_series": "griseo_3rd"
+                "xlcc_series": "griseo"
               }
             }
           }

@@ -107,8 +107,12 @@ public class QianjieYicheng extends XlBoundModItem {
     private static final List<Profile> PROFILES =
             List.of(QIANJIE_YICHENG, YONGJIE_ZHIJIAN, SHIJIE_FANYAN);
 
-    public QianjieYicheng(Properties properties) {
-        super(properties, "qianjie_yicheng", "shijie_fanyan", "yongjie_zhijian");
+    public QianjieYicheng() {
+        super("qianjie_yicheng", "shijie_fanyan", "yongjie_zhijian");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "qianjie_yicheng", "shijie_fanyan", "yongjie_zhijian");
     }
 
     /** 取栈对应的档位档案；无效变体返回 {@code null}。 */
@@ -134,7 +138,7 @@ public class QianjieYicheng extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof QianjieYicheng);
+                stack -> QianjieYicheng.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -285,7 +289,7 @@ public class QianjieYicheng extends XlBoundModItem {
      * 并注明动态主手属性只在主手切换后刷新、触发效果在命中时按当时属性结算。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -331,6 +335,6 @@ public class QianjieYicheng extends XlBoundModItem {
             }
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

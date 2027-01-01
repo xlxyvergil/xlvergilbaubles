@@ -2,11 +2,11 @@
   "parent": "xlvergilbaubles:summer_to_brahma",
   "display": {
     "icon": {
-      "id": "xlvergilbaubles:summer_beach",
+      "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
           "xlcc_variant": "xlvergilbaubles:salvation",
-          "xlcc_series": "heaven_fire_3rd"
+          "xlcc_series": "summer_beach"
         }
       }
     },
@@ -29,11 +29,11 @@
       "conditions": {
         "items": [
           {
-            "items": "xlvergilbaubles:summer_beach",
+            "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
                 "xlcc_variant": "xlvergilbaubles:salvation",
-                "xlcc_series": "heaven_fire_3rd"
+                "xlcc_series": "summer_beach"
               }
             }
           }

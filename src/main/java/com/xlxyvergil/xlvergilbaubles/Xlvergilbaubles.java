@@ -78,6 +78,7 @@ public class Xlvergilbaubles {
         // xlvb 自有三个槽组的数量/位置/视觉定义：common 构造期代码注册（不再读取 weapon_mod_slots 数据包）。
         com.xlxyvergil.xlvergilbaubles.weapon.XlvbWeaponSlots.registerGroups();
         // xlvb 自己的逐火之蛾 ↔ 神之键系列配对规则：双端注册通用安装校验器（不改库）。
+        com.xlxyvergil.xlvergilbaubles.weapon.XlvbBehaviors.register();
         com.xlxyvergil.xlvergilbaubles.weapon.XlvbModInstallRules.register();
 
         // 档位（tier）是每份变体 JSON 里的私有字段，由本模组自己的 XlBoundVariantDefinition

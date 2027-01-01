@@ -101,8 +101,12 @@ public class Aponia extends XlBoundModItem implements IFluidWalk {
 
     private static final List<Profile> PROFILES = List.of(APONIA, SHENZUI_ZHIJIAN, JIELV);
 
-    public Aponia(Properties properties) {
-        super(properties, "aponia", "jielv", "shenzui_zhijian");
+    public Aponia() {
+        super("aponia", "jielv", "shenzui_zhijian");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "aponia", "jielv", "shenzui_zhijian");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -192,7 +196,7 @@ public class Aponia extends XlBoundModItem implements IFluidWalk {
             return 0;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(attacker,
-                s -> s.getItem() instanceof Aponia);
+                s -> Aponia.is(s));
         if (stack.isEmpty()) {
             return 0;
         }
@@ -230,7 +234,7 @@ public class Aponia extends XlBoundModItem implements IFluidWalk {
      * <p>百分比/数值行的前缀由 {@code TooltipBuilder} 统一格式化。</p>
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -248,6 +252,6 @@ public class Aponia extends XlBoundModItem implements IFluidWalk {
                     .withStyle(ChatFormatting.AQUA));
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

@@ -91,8 +91,8 @@ public final class XlCreativeTab {
     }
 
     private static ItemStack tabIcon() {
-        ItemStack stack = ItemVariantStacks.of(XlItems.XIORA.get(), fullVariantId("xiora"));
-        return stack.isEmpty() ? new ItemStack(XlItems.XIORA.get()) : stack;
+        ItemStack stack = com.xlxyvergil.xlvlib.weapon.api.WeaponModHosts.create(fullVariantId("xiora"));
+        return stack.isEmpty() ? new ItemStack(XlItems.FLAME_MOTH.get()) : stack;
     }
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {
@@ -147,6 +147,7 @@ public final class XlCreativeTab {
     }
 
     private static List<ItemStack> buildSeriesStacks(SeriesFill fill) {
+        boolean eventSeries = "event".equals(fill.series());
         Item item = fill.item().get();
         List<ItemStack> stacks = new ArrayList<>(fill.variantIds().size());
         for (String variantId : fill.variantIds()) {
@@ -154,15 +155,15 @@ public final class XlCreativeTab {
             // 事件改装件：创造页只列「商店在售」的底货（shopPrice > 0）。
             // 具体条件（目标 / 枪械 / 维度 / 距离 / 高度 / 生命 / 效果）改用记录残片在祭坛上铭刻，
             // 不再为每一种条件各占创造页一格；下架变体仍留在数据包里供旧存档与配方门槛引用。
-            if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm
+            if (eventSeries
                     && com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition.shopPriceOf(fullId) <= 0) {
                 continue;
             }
-            ItemStack stack = ItemVariantStacks.of(item, fullId);
-            if (!stack.isEmpty()) {
+            ItemStack stack = com.xlxyvergil.xlvlib.weapon.api.WeaponModHosts.create(fullId);
+            if (!stack.isEmpty() && stack.getItem() == item) {
                 // 事件改装件：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
                 // 没有 eventCond，祭坛门槛匹配会判不满足）。
-                if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm) {
+                if (eventSeries) {
                     net.minecraft.nbt.CompoundTag cond =
                             com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition.factoryCondNbt(fullId);
                     if (!cond.isEmpty()) {
@@ -191,65 +192,65 @@ public final class XlCreativeTab {
     /** WBS §1.2 的 26 条系列链；顺序 = 创造页排版顺序。 */
     private static final List<SeriesFill> SERIES_FILLS = List.of(
             // ---------------------------------------------------------- tcc_3rd
-            new SeriesFill(XlItems.XIORA, Xiora.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, Xiora.SERIES,
                     List.of("xiora", "raven", "island_boom_raven")),
-            new SeriesFill(XlItems.SUMMER_BEACH, SummerBeach.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, SummerBeach.SERIES,
                     List.of("summer_beach", "brahma_beasts", "salvation")),
-            new SeriesFill(XlItems.GRISEO, Griseo.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, Griseo.SERIES,
                     List.of("griseo", "huishi_zhijuan", "fanxing")),
-            new SeriesFill(XlItems.KALPAS, Kalpas.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, Kalpas.SERIES,
                     List.of("kalpas", "huajie_zhiyan", "aomie")),
-            new SeriesFill(XlItems.SU, Su.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, Su.SERIES,
                     List.of("su", "juezhe", "tianhui")),
-            new SeriesFill(XlItems.VILL_V, VillV.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, VillV.SERIES,
                     List.of("vill_v", "yuxi_zhixia", "luoxuan")),
-            new SeriesFill(XlItems.APONIA, Aponia.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, Aponia.SERIES,
                     List.of("aponia", "shenzui_zhijian", "jielv")),
-            new SeriesFill(XlItems.EDEN, Eden.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, Eden.SERIES,
                     List.of("eden", "cuiyao_zhi_ge", "huangjin")),
-            new SeriesFill(XlItems.KOSMA, Kosma.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, Kosma.SERIES,
                     List.of("kosma", "liming_zhi_shao", "xuguang")),
-            new SeriesFill(XlItems.MEBIUS, Mebius.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, Mebius.SERIES,
                     List.of("mebius", "shijie_zhi_she", "wuxian")),
-            new SeriesFill(XlItems.HUA, Hua.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, Hua.SERIES,
                     List.of("hua", "duchen_zhi_yu", "fusheng")),
-            new SeriesFill(XlItems.PADO_PHILIPIS, PadoPhilipis.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, PadoPhilipis.SERIES,
                     List.of("pado_philipis", "lueji_zhi_shou", "kongmeng")),
-            new SeriesFill(XlItems.ZHEN_WO, ZhenWo.SERIES,
+            new SeriesFill(XlItems.FLAME_MOTH, ZhenWo.SERIES,
                     List.of("zhen_wo")),
             // ---------------------------------------------------------- tcc_tdk
-            new SeriesFill(XlItems.SEVEN_THUNDERS, SevenThunders.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, SevenThunders.SERIES,
                     List.of("seven_thunders", "seven_thunders_thunder_seen", "judgement_key")),
-            new SeriesFill(XlItems.HEAVEN_FIRE_JUDGMENT, HeavenFireJudgment.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, HeavenFireJudgment.SERIES,
                     List.of("heaven_fire_judgment", "heaven_fire_apocalypse",
                             "heaven_fire_apocalypse_endless")),
-            new SeriesFill(XlItems.QIANJIE_YICHENG, QianjieYicheng.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, QianjieYicheng.SERIES,
                     List.of("qianjie_yicheng", "yongjie_zhijian", "shijie_fanyan")),
-            new SeriesFill(XlItems.IMER, Imer.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, Imer.SERIES,
                     List.of("imer", "dominance_key", "meta_morph")),
-            new SeriesFill(XlItems.WANWU_XIUMIAN, WanwuXiumian.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, WanwuXiumian.SERIES,
                     List.of("wanwu_xiumian", "tingzhi_zhijian", "yinguo_zhuanlun")),
-            new SeriesFill(XlItems.XUKONG_WANCANG, XukongWancang.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, XukongWancang.SERIES,
                     List.of("xukong_wancang", "qishi_zhijian", "xukong_wancang_yzth")),
-            new SeriesFill(XlItems.WANGSHI_DE_KUQIU, WangshiDeKuqiu.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, WangshiDeKuqiu.SERIES,
                     List.of("wangshi_de_kuqiu", "wangshi_de_kuqiu_mingzhiqi", "shenen_jiejie")),
-            new SeriesFill(XlItems.EDEN_STAR, EdenStar.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, EdenStar.SERIES,
                     List.of("eden_star", "tuntian_zhijian", "qidian_chonggou")),
-            new SeriesFill(XlItems.DIZANG_YUHUN, DizangYuhun.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, DizangYuhun.SERIES,
                     List.of("dizang_yuhun", "qinshi_zhijian", "yuhun_shixian")),
-            new SeriesFill(XlItems.WANGSHI_DE_SHEYING, WangshiDeSheying.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, WangshiDeSheying.SERIES,
                     List.of("wangshi_de_sheying", "si_zhi_yi", "shesha")),
-            new SeriesFill(XlItems.YUDUCHEN, Yuduchen.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, Yuduchen.SERIES,
                     List.of("yuduchen", "fanchen_nandu", "bushi_shiwu")),
-            new SeriesFill(XlItems.WANGSHI_DE_HUANMENG, WangshiDeHuanmeng.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, WangshiDeHuanmeng.SERIES,
                     List.of("wangshi_de_huanmeng", "ye_zhi_tong", "la_zhi_yan")),
-            new SeriesFill(XlItems.HEIYUAN_BAIHUA, HeiyuanBaihua.SERIES,
+            new SeriesFill(XlItems.DIVINE_KEY, HeiyuanBaihua.SERIES,
                     List.of("heiyuan_baihua")),
             // ---------------------------------------------------------- event（62 个变体共用一件物品）
             // 19 个通用 + 43 个出厂限定（8 枪型 gunkill/headshot、维度×枪型、目标/数值特化）。
             // 这里只是「候选清单」：真正进创造页的只有 shopPrice > 0 的底货（见 buildSeriesStacks），
             // 下架变体仍留在清单里，数据包把价格改回正数时无需改代码就能重新上架。
-            new SeriesFill(XlItems.EVENT_CHARM, "event",
+            new SeriesFill(XlItems.EVENT_RECORD, "event",
                     List.of("event_gunkill", "event_kill", "event_kill_undead",
                             "event_kill_arthropod", "event_kill_illager", "event_headshot",
                             "event_raid", "event_fishing", "event_kill_wither",

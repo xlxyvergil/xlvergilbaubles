@@ -79,7 +79,7 @@ public record XlShopEntry(ResourceLocation id, Item host, String key, Item curre
             return ItemStack.EMPTY;
         }
         stack.setCount(Math.min(count, stack.getMaxStackSize()));
-        if (this.host instanceof EventCharm) {
+        if (this.host == com.xlxyvergil.xlvergilbaubles.registry.XlItems.EVENT_RECORD.get()) {
             CompoundTag factoryCond = XlEventVariantDefinition.factoryCondNbt(variant);
             ItemNbtHelper.updateTag(stack, tag -> {
                 tag.putInt(EventCharm.TAG_EVENT_COUNT, 0);

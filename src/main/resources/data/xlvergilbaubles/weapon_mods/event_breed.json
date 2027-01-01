@@ -1,8 +1,8 @@
 {
   "series": "event",
-  "slotGroups": ["xlvergilbaubles:event_record"],
+  "slotGroup": "xlvergilbaubles:event_record",
+  "group": "event_charm",
   "icon": "xlvergilbaubles:event_charm",
-  "modelPredicateValue": 16,
   "translationKey": "item.xlvergilbaubles.event_breed",
   "eventType": "breed",
   "shopPrice": 9,

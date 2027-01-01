@@ -1,9 +1,14 @@
 {
   "series": "qianjie_tdk",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:qianjie_yicheng",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "qianjie_yicheng",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:smg"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.yongjie_zhijian",
   "evolutionTarget": "shijie_fanyan"

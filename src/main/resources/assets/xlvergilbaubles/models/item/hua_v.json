@@ -1,7 +1,0 @@
-{
-    "parent":  "item/generated",
-    "textures":  {
-                     "layer0":  "xlvergilbaubles:item/hua",
-                     "layer1": "xlvergilbaubles:item/border_rare"
-                 }
-}
