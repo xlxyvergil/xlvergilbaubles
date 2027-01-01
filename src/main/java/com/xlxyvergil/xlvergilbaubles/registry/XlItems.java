@@ -69,24 +69,6 @@ public final class XlItems {
     public static final RegistryObject<Item> DIVINE_KEY =
             ITEMS.register("divine_key", () -> new WeaponModItem(new Item.Properties().stacksTo(1)));
 
-    /**
-     * 记录残片（{@code xlvergilbaubles:record_fragment}）：往事件改装件上盖事件条件的消耗品。
-     *
-     * <p>一件物品承载全部残片，具体是哪种由栈 NBT 的 {@code xlvb_fragment} 决定，
-     * 表见 {@code RecordFragmentTable}；在祭坛上以事件计数改装件为核心铭刻，配方见
-     * {@code altar_inscribe_*.json}。</p>
-     *
-     * <p><b>不进 {@link #orderedHosts()}：</b>它不是变体宿主，没有 {@code weapon_mods} 定义，
-     * 混进去会让变体工具链去查一个不存在的变体。</p>
-     */
-    public static final RegistryObject<Item> RECORD_FRAGMENT =
-            ITEMS.register("record_fragment",
-                    () -> new RecordFragment(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
-
-    /** 空白刻印：普通道具，无任务数据，不能安装或计数；与主条件记录一起参与祭坛合成。 */
-    public static final RegistryObject<Item> BLANK_INSCRIPTION =
-            ITEMS.register("blank_inscription", () -> new LibItem(new Item.Properties().rarity(Rarity.COMMON)));
-
     // ---------------------------------------------------------------- 消耗品（不是变体宿主）
 
     /**
@@ -101,6 +83,33 @@ public final class XlItems {
      */
     public static final RegistryObject<Item> COLLAPSE_CRYSTAL =
             ITEMS.register("collapse_crystal", () -> new CollapseCrystal(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
+    /** 空白刻印：普通道具，无任务数据，不能安装或计数；与主条件记录一起参与祭坛合成。 */
+    public static final RegistryObject<Item> BLANK_INSCRIPTION =
+            ITEMS.register("blank_inscription", () -> new LibItem(new Item.Properties().rarity(Rarity.COMMON)));
+
+    /**
+     * 记录残片（{@code xlvergilbaubles:record_fragment}）：往事件改装件上盖事件条件的消耗品。
+     *
+     * <p>一件物品承载全部残片，具体是哪种由栈 NBT 的 {@code xlvb_fragment} 决定，
+     * 表见 {@code RecordFragmentTable}；在祭坛上以事件计数改装件为核心铭刻，配方见
+     * {@code altar_inscribe_*.json}。</p>
+     *
+     * <p><b>不进 {@link #orderedHosts()}：</b>它不是变体宿主，没有 {@code weapon_mods} 定义，
+     * 混进去会让变体工具链去查一个不存在的变体。</p>
+     */
+    public static final RegistryObject<Item> RECORD_FRAGMENT =
+            ITEMS.register("record_fragment",
+                    () -> new RecordFragment(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+
+    /**
+     * 事件记录宿主（槽组 xlvergilbaubles:event_record）；事件卡可交易，保留火焰抗性。
+     *
+     * <p>注册位置刻意放在 {@link #RECORD_FRAGMENT} 之后：创造页统一按物品注册顺序排序，
+     * 这样主条件记录自然排在记录残片之后、祭坛设计图之前。</p>
+     */
+    public static final RegistryObject<Item> EVENT_RECORD =
+            ITEMS.register("event_record", () -> new WeaponModItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     // ---------------------------------------------------------------- 工具类（非改装件）
 
@@ -117,16 +126,6 @@ public final class XlItems {
     public static final RegistryObject<Item> ALTAR_BLUEPRINT =
             ITEMS.register("altar_blueprint",
                     () -> new AltarBlueprintItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
-
-
-    /**
-     * 事件记录宿主（槽组 xlvergilbaubles:event_record）；事件卡可交易，保留火焰抗性。
-     *
-     * <p>注册位置刻意放在 {@link #RECORD_FRAGMENT} 之后：创造页统一按物品注册顺序排序，
-     * 这样主条件记录自然排在记录残片之后。</p>
-     */
-    public static final RegistryObject<Item> EVENT_RECORD =
-            ITEMS.register("event_record", () -> new WeaponModItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     private XlItems() {
     }
