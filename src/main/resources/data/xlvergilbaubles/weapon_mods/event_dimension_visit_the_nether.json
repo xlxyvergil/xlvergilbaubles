@@ -3,7 +3,7 @@
   "slotGroup": "xlvergilbaubles:event_record",
   "group": "event_charm",
   "translationKey": "item.xlvergilbaubles.event_dimension_visit_the_nether",
-  "rarity": "minecraft:uncommon",
+  "rarity": "minecraft:rare",
   "icon": "xlvergilbaubles:event_charm",
   "eventType": "dimension_visit",
   "shopPrice": 0,

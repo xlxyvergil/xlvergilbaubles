@@ -54,10 +54,10 @@ public final class XlBlocks {
             BLOCKS.register("pedestal", AltarPedestalBlock::new);
 
     public static final DeferredHolder<Item, Item> ALTAR_ITEM =
-            ITEMS.register("altar", () -> new LibBlockItem(ALTAR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+            ITEMS.register("altar", () -> new LibBlockItem(ALTAR.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     public static final DeferredHolder<Item, Item> PEDESTAL_ITEM =
-            ITEMS.register("pedestal", () -> new LibBlockItem(PEDESTAL.get(), new Item.Properties().rarity(Rarity.COMMON)));
+            ITEMS.register("pedestal", () -> new LibBlockItem(PEDESTAL.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     /**
      * 祭坛成型后每一格的占位方块：{@code ENTITYBLOCK_ANIMATED}，方块层不渲染，整座模型由核心的 BER 画。
