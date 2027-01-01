@@ -26,7 +26,7 @@ import net.minecraft.world.level.Level;
  * <p>用法：在祭坛上以事件计数改装件为核心目标、放入记录残片，产物是带上这段条件的事件改装件；
  * 具体组合由 {@code altar_inscribe_*.json} 定义。旧的铁砧自由合并入口已删除。</p>
  */
-public class RecordFragment extends Item {
+public class RecordFragment extends Item implements com.xlxyvergil.xlvlib.modding.LibTooltipItem {
 
     /** 残片 id 键；值必须是 {@link RecordFragmentTable#of(String)} 认得的 id。 */
     public static final String TAG_FRAGMENT = "xlvb_fragment";

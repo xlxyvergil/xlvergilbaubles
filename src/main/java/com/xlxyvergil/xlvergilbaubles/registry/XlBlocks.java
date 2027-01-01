@@ -6,8 +6,10 @@ import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.block.AltarPedestalBlock;
 import com.xlxyvergil.xlvergilbaubles.block.XlCountingBenchBlock;
 import com.xlxyvergil.xlvergilbaubles.block.XlCountingBenchBlockEntity;
+import com.xlxyvergil.xlvlib.modding.LibBlockItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -61,14 +63,14 @@ public final class XlBlocks {
                     .build(null));
 
     public static final RegistryObject<Item> ALTAR_ITEM =
-            ITEMS.register("altar", () -> new BlockItem(ALTAR.get(), new Item.Properties()));
+            ITEMS.register("altar", () -> new LibBlockItem(ALTAR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     /** 祭坛基座：12 个环绕祭坛摆放，每个容纳一件材料。 */
     public static final RegistryObject<Block> PEDESTAL =
             BLOCKS.register("pedestal", AltarPedestalBlock::new);
 
     public static final RegistryObject<Item> PEDESTAL_ITEM =
-            ITEMS.register("pedestal", () -> new BlockItem(PEDESTAL.get(), new Item.Properties()));
+            ITEMS.register("pedestal", () -> new LibBlockItem(PEDESTAL.get(), new Item.Properties().rarity(Rarity.COMMON)));
 
     /**
      * 泰辛工作台：右键打开事件改装件商店。
@@ -85,7 +87,7 @@ public final class XlBlocks {
 
     public static final RegistryObject<Item> COUNTING_BENCH_ITEM =
             ITEMS.register("counting_bench",
-                    () -> new BlockItem(COUNTING_BENCH.get(), new Item.Properties()));
+                    () -> new LibBlockItem(COUNTING_BENCH.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     public static final RegistryObject<BlockEntityType<XlCountingBenchBlockEntity>> COUNTING_BENCH_BE =
             BLOCK_ENTITIES.register("counting_bench", () -> BlockEntityType.Builder

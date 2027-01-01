@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  * <p><b>为什么 stacksTo(1)：</b>它现在是纯粹的祭品 / 消耗品，一次只能用掉一个，
  * 堆叠没有收益；而且未来若再加 NBT 语义，单堆叠能避免「同 id 不同 NBT」的分堆问题。</p>
  */
-public class CollapseCrystal extends Item {
+public class CollapseCrystal extends Item implements com.xlxyvergil.xlvlib.modding.LibTooltipItem {
 
     private static final String KEY_PREFIX = "tooltip." + Xlvergilbaubles.MODID + ".collapse_crystal.";
 
