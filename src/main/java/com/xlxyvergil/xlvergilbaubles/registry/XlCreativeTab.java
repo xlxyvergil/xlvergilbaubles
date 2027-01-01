@@ -94,12 +94,13 @@ public final class XlCreativeTab {
      * 收集创造页的全部物品栈：卡牌段交由 {@link CreativeTabWeaponMods#sortedVariants} 排序，
      * 普通道具段按固定顺序追加（原版创造页本身不按稀有度重排，两段不交叉混排）。
      *
-     * <p>事件变体为商店在售的主条件记录出厂形态（带出厂条件、计数归零，不带安装标记与安装条件）。</p>
+     * <p>主条件记录（事件变体）为商店在售的出厂形态（带出厂条件、计数归零，不带安装标记与安装条件），
+     * 注册位置放在记录残片之后。</p>
      */
     private static List<ItemStack> collectStacks() {
         List<ItemStack> stacks = new ArrayList<>();
         for (CreativeTabWeaponMods.CardEntry entry : CreativeTabWeaponMods.sortedVariants(
-                WeaponModDefinitions.source(), XlCreativeTab::isDisplayedVariant, XlCreativeTab::createVariantStack)) {
+                WeaponModDefinitions.source(), XlCreativeTab::isNormalVariant, XlCreativeTab::createVariantStack)) {
             stacks.add(entry.stack());
         }
         List<ItemStack> items = new ArrayList<>();
@@ -114,27 +115,36 @@ public final class XlCreativeTab {
                 items.add(stack);
             }
         }
-        items.add(new ItemStack(XlItems.ALTAR_BLUEPRINT.get()));
-        if (net.minecraftforge.fml.ModList.get().isLoaded("patchouli")) {
-            items.add(vazkii.patchouli.common.item.ItemModBook.forBook(Xlvergilbaubles.id("altar_guide")));
-        }
         stacks.addAll(items);
+        // 主条件记录排在记录残片之后。
+        for (CreativeTabWeaponMods.CardEntry entry : CreativeTabWeaponMods.sortedVariants(
+                WeaponModDefinitions.source(), XlCreativeTab::isPrimaryRecordVariant, XlCreativeTab::createVariantStack)) {
+            stacks.add(entry.stack());
+        }
+        List<ItemStack> tail = new ArrayList<>();
+        tail.add(new ItemStack(XlItems.ALTAR_BLUEPRINT.get()));
+        if (net.minecraftforge.fml.ModList.get().isLoaded("patchouli")) {
+            tail.add(vazkii.patchouli.common.item.ItemModBook.forBook(Xlvergilbaubles.id("altar_guide")));
+        }
+        stacks.addAll(tail);
         return stacks;
     }
 
-    private static boolean isDisplayedVariant(ItemVariantDefinition def) {
+    private static boolean isOwnedVariant(ItemVariantDefinition def) {
         if (!Xlvergilbaubles.MODID.equals(def.id().getNamespace())) {
             return false;
         }
         var header = WeaponModHosts.header(def.id());
-        if (header == null || !HOST_IDS.contains(header.identity().hostItemId())) {
-            return false;
-        }
-        // 事件记录只展示商店在售的主条件记录。
-        if (isEventVariant(def.id())) {
-            return XlEventVariantDefinition.shopPriceOf(def.id()) > 0;
-        }
-        return true;
+        return header != null && HOST_IDS.contains(header.identity().hostItemId());
+    }
+
+    private static boolean isNormalVariant(ItemVariantDefinition def) {
+        return isOwnedVariant(def) && !isEventVariant(def.id());
+    }
+
+    private static boolean isPrimaryRecordVariant(ItemVariantDefinition def) {
+        return isOwnedVariant(def) && isEventVariant(def.id())
+                && XlEventVariantDefinition.shopPriceOf(def.id()) > 0;
     }
 
     private static ItemStack createVariantStack(ResourceLocation id) {
