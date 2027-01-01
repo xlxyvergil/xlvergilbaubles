@@ -91,8 +91,8 @@ public final class XlCreativeTab {
     }
 
     /**
-     * 收集创造页的全部物品栈：卡牌段走 {@link CreativeTabWeaponMods#sortedVariants}，
-     * 普通道具段走 {@link CreativeTabWeaponMods#sortedItems}，两段都交由 Lib 排序，不再交叉混排。
+     * 收集创造页的全部物品栈：卡牌段交由 {@link CreativeTabWeaponMods#sortedVariants} 排序，
+     * 普通道具段按固定顺序追加（原版创造页本身不按稀有度重排，两段不交叉混排）。
      *
      * <p>事件变体为商店在售的主条件记录出厂形态（带出厂条件、计数归零，不带安装标记与安装条件）。</p>
      */
@@ -118,7 +118,7 @@ public final class XlCreativeTab {
         if (net.minecraftforge.fml.ModList.get().isLoaded("patchouli")) {
             items.add(vazkii.patchouli.common.item.ItemModBook.forBook(Xlvergilbaubles.id("altar_guide")));
         }
-        stacks.addAll(CreativeTabWeaponMods.sortedItems(items));
+        stacks.addAll(items);
         return stacks;
     }
 
