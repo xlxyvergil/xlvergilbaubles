@@ -421,7 +421,7 @@
   "jei.xlvergilbaubles.altar.variants.only": "仅追加铭刻条件，不限变体种类",
   "jei.xlvergilbaubles.altar.variants.result.tooltip": "同步轮播：这是投入左边当前显示的底符变体后，祭坛实际组装出的对应产物——保留所投入底符的变体，仅追加配方声明的铭刻条件。",
   "jei.xlvergilbaubles.altar.variants.target.tooltip": "同步轮播：左边展示可投入的底符变体，右边是该变体经祭坛实际组装出的产物。可投入的变体不限于当前显示的一项——凡物品允许、定义已加载并通过目标槽判定的变体都能用；配方仅追加铭刻条件，产物保留你投入的底符变体。",
-  "jei.xlvergilbaubles.category.altar": "祭坛进化",
+  "jei.xlvergilbaubles.category.altar": "祭坛",
   "jei.xlvergilbaubles.category.collapse": "崩坏结晶合成",
   "jei.xlvergilbaubles.collapse.complete": "素材 %1$s/%2$s 种",
   "key.categories.xlvergilbaubles": "逐火之蛾",

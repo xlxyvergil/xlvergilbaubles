@@ -7,9 +7,11 @@ import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlock;
 import com.xlxyvergil.xlvergilbaubles.block.AltarStructureBlockEntity;
 import com.xlxyvergil.xlvergilbaubles.block.XlCountingBenchBlock;
 import com.xlxyvergil.xlvergilbaubles.block.XlCountingBenchBlockEntity;
+import com.xlxyvergil.xlvlib.modding.LibBlockItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -52,10 +54,10 @@ public final class XlBlocks {
             BLOCKS.register("pedestal", AltarPedestalBlock::new);
 
     public static final DeferredHolder<Item, Item> ALTAR_ITEM =
-            ITEMS.register("altar", () -> new BlockItem(ALTAR.get(), new Item.Properties()));
+            ITEMS.register("altar", () -> new LibBlockItem(ALTAR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredHolder<Item, Item> PEDESTAL_ITEM =
-            ITEMS.register("pedestal", () -> new BlockItem(PEDESTAL.get(), new Item.Properties()));
+            ITEMS.register("pedestal", () -> new LibBlockItem(PEDESTAL.get(), new Item.Properties().rarity(Rarity.COMMON)));
 
     /**
      * 祭坛成型后每一格的占位方块：{@code ENTITYBLOCK_ANIMATED}，方块层不渲染，整座模型由核心的 BER 画。
@@ -89,7 +91,7 @@ public final class XlBlocks {
 
     public static final DeferredHolder<Item, Item> COUNTING_BENCH_ITEM =
             ITEMS.register("counting_bench",
-                    () -> new BlockItem(COUNTING_BENCH.get(), new Item.Properties()));
+                    () -> new LibBlockItem(COUNTING_BENCH.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<XlCountingBenchBlockEntity>>
             COUNTING_BENCH_BE =

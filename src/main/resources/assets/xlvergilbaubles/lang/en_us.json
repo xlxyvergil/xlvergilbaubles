@@ -421,7 +421,7 @@
   "jei.xlvergilbaubles.altar.variants.only": "Only inscribes the condition",
   "jei.xlvergilbaubles.altar.variants.result.tooltip": "Synchronized preview: this is the exact output the altar assembles from the base-charm variant currently shown on the left — the input variant is kept and only the recipe's inscription condition is added.",
   "jei.xlvergilbaubles.altar.variants.target.tooltip": "Synchronized preview: the left slot cycles through usable base-charm variants and the right slot shows the exact item the altar assembles from that variant. Acceptable inputs are not limited to the one currently shown: every variant allowed by the item, loaded from the datapack and accepted by the target slot works. The recipe only adds the inscription condition; the output keeps the variant you put in.",
-  "jei.xlvergilbaubles.category.altar": "Altar Evolution",
+  "jei.xlvergilbaubles.category.altar": "Altar",
   "jei.xlvergilbaubles.category.collapse": "Collapse Crystal Synthesis",
   "jei.xlvergilbaubles.collapse.complete": "Materials %1$s/%2$s",
   "key.categories.xlvergilbaubles": "Fire Moth",

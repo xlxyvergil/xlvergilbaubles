@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * xlvlib 的 {@link ItemNbtHelper}（底层是 {@code minecraft:custom_data} 组件）；
  * {@code appendHoverText} 的第二参由 {@code Level} 换成 {@link Item.TooltipContext}。</p>
  */
-public class RecordFragment extends Item {
+public class RecordFragment extends Item implements com.xlxyvergil.xlvlib.modding.LibTooltipItem {
 
     /** 残片 id 键；值必须是 {@link RecordFragmentRegistry#of(String)} 认得的 id。 */
     public static final String TAG_FRAGMENT = "xlvb_fragment";

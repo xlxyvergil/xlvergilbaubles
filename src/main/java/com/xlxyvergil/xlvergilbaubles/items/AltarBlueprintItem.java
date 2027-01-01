@@ -27,7 +27,7 @@ import java.util.List;
  * <p>建造成型后每一格都变成 {@code altar_structure}，仪式状态挂在<b>渲染宿主</b>格上 ——
  * 它是核心格正下方一格，玩家点不到，所以解散必须先把点到的这一格解析回宿主。</p>
  */
-public class AltarBlueprintItem extends Item {
+public class AltarBlueprintItem extends Item implements com.xlxyvergil.xlvlib.modding.LibTooltipItem {
 
     public AltarBlueprintItem(Properties properties) {
         super(properties);

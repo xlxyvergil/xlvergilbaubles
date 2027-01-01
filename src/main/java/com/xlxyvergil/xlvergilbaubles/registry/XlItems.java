@@ -1,6 +1,7 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
+import com.xlxyvergil.xlvlib.modding.LibItem;
 import com.xlxyvergil.xlvergilbaubles.items.Aponia;
 import com.xlxyvergil.xlvergilbaubles.items.AltarBlueprintItem;
 import com.xlxyvergil.xlvergilbaubles.items.CollapseCrystal;
@@ -34,6 +35,7 @@ import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 import net.minecraft.core.registries.Registries;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -73,7 +75,7 @@ public final class XlItems {
 
     /** 空白刻印：普通道具，无任务数据，不能安装或计数；与主条件记录一起参与祭坛合成。 */
     public static final DeferredHolder<Item, Item> BLANK_INSCRIPTION =
-            ITEMS.register("blank_inscription", () -> new Item(new Item.Properties()));
+            ITEMS.register("blank_inscription", () -> new LibItem(new Item.Properties().rarity(Rarity.COMMON)));
 
     // ---------------------------------------------------------------- 消耗品（不是变体宿主）
 
@@ -84,11 +86,11 @@ public final class XlItems {
      * 客户端变体谓词、JEI 子类型解释器都按它遍历；结晶没有变体定义，混进去会让变体工具链
      * 去查一个不存在的变体。</p>
      *
-     * <p>stack 上限 1：结晶体本身带 NBT 进度，堆叠会互相覆盖；也不设稀有度 —— 稀有度由
-     * 「是否集满」等外部信息表达，写死会与终章的 {@code LibRarities} 档位语义打架。</p>
+     * <p>stack 上限 1：结晶体本身带 NBT 进度，堆叠会互相覆盖。稀有度声明为稀有，仅用于
+     * 统一 tooltip 与排序；「是否集满」等状态仍由 NBT 表达，不写入稀有度。</p>
      */
     public static final DeferredHolder<Item, Item> COLLAPSE_CRYSTAL =
-            ITEMS.register("collapse_crystal", () -> new CollapseCrystal(new Item.Properties().stacksTo(1)));
+            ITEMS.register("collapse_crystal", () -> new CollapseCrystal(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
     // ---------------------------------------------------------------- 祭坛设计图（工具，不是变体宿主）
 
@@ -104,7 +106,7 @@ public final class XlItems {
      */
     public static final DeferredHolder<Item, Item> ALTAR_BLUEPRINT =
             ITEMS.register("altar_blueprint",
-                    () -> new AltarBlueprintItem(new Item.Properties().stacksTo(1)));
+                    () -> new AltarBlueprintItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
     // ---------------------------------------------------------------- 记录残片（消耗品，不是变体宿主）
 
@@ -121,7 +123,7 @@ public final class XlItems {
      */
     public static final DeferredHolder<Item, Item> RECORD_FRAGMENT =
             ITEMS.register("record_fragment",
-                    () -> new RecordFragment(new Item.Properties().stacksTo(16)));
+                    () -> new RecordFragment(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
     private XlItems() {
     }
@@ -141,4 +143,3 @@ public final class XlItems {
         return List.of(FLAME_MOTH, DIVINE_KEY, EVENT_RECORD);
     }
 }
-
