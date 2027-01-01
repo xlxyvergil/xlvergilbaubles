@@ -5,14 +5,17 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * xlvb 逐火之蛾（flame_moth）↔ 神之键（divine_key）13 个系列组的宿主物品对照表。
+ * xlvb 逐火之蛾（flame_moth）↔ 神之键（divine_key）13 个系列组的配对表。
  *
- * <p><b>纯 Java、只按宿主物品注册 ID 的 path 判定：</b>不读取物品栈 NBT、档位、变体 id、系列字符串或任何注册表。
- * 一个宿主物品承载同系列的三个档位/变体（如 {@code xiora}/{@code raven}/{@code island_boom_raven} 都装在
- * {@code xlvergilbaubles:xiora} 这个物品上），所以表里每格只列 26 个宿主物品 id 之一，同组内任意变体天然同组。</p>
+ * <p><b>纯 Java、按路径字符串配对：</b>本表不读取物品栈 NBT、档位或任何注册表。{@code XlvbBehaviors} 启动注册时
+ * 经 {@link #bindVariants} 把各行为携带的完整变体 id 的 path 绑定到所属组；同一个通用载体物品承载同系列的全部
+ * 档位/变体（如 {@code xiora}/{@code raven}/{@code island_boom_raven} 都装在通用载体上，变体身份由物品栈上的
+ * 变体 NBT 决定），绑定后同组内任意变体天然同组。表里的旧宿主物品 path 仅保留作兼容回落。</p>
  *
- * <p>本表同时记录每件宿主属于哪一侧（逐火之蛾 / 神之键）：安装方向校验只比较组号；卸载联动需要区分
- * 「同组逐火仍在逐火槽」与「同组神之键仍在神之键槽」，不能只看组号。事件计数件、其它模组的物品与未知 id 不在表中。</p>
+ * <p>查询时优先按变体 path 查 {@code BY_VARIANT}，未命中再回落旧宿主 path 查 {@code BY_HOST}。</p>
+ *
+ * <p>本表同时记录每组的两侧（逐火之蛾 / 神之键）：安装方向校验只比较组号；卸载联动需要区分
+ * 「同组逐火仍在逐火槽」与「同组神之键仍在神之键槽」，不能只看组号。事件记录件、其它模组的物品与未知 id 不在表中。</p>
  */
 final class XlvbSeriesTable {
 
@@ -107,7 +110,7 @@ final class XlvbSeriesTable {
         return series != null ? series : BY_HOST.get(hostOrVariantPath);
     }
 
-    /** 宿主物品注册 ID 的 path → 系列组号 1..13；未知路径返回 0（不参与本规则）。 */
+    /** 变体（或旧宿主）path → 系列组号 1..13；未知路径返回 0（不参与本规则）。 */
     static int groupOfPath(String hostPath) {
         Series series = seriesOfPath(hostPath);
         return series == null ? 0 : series.group();

@@ -8,8 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 旧 xlvlib {@code XlvbVariantNbt} record 的兼容包装：读 {@code xlcc_variant}/{@code xlcc_series}。
- * 底层直接委托 xlvlib 0.3.0 的普通变体 NBT 助手。
+ * xlvb 的通用变体 NBT 兼容包装：读 {@code xlcc_variant}/{@code xlcc_series}（键与 {@code WeaponModNbt} 一致）。
+ * 底层直接委托 xlvlib 的普通变体 NBT 助手 {@link ItemVariantNbt}。
  */
 public record XlvbVariantNbt(ResourceLocation variantId, @Nullable String series) {
 

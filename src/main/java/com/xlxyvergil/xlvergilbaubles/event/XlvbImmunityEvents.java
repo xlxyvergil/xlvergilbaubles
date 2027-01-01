@@ -204,21 +204,20 @@ public final class XlvbImmunityEvents {
     }
 
     /**
-     * 「是不是该宿主的该变体」。
+     * 「是不是该行为类型对应的该变体」。
      *
-     * <p>三层判定：宿主类型 → 变体 NBT → 白名单。变体 NBT 缺失的宿主物品按<b>基础档</b>
-     * 放行（本类涉及的 4 个宿主，其基础变体 {@code su} / {@code eden} / {@code summer_beach} /
-     * {@code kosma} 本来就在白名单里），这样才能与旧工程「按物品类判定」的行为对齐——
-     * 命令给到手、NBT 被清掉的残缺 stack 不应该反而变成免疫失效。</p>
+     * <p>两层判定：行为类型（{@link XlvbModLookup#hasBehavior}，{@code host} 是 {@code Su.class} /
+     * {@code Eden.class} 这类<b>行为类</b>，不是旧物品类）→ 变体 id 白名单。已安装列表只含通过
+     * {@code profileOf} 的有效卡；无有效变体 id 的残件直接不命中，不再按基础档放行。</p>
      */
     private static boolean matchesVariant(ItemStack stack, Class<?> host, Set<String> variants) {
-        if (stack == null || stack.isEmpty() || !host.isInstance(stack.getItem())) {
+        if (stack == null || stack.isEmpty() || !XlvbModLookup.hasBehavior(stack, host)) {
             return false;
         }
         XlvbVariantNbt variantNbt = XlvbVariantNbt.read(stack);
         String variantId = variantNbt == null ? null : variantNbt.variantId().toString();
         if (variantId == null || variantId.isBlank()) {
-            return true;
+            return false;
         }
         String bare = variantId.trim();
         int colon = bare.indexOf(':');

@@ -163,7 +163,7 @@ public class WangshiDeKuqiu extends XlBoundModItem {
      * 每 20 tick 施放一次虚数侵染光环 —— 旧 {@code WangshiDeKuqiu} 周期回调 /
      * {@code WangshiDeKuqiuMingzhiqi} 周期回调 / {@code ShenenJiejie} 周期回调（三者同构）。
      *
-     * <p>旧饰品框架的周期回调本身就是框架回调（不是 Forge 事件订阅），
+     * <p>旧版周期回调本身就是框架回调（不是 Forge 事件订阅），
      * 这里只是把「判定 + 扫描」抽成静态入口 {@link #applyInfectionAura(LivingEntity, ItemStack)}，
      * 方便 S5 在需要时手动补一次。</p>
      */

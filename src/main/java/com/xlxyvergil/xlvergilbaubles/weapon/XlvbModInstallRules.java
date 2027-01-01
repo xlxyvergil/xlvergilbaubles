@@ -12,8 +12,11 @@ import net.minecraft.world.item.ItemStack;
 /**
  * xlvb 自己的武器改装件系列配对规则（双端通用安装校验器，不改动 XLVLib）。
  *
- * <p><b>判定粒度是宿主物品 ID</b>：同一系列的三个档位/变体共用一个物品 id，因此同组内允许任意变体互相搭配；
- * 不使用变体 NBT、等级或系列字符串参与判定。逐火之蛾与神之键按主题及武器限制配成 13 组：</p>
+ * <p><b>判定粒度是载体变体 NBT 的变体 path</b>：逐火之蛾 / 神之键安装件共用通用宿主物品
+ * （{@code flame_moth} / {@code divine_key}），具体变体记录在载体上的变体 NBT（{@code xlcc_variant}）里；
+ * 本规则读取该变体 id 的 path，经 {@link XlvbSeriesTable} 的 {@code BY_VARIANT} 绑定查 13 组
+ * （旧宿主物品 path 仅作兼容回落），同组内允许任意档位/变体互相搭配；不使用等级或系列字符串参与判定。
+ * 逐火之蛾与神之键按主题及武器限制配成 13 组：</p>
  * <ol>
  *   <li>狙击：{@code xiora} ↔ {@code seven_thunders}</li>
  *   <li>狙击：{@code mebius} ↔ {@code wangshi_de_sheying}</li>
@@ -33,7 +36,7 @@ import net.minecraft.world.item.ItemStack;
  * <p><b>安装顺序：先逐火之蛾、再同组神之键。</b>安装逐火之蛾件时检查神之键槽：为空或只有同组物品时放行，
  * 已有跨组神之键则拒绝。安装神之键件时必须已在同一把武器的逐火之蛾槽安装同组逐火之蛾件：逐火槽为空或
  * 只有其它组/无法识别的占用时拒绝，且神之键槽已有跨组逐火之蛾时仍拒绝。事件计数件与 TCC 的普通/特殊/
- * 赋能组不参与本规则；非 xlvb 或未注册宿主保持放行。同组不同变体按物品 ID 自然放行。</p>
+ * 赋能组不参与本规则；非 xlvb 或未注册宿主保持放行。同组不同变体按变体 path 归组自然放行。</p>
  *
  * <p><b>卸下联动：</b>由 {@link XlvbModUninstallRules} 监听 XLVLib 的已安装槽位变动事件
  * （{@code WeaponModSlotChangeHooks}）。逐火之蛾槽的旧件被取下或替换时，先检查点击前玩家主背包 + 快捷栏
@@ -65,16 +68,18 @@ public final class XlvbModInstallRules {
     }
 
     /**
-     * 宿主物品注册 ID → 系列组号；非 xlvb 宿主、事件计数件或尚未注册的物品返回 0（本规则不限制）。
-     * 仅看物品注册 ID，同物品不同档位/NBT 得到相同组号。
+     * 载体上的变体 path → 系列组号；非 xlvb 载体、事件记录件或尚未绑定的变体返回 0（本规则不限制）。
+     * 读取载体上的变体 NBT（{@code xlcc_variant}）取变体 path，经 {@code BY_VARIANT} 绑定查 13 组；
+     * 旧宿主物品 path 仅作兼容回落。
      */
     public static int groupOf(ItemStack stack) {
         return XlvbSeriesTable.groupOfPath(hostPath(stack));
     }
 
     /**
-     * 物品注册 ID 的 path 部分（仅 xlvb 命名空间）；空栈、未注册物品或其它模组/原版物品返回 {@code null}。
-     * 只读注册表，不读取 NBT/档位/变体 id，也不修改物品栈。
+     * 载体上的变体 NBT（{@code xlcc_variant}）中变体 id 的 path 部分（仅 xlvb 命名空间）；
+     * 空栈、非 {@code WeaponModItem} 载体，或变体 id 缺失/属其它命名空间时返回 {@code null}。
+     * 只读取物品栈现成的变体 id，不修改物品栈。
      */
     static String hostPath(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {

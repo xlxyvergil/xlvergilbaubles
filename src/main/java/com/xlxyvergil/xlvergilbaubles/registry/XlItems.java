@@ -43,12 +43,11 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import java.util.List;
 
 /**
- * 26 个变体改装件的物品注册表。
+ * 武器改装件通用载体与普通物品的注册表。
  *
- * <p><b>为什么每个 id 只有一个物品：</b>旧工程的 74 个物品 id 收拢成 26 个「系列宿主物品」，
- * T1/T2/T3 三档共用同一个物品，差异全部由物品 NBT（{@code xlcc_variant} 等）加数据包定义
- * （{@code data/xlvergilbaubles/weapon_mods/}）承载。物品 id 取该链 T1 的旧 id，
- * 保证旧存档里的物品 id 仍可对应（变体 id 也沿用旧 id 全集）。</p>
+ * <p>当前模型用 3 个通用 {@link WeaponModItem} 载体（flame_moth / divine_key / event_record）
+ * 承载全部改装件：具体系列与档位由物品 NBT（{@code xlcc_variant} / {@code xlcc_series}）和
+ * {@code data/xlvergilbaubles/weapon_mods/} 数据包定义区分，行为对象由 {@code XlvbBehaviors} 按完整变体 id 注册。</p>
  *
  * <p><b>Properties 里不写稀有度：</b>稀有度由变体定义的 {@code rarity} 字段决定
  * （{@code WeaponModItem#getRarity} 走 {@code LibRarities}），写死会盖掉 T2/T3。</p>
@@ -74,7 +73,7 @@ public final class XlItems {
     /**
      * 崩坏结晶（合成终章改装件的钥匙）。
      *
-     * <p><b>刻意不写进 {@link #orderedHosts()}：</b>那个列表是「26 个变体宿主」，创造页填充、
+     * <p><b>刻意不写进 {@link #orderedHosts()}：</b>那个列表是「3 个通用宿主物品」，创造页填充、
      * 客户端变体谓词、JEI 子类型解释器都按它遍历；结晶没有变体定义，混进去会让变体工具链
      * 去查一个不存在的变体。</p>
      *
@@ -137,8 +136,7 @@ public final class XlItems {
     }
 
     /**
-     * 按「先 tcc_3rd 后 tcc_tdk、组内按 WBS §1.2 系列顺序」列出全部 26 个宿主物品，
-     * 末尾单独一组追加事件改装件。
+     * 按槽组顺序列出 3 个通用宿主物品（flame_moth / divine_key / event_record）。
      *
      * <p>创造页与客户端模型谓词都按这个顺序消费；改变顺序会直接改变创造页排版。</p>
      */

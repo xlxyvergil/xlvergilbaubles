@@ -12,8 +12,8 @@ import net.minecraft.world.item.ItemStack;
 /**
  * 「一个 stack 的身份键」的<b>唯一</b>取法：有变体 NBT 就是变体 id，没有就是物品注册名。
  *
- * <p><b>为什么需要它</b>：本工程是「26 个宿主物品 + NBT 变体」的模型（例如
- * {@code xiora} 与 {@code raven} 共用宿主物品 {@code xlvergilbaubles:xiora}）。成就定义、
+ * <p><b>为什么需要它</b>：本工程是「3 个通用载体物品 + NBT 变体」的模型（例如
+ * {@code xiora} 与 {@code raven} 共用载体物品 {@code xlvergilbaubles:flame_moth}，身份仍取变体 id）。成就定义、
  * 进化链、{@code equippedMods}、JEI 展示里写的都是<b>变体 id</b>（旧工程的物品 id 空间），
  * 而 {@code BuiltInRegistries.ITEM.getKey(stack.getItem())} 只能拿到宿主物品 id ——
  * 拿它去查成就表，同宿主的所有变体会命中同一份索引（现场缺陷：希奥拉与渡鸦显示同一段

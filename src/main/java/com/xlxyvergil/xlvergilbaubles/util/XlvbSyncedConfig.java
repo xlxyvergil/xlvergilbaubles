@@ -29,6 +29,9 @@ public final class XlvbSyncedConfig {
     /**
      * tooltip 用：客户端在当前持有者主手武器或已打开的工作台改装页中确实找到实际搭配的同组逐火之蛾改装件时，
      * 返回实际安装的逐火件栈（保留其自身 NBT）；服务端、独立物品栏或无实际配对件时返回空栈。
+     *
+     * <p>{@code flameMothType} 是逐火之蛾的<b>行为类型</b>（{@code XlBoundModItem} 的子类，如
+     * {@code Kalpas.class}），不是物品类；已安装栈的物品恒为通用载体，配对判定按当前生效行为类型进行。</p>
      */
     public static ItemStack resolveInstalledPairForTooltip(ItemStack tooltipStack, Class<?> flameMothType) {
         if (tooltipStack == null || tooltipStack.isEmpty() || flameMothType == null) {

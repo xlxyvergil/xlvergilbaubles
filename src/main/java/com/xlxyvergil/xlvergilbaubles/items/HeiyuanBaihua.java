@@ -91,8 +91,12 @@ public class HeiyuanBaihua extends XlBoundModItem {
         return null;
     }
 
-    /** 服务端每段实际掉血后检查当时的双手，主手优先；附加写血不再进入 hurt。 */
+    /**
+     * 服务端每段实际掉血后检查当时的双手，主手优先；附加写血不再进入 hurt。
+     * 虚数伤害（含崩解等状态伤害）本身已是结算后的附加伤害，不再触发本件的写血与附加效果。
+     */
     public static void afterDamage(LivingEntity target, DamageSource source) {
+        if (source == null || source.is(XlDamageSources.IMAGINARY_DAMAGE_TAG)) return;
         LivingEntity attacker = attackerOf(source);
         if (attacker == null || attacker == target || attacker.level() != target.level()
                 || !attacker.isAlive() || !target.isAlive() || target.level().isClientSide()) return;

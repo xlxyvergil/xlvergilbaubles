@@ -23,15 +23,15 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 /**
- * 事件改装件 {@code xlvergilbaubles:event_charm}。
+ * 事件改装件行为：承载 62 个事件变体（{@code event_breed} … {@code event_trade}）的游戏逻辑。
  *
- * <p>一件物品承载全部事件变体（{@code event_kill} … {@code event_kill_ender_dragon}），
- * 具体是哪一个由栈上的变体 NBT 决定；计数写在自定义 NBT 的 {@code event_count} 上。</p>
+ * <p>宿主物品是 {@code xlvergilbaubles:event_record} 通用 {@link WeaponModItem} 载体；
+ * 具体是哪一个事件变体由栈上的变体 NBT 决定，计数写在自定义 NBT 的 {@code event_count} 上。</p>
  *
- * <p><b>为什么直接继承 {@link WeaponModItem} 而不是 {@link XlBoundModItem}</b>：
+ * <p><b>本类实现 {@link VariantBehavior} 而不是继承 {@link XlBoundModItem}</b>：
  * 事件改装件是商店货，玩家之间必须能自由交易/搬运，任何「装备即写 BoundPlayer」的逻辑
- * 都不该作用在它身上。继承绑定基类就得覆写 {@code bindIfNeeded} 把它阉掉，
- * 不如一开始就不继承 —— 少一层需要维护的空实现。</p>
+ * 都不该作用在它身上。绑定基类面向逐火之蛾 / 神之键系列行为，事件行为不继承它，
+ * 由 {@code XlvbBehaviors} 按变体 id 注册为独立行为对象 —— 少一层需要维护的空实现。</p>
  *
  * <p><b>1.21.1 迁移点</b>：{@code appendHoverText(ItemStack, Level, List, TooltipFlag)} 的
  * 第二参已换成 {@link Item.TooltipContext}（Level 不再传入）；{@code ItemStack#getTag()} 已删除，

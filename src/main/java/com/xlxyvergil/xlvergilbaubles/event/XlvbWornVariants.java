@@ -13,10 +13,10 @@ import net.minecraft.world.item.ItemStack;
 /**
  * 事件层专用的「装有哪一档变体」判定。
  *
- * <p><b>为什么单独一个类</b>：旧工程是一件饰品一个类，{@code Kalpas.isEquipped} /
- * {@code Xiora.isEquipped} 这类静态入口天然带「哪一档」的信息。新工程是「宿主物品 + NBT 变体」，
- * 三个旧类合成一个宿主类（见 {@code items/Kalpas.java} 的 {@code SERIES = kalpas_3rd}），
- * 因此事件层必须自己按<b>变体 id</b> 分辨档位 —— 按物品 id 判会把同宿主的三档全部糊成同一件事。</p>
+ * <p><b>为什么单独一个类</b>：旧工程每个变体一个类，{@code Kalpas.isEquipped} /
+ * {@code Xiora.isEquipped} 这类静态入口天然带「哪一档」的信息。当前模型是「通用载体 + NBT 变体 +
+ * 行为对象」（见 {@code items/Kalpas.java}），因此事件层按<b>变体 id</b> 分辨档位 ——
+ * 按物品 id 判会把共用载体的各档全部糊成同一件事。</p>
  *
  * <p><b>身份键的唯一取法</b>：{@link ItemVariantKey#of}（变体 id → 物品注册名回落）。
  * 三个集合里写的都是「裸变体路径」，与旧工程物品 id 的尾部一致：</p>
@@ -29,10 +29,10 @@ import net.minecraft.world.item.ItemStack;
  *       {@code pado_philipis} / {@code lueji_zhi_shou} / {@code kongmeng}。</li>
  * </ul>
  *
- * <p><b>NBT 缺失时放行基础档</b>：与 {@code XlvbImmunityEvents#matchesVariant} 同一口径 ——
- * 变体 NBT 不存在的残缺 stack（{@code /give} 手搓、NBT 被别的模组洗过）按 T1 处理，
- * 否则「给到手就没有机制」比「按最低档生效」更容易被当成 bug。旧工程按物品类判定时
- * 这类 stack 也是生效的。</p>
+ * <p><b>只认有效安装件与行为类型</b>：与 {@code XlvbImmunityEvents#matchesVariant} 同一口径 ——
+ * 宿主判定按<b>行为类型</b>（{@code Kalpas.class} 这类行为类，不是旧物品类），经
+ * {@link XlvbModLookup#hasBehavior} 解析变体 id 对应的行为对象；已安装列表只含通过
+ * {@code profileOf} 的有效卡，无变体 NBT 的残件不会命中任何档位，不再按基础档放行。</p>
  *
  * <p><b>为什么不用旧成就匹配器的 hasEquipped</b>：那个入口只接受 {@link net.minecraft.world.entity.player.Player}，
  * 而本类的调用方里既有玩家也有女仆等任意 {@link LivingEntity}（击杀者、被摔者、振动源）。</p>
@@ -55,10 +55,10 @@ public final class XlvbWornVariants {
     }
 
     /**
-     * 该生物的主手武器是否装有 {@code host} 宿主物品的、且变体 id 落在 {@code variantPaths} 里的某一档。
+     * 该生物的主手武器是否装有 {@code host} 行为类型对应的、且变体 id 落在 {@code variantPaths} 里的某一档。
      *
      * @param entity       被检查的生物（玩家、女仆或任意 LivingEntity）
-     * @param host         宿主物品类（{@code Kalpas.class} 之类）
+     * @param host         行为类型（{@code Kalpas.class} 之类，不是物品类）
      * @param variantPaths 裸变体路径集合（{@link #KALPAS_SERIES} 之类）
      */
     public static boolean wears(LivingEntity entity, Class<?> host, Set<String> variantPaths) {
@@ -81,7 +81,7 @@ public final class XlvbWornVariants {
      * 机制继续走 {@link #wears}，口径不变。</p>
      *
      * @param entity       被检查的生物（玩家、女仆或任意 LivingEntity）
-     * @param host         宿主物品类（{@code PadoPhilipis.class} 之类）
+     * @param host         行为类型（{@code PadoPhilipis.class} 之类，不是物品类）
      * @param variantPaths 裸变体路径集合（{@link #PADO_SERIES} 之类）
      */
     public static boolean wearsInEitherHand(LivingEntity entity, Class<?> host, Set<String> variantPaths) {
@@ -103,14 +103,10 @@ public final class XlvbWornVariants {
         return false;
     }
 
-    /** 单个已安装改装件副本是否命中宿主类与变体集合。 */
+    /** 单个已安装改装件副本是否命中行为类型与变体集合（只认有效安装件）。 */
     private static boolean matchesVariant(ItemStack stack, Class<?> host, Set<String> variantPaths) {
-        if (stack == null || stack.isEmpty() || !host.isInstance(stack.getItem())) {
+        if (stack == null || stack.isEmpty() || !XlvbModLookup.hasBehavior(stack, host)) {
             return false;
-        }
-        // 变体 NBT 缺失：按基础档（T1）放行，见类 javadoc 的说明
-        if (!ItemVariantKey.hasVariant(stack)) {
-            return true;
         }
         String key = ItemVariantKey.of(stack);
         if (key == null) {

@@ -20,7 +20,7 @@ import com.xlxyvergil.xlvergilbaubles.altar.XlItemAchievements;
  * （伤害倍率、抗性换算、层数上限）都由 {@code items} 包内各改装件的 public static
  * 入口自己算，分派层不复制、不重算、不二次结算。</p>
  *
- * <p><b>优先级契约</b>见 {@code WORKBREAKDOWN.md} §2.0。与
+ * <p><b>优先级契约</b>见事件分派约定。与
  * {@link XlvbImaginaryHandler} 已占用的组合（Pre/HIGH、LivingHurt/LOW、
  * LivingHurt/LOWEST、Applicable/LOWEST、LivingHeal/LOWEST、GunPost/NORMAL）
  * 全部错开，各分派类的订阅方法均显式标注优先级，不使用默认值。
@@ -89,4 +89,3 @@ public final class XlvbEvents {
 
     }
 }
-
