@@ -91,10 +91,10 @@ public final class XlCreativeTab {
     }
 
     /**
-     * 收集创造页的全部物品栈，最后统一交给 {@link CreativeTabWeaponMods#sortedStacks} 排序。
+     * 收集创造页的全部物品栈：卡牌段走 {@link CreativeTabWeaponMods#sortedVariants}，
+     * 普通道具段走 {@link CreativeTabWeaponMods#sortedItems}，两段都交由 Lib 排序，不再交叉混排。
      *
-     * <p>变体栈先经 {@link CreativeTabWeaponMods#sortedVariants} 生成，事件变体为商店在售的
-     * 主条件记录出厂形态（带出厂条件、计数归零，不带安装标记与安装条件）。</p>
+     * <p>事件变体为商店在售的主条件记录出厂形态（带出厂条件、计数归零，不带安装标记与安装条件）。</p>
      */
     private static List<ItemStack> collectStacks() {
         List<ItemStack> stacks = new ArrayList<>();
@@ -102,22 +102,24 @@ public final class XlCreativeTab {
                 WeaponModDefinitions.source(), XlCreativeTab::isDisplayedVariant, XlCreativeTab::createVariantStack)) {
             stacks.add(entry.stack());
         }
-        stacks.add(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get()));
-        stacks.add(new ItemStack(XlBlocks.ALTAR_ITEM.get()));
-        stacks.add(new ItemStack(XlBlocks.PEDESTAL_ITEM.get()));
-        stacks.add(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get()));
-        stacks.add(new ItemStack(XlItems.BLANK_INSCRIPTION.get()));
+        List<ItemStack> items = new ArrayList<>();
+        items.add(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get()));
+        items.add(new ItemStack(XlBlocks.ALTAR_ITEM.get()));
+        items.add(new ItemStack(XlBlocks.PEDESTAL_ITEM.get()));
+        items.add(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get()));
+        items.add(new ItemStack(XlItems.BLANK_INSCRIPTION.get()));
         for (RecordFragmentRegistry.Fragment fragment : RecordFragmentRegistry.all()) {
             ItemStack stack = RecordFragmentRegistry.stack(fragment.id());
             if (!stack.isEmpty()) {
-                stacks.add(stack);
+                items.add(stack);
             }
         }
-        stacks.add(new ItemStack(XlItems.ALTAR_BLUEPRINT.get()));
+        items.add(new ItemStack(XlItems.ALTAR_BLUEPRINT.get()));
         if (net.neoforged.fml.ModList.get().isLoaded("patchouli")) {
-            stacks.add(vazkii.patchouli.common.item.ItemModBook.forBook(Xlvergilbaubles.id("altar_guide")));
+            items.add(vazkii.patchouli.common.item.ItemModBook.forBook(Xlvergilbaubles.id("altar_guide")));
         }
-        return CreativeTabWeaponMods.sortedStacks(stacks);
+        stacks.addAll(CreativeTabWeaponMods.sortedItems(items));
+        return stacks;
     }
 
     private static boolean isDisplayedVariant(ItemVariantDefinition def) {
