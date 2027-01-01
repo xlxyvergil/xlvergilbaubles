@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:su",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:su\",xlcc_series:\"su_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:su\",xlcc_series:\"su\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.su_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:su"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:su\",xlcc_series:\"su_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:su\",xlcc_series:\"su\"}"
           }
         ]
       }

@@ -160,7 +160,7 @@ public class AltarRecipe implements Recipe<Container> {
 
     /** 有目标物、产物为事件改装件的配方是刻印：产物新建，只写入 result 指定的数据。 */
     public boolean isEventInscription() {
-        return target != null && result.getItem() instanceof EventCharm;
+        return target != null && EventCharm.is(result);
     }
 
     /**

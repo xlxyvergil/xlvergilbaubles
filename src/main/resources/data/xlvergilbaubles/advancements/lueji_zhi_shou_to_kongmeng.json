@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:pado_philipis_to_lueji_zhi_shou",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:pado_philipis",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_philipis\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.lueji_zhi_shou_to_kongmeng.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:pado_philipis"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_philipis\"}"
           }
         ]
       }

@@ -5,58 +5,58 @@
   },
   "ingredients": [
     {
-      "item": "xlvergilbaubles:kalpas",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\"}"
     },
     {
-      "item": "xlvergilbaubles:griseo",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\"}"
     },
     {
-      "item": "xlvergilbaubles:hua",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\"}"
     },
     {
-      "item": "xlvergilbaubles:eden",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:huangjin\"}"
     },
     {
-      "item": "xlvergilbaubles:xiora",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:island_boom_raven\"}"
     },
     {
-      "item": "xlvergilbaubles:aponia",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\"}"
     },
     {
-      "item": "xlvergilbaubles:pado_philipis",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\"}"
     },
     {
-      "item": "xlvergilbaubles:vill_v",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:luoxuan\"}"
     },
     {
-      "item": "xlvergilbaubles:summer_beach",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:salvation\"}"
     },
     {
-      "item": "xlvergilbaubles:su",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\"}"
     },
     {
-      "item": "xlvergilbaubles:mebius",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:wuxian\"}"
     },
     {
-      "item": "xlvergilbaubles:kosma",
+      "item": "xlvergilbaubles:flame_moth",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:xuguang\"}"
     }
   ],
   "result": {
-    "item": "xlvergilbaubles:zhen_wo",
+    "item": "xlvergilbaubles:flame_moth",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:zhen_wo\",xlcc_series:\"finale_3rd\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:zhen_wo\",xlcc_series:\"zhen_wo\"}"
   },
   "advancement": "xlvergilbaubles:zhen_wo_series"
 }

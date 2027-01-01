@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:dizang_yuhun_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:dizang_yuhun",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:qinshi_zhijian\",xlcc_series:\"dizang_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:qinshi_zhijian\",xlcc_series:\"dizang_yuhun\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.dizang_yuhun_to_qinshi_zhijian.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:dizang_yuhun"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:qinshi_zhijian\",xlcc_series:\"dizang_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:qinshi_zhijian\",xlcc_series:\"dizang_yuhun\"}"
           }
         ]
       }

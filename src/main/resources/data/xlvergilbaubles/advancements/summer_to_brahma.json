@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:summer_beach_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:summer_beach",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:brahma_beasts\",xlcc_series:\"heaven_fire_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:brahma_beasts\",xlcc_series:\"summer_beach\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.summer_to_brahma.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:summer_beach"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:brahma_beasts\",xlcc_series:\"heaven_fire_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:brahma_beasts\",xlcc_series:\"summer_beach\"}"
           }
         ]
       }

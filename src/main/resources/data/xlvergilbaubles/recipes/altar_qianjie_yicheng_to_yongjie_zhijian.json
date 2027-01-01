@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:qianjie_yicheng_grant",
   "target": {
-    "item": "xlvergilbaubles:qianjie_yicheng",
+    "item": "xlvergilbaubles:divine_key",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:qianjie_yicheng\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_ingot"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_dimension_visit\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
       "nbt_min": {
         "event_count": 1
@@ -33,8 +33,8 @@
     }
   ],
   "result": {
-    "item": "xlvergilbaubles:qianjie_yicheng",
+    "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:yongjie_zhijian\",xlcc_series:\"qianjie_tdk\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:yongjie_zhijian\",xlcc_series:\"qianjie_yicheng\"}"
   }
 }

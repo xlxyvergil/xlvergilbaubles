@@ -1,9 +1,14 @@
 {
   "series": "dizang_tdk",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:dizang_yuhun",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "dizang_yuhun",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:melee"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.qinshi_zhijian",
   "evolutionTarget": "yuhun_shixian"

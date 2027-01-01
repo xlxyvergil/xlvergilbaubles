@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:aponia_to_shenzui_zhijian",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:aponia",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\",xlcc_series:\"aponia_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\",xlcc_series:\"aponia\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.shenzui_zhijian_to_jielv.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:aponia"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\",xlcc_series:\"aponia_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\",xlcc_series:\"aponia\"}"
           }
         ]
       }

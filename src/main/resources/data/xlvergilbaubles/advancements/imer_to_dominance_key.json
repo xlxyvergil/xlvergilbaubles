@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:imer_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:imer",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:dominance_key\",xlcc_series:\"imer_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:dominance_key\",xlcc_series:\"imer\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.imer_to_dominance_key.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:imer"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:dominance_key\",xlcc_series:\"imer_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:dominance_key\",xlcc_series:\"imer\"}"
           }
         ]
       }

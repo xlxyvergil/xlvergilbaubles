@@ -84,8 +84,12 @@ public class DizangYuhun extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(DIZANG_YUHUN, QINSHI_ZHIJIAN, YUHUN_SHIXIAN);
 
-    public DizangYuhun(Properties properties) {
-        super(properties, "dizang_yuhun", "qinshi_zhijian", "yuhun_shixian");
+    public DizangYuhun() {
+        super("dizang_yuhun", "qinshi_zhijian", "yuhun_shixian");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "dizang_yuhun", "qinshi_zhijian", "yuhun_shixian");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -111,7 +115,7 @@ public class DizangYuhun extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof DizangYuhun);
+                stack -> DizangYuhun.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -235,7 +239,7 @@ public class DizangYuhun extends XlBoundModItem {
      * T3 御魂示现为金色「攻击必定削减目标当前护甲/韧性」+ 亮紫色「效果受到虚数抗性影响」。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -256,6 +260,6 @@ public class DizangYuhun extends XlBoundModItem {
             builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

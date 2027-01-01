@@ -1,9 +1,14 @@
 {
   "series": "aponia_3rd",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:aponia",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "aponia",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.shenzui_zhijian",
   "evolutionTarget": "jielv"

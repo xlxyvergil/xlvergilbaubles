@@ -91,13 +91,13 @@ public final class XlvbFlameMothResonance {
         if (self == null || self.isEmpty()) {
             return 0.0D;
         }
-        if (self.getItem() instanceof Griseo) {
+        if (Griseo.is(self)) {
             return Series.GRISEO.serverValue();
         }
-        if (self.getItem() instanceof Hua) {
+        if (Hua.is(self)) {
             return Series.HUA.serverValue();
         }
-        if (self.getItem() instanceof Kalpas) {
+        if (Kalpas.is(self)) {
             return Series.KALPAS.serverValue();
         }
         return 0.0D;

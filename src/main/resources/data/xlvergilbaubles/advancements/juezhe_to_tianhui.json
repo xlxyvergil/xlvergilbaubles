@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:su_to_juezhe",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:su",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.juezhe_to_tianhui.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:su"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su\"}"
           }
         ]
       }

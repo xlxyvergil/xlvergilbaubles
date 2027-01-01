@@ -1,10 +1,10 @@
 {
   "series": "event",
-  "slotGroups": ["xlvergilbaubles:event_record"],
+  "slotGroup": "xlvergilbaubles:event_record",
+  "group": "event_charm",
   "translationKey": "item.xlvergilbaubles.event_kill_undead",
   "rarity": "minecraft:rare",
   "icon": "xlvergilbaubles:event_charm",
-  "modelPredicateValue": 3,
   "eventType": "kill",
   "shopPrice": 0,
   "eventTarget": "mob_type:undead",

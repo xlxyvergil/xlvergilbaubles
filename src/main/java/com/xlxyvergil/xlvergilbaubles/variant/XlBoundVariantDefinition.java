@@ -63,7 +63,7 @@ public final class XlBoundVariantDefinition {
         if (!isOwnVariant(variantId)) {
             return KeyTier.NONE;
         }
-        JsonObject json = ItemVariantDatapackSource.findRawJson(variantId);
+        JsonObject json = com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions.source().rawJson(variantId);
         if (json == null) {
             return KeyTier.NONE;
         }

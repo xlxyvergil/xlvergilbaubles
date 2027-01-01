@@ -40,7 +40,7 @@ public final class XlvbTooltipExtension implements LibClientTooltip.TooltipExten
         if (stack == null || stack.isEmpty()) {
             return;
         }
-        if (stack.getItem() instanceof Eden) {
+        if (Eden.is(stack)) {
             appendEden(builder);
         }
     }

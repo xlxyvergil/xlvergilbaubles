@@ -32,6 +32,7 @@ import com.xlxyvergil.xlvergilbaubles.items.XukongWancang;
 import com.xlxyvergil.xlvergilbaubles.items.Yuduchen;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 import net.minecraft.core.registries.Registries;
+import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -56,81 +57,19 @@ public final class XlItems {
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(Registries.ITEM, Xlvergilbaubles.MODID);
 
-    // ---------------------------------------------------------------- tcc_3rd 的 13 个宿主物品
+    // ---------------------------------------------------------------- 三个槽组宿主物品（与槽组完整 ID 相同）
 
-    public static final RegistryObject<Item> XIORA =
-            ITEMS.register("xiora", () -> new Xiora(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> SUMMER_BEACH =
-            // ：旧 SummerBeach / BrahmaBeasts / Salvation 三个类都带，三档共用本 id，不能丢
-            ITEMS.register("summer_beach", () -> new SummerBeach(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> GRISEO =
-            ITEMS.register("griseo", () -> new Griseo(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> KALPAS =
-            ITEMS.register("kalpas", () -> new Kalpas(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> SU =
-            ITEMS.register("su", () -> new Su(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> VILL_V =
-            ITEMS.register("vill_v", () -> new VillV(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> APONIA =
-            ITEMS.register("aponia", () -> new Aponia(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> EDEN =
-            ITEMS.register("eden", () -> new Eden(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> KOSMA =
-            ITEMS.register("kosma", () -> new Kosma(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> MEBIUS =
-            ITEMS.register("mebius", () -> new Mebius(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> HUA =
-            ITEMS.register("hua", () -> new Hua(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> PADO_PHILIPIS =
-            ITEMS.register("pado_philipis", () -> new PadoPhilipis(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> ZHEN_WO =
-            ITEMS.register("zhen_wo", () -> new ZhenWo(new Item.Properties().stacksTo(1)));
+    /** 逐火之蛾宿主（槽组 xlvergilbaubles:flame_moth）；具体变体由完整定义 ID 区分。 */
+    public static final RegistryObject<Item> FLAME_MOTH =
+            ITEMS.register("flame_moth", () -> new WeaponModItem(new Item.Properties().stacksTo(1)));
 
-    // ---------------------------------------------------------------- tcc_tdk 的 13 个宿主物品
+    /** 神之键宿主（槽组 xlvergilbaubles:divine_key）。 */
+    public static final RegistryObject<Item> DIVINE_KEY =
+            ITEMS.register("divine_key", () -> new WeaponModItem(new Item.Properties().stacksTo(1)));
 
-    public static final RegistryObject<Item> SEVEN_THUNDERS =
-            ITEMS.register("seven_thunders", () -> new SevenThunders(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> HEAVEN_FIRE_JUDGMENT =
-            ITEMS.register("heaven_fire_judgment",
-                    () -> new HeavenFireJudgment(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> QIANJIE_YICHENG =
-            ITEMS.register("qianjie_yicheng", () -> new QianjieYicheng(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> IMER =
-            ITEMS.register("imer", () -> new Imer(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> WANWU_XIUMIAN =
-            ITEMS.register("wanwu_xiumian", () -> new WanwuXiumian(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> XUKONG_WANCANG =
-            ITEMS.register("xukong_wancang", () -> new XukongWancang(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> WANGSHI_DE_KUQIU =
-            ITEMS.register("wangshi_de_kuqiu", () -> new WangshiDeKuqiu(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> EDEN_STAR =
-            ITEMS.register("eden_star", () -> new EdenStar(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> DIZANG_YUHUN =
-            ITEMS.register("dizang_yuhun", () -> new DizangYuhun(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> WANGSHI_DE_SHEYING =
-            ITEMS.register("wangshi_de_sheying",
-                    () -> new WangshiDeSheying(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> YUDUCHEN =
-            ITEMS.register("yuduchen", () -> new Yuduchen(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> WANGSHI_DE_HUANMENG =
-            ITEMS.register("wangshi_de_huanmeng",
-                    () -> new WangshiDeHuanmeng(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> HEIYUAN_BAIHUA =
-            ITEMS.register("heiyuan_baihua", () -> new HeiyuanBaihua(new Item.Properties().stacksTo(1)));
-
-    // ---------------------------------------------------------------- 事件改装件（tcc_event）
-
-    /**
-     * 事件改装件 {@code xlvergilbaubles:event_charm}（第 27 个变体宿主）。
-     *
-     * <p>一件物品承载 8 个 {@code event_*} 变体，泰辛工作台商店出货。与 26 个神之键不同，
-     * 它<b>不绑定玩家</b>（可交易/搬运），stack 上限 1（计数写在 NBT 上，堆叠会互相覆盖）。</p>
-     *
-     * <p>必须进 {@link #orderedHosts()}：客户端 {@code xlvlib:variant} 模型谓词按那个列表遍历，
-     * 漏掉就会出现「8 个变体全用同一张贴图」。</p>
-     */
-    public static final RegistryObject<Item> EVENT_CHARM =
-            ITEMS.register("event_charm", () -> new EventCharm(new Item.Properties().stacksTo(1)));
+    /** 事件记录宿主（槽组 xlvergilbaubles:event_record）；事件卡可交易，保留火焰抗性。 */
+    public static final RegistryObject<Item> EVENT_RECORD =
+            ITEMS.register("event_record", () -> new WeaponModItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     /** 空白刻印：普通道具，无任务数据，不能安装或计数；与主条件记录一起参与祭坛合成。 */
     public static final RegistryObject<Item> BLANK_INSCRIPTION =
@@ -197,13 +136,7 @@ public final class XlItems {
      * <p>创造页与客户端模型谓词都按这个顺序消费；改变顺序会直接改变创造页排版。</p>
      */
     public static List<RegistryObject<Item>> orderedHosts() {
-        return List.of(
-                XIORA, SUMMER_BEACH, GRISEO, KALPAS, SU, VILL_V, APONIA, EDEN, KOSMA, MEBIUS, HUA,
-                PADO_PHILIPIS, ZHEN_WO,
-                SEVEN_THUNDERS, HEAVEN_FIRE_JUDGMENT, QIANJIE_YICHENG, IMER, WANWU_XIUMIAN,
-                XUKONG_WANCANG, WANGSHI_DE_KUQIU, EDEN_STAR, DIZANG_YUHUN, WANGSHI_DE_SHEYING,
-                YUDUCHEN, WANGSHI_DE_HUANMENG, HEIYUAN_BAIHUA,
-                // 事件改装件单独一组（既不属于 tcc_3rd 也不属于 tcc_tdk）
-                EVENT_CHARM);
+        return List.of(FLAME_MOTH, DIVINE_KEY, EVENT_RECORD);
     }
 }
+

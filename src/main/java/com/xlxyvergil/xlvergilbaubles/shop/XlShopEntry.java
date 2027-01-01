@@ -42,7 +42,7 @@ public record XlShopEntry(ResourceLocation id, Item host, String key, Item curre
             return applyExtra(RecordFragmentRegistry.stack(this.key));
         }
         // 事件改装件：变体栈 + 出厂条件；event_charm 是 stacksTo(1)
-        if (this.host instanceof EventCharm) {
+        if (this.host == com.xlxyvergil.xlvergilbaubles.registry.XlItems.EVENT_RECORD.get()) {
             // 数据包 variant 常写裸路径（event_breed）；xlvlib 变体 id 必须带本模组命名空间。
             // 直接 tryParse 会得到 minecraft:event_breed，查不到定义，整行显示成空气。
             ResourceLocation variant = ResourceLocation.tryParse(

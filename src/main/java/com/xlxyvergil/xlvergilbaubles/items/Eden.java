@@ -120,8 +120,12 @@ public class Eden extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(EDEN, CUIYAO_ZHI_GE, HUANGJIN);
 
-    public Eden(Properties properties) {
-        super(properties, "cuiyao_zhi_ge", "eden", "huangjin");
+    public Eden() {
+        super("cuiyao_zhi_ge", "eden", "huangjin");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "cuiyao_zhi_ge", "eden", "huangjin");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -204,7 +208,7 @@ public class Eden extends XlBoundModItem {
         if (level == null || wearer == null) {
             return 0;
         }
-        ItemStack stack = XlvbModLookup.findFirstHeldStack(wearer, s -> s.getItem() instanceof Eden);
+        ItemStack stack = XlvbModLookup.findFirstHeldStack(wearer, s -> Eden.is(s));
         if (stack.isEmpty()) {
             return 0;
         }
@@ -414,7 +418,7 @@ public class Eden extends XlBoundModItem {
      * 结果渲染成「每1秒」，与实际「按键发动」的行为完全对不上。</p>
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -440,6 +444,6 @@ public class Eden extends XlBoundModItem {
             // 真的按早了由 EdenSeriesSkillC2SPacket 在动作栏提示还剩多少秒。
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

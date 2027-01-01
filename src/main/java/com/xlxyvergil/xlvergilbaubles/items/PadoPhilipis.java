@@ -80,8 +80,12 @@ public class PadoPhilipis extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(PADO_PHILIPIS, LUEJI_ZHI_SHOU, KONGMENG);
 
-    public PadoPhilipis(Properties properties) {
-        super(properties, "kongmeng", "lueji_zhi_shou", "pado_philipis");
+    public PadoPhilipis() {
+        super("kongmeng", "lueji_zhi_shou", "pado_philipis");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "kongmeng", "lueji_zhi_shou", "pado_philipis");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -162,7 +166,7 @@ public class PadoPhilipis extends XlBoundModItem {
             return ItemStack.EMPTY;
         }
         ItemStack equipped = XlvbModLookup.findFirstEquippedStack(player,
-                s -> s.getItem() instanceof PadoPhilipis);
+                s -> PadoPhilipis.is(s));
         if (equipped.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -197,7 +201,7 @@ public class PadoPhilipis extends XlBoundModItem {
             return 0;
         }
         ItemStack equipped = XlvbModLookup.findFirstEquippedStack(attacker,
-                s -> s.getItem() instanceof PadoPhilipis);
+                s -> PadoPhilipis.is(s));
         if (equipped.isEmpty() || xlProfileOf(equipped) == null) {
             return 0;
         }
@@ -235,7 +239,7 @@ public class PadoPhilipis extends XlBoundModItem {
      * 与 {@code compat.lootr.LootrCompat}（数据由对应的 S2C 包下发）。本类只渲染上一段列出的行。</p>
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -261,6 +265,6 @@ public class PadoPhilipis extends XlBoundModItem {
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

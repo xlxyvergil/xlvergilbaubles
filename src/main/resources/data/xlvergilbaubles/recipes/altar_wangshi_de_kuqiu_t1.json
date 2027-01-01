@@ -23,14 +23,14 @@
       "item": "minecraft:diamond"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:zombie\"}}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_mine\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 100
@@ -38,8 +38,8 @@
     }
   ],
   "result": {
-    "item": "xlvergilbaubles:wangshi_de_kuqiu",
+    "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu\",xlcc_series:\"kuqiu_tdk\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu\",xlcc_series:\"wangshi_de_kuqiu\"}"
   }
 }

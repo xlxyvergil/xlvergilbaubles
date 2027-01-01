@@ -108,8 +108,12 @@ public class Kalpas extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(KALPAS, HUAJIE_ZHIYAN, AOMIE);
 
-    public Kalpas(Properties properties) {
-        super(properties, "aomie", "huajie_zhiyan", "kalpas");
+    public Kalpas() {
+        super("aomie", "huajie_zhiyan", "kalpas");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "aomie", "huajie_zhiyan", "kalpas");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -200,7 +204,7 @@ public class Kalpas extends XlBoundModItem {
             return null;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
-                s -> s.getItem() instanceof Kalpas);
+                s -> Kalpas.is(s));
         if (stack.isEmpty()) {
             return null;
         }
@@ -242,7 +246,7 @@ public class Kalpas extends XlBoundModItem {
      * {@code selfMaxHealthFromResistance} 计算（与原生声明同源），不用配置默认值冒充强化件。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -264,6 +268,6 @@ public class Kalpas extends XlBoundModItem {
             builder.line(Component.translatable("tooltip.xlvergilbaubles.cooked_drops").withStyle(style));
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

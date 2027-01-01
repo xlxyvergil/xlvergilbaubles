@@ -1,9 +1,14 @@
 {
   "series": "griseo_3rd",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:griseo",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "griseo",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:smg"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.huishi_zhijuan",
   "evolutionTarget": "fanxing"

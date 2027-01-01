@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:xukong_wancang_grant",
   "target": {
-    "item": "xlvergilbaubles:xukong_wancang",
+    "item": "xlvergilbaubles:divine_key",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:xukong_wancang\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_ingot"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"mg\",\"rpg\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
@@ -33,8 +33,8 @@
     }
   ],
   "result": {
-    "item": "xlvergilbaubles:xukong_wancang",
+    "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:qishi_zhijian\",xlcc_series:\"xukong_tdk\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:qishi_zhijian\",xlcc_series:\"xukong_wancang\"}"
   }
 }

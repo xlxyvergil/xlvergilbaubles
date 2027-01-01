@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 
 import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
+import com.xlxyvergil.xlvlib.weapon.api.VariantBehavior;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvergilbaubles.event.XlvbEventHandlers;
 import com.xlxyvergil.xlvergilbaubles.variant.XlEventCondition;
@@ -31,7 +32,7 @@ import net.minecraft.world.level.Level;
  * 都不该作用在它身上。继承绑定基类就得覆写 {@code bindIfNeeded} 把它阉掉，
  * 不如一开始就不继承 —— 少一层需要维护的空实现。</p>
  */
-public class EventCharm extends WeaponModItem {
+public class EventCharm implements VariantBehavior {
 
     /** 栈根 tag 上的事件计数键。 */
     public static final String TAG_EVENT_COUNT = "event_count";
@@ -52,7 +53,7 @@ public class EventCharm extends WeaponModItem {
     public static final String TAG_DIMENSION = "dimension";
 
     /** 62 个事件变体共用的武器改装宿主；事件改装件不绑定玩家，可自由交易。 */
-    private static final String[] EVENT_VARIANT_IDS = new String[]{
+    public static final String[] EVENT_VARIANT_IDS = new String[]{
             "event_breed",
             "event_craft",
             "event_dimension_visit",
@@ -117,9 +118,16 @@ public class EventCharm extends WeaponModItem {
             "event_trade"
     };
 
-    public EventCharm(Properties properties) {
-        // 事件/计数改装件：不继承 XlBoundModItem，安装资格默认放行、不写绑定。
-        super(properties.fireResistant(), EVENT_VARIANT_IDS);
+    public EventCharm() {
+    }
+
+    /** 是否为任意事件记录普通卡（定义位于 xlvergilbaubles:event_*）。 */
+    public static boolean is(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof WeaponModItem)) {
+            return false;
+        }
+        ResourceLocation id = com.xlxyvergil.xlvlib.weapon.WeaponModNbt.readVariantId(stack);
+        return id != null && "xlvergilbaubles".equals(id.getNamespace()) && id.getPath().startsWith("event_");
     }
 
     /**
@@ -128,7 +136,7 @@ public class EventCharm extends WeaponModItem {
      * 条件读安装件自身 NBT，安装之后计数不再重复做枪型判定。
      */
     @Override
-    public boolean canBeInstalledOn(ItemStack self, ItemStack weapon) {
+    public boolean canBeInstalledOn(ItemStack self, ItemStack weapon, ItemVariantDefinition definition) {
         if (weapon == null || weapon.isEmpty()) {
             return false;
         }
@@ -174,12 +182,11 @@ public class EventCharm extends WeaponModItem {
      * 免得给玩家一个「0 / 0」的假进度。</p>
      */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag, ItemVariantDefinition definition) {
+        com.xlxyvergil.xlvlib.weapon.api.WeaponModDefaultData.appendTooltip(stack, definition, tooltip);
         if (stack.isEmpty()) {
             return;
         }
-        ItemVariantDefinition definition = WeaponModItem.definitionOf(stack);
         if (definition == null) {
             return;
         }

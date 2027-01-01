@@ -135,8 +135,12 @@ public class SevenThunders extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(SEVEN_THUNDERS, THUNDER_SEEN, JUDGEMENT_KEY);
 
-    public SevenThunders(Properties properties) {
-        super(properties, "judgement_key", "seven_thunders", "seven_thunders_thunder_seen");
+    public SevenThunders() {
+        super("judgement_key", "seven_thunders", "seven_thunders_thunder_seen");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "judgement_key", "seven_thunders", "seven_thunders_thunder_seen");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -162,7 +166,7 @@ public class SevenThunders extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof SevenThunders);
+                stack -> SevenThunders.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -476,7 +480,7 @@ public class SevenThunders extends XlBoundModItem {
      * 数值仍读本模组同名的配置项。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -538,7 +542,7 @@ public class SevenThunders extends XlBoundModItem {
             }
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 
     /** 开镜蓄力四行（上游 {@code tcc.tooltip.raven_aim_amp.line1..4}）。 */

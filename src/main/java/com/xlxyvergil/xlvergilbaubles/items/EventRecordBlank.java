@@ -5,7 +5,6 @@ import com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
@@ -14,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /** 事件记录的安装规则查询。可安装标记与安装条件都来自物品自身 NBT。 */
-public final class EventRecordBlank extends Item {
+public final class EventRecordBlank {
     public static final String TAG_INSTALL = "event_install";
     private static final Set<String> GUN_TYPES = Set.of("pistol", "rifle", "dmr", "smg", "rpg", "mg", "sniper", "shotgun");
 
@@ -22,10 +21,6 @@ public final class EventRecordBlank extends Item {
         public InstallRule {
             gunTypes = List.copyOf(gunTypes);
         }
-    }
-
-    public EventRecordBlank(Properties properties) {
-        super(properties);
     }
 
     /** 是否带可安装标记；主条件记录与空白刻印不带此标记。 */

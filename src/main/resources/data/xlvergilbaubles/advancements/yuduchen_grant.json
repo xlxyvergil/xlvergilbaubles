@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:yuduchen",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:yuduchen\",xlcc_series:\"yuduchen_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:yuduchen\",xlcc_series:\"yuduchen\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.yuduchen_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:yuduchen"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:yuduchen\",xlcc_series:\"yuduchen_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:yuduchen\",xlcc_series:\"yuduchen\"}"
           }
         ]
       }

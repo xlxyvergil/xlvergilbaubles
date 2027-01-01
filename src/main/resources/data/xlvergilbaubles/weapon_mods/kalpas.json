@@ -1,9 +1,14 @@
 {
   "series": "kalpas_3rd",
   "tier": 1,
-  "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:kalpas",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "kalpas",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:melee"
+    ]
+  },
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.kalpas",
   "evolutionTarget": "huajie_zhiyan"

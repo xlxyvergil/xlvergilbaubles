@@ -1,9 +1,14 @@
 {
   "series": "heaven_fire_tdk",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:heaven_fire_judgment",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "heaven_fire_judgment",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.heaven_fire_apocalypse",
   "evolutionTarget": "heaven_fire_apocalypse_endless"

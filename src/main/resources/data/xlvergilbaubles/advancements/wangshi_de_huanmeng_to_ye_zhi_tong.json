@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:wangshi_de_huanmeng_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wangshi_de_huanmeng",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:ye_zhi_tong\",xlcc_series:\"huanmeng_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:ye_zhi_tong\",xlcc_series:\"wangshi_de_huanmeng\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wangshi_de_huanmeng_to_ye_zhi_tong.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:wangshi_de_huanmeng"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:ye_zhi_tong\",xlcc_series:\"huanmeng_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:ye_zhi_tong\",xlcc_series:\"wangshi_de_huanmeng\"}"
           }
         ]
       }

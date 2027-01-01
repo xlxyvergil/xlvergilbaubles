@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:kalpas",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:kalpas\",xlcc_series:\"kalpas_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:kalpas\",xlcc_series:\"kalpas\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.kalpas_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:kalpas"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:kalpas\",xlcc_series:\"kalpas_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:kalpas\",xlcc_series:\"kalpas\"}"
           }
         ]
       }

@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:zhen_wo",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:zhen_wo\",xlcc_series:\"finale_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:zhen_wo\",xlcc_series:\"zhen_wo\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.zhen_wo.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:zhen_wo"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:zhen_wo\",xlcc_series:\"finale_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:zhen_wo\",xlcc_series:\"zhen_wo\"}"
           }
         ]
       }

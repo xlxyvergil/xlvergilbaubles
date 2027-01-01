@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:eden_star",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:eden_star\",xlcc_series:\"eden_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:eden_star\",xlcc_series:\"eden_star\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.eden_star_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:eden_star"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:eden_star\",xlcc_series:\"eden_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:eden_star\",xlcc_series:\"eden_star\"}"
           }
         ]
       }

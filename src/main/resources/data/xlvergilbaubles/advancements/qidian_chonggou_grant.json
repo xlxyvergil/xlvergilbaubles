@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:eden_star_to_tuntian_zhijian",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:eden_star",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:qidian_chonggou\",xlcc_series:\"eden_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:qidian_chonggou\",xlcc_series:\"eden_star\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.qidian_chonggou_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:eden_star"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:qidian_chonggou\",xlcc_series:\"eden_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:qidian_chonggou\",xlcc_series:\"eden_star\"}"
           }
         ]
       }

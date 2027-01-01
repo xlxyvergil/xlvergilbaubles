@@ -1,9 +1,14 @@
 {
   "series": "heaven_fire_3rd",
   "tier": 3,
-  "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:summer_beach",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "summer_beach",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
   "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.salvation"
 }

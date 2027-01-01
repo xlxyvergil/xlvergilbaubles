@@ -112,8 +112,12 @@ public class Su extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(SU, JUEZHE, TIANHUI);
 
-    public Su(Properties properties) {
-        super(properties, "juezhe", "su", "tianhui");
+    public Su() {
+        super("juezhe", "su", "tianhui");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "juezhe", "su", "tianhui");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -218,7 +222,7 @@ public class Su extends XlBoundModItem {
             return null;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
-                s -> s.getItem() instanceof Su);
+                s -> Su.is(s));
         if (stack.isEmpty()) {
             return null;
         }
@@ -256,7 +260,7 @@ public class Su extends XlBoundModItem {
      * 由库统一格式化，不会出现手写 {@code Component.literal} 的负号符号问题。</p>
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -294,6 +298,6 @@ public class Su extends XlBoundModItem {
                     .withStyle(style));
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

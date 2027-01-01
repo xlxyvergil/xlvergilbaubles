@@ -1,9 +1,14 @@
 {
   "series": "huanmeng_tdk",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:wangshi_de_huanmeng",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "wangshi_de_huanmeng",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.ye_zhi_tong",
   "evolutionTarget": "la_zhi_yan"

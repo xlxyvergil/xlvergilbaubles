@@ -356,6 +356,6 @@ public final class XlEventVariantDefinition {
     /** 供子类/调用方复用：拿到变体原文，避免每处都写一遍 null 判断。 */
     @Nullable
     static JsonObject raw(@Nullable ResourceLocation variantId) {
-        return variantId == null ? null : ItemVariantDatapackSource.findRawJson(variantId);
+        return variantId == null ? null : com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions.source().rawJson(variantId);
     }
 }

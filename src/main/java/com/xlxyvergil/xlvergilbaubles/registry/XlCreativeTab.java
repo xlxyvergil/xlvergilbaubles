@@ -96,8 +96,8 @@ public final class XlCreativeTab {
     }
 
     private static ItemStack tabIcon() {
-        ItemStack stack = ItemVariantStacks.of(XlItems.XIORA.get(), Xlvergilbaubles.id("xiora"));
-        return stack.isEmpty() ? new ItemStack(XlItems.XIORA.get()) : stack;
+        ItemStack stack = com.xlxyvergil.xlvlib.weapon.api.WeaponModHosts.create(Xlvergilbaubles.id("xiora"));
+        return stack.isEmpty() ? new ItemStack(XlItems.FLAME_MOTH.get()) : stack;
     }
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {
@@ -175,33 +175,33 @@ public final class XlCreativeTab {
         if (hostId == null) {
             return List.of();
         }
-
+        boolean eventSeries = "event".equals(fill.series());
         List<ItemVariantDefinition> defs = new ArrayList<>();
-        for (ItemVariantDefinition def : ItemVariantDatapackSource.bySeries(fill.series())) {
-            if (!hostId.equals(def.icon())) {
+        for (ItemVariantDefinition def
+                : com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions.source().series(fill.series())) {
+            if (!Xlvergilbaubles.MODID.equals(def.id().getNamespace())) {
                 continue;
             }
-            // 事件改装件：创造页只列「商店在售」的底货（shopPrice > 0）。
-            // 具体条件（目标 / 枪械 / 维度 / 距离 / 高度 / 生命 / 效果）改用记录残片在祭坛上铭刻，
-            // 不再为每一种条件各占创造页一格；下架变体仍留在数据包里供旧存档与配方门槛引用。
-            if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm
-                    && com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition
-                            .shopPriceOf(def.id()) <= 0) {
+            var header = com.xlxyvergil.xlvlib.weapon.api.WeaponModHosts.header(def.id());
+            if (header == null || !hostId.equals(header.identity().hostItemId())) {
+                continue;
+            }
+            if (eventSeries
+                    && com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition.shopPriceOf(def.id()) <= 0) {
                 continue;
             }
             defs.add(def);
         }
         defs.sort(Comparator
-                .comparingDouble(ItemVariantDefinition::modelPredicateValue)
+                .comparingInt((ItemVariantDefinition def)
+                        -> com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition.tierOf(def.id()).ordinal())
                 .thenComparing(def -> def.id().toString()));
 
         List<ItemStack> stacks = new ArrayList<>(defs.size());
         for (ItemVariantDefinition def : defs) {
-            ItemStack stack = ItemVariantStacks.of(item, def.id());
+            ItemStack stack = com.xlxyvergil.xlvlib.weapon.api.WeaponModHosts.create(def.id());
             if (!stack.isEmpty()) {
-                // 事件改装件：创造页拿到的也要带出厂限定，与商店货一致（否则创造拿的件
-                // 没有 eventCond，祭坛门槛匹配会判不满足）。
-                if (item instanceof com.xlxyvergil.xlvergilbaubles.items.EventCharm) {
+                if (eventSeries) {
                     net.minecraft.nbt.CompoundTag cond =
                             com.xlxyvergil.xlvergilbaubles.variant.XlEventVariantDefinition.factoryCondNbt(def.id());
                     if (!cond.isEmpty()) {
@@ -222,35 +222,35 @@ public final class XlCreativeTab {
     /** WBS §1.2 的 26 条系列链；顺序 = 创造页排版顺序。 */
     private static final List<SeriesFill> SERIES_FILLS = List.of(
             // ---------------------------------------------------------- tcc_3rd
-            new SeriesFill(XlItems.XIORA, Xiora.SERIES),
-            new SeriesFill(XlItems.SUMMER_BEACH, SummerBeach.SERIES),
-            new SeriesFill(XlItems.GRISEO, Griseo.SERIES),
-            new SeriesFill(XlItems.KALPAS, Kalpas.SERIES),
-            new SeriesFill(XlItems.SU, Su.SERIES),
-            new SeriesFill(XlItems.VILL_V, VillV.SERIES),
-            new SeriesFill(XlItems.APONIA, Aponia.SERIES),
-            new SeriesFill(XlItems.EDEN, Eden.SERIES),
-            new SeriesFill(XlItems.KOSMA, Kosma.SERIES),
-            new SeriesFill(XlItems.MEBIUS, Mebius.SERIES),
-            new SeriesFill(XlItems.HUA, Hua.SERIES),
-            new SeriesFill(XlItems.PADO_PHILIPIS, PadoPhilipis.SERIES),
-            new SeriesFill(XlItems.ZHEN_WO, ZhenWo.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, Xiora.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, SummerBeach.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, Griseo.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, Kalpas.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, Su.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, VillV.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, Aponia.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, Eden.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, Kosma.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, Mebius.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, Hua.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, PadoPhilipis.SERIES),
+            new SeriesFill(XlItems.FLAME_MOTH, ZhenWo.SERIES),
             // ---------------------------------------------------------- tcc_tdk
-            new SeriesFill(XlItems.SEVEN_THUNDERS, SevenThunders.SERIES),
-            new SeriesFill(XlItems.HEAVEN_FIRE_JUDGMENT, HeavenFireJudgment.SERIES),
-            new SeriesFill(XlItems.QIANJIE_YICHENG, QianjieYicheng.SERIES),
-            new SeriesFill(XlItems.IMER, Imer.SERIES),
-            new SeriesFill(XlItems.WANWU_XIUMIAN, WanwuXiumian.SERIES),
-            new SeriesFill(XlItems.XUKONG_WANCANG, XukongWancang.SERIES),
-            new SeriesFill(XlItems.WANGSHI_DE_KUQIU, WangshiDeKuqiu.SERIES),
-            new SeriesFill(XlItems.EDEN_STAR, EdenStar.SERIES),
-            new SeriesFill(XlItems.DIZANG_YUHUN, DizangYuhun.SERIES),
-            new SeriesFill(XlItems.WANGSHI_DE_SHEYING, WangshiDeSheying.SERIES),
-            new SeriesFill(XlItems.YUDUCHEN, Yuduchen.SERIES),
-            new SeriesFill(XlItems.WANGSHI_DE_HUANMENG, WangshiDeHuanmeng.SERIES),
-            new SeriesFill(XlItems.HEIYUAN_BAIHUA, HeiyuanBaihua.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, SevenThunders.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, HeavenFireJudgment.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, QianjieYicheng.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, Imer.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, WanwuXiumian.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, XukongWancang.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, WangshiDeKuqiu.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, EdenStar.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, DizangYuhun.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, WangshiDeSheying.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, Yuduchen.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, WangshiDeHuanmeng.SERIES),
+            new SeriesFill(XlItems.DIVINE_KEY, HeiyuanBaihua.SERIES),
             // ---------------------------------------------------------- tcc_event（商店货）
             // 11 个事件改装件全部是同一个物品 xlvergilbaubles:event_charm，靠 xlcc_variant
             // 区分；这里的顺序只影响创造页观感，与 modelPredicateValue 无关。
-            new SeriesFill(XlItems.EVENT_CHARM, "event"));
+            new SeriesFill(XlItems.EVENT_RECORD, "event"));
 }

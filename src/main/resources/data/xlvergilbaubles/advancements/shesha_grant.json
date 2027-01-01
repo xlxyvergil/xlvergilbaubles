@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:wangshi_de_sheying_to_si_zhi_yi",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wangshi_de_sheying",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\",xlcc_series:\"sheying_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\",xlcc_series:\"wangshi_de_sheying\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.shesha_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:wangshi_de_sheying"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\",xlcc_series:\"sheying_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\",xlcc_series:\"wangshi_de_sheying\"}"
           }
         ]
       }

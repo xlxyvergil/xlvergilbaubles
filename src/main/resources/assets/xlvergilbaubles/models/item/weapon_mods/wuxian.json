@@ -1,0 +1,7 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "xlvergilbaubles:item/wuxian",
+    "layer1": "xlvergilbaubles:item/border_rift"
+  }
+}

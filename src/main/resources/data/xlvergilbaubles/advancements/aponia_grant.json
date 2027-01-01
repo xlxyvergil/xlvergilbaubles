@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:aponia",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:aponia\",xlcc_series:\"aponia_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:aponia\",xlcc_series:\"aponia\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.aponia_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:aponia"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:aponia\",xlcc_series:\"aponia_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:aponia\",xlcc_series:\"aponia\"}"
           }
         ]
       }

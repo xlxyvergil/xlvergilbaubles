@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:hua_to_duchen_zhi_yu",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:hua",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.duchen_zhi_yu_to_fusheng.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:hua"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua\"}"
           }
         ]
       }

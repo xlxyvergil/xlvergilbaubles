@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:dizang_yuhun",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:dizang_yuhun\",xlcc_series:\"dizang_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:dizang_yuhun\",xlcc_series:\"dizang_yuhun\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.dizang_yuhun_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:dizang_yuhun"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:dizang_yuhun\",xlcc_series:\"dizang_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:dizang_yuhun\",xlcc_series:\"dizang_yuhun\"}"
           }
         ]
       }

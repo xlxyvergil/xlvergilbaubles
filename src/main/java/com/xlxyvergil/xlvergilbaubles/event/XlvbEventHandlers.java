@@ -518,7 +518,7 @@ public final class XlvbEventHandlers {
 
     /** 该 stack 是否是「survival_time」变体的事件改装件。 */
     private static boolean isSurvivalCharm(@Nullable ItemStack stack) {
-        if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof EventCharm)) {
+        if (stack == null || stack.isEmpty() || !(EventCharm.is(stack))) {
             return false;
         }
         ResourceLocation variantId = XlvbEventCounter.variantIdOf(stack);

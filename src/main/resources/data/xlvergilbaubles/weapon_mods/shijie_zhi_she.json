@@ -1,9 +1,14 @@
 {
   "series": "mebius_3rd",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:mebius",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "mebius",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:sniper"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.shijie_zhi_she",
   "evolutionTarget": "wuxian"

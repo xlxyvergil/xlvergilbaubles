@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:judgment_to_apocalypse",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:heaven_fire_judgment",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\",xlcc_series:\"heaven_fire_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\",xlcc_series:\"heaven_fire_judgment\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.heaven_fire_apocalypse_endless.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:heaven_fire_judgment"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\",xlcc_series:\"heaven_fire_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\",xlcc_series:\"heaven_fire_judgment\"}"
           }
         ]
       }

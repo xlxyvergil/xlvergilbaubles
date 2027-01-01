@@ -35,6 +35,7 @@ final class XlvbSeriesTable {
     static final int GROUP_COUNT = 13;
 
     private static final Map<String, Series> BY_HOST;
+    private static final Map<String, Series> BY_VARIANT = new java.util.concurrent.ConcurrentHashMap<>();
 
     static {
         Map<String, Series> hosts = new LinkedHashMap<>();
@@ -84,9 +85,26 @@ final class XlvbSeriesTable {
         }
     }
 
-    /** 宿主物品注册 ID 的 path → 系列组与侧别；{@code null}、非宿主或事件计数件返回 {@code null}。 */
-    static Series seriesOfPath(String hostPath) {
-        return hostPath == null ? null : BY_HOST.get(hostPath);
+    /** 把宿主行为携带的完整变体 ID 绑定到该宿主的系列组；仅初始化期调用。 */
+    static void bindVariants(String hostPath, java.util.Collection<net.minecraft.resources.ResourceLocation> variantIds) {
+        Series series = BY_HOST.get(hostPath);
+        if (series == null) {
+            throw new IllegalArgumentException("Unknown xlvb series host: " + hostPath);
+        }
+        for (net.minecraft.resources.ResourceLocation id : variantIds) {
+            if (id != null && BY_VARIANT.put(id.getPath(), series) != null) {
+                throw new IllegalStateException("Variant bound twice: " + id);
+            }
+        }
+    }
+
+    /** 变体 path 或旧宿主 path → 系列组与侧别；未知或事件计数件返回 {@code null}。 */
+    static Series seriesOfPath(String hostOrVariantPath) {
+        if (hostOrVariantPath == null) {
+            return null;
+        }
+        Series series = BY_VARIANT.get(hostOrVariantPath);
+        return series != null ? series : BY_HOST.get(hostOrVariantPath);
     }
 
     /** 宿主物品注册 ID 的 path → 系列组号 1..13；未知路径返回 0（不参与本规则）。 */

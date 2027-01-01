@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:griseo",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:griseo\",xlcc_series:\"griseo_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:griseo\",xlcc_series:\"griseo\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.griseo_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:griseo"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:griseo\",xlcc_series:\"griseo_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:griseo\",xlcc_series:\"griseo\"}"
           }
         ]
       }

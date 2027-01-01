@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:yuduchen_to_fanchen_nandu",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:yuduchen",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\",xlcc_series:\"yuduchen_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\",xlcc_series:\"yuduchen\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.bushi_shiwu_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:yuduchen"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\",xlcc_series:\"yuduchen_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\",xlcc_series:\"yuduchen\"}"
           }
         ]
       }

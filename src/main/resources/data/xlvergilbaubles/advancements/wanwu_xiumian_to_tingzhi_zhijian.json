@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:wanwu_xiumian_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wanwu_xiumian",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:tingzhi_zhijian\",xlcc_series:\"wanwu_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:tingzhi_zhijian\",xlcc_series:\"wanwu_xiumian\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wanwu_xiumian_to_tingzhi_zhijian.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:wanwu_xiumian"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:tingzhi_zhijian\",xlcc_series:\"wanwu_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:tingzhi_zhijian\",xlcc_series:\"wanwu_xiumian\"}"
           }
         ]
       }

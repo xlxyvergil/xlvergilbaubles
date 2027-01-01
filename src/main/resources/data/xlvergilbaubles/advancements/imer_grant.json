@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:imer",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:imer\",xlcc_series:\"imer_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:imer\",xlcc_series:\"imer\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.imer_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:imer"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:imer\",xlcc_series:\"imer_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:imer\",xlcc_series:\"imer\"}"
           }
         ]
       }

@@ -91,8 +91,12 @@ public class SummerBeach extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(SUMMER_BEACH, BRAHMA_BEASTS, SALVATION);
 
-    public SummerBeach(Properties properties) {
-        super(properties, "brahma_beasts", "salvation", "summer_beach");
+    public SummerBeach() {
+        super("brahma_beasts", "salvation", "summer_beach");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "brahma_beasts", "salvation", "summer_beach");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -112,22 +116,6 @@ public class SummerBeach extends XlBoundModItem {
     }
 
     // ------------------------------------------------------------------ 旧物品行为（附魔 / 耐久）
-
-    /** 旧 {@code SummerBeach} 系三个类都不可附魔。 */
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return false;
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 0;
-    }
-
-    @Override
-    public boolean hasCraftingRemainingItem(ItemStack stack) {
-        return false;
-    }
 
     // ================================================================== 属性（声明通道）
 
@@ -245,7 +233,7 @@ public class SummerBeach extends XlBoundModItem {
             return null;
         }
         ItemStack stack = XlvbModLookup.findFirstEquippedStack(wearer,
-                s -> s.getItem() instanceof SummerBeach);
+                s -> SummerBeach.is(s));
         if (stack.isEmpty()) {
             return null;
         }
@@ -269,7 +257,7 @@ public class SummerBeach extends XlBoundModItem {
      * <p>旧 T1/T2 只显示虚数抗性与抗火熔岩免疫；T3 多三行。全部走 {@code TooltipBuilder}。</p>
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -294,6 +282,6 @@ public class SummerBeach extends XlBoundModItem {
                     .withStyle(style));
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

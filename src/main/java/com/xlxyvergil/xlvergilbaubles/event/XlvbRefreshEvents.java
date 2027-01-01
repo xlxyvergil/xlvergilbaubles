@@ -15,6 +15,7 @@ import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvergilbaubles.Xlvergilbaubles;
 import com.xlxyvergil.xlvergilbaubles.items.XlBoundModItem;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.items.ZhenWo;
 
 import net.minecraft.world.entity.EquipmentSlot;
@@ -359,11 +360,8 @@ public final class XlvbRefreshEvents {
         List<ActiveMod> active = new ArrayList<>();
         for (InstalledWeaponMod mod : installed) {
             ItemStack stack = mod.stack();
-            if (!(stack.getItem() instanceof XlBoundModItem item)) {
-                continue;
-            }
-            WeaponModProfile profile = item.profileOf(stack);
-            if (profile == null) {
+            XlBoundModItem item = XlvbModLookup.behaviorOf(stack);
+            if (item == null) {
                 continue;
             }
             active.add(new ActiveMod(item, stack));
@@ -406,9 +404,8 @@ public final class XlvbRefreshEvents {
         if (!off.isEmpty() && off != entity.getMainHandItem()) {
             for (InstalledWeaponMod mod : InstalledWeaponMods.installedOn(off)) {
                 ItemStack stack = mod.stack();
-                if (stack.getItem() instanceof XlBoundModItem item
-                        && item.supportsOffhandFunction()
-                        && item.profileOf(stack) != null) {
+                XlBoundModItem item = XlvbModLookup.behaviorOf(stack);
+                if (item != null && item.supportsOffhandFunction()) {
                     item.onWeaponModActivated(entity, stack);
                     offhand.add(new ActiveMod(item, stack));
                 }

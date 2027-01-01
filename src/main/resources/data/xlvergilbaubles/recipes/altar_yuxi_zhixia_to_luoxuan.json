@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:yuxi_zhixia_grant",
   "target": {
-    "item": "xlvergilbaubles:vill_v",
+    "item": "xlvergilbaubles:flame_moth",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:yuxi_zhixia\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_block"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 21600
@@ -33,8 +33,8 @@
     }
   ],
   "result": {
-    "item": "xlvergilbaubles:vill_v",
+    "item": "xlvergilbaubles:flame_moth",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:luoxuan\",xlcc_series:\"vill_v_3rd\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:luoxuan\",xlcc_series:\"vill_v\"}"
   }
 }

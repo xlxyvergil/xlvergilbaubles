@@ -110,8 +110,12 @@ public class WangshiDeSheying extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(WANGSHI_DE_SHEYING, SI_ZHI_YI, SHESHA);
 
-    public WangshiDeSheying(Properties properties) {
-        super(properties, "shesha", "si_zhi_yi", "wangshi_de_sheying");
+    public WangshiDeSheying() {
+        super("shesha", "si_zhi_yi", "wangshi_de_sheying");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "shesha", "si_zhi_yi", "wangshi_de_sheying");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -137,7 +141,7 @@ public class WangshiDeSheying extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof WangshiDeSheying);
+                stack -> WangshiDeSheying.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -328,7 +332,7 @@ public class WangshiDeSheying extends XlBoundModItem {
      * 金色「伤害转化为虚数伤害」、亮紫色抗性提示、金色溅射四行，最后红色「攻击必定触发虚数崩解」。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -356,7 +360,7 @@ public class WangshiDeSheying extends XlBoundModItem {
             builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 
     /** 蛇影溅射四行（上游 {@code tcc.tooltip.serpent_splash.line1..4}）。 */

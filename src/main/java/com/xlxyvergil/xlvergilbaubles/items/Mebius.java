@@ -92,8 +92,12 @@ public class Mebius extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(MEBIUS, SHIJIE_ZHI_SHE, WUXIAN);
 
-    public Mebius(Properties properties) {
-        super(properties, "mebius", "shijie_zhi_she", "wuxian");
+    public Mebius() {
+        super("mebius", "shijie_zhi_she", "wuxian");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "mebius", "shijie_zhi_she", "wuxian");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -187,7 +191,7 @@ public class Mebius extends XlBoundModItem {
         }
         InstalledWeaponMod installed = null;
         for (InstalledWeaponMod candidate : InstalledWeaponMods.installedOn(killer.getMainHandItem())) {
-            if (candidate.stack().getItem() instanceof Mebius) {
+            if (Mebius.is(candidate.stack())) {
                 installed = candidate;
                 break;
             }
@@ -196,7 +200,7 @@ public class Mebius extends XlBoundModItem {
             return false;
         }
         ItemStack stack = installed.stack();
-        Mebius item = (Mebius) stack.getItem();
+        Mebius item = (Mebius) XlvbModLookup.behaviorOf(stack);
         Profile profile = xlProfileOf(stack);
         if (profile == null) {
             return false;
@@ -240,7 +244,7 @@ public class Mebius extends XlBoundModItem {
      * {@code "%.1f%%"}，不用 {@code modifierPercent}（那条路会再 ×100）。</p>
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -262,6 +266,6 @@ public class Mebius extends XlBoundModItem {
             builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

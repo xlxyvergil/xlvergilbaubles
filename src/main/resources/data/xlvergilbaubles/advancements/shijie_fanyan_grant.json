@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:qianjie_to_yongjie_zhijian",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:qianjie_yicheng",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\",xlcc_series:\"qianjie_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\",xlcc_series:\"qianjie_yicheng\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.shijie_fanyan_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:qianjie_yicheng"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\",xlcc_series:\"qianjie_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\",xlcc_series:\"qianjie_yicheng\"}"
           }
         ]
       }

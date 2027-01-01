@@ -71,7 +71,7 @@ public enum KeyTier {
     /** T1/T2 必须有 evolutionTarget，T3/SPECIAL 必须没有；违反只 warn 一次，不改变返回值。 */
     private static void validateEvolution(ItemVariantDefinition definition, KeyTier tier) {
         boolean expected = tier == KeyTier.T1 || tier == KeyTier.T2;
-        JsonObject json = ItemVariantDatapackSource.findRawJson(definition.id());
+        JsonObject json = com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions.source().rawJson(definition.id());
         String target = json != null && json.has("evolutionTarget") && !json.get("evolutionTarget").isJsonNull() ? json.get("evolutionTarget").getAsString() : null;
         boolean present = target != null && !target.isBlank();
         if (expected == present) {
@@ -97,6 +97,6 @@ public enum KeyTier {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
-        return ItemVariantDatapackSource.get(ItemVariantNbt.readVariantId(stack));
+        return com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions.source().find(ItemVariantNbt.readVariantId(stack));
     }
 }

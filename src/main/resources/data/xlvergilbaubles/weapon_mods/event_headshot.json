@@ -1,10 +1,10 @@
 {
   "series": "event",
-  "slotGroups": ["xlvergilbaubles:event_record"],
+  "slotGroup": "xlvergilbaubles:event_record",
+  "group": "event_charm",
   "translationKey": "item.xlvergilbaubles.event_headshot",
   "rarity": "minecraft:rare",
   "icon": "xlvergilbaubles:event_charm",
-  "modelPredicateValue": 6,
   "eventType": "headshot",
   "shopPrice": 12,
   "flavor": "tooltip.xlvergilbaubles.flavor.headshot",

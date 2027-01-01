@@ -1,9 +1,9 @@
 {
   "series": "finale_3rd",
   "tier": "special",
-  "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:zhen_wo",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "zhen_wo",
   "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.zhen_wo"
 }

@@ -1,8 +1,8 @@
 {
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:xiora",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:xiora\",xlcc_series:\"raven_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:xiora\",xlcc_series:\"xiora\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.tcc_root.title"

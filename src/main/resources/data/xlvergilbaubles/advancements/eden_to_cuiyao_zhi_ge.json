@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:eden_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:eden",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:cuiyao_zhi_ge\",xlcc_series:\"eden_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:cuiyao_zhi_ge\",xlcc_series:\"eden\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.eden_to_cuiyao_zhi_ge.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:eden"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:cuiyao_zhi_ge\",xlcc_series:\"eden_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:cuiyao_zhi_ge\",xlcc_series:\"eden\"}"
           }
         ]
       }

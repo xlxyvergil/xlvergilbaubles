@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:thunder_seen",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:seven_thunders",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\",xlcc_series:\"seven_thunders_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\",xlcc_series:\"seven_thunders\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.judgement_key.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:seven_thunders"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\",xlcc_series:\"seven_thunders_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\",xlcc_series:\"seven_thunders\"}"
           }
         ]
       }

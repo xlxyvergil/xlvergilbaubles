@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:kalpas_to_huajie_zhiyan",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:kalpas",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\",xlcc_series:\"kalpas_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\",xlcc_series:\"kalpas\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.huajie_to_aomie.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:kalpas"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\",xlcc_series:\"kalpas_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\",xlcc_series:\"kalpas\"}"
           }
         ]
       }

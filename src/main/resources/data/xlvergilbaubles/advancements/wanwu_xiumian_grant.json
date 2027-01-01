@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wanwu_xiumian",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:wanwu_xiumian\",xlcc_series:\"wanwu_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:wanwu_xiumian\",xlcc_series:\"wanwu_xiumian\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wanwu_xiumian_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:wanwu_xiumian"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:wanwu_xiumian\",xlcc_series:\"wanwu_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:wanwu_xiumian\",xlcc_series:\"wanwu_xiumian\"}"
           }
         ]
       }

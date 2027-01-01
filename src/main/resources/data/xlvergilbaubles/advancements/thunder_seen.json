@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:my_island",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:seven_thunders",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:seven_thunders_thunder_seen\",xlcc_series:\"seven_thunders_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:seven_thunders_thunder_seen\",xlcc_series:\"seven_thunders\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.thunder_seen.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:seven_thunders"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:seven_thunders_thunder_seen\",xlcc_series:\"seven_thunders_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:seven_thunders_thunder_seen\",xlcc_series:\"seven_thunders\"}"
           }
         ]
       }

@@ -1,9 +1,14 @@
 {
   "series": "kuqiu_tdk",
   "tier": "special",
-  "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:wangshi_de_kuqiu",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "wangshi_de_kuqiu",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:shotgun"
+    ]
+  },
   "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.shenen_jiejie"
 }

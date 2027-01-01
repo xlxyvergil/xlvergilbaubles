@@ -1,10 +1,10 @@
 {
   "series": "event",
-  "slotGroups": ["xlvergilbaubles:event_record"],
+  "slotGroup": "xlvergilbaubles:event_record",
+  "group": "event_charm",
   "translationKey": "item.xlvergilbaubles.event_kill_the_end",
   "rarity": "minecraft:rare",
   "icon": "xlvergilbaubles:event_charm",
-  "modelPredicateValue": 56,
   "eventType": "kill",
   "shopPrice": 0,
   "eventCond": {

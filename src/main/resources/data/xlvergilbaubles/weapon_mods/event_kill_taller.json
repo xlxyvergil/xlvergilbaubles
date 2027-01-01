@@ -1,8 +1,8 @@
 {
   "series": "event",
-  "slotGroups": ["xlvergilbaubles:event_record"],
+  "slotGroup": "xlvergilbaubles:event_record",
+  "group": "event_charm",
   "icon": "xlvergilbaubles:event_charm",
-  "modelPredicateValue": 17,
   "translationKey": "item.xlvergilbaubles.event_kill_taller",
   "eventType": "kill_taller",
   "shopPrice": 8,

@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:kosma",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:kosma\",xlcc_series:\"kosma_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:kosma\",xlcc_series:\"kosma\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.kosma_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:kosma"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:kosma\",xlcc_series:\"kosma_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:kosma\",xlcc_series:\"kosma\"}"
           }
         ]
       }

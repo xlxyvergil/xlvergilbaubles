@@ -1,9 +1,14 @@
 {
   "series": "raven_3rd",
   "tier": 1,
-  "modelPredicateValue": 1,
   "icon": "xlvergilbaubles:xiora",
-  "slotGroups": ["xlvergilbaubles:flame_moth"],
+  "slotGroup": "xlvergilbaubles:flame_moth",
+  "group": "xiora",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:sniper"
+    ]
+  },
   "rarity": "minecraft:rare",
   "translationKey": "item.xlvergilbaubles.xiora",
   "evolutionTarget": "raven"

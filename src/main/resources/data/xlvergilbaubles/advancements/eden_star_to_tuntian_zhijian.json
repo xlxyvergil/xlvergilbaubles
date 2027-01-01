@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:eden_star_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:eden_star",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:tuntian_zhijian\",xlcc_series:\"eden_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:tuntian_zhijian\",xlcc_series:\"eden_star\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.eden_star_to_tuntian_zhijian.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:eden_star"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:tuntian_zhijian\",xlcc_series:\"eden_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:tuntian_zhijian\",xlcc_series:\"eden_star\"}"
           }
         ]
       }

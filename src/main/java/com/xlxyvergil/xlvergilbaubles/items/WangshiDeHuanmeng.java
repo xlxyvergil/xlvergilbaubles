@@ -86,8 +86,12 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(WANGSHI_DE_HUANMENG, YE_ZHI_TONG, LA_ZHI_YAN);
 
-    public WangshiDeHuanmeng(Properties properties) {
-        super(properties, "la_zhi_yan", "wangshi_de_huanmeng", "ye_zhi_tong");
+    public WangshiDeHuanmeng() {
+        super("la_zhi_yan", "wangshi_de_huanmeng", "ye_zhi_tong");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "la_zhi_yan", "wangshi_de_huanmeng", "ye_zhi_tong");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -113,7 +117,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
             return null;
         }
         ItemStack worn = XlvbModLookup.findFirstEquippedStack(entity,
-                stack -> stack.getItem() instanceof WangshiDeHuanmeng);
+                stack -> WangshiDeHuanmeng.is(stack));
         if (worn == null || worn.isEmpty()) {
             return null;
         }
@@ -259,7 +263,7 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
      * 「枪械攻击必定触发虚数崩解」。
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -281,6 +285,6 @@ public class WangshiDeHuanmeng extends XlBoundModItem {
             builder.blank();
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

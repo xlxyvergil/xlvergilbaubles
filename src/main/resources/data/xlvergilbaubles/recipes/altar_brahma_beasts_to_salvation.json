@@ -2,7 +2,7 @@
   "type": "xlvergilbaubles:altar",
   "advancement": "xlvergilbaubles:summer_to_brahma",
   "target": {
-    "item": "xlvergilbaubles:summer_beach",
+    "item": "xlvergilbaubles:flame_moth",
     "nbt": "{xlcc_variant:\"xlvergilbaubles:brahma_beasts\"}"
   },
   "ingredients": [
@@ -25,7 +25,7 @@
       "item": "minecraft:netherite_block"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"pistol\"]},eventCond:{height:{min:200},target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
@@ -33,8 +33,8 @@
     }
   ],
   "result": {
-    "item": "xlvergilbaubles:summer_beach",
+    "item": "xlvergilbaubles:flame_moth",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:salvation\",xlcc_series:\"heaven_fire_3rd\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:salvation\",xlcc_series:\"summer_beach\"}"
   }
 }

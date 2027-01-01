@@ -23,14 +23,14 @@
       "item": "minecraft:diamond"
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_fish_eaten\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 333
       }
     },
     {
-      "item": "xlvergilbaubles:event_charm",
+      "item": "xlvergilbaubles:event_record",
       "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill_taller\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10
@@ -38,8 +38,8 @@
     }
   ],
   "result": {
-    "item": "xlvergilbaubles:wangshi_de_huanmeng",
+    "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_huanmeng\",xlcc_series:\"huanmeng_tdk\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_huanmeng\",xlcc_series:\"wangshi_de_huanmeng\"}"
   }
 }

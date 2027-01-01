@@ -16,6 +16,7 @@ import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvlib.weapon.api.ModifierContext;
 import com.xlxyvergil.xlvlib.weapon.api.ModifierSink;
+import com.xlxyvergil.xlvlib.weapon.api.VariantBehavior;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponRestriction;
@@ -55,17 +56,59 @@ import net.minecraftforge.fml.DistExecutor;
  *       也不把任何换算结果写入改装件 NBT。</li>
  * </ul>
  */
-public class XlBoundModItem extends WeaponModItem {
+public class XlBoundModItem implements VariantBehavior {
 
-    public XlBoundModItem(Properties properties, String... allowedVariantIds) {
-        super(properties, allowedVariantIds);
+    private final java.util.Set<ResourceLocation> variantIds;
+
+    public XlBoundModItem(String... allowedVariantIds) {
+        java.util.Set<ResourceLocation> ids = new java.util.HashSet<>();
+        for (String id : allowedVariantIds) {
+            ResourceLocation parsed = ResourceLocation.tryParse(Xlvergilbaubles.MODID + ":" + id);
+            if (parsed == null) {
+                throw new IllegalArgumentException("Invalid xlvb variant: " + id);
+            }
+            ids.add(parsed);
+        }
+        this.variantIds = java.util.Set.copyOf(ids);
+    }
+
+    public final java.util.Set<ResourceLocation> variantIds() {
+        return variantIds;
+    }
+
+    public final boolean isOwnVariant(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof WeaponModItem)) {
+            return false;
+        }
+        return this.variantIds.contains(com.xlxyvergil.xlvlib.weapon.WeaponModNbt.readVariantId(stack));
+    }
+
+    public static boolean matchesAny(ItemStack stack, String... paths) {
+        if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof WeaponModItem)) {
+            return false;
+        }
+        ResourceLocation id = com.xlxyvergil.xlvlib.weapon.WeaponModNbt.readVariantId(stack);
+        if (id == null || !Xlvergilbaubles.MODID.equals(id.getNamespace())) {
+            return false;
+        }
+        for (String path : paths) {
+            if (path.equals(id.getPath())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Nullable
+    public static ItemVariantDefinition definitionOf(@Nullable ItemStack stack) {
+        return WeaponModItem.definitionOf(stack);
     }
 
     // ================================================================== 属性声明通道
 
     /** 按当前物品栈的变体转调 {@link #declareVariantModifiers}。 */
     protected void declareModifiers(LivingEntity entity, ItemStack stack) {
-        ItemVariantDefinition def = definitionOf(stack);
+        ItemVariantDefinition def = WeaponModItem.definitionOf(stack);
         if (def == null) {
             return;
         }
@@ -218,23 +261,6 @@ public class XlBoundModItem extends WeaponModItem {
         return getWeaponTypeRestriction();
     }
 
-    /** xlvlib 安装准入：把旧的「限定枪械/仅近战」列表翻译成 WeaponRestriction。 */
-    @Override
-    protected WeaponRestriction restrictionFor(String variantId) {
-        List<String> restriction = getWeaponTypeRestriction();
-        if (restriction == null || restriction.isEmpty()) {
-            return WeaponRestriction.any();
-        }
-        if (restriction.size() == 1 && "melee".equals(restriction.get(0))) {
-            return WeaponRestriction.meleeOnly();
-        }
-        if (restriction.equals(GunTypeChecker.ALL_GUN_TYPES_LIST)) {
-            // 全枪仅指已注册类型的枪械（与 isHoldingAnyGun 同口径）；不再用 any() 放行剑/弓/其他装备/未知枪型
-            return WeaponRestriction.gunOnly();
-        }
-        return WeaponRestriction.gunTypes(restriction.toArray(new String[0]));
-    }
-
     // ================================================================== 常驻属性：交给 xlvlib 原生通道
 
     /**
@@ -249,7 +275,7 @@ public class XlBoundModItem extends WeaponModItem {
     }
 
     @Override
-    protected void collectModifiers(ItemStack self, ItemVariantDefinition def, WeaponModProfile profile,
+    public void collectModifiers(ItemStack self, ItemVariantDefinition def, WeaponModProfile profile,
                                     ModifierContext ctx, ModifierSink sink) {
         collectNativeModifiers(self, def, sink);
     }
@@ -257,9 +283,9 @@ public class XlBoundModItem extends WeaponModItem {
     // ================================================================== tooltip 与共用工具
 
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                        TooltipFlag flag, ItemVariantDefinition definition) {
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+                              TooltipFlag flag, ItemVariantDefinition definition) {
+        com.xlxyvergil.xlvlib.weapon.api.WeaponModDefaultData.appendTooltip(stack, definition, tooltip);
         if (level != null && level.isClientSide()) {
             DistExecutor.unsafeRunForDist(
                     () -> () -> {
@@ -286,7 +312,7 @@ public class XlBoundModItem extends WeaponModItem {
 
     /** 当前主手武器上安装的这一件（副本）；未安装/未持有返回 EMPTY。 */
     protected ItemStack findWornStack(LivingEntity entity) {
-        return XlvbModLookup.findFirstEquippedStack(entity, stack -> stack.getItem() == this);
+        return XlvbModLookup.findFirstEquippedStack(entity, this::isOwnVariant);
     }
 
     protected boolean isWorn(LivingEntity entity) {

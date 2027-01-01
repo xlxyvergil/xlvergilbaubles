@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:wangshi_de_kuqiu",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu\",xlcc_series:\"kuqiu_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu\",xlcc_series:\"wangshi_de_kuqiu\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wangshi_de_kuqiu_grant.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:wangshi_de_kuqiu"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu\",xlcc_series:\"kuqiu_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_kuqiu\",xlcc_series:\"wangshi_de_kuqiu\"}"
           }
         ]
       }

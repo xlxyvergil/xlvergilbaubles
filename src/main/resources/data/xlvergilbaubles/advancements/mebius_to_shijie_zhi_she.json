@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:mebius_grant",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:mebius",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_zhi_she\",xlcc_series:\"mebius_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_zhi_she\",xlcc_series:\"mebius\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.mebius_to_shijie_zhi_she.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:mebius"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_zhi_she\",xlcc_series:\"mebius_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_zhi_she\",xlcc_series:\"mebius\"}"
           }
         ]
       }

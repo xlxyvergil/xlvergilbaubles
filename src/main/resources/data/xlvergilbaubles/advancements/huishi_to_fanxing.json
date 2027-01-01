@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:griseo_to_huishi_zhijuan",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:griseo",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.huishi_to_fanxing.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:griseo"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo\"}"
           }
         ]
       }

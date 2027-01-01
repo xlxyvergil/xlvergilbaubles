@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:xiora_mission",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:xiora",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:raven\",xlcc_series:\"raven_3rd\"}"
+      "item": "xlvergilbaubles:flame_moth",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:raven\",xlcc_series:\"xiora\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.xiora_to_raven.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:xiora"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:raven\",xlcc_series:\"raven_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:raven\",xlcc_series:\"xiora\"}"
           }
         ]
       }

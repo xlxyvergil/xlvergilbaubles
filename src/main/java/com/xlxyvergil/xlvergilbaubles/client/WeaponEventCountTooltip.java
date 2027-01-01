@@ -24,7 +24,7 @@ public final class WeaponEventCountTooltip {
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack hovered = event.getItemStack();
         // 槽位行由 XLVLib 统一追加；只有带可安装标记的刻印才保留。
-        if (hovered.getItem() instanceof EventCharm && !EventRecordBlank.isInscribed(hovered)) {
+        if (EventCharm.is(hovered) && !EventRecordBlank.isInscribed(hovered)) {
             java.util.Set<String> slotLines = new java.util.HashSet<>();
             for (Component line : WeaponModSlotTooltip.lines(hovered)) {
                 slotLines.add(line.getString());

@@ -110,8 +110,12 @@ public class Xiora extends XlBoundModItem {
 
     private static final List<Profile> PROFILES = List.of(XIORA, RAVEN, ISLAND_BOOM_RAVEN);
 
-    public Xiora(Properties properties) {
-        super(properties, "island_boom_raven", "raven", "xiora");
+    public Xiora() {
+        super("island_boom_raven", "raven", "xiora");
+    }
+
+    public static boolean is(ItemStack stack) {
+        return matchesAny(stack, "island_boom_raven", "raven", "xiora");
     }
 
     /** 取栈对应的档位档案；无效变体（无 NBT / 无定义 / 别的系列）返回 {@code null}。 */
@@ -243,7 +247,7 @@ public class Xiora extends XlBoundModItem {
      * {@code attributeslib.modifier.plus/take} 前缀由库统一格式化。</p>
      */
     @Override
-    protected void appendVariantTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
+    public void appendTooltip(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                         TooltipFlag flag, ItemVariantDefinition definition) {
         Profile profile = xlProfileOf(stack);
         if (profile != null) {
@@ -270,6 +274,6 @@ public class Xiora extends XlBoundModItem {
                     .withStyle(ChatFormatting.RED));
         }
         // 父类负责「绑定后可卸性」那行（需要崩坏结晶时才加），必须放在最后
-        super.appendVariantTooltip(stack, level, tooltip, flag, definition);
+        super.appendTooltip(stack, level, tooltip, flag, definition);
     }
 }

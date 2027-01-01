@@ -2,8 +2,8 @@
   "parent": "xlvergilbaubles:tcc_root",
   "display": {
     "icon": {
-      "item": "xlvergilbaubles:heiyuan_baihua",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:heiyuan_baihua\",xlcc_series:\"finale_tdk\"}"
+      "item": "xlvergilbaubles:divine_key",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:heiyuan_baihua\",xlcc_series:\"heiyuan_baihua\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.zhen_wo_series.title"
@@ -25,9 +25,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:kalpas"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\",xlcc_series:\"kalpas_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\",xlcc_series:\"kalpas\"}"
           }
         ]
       }
@@ -38,9 +38,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:yuduchen"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\",xlcc_series:\"yuduchen_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\",xlcc_series:\"yuduchen\"}"
           }
         ]
       }
@@ -51,9 +51,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:griseo"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo\"}"
           }
         ]
       }
@@ -64,9 +64,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:hua"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua\"}"
           }
         ]
       }
@@ -77,9 +77,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:heaven_fire_judgment"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\",xlcc_series:\"heaven_fire_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\",xlcc_series:\"heaven_fire_judgment\"}"
           }
         ]
       }
@@ -90,9 +90,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:eden"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:huangjin\",xlcc_series:\"eden_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:huangjin\",xlcc_series:\"eden\"}"
           }
         ]
       }
@@ -103,9 +103,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:xiora"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:island_boom_raven\",xlcc_series:\"raven_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:island_boom_raven\",xlcc_series:\"xiora\"}"
           }
         ]
       }
@@ -116,9 +116,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:aponia"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\",xlcc_series:\"aponia_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\",xlcc_series:\"aponia\"}"
           }
         ]
       }
@@ -129,9 +129,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:seven_thunders"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\",xlcc_series:\"seven_thunders_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\",xlcc_series:\"seven_thunders\"}"
           }
         ]
       }
@@ -142,9 +142,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:pado_philipis"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_philipis\"}"
           }
         ]
       }
@@ -155,9 +155,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:wangshi_de_huanmeng"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:la_zhi_yan\",xlcc_series:\"huanmeng_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:la_zhi_yan\",xlcc_series:\"wangshi_de_huanmeng\"}"
           }
         ]
       }
@@ -168,9 +168,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:vill_v"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:luoxuan\",xlcc_series:\"vill_v_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:luoxuan\",xlcc_series:\"vill_v\"}"
           }
         ]
       }
@@ -181,9 +181,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:imer"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:meta_morph\",xlcc_series:\"imer_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:meta_morph\",xlcc_series:\"imer\"}"
           }
         ]
       }
@@ -194,9 +194,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:eden_star"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:qidian_chonggou\",xlcc_series:\"eden_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:qidian_chonggou\",xlcc_series:\"eden_star\"}"
           }
         ]
       }
@@ -207,9 +207,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:summer_beach"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:salvation\",xlcc_series:\"heaven_fire_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:salvation\",xlcc_series:\"summer_beach\"}"
           }
         ]
       }
@@ -220,9 +220,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:wangshi_de_kuqiu"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:shenen_jiejie\",xlcc_series:\"kuqiu_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:shenen_jiejie\",xlcc_series:\"wangshi_de_kuqiu\"}"
           }
         ]
       }
@@ -233,9 +233,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:wangshi_de_sheying"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\",xlcc_series:\"sheying_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\",xlcc_series:\"wangshi_de_sheying\"}"
           }
         ]
       }
@@ -246,9 +246,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:qianjie_yicheng"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\",xlcc_series:\"qianjie_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\",xlcc_series:\"qianjie_yicheng\"}"
           }
         ]
       }
@@ -259,9 +259,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:su"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su\"}"
           }
         ]
       }
@@ -272,9 +272,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:mebius"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:wuxian\",xlcc_series:\"mebius_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:wuxian\",xlcc_series:\"mebius\"}"
           }
         ]
       }
@@ -285,9 +285,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:kosma"
+              "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:xuguang\",xlcc_series:\"kosma_3rd\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:xuguang\",xlcc_series:\"kosma\"}"
           }
         ]
       }
@@ -298,9 +298,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:xukong_wancang"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:xukong_wancang_yzth\",xlcc_series:\"xukong_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:xukong_wancang_yzth\",xlcc_series:\"xukong_wancang\"}"
           }
         ]
       }
@@ -311,9 +311,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:wanwu_xiumian"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:yinguo_zhuanlun\",xlcc_series:\"wanwu_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:yinguo_zhuanlun\",xlcc_series:\"wanwu_xiumian\"}"
           }
         ]
       }
@@ -324,9 +324,9 @@
         "items": [
           {
             "items": [
-              "xlvergilbaubles:dizang_yuhun"
+              "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:yuhun_shixian\",xlcc_series:\"dizang_tdk\"}"
+            "nbt": "{xlcc_variant:\"xlvergilbaubles:yuhun_shixian\",xlcc_series:\"dizang_yuhun\"}"
           }
         ]
       }

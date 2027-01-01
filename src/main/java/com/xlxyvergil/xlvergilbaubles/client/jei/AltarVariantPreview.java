@@ -87,7 +87,15 @@ public final class AltarVariantPreview {
             return Preview.NONE;
         }
         String namespace = itemKey.getNamespace();
-        List<String> allowedPaths = List.copyOf(host.variantIds());
+        List<String> allowedPaths = new ArrayList<>();
+        for (com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition def
+                : com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions.source().variants().values()) {
+            com.xlxyvergil.xlvlib.weapon.api.WeaponModDefinitionHeader header =
+                    com.xlxyvergil.xlvlib.weapon.api.WeaponModHosts.header(def.id());
+            if (header != null && itemKey.equals(header.identity().hostItemId())) {
+                allowedPaths.add(def.id().getPath());
+            }
+        }
         RegistryAccess access = Minecraft.getInstance().level == null
                 ? null : Minecraft.getInstance().level.registryAccess();
 
@@ -95,7 +103,7 @@ public final class AltarVariantPreview {
                 allowedPaths,
                 path -> {
                     ResourceLocation variantId = ResourceLocation.tryParse(namespace + ":" + path);
-                    if (variantId == null || ItemVariantDatapackSource.get(variantId) == null) {
+                    if (variantId == null || com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions.source().find(variantId) == null) {
                         // 数据包没有加载这条定义（或 path 不是合法 id）：不是可用输入。
                         return null;
                     }

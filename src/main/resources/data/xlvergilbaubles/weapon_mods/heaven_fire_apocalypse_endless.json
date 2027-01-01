@@ -1,9 +1,14 @@
 {
   "series": "heaven_fire_tdk",
   "tier": "special",
-  "modelPredicateValue": 3,
   "icon": "xlvergilbaubles:heaven_fire_judgment",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "heaven_fire_judgment",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:pistol"
+    ]
+  },
   "rarity": "xlvlib:rift",
   "translationKey": "item.xlvergilbaubles.heaven_fire_apocalypse_endless"
 }

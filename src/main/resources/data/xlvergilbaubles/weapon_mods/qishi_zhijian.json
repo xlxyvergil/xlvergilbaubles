@@ -1,9 +1,15 @@
 {
   "series": "xukong_tdk",
   "tier": 2,
-  "modelPredicateValue": 2,
   "icon": "xlvergilbaubles:xukong_wancang",
-  "slotGroups": ["xlvergilbaubles:divine_key"],
+  "slotGroup": "xlvergilbaubles:divine_key",
+  "group": "xukong_wancang",
+  "weapon_types": {
+    "kinds": [
+      "xlvlib:rpg",
+      "xlvlib:mg"
+    ]
+  },
   "rarity": "minecraft:epic",
   "translationKey": "item.xlvergilbaubles.qishi_zhijian",
   "evolutionTarget": "xukong_wancang_yzth"

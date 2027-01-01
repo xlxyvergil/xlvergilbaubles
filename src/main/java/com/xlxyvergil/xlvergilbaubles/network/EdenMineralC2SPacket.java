@@ -73,7 +73,7 @@ public record EdenMineralC2SPacket() {
         }
         LAST_ACCEPTED_TICK.put(player.getUUID(), now);
 
-        ItemStack equipped = XlvbModLookup.findFirstHeldStack(player, s -> s.getItem() instanceof Eden);
+        ItemStack equipped = XlvbModLookup.findFirstHeldStack(player, s -> Eden.is(s));
         if (equipped.isEmpty()) {
             return;
         }
