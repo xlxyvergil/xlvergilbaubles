@@ -69,6 +69,25 @@ public final class XlItems {
     public static final DeferredHolder<Item, Item> DIVINE_KEY =
             ITEMS.register("divine_key", () -> new WeaponModItem(new Item.Properties().stacksTo(1)));
 
+    // ---------------------------------------------------------------- 消耗品（不是变体宿主）
+
+    /**
+     * 崩坏结晶（合成终章改装件的钥匙）。
+     *
+     * <p><b>刻意不写进 {@link #orderedHosts()}：</b>那个列表是「26 个变体宿主」，创造页填充、
+     * 客户端变体谓词、JEI 子类型解释器都按它遍历；结晶没有变体定义，混进去会让变体工具链
+     * 去查一个不存在的变体。</p>
+     *
+     * <p>stack 上限 1：结晶体本身带 NBT 进度，堆叠会互相覆盖。稀有度声明为稀有，仅用于
+     * 统一 tooltip 与排序；「是否集满」等状态仍由 NBT 表达，不写入稀有度。</p>
+     */
+    public static final DeferredHolder<Item, Item> COLLAPSE_CRYSTAL =
+            ITEMS.register("collapse_crystal", () -> new CollapseCrystal(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
+    /** 空白刻印：普通道具，无任务数据，不能安装或计数；与主条件记录一起参与祭坛合成。 */
+    public static final DeferredHolder<Item, Item> BLANK_INSCRIPTION =
+            ITEMS.register("blank_inscription", () -> new LibItem(new Item.Properties().rarity(Rarity.COMMON)));
+
     /**
      * 记录残片：一件物品承载全部残片，具体是哪一片写在自定义 NBT 的 {@code xlvb_fragment} 上。
      *
@@ -84,24 +103,14 @@ public final class XlItems {
             ITEMS.register("record_fragment",
                     () -> new RecordFragment(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
-    /** 空白刻印：普通道具，无任务数据，不能安装或计数；与主条件记录一起参与祭坛合成。 */
-    public static final DeferredHolder<Item, Item> BLANK_INSCRIPTION =
-            ITEMS.register("blank_inscription", () -> new LibItem(new Item.Properties().rarity(Rarity.COMMON)));
-
-    // ---------------------------------------------------------------- 消耗品（不是变体宿主）
-
     /**
-     * 崩坏结晶（合成终章改装件的钥匙）。
+     * 事件记录宿主（槽组 xlvergilbaubles:event_record）；事件卡可交易，保留火焰抗性。
      *
-     * <p><b>刻意不写进 {@link #orderedHosts()}：</b>那个列表是「26 个变体宿主」，创造页填充、
-     * 客户端变体谓词、JEI 子类型解释器都按它遍历；结晶没有变体定义，混进去会让变体工具链
-     * 去查一个不存在的变体。</p>
-     *
-     * <p>stack 上限 1：结晶体本身带 NBT 进度，堆叠会互相覆盖。稀有度声明为稀有，仅用于
-     * 统一 tooltip 与排序；「是否集满」等状态仍由 NBT 表达，不写入稀有度。</p>
+     * <p>注册位置刻意放在 {@link #RECORD_FRAGMENT} 之后：创造页统一按物品注册顺序排序，
+     * 这样主条件记录自然排在记录残片之后、祭坛设计图之前。</p>
      */
-    public static final DeferredHolder<Item, Item> COLLAPSE_CRYSTAL =
-            ITEMS.register("collapse_crystal", () -> new CollapseCrystal(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final DeferredHolder<Item, Item> EVENT_RECORD =
+            ITEMS.register("event_record", () -> new WeaponModItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     // ---------------------------------------------------------------- 祭坛设计图（工具，不是变体宿主）
 
@@ -118,17 +127,6 @@ public final class XlItems {
     public static final DeferredHolder<Item, Item> ALTAR_BLUEPRINT =
             ITEMS.register("altar_blueprint",
                     () -> new AltarBlueprintItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
-
-    // ---------------------------------------------------------------- 记录残片（消耗品，不是变体宿主）
-
-    /**
-     * 事件记录宿主（槽组 xlvergilbaubles:event_record）；事件卡可交易，保留火焰抗性。
-     *
-     * <p>注册位置刻意放在 {@link #RECORD_FRAGMENT} 之后：创造页统一按物品注册顺序排序，
-     * 这样主条件记录自然排在记录残片之后。</p>
-     */
-    public static final DeferredHolder<Item, Item> EVENT_RECORD =
-            ITEMS.register("event_record", () -> new WeaponModItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     private XlItems() {
     }
