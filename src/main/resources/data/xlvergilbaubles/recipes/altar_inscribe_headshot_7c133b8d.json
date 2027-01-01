@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_headshot\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_headshot\",xlcc_series:\"event_charm\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -20,6 +20,6 @@
   "result": {
     "item": "xlvergilbaubles:event_record",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:event_headshot\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]},event_count:0,eventCond:{attacker:{effects:[\"xlvlib:qi_xi_zhe_bi\",\"minecraft:invisibility\"]}}}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:event_headshot\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]},event_count:0,eventCond:{attacker:{effects:[\"xlvlib:qi_xi_zhe_bi\",\"minecraft:invisibility\"]}}}"
   }
 }

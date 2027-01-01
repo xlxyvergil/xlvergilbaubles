@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_trade\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_trade\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill_shorter\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill_shorter\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10
       }

@@ -6,51 +6,51 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\",xlcc_series:\"kalpas\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:huangjin\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:huangjin\",xlcc_series:\"eden\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:island_boom_raven\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:island_boom_raven\",xlcc_series:\"xiora\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\",xlcc_series:\"aponia\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_philipis\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:luoxuan\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:luoxuan\",xlcc_series:\"vill_v\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:salvation\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:salvation\",xlcc_series:\"summer_beach\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:wuxian\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:wuxian\",xlcc_series:\"mebius\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:xuguang\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:xuguang\",xlcc_series:\"kosma\"}"
     }
   ],
   "result": {

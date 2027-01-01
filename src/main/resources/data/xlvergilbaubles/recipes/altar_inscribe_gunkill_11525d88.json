@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -20,6 +20,6 @@
   "result": {
     "item": "xlvergilbaubles:event_record",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]},event_count:0,eventCond:{dimension:\"minecraft:overworld\"}}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]},event_count:0,eventCond:{dimension:\"minecraft:overworld\"}}"
   }
 }

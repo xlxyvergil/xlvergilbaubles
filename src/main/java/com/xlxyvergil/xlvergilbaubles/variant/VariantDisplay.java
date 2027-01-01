@@ -49,7 +49,16 @@ public final class VariantDisplay {
             return plain;
         }
         if (extra != null && extra.contains(XlvbVariantNbt.KEY_VARIANT)) {
-            plain.setTag(extra.copy());
+            CompoundTag tag = extra.copy();
+            if (!tag.contains(XlvbVariantNbt.KEY_SERIES)) {
+                net.minecraft.resources.ResourceLocation variant = net.minecraft.resources.ResourceLocation.tryParse(
+                        tag.getString(XlvbVariantNbt.KEY_VARIANT));
+                var header = com.xlxyvergil.xlvlib.weapon.api.WeaponModHosts.header(variant);
+                if (header != null) {
+                    tag.putString(XlvbVariantNbt.KEY_SERIES, header.groupKey().getPath());
+                }
+            }
+            plain.setTag(tag);
             return plain;
         }
         ItemStack withVariant = ItemVariantStacks.of(item, Xlvergilbaubles.id(DEFAULT_VARIANT_PATH));
