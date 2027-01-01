@@ -23,6 +23,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * （该变体在本模组眼里等同于「没有档位」，依赖档位的效果全部不生效），并只 warn 一次。
  * 不做「缺省按 T1 处理」这类兜底 —— 数据错就该立刻暴露。</p>
  *
+ * <p><b>归属过滤</b>：共用变体表跨命名空间扫描（{@code data/<ns>/weapon_mods/*.json}），
+ * 表里同时装着本模组神之键（{@code xlvergilbaubles:*}）与别的模组（如 {@code xlcc:*}）的变体。
+ * {@code tier} 是本模组私有字段，别的命名空间缺它是正常现象 —— 因此命名空间不是本模组的变体
+ * 一律按「不归本模组管」处理：返回 {@link KeyTier#NONE} 且<b>不告警</b>。</p>
+ *
  * <p>进化目标的有无（T1/T2 必须有、T3/special 必须没有）由 {@link KeyTier} 在读取时校验，
  * 那里能同时拿到档位与定义本体。</p>
  */
@@ -38,13 +43,24 @@ public final class XlBoundVariantDefinition {
     }
 
     /**
+     * 该变体 id 是否属于本模组命名空间。只有本模组的变体才受 {@code tier} 字段约束。
+     *
+     * @param variantId 变体 id；{@code null} 返回 {@code false}
+     */
+    public static boolean isOwnVariant(@Nullable ResourceLocation variantId) {
+        return variantId != null && Xlvergilbaubles.MODID.equals(variantId.getNamespace());
+    }
+
+    /**
      * 读某个变体的档位。
      *
-     * @param variantId 变体 id（= 数据包文件路径）；{@code null} 或定义不存在时返回 {@link KeyTier#NONE}
+     * @param variantId 变体 id（= 数据包文件路径）；{@code null}、非本模组命名空间或定义不存在时
+     *                  返回 {@link KeyTier#NONE}（非本模组变体不告警）
      * @return 解析出的档位；字段缺失/类型不对时返回 {@link KeyTier#NONE}
      */
     public static KeyTier tierOf(@Nullable ResourceLocation variantId) {
-        if (variantId == null) {
+        // 别的命名空间（xlcc 枪械改装件等）没有 tier 概念，不是数据错误，静默返回 NONE
+        if (!isOwnVariant(variantId)) {
             return KeyTier.NONE;
         }
         JsonObject json = ItemVariantDatapackSource.findRawJson(variantId);

@@ -4,6 +4,7 @@ import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.util.XlvbVariantNbt;
 import com.xlxyvergil.xlvergilbaubles.config.XlvbConfig;
 import com.xlxyvergil.xlvergilbaubles.registry.KeyTier;
+import com.xlxyvergil.xlvergilbaubles.variant.XlBoundVariantDefinition;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,9 +21,10 @@ import javax.annotation.Nullable;
  *   <li>{@code T1 / T2 / T3} → 对应段的上限；</li>
  *   <li>{@code SPECIAL}（四件：天堂之火·无烬、神恩结界、黑渊白花、真我）→ {@code specialMaxLevel}，
  *       整体排在 T3 之前；</li>
- *   <li>{@code NONE}（有合法变体 NBT 但 tier 缺失或非法）→ 沿用旧版「无档位 = 特殊阶」语义，
+ *   <li>本模组变体但 {@code tier} 缺失或非法（{@code NONE}）→ 沿用旧版「无档位 = 特殊阶」语义，
  *       同样取 {@code specialMaxLevel}；</li>
- *   <li>栈上没有合法变体 NBT（不是本 mod 的变体改装件，或 NBT 损坏）→ 不参与档位判定。</li>
+ *   <li>栈上没有合法变体 NBT，或变体命名空间不是本模组（别的模组的改装件，如 {@code xlcc:*} 枪械改装件）
+ *       → 不参与档位判定，也不告警。共用变体表跨命名空间扫描，别的命名空间本来就没有 {@code tier} 字段。</li>
  * </ul>
  * 一个合法变体都未装配的攻击者按一档处理。
  */
@@ -40,8 +42,10 @@ public final class ImaginaryInfectionHelper {
         KeyTier[] bestTier = { null };
         int[] bestRank = { -1 };
         XlvbModLookup.forEachEquippedStack(attacker, stack -> {
-            // 只有带合法变体 NBT 的栈才参与判定：普通改装件不是「未登记的变体」
-            if (variantOf(stack) == null) {
+            // 只有带本模组变体 NBT 的栈才参与判定：普通改装件不是「未登记的变体」，
+            // 别的命名空间（xlcc 枪械改装件）的变体也不是本模组的神之键，既不判档也不告警
+            XlvbVariantNbt variant = variantOf(stack);
+            if (variant == null || !XlBoundVariantDefinition.isOwnVariant(variant.variantId())) {
                 return;
             }
             KeyTier tier = KeyTier.tierOf(stack);
