@@ -221,7 +221,7 @@ public class Kalpas extends XlBoundModItem {
     /**
      * 已叠 {@code stackCount} 层时的伤害保留比例（{@code 1.0} = 不减伤）。
      *
-     * <p>旧饰品适应能力的公式原样搬运：
+     * <p>旧版适应能力的公式原样搬运：
      * {@code factor = pow(1 - adaptFactor, count - 1)}；第一层不生效，即「第一次挨打只是记住类型，
      * 从第二次开始才减伤」。层数 ≤ 1 时恒为 1.0。</p>
      */

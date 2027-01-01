@@ -29,7 +29,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 /**
  * 伤害免疫分派器（P0）：四族免疫走 {@code LivingAttackEvent#setCanceled}，在伤害结算前整条掐断，
  * 与 {@link XlvbMeleeEvents} 走 {@code LivingHurtEvent#setAmount} 的比例减伤互不重叠。
- * 判定按<b>变体 id</b>而非物品类（一个宿主物品承载多档），由主手武器上的改装件提供。
+ * 判定分两层：先按<b>行为类型</b>（{@code host} 为行为类，如 {@code Su.class}；已安装件的物品恒为
+ * 通用载体），再按<b>变体 id</b> 白名单（一个通用载体承载多档），由主手武器上的改装件提供。
  */
 public final class XlvbImmunityEvents {
 
@@ -203,21 +204,23 @@ public final class XlvbImmunityEvents {
     }
 
     /**
-     * 「是不是该宿主的该变体」。
+     * 「是不是该行为类型的该变体」。
      *
-     * <p>三层判定：宿主类型 → 变体 NBT → 白名单。变体 NBT 缺失的宿主物品按<b>基础档</b>
-     * 放行（本类涉及的 4 个宿主，其基础变体 {@code su} / {@code eden} / {@code summer_beach} /
-     * {@code kosma} 本来就在白名单里），这样才能与旧工程「按物品类判定」的行为对齐——
-     * 命令给到手、NBT 被清掉的残缺 stack 不应该反而变成免疫失效。</p>
+     * <p>两层判定：行为类型 → 变体 id 白名单。{@code host} 传的是<b>行为类型</b>
+     * （{@code Su.class} / {@code Eden.class} / {@code SummerBeach.class} / {@code Kosma.class}），
+     * 不是物品类；已安装栈的物品恒为通用载体，宿主身份由按变体 id 注册的行为对象承载，故经
+     * {@code XlvbModLookup.hasBehavior} 判类型。安装列表只含通过 {@code profileOf} 的有效安装件，
+     * 读不到变体 id 的残件无法确定宿主行为，直接不命中（不再放行基础档）。</p>
      */
     private static boolean matchesVariant(ItemStack stack, Class<?> host, Set<String> variants) {
-        if (stack == null || stack.isEmpty() || !host.isInstance(stack.getItem())) {
+        if (stack == null || stack.isEmpty() || !XlvbModLookup.hasBehavior(stack, host)) {
             return false;
         }
         XlvbVariantNbt variantNbt = XlvbVariantNbt.read(stack);
         String variantId = variantNbt == null ? null : variantNbt.variantId().toString();
         if (variantId == null || variantId.isBlank()) {
-            return true;
+            // 合法安装件不会走到这里；无有效变体无法确定宿主行为，不命中
+            return false;
         }
         return variants.contains(ItemVariantKey.normalize(variantId.trim()));
     }

@@ -15,13 +15,13 @@ import net.minecraft.resources.ResourceLocation;
  * xlvb 的三个武器改装槽组标识、代码注册定义与变体索引工具。槽组不再由数据包提供：
  * {@link #registerGroups()} 在模组 common 构造期（双端）把三组的数量、位置、颜色、贴图与文案键
  * 注册进 XLVLib 的代码注册表；每件改装件的可安装槽仍由 {@code data/xlvergilbaubles/weapon_mods/*.json}
- * 的 {@code slotGroups} 声明（只写槽组 id，不写几何/格数）：
+ * 的 {@code slotGroup} 声明（只写槽组 id，不写几何/格数）：
  * <ul>
- *   <li>{@code xlvergilbaubles:flame_moth} ← 逐火之蛾系列（原饰品槽 tcc_3rd）</li>
- *   <li>{@code xlvergilbaubles:divine_key} ← 神之键系列（原饰品槽 tcc_tdk）</li>
+ *   <li>{@code xlvergilbaubles:flame_moth} ← 逐火之蛾系列</li>
+ *   <li>{@code xlvergilbaubles:divine_key} ← 神之键系列</li>
  *   <li>{@code xlvergilbaubles:event_record} ← 事件/计数改装件系列</li>
  * </ul>
- * 三组的实际坐标、颜色、贴图和文案键在下方 {@link #registerGroups()} 中按原数据包定义逐字段保留。
+ * 三组的实际坐标、颜色、贴图和文案键由下方 {@link #registerGroups()} 注册。
  * 改装页的客户端位置与绘制由 {@code client.workbench.XlvbModPanelModule} 认领这三组后自行负责。
  */
 public final class XlvbWeaponSlots {
@@ -34,7 +34,7 @@ public final class XlvbWeaponSlots {
     public static final int DIVINE_KEY_ORDER = 310;
     public static final int EVENT_RECORD_ORDER = 320;
 
-    /** 旧 TCC 时代的饰品槽底图，随 xlvb 资源保留；作为新武器改装槽的框内图案。 */
+    /** 武器改装槽底图（flame_moth 槽组）。 */
     public static final ResourceLocation FLAME_MOTH_TEXTURE =
             new ResourceLocation(Xlvergilbaubles.MODID, "textures/slot/tcc_3rd.png");
     public static final ResourceLocation DIVINE_KEY_TEXTURE =

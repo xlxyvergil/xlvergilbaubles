@@ -121,6 +121,11 @@ public final class XlvbFlameMothResonance {
     /**
      * 只对主手武器上实际安装的同组逐火之蛾 ItemStack 现场收集其声明的虚数抗性数值。
      *
+     * <p>{@code divineKeyType} 与 {@code flameMothType} 都是<b>行为类型</b>（如 {@code Imer.class} /
+     * {@code Kalpas.class}），<b>不是物品类</b>：已安装栈的物品恒为通用载体，宿主身份由按变体 id 注册的
+     * 行为对象承载，因此两处定位都经 {@link XlvbModLookup#hasBehavior} 对当前生效行为判类型；逐火件命中后
+     * 仍从实际安装栈读取变体定义与画像（{@code WeaponModItem} 载体只是这些数据的读取入口，不是宿主身份）。</p>
+     *
      * @return 未安装同组逐火之蛾（或声明无效）时为空；安装了则给出该件声明输出的抗性点数
      *         （属性基础默认值为 0，按其声明的 ADDITION / MULTIPLY_BASE / MULTIPLY_TOTAL
      *         修饰符合成）。不读玩家实体属性总值，不缓存。
@@ -142,7 +147,7 @@ public final class XlvbFlameMothResonance {
         int group = 0;
         for (InstalledWeaponMod candidate : installed) {
             ItemStack stack = candidate.stack();
-            if (!divineKeyType.isInstance(stack.getItem())) {
+            if (!XlvbModLookup.hasBehavior(stack, divineKeyType)) {
                 continue;
             }
             group = XlvbModInstallRules.groupOf(stack);
@@ -160,7 +165,7 @@ public final class XlvbFlameMothResonance {
         double multipliedTotal = 1.0D;
         for (InstalledWeaponMod installedMod : installed) {
             ItemStack hostStack = installedMod.stack();
-            if (!flameMothType.isInstance(hostStack.getItem())
+            if (!XlvbModLookup.hasBehavior(hostStack, flameMothType)
                     || !(hostStack.getItem() instanceof WeaponModItem hostItem)
                     || XlvbModInstallRules.groupOf(hostStack) != group) {
                 continue;
@@ -232,6 +237,9 @@ public final class XlvbFlameMothResonance {
      * tooltip 专用：只有客户端当前持有者主手武器确实安装了与本神之键配对的实际同组逐火之蛾改装件时，
      * 才从该实际安装件自身声明读数（{@link #declaredHostResistance(ItemStack)}，支持未来单件成长）；
      * 独立物品栏/未持有对应武器/无实际配对件时返回 empty；调用方可用 {@link #tooltipHostResistance} 回退到系列配置值。
+     *
+     * <p>{@code flameMothType} 是逐火之蛾的<b>行为类型</b>（如 {@code Kalpas.class}），不是物品类；
+     * 配对件由客户端按安装件的当前生效行为判定。</p>
      */
     public static OptionalDouble tooltipInstalledHostResistance(@Nullable ItemStack tooltipStack,
                                                                 @Nullable Class<?> flameMothType) {
@@ -249,6 +257,7 @@ public final class XlvbFlameMothResonance {
      * tooltip 显示用的虚数抗性：已解析到同武器实际安装的对应逐火之蛾件时，读该件自身声明的抗性（支持未来单件成长）；
      * 独立查看、尚未搭配或未持有对应武器时，回退到该系列的当前配置值作为默认预览（客户端优先读服务端同步配置，
      * 未同步时回落本地配置）。
+     * {@code flameMothType} 同样为行为类型（不是物品类），透传给 {@link #tooltipInstalledHostResistance}。
      */
     public static double tooltipHostResistance(@Nullable ItemStack tooltipStack,
                                                @Nullable Class<?> flameMothType,
@@ -264,6 +273,9 @@ public final class XlvbFlameMothResonance {
      * 实际安装了同组逐火之蛾时，返回附加伤害占本次基数的固定百分比点数；未安装时为空。
      * 百分比点数 = 实际安装件声明的虚数抗性 R × 神之键自身配置系数；{@code 1.0} 表示 {@code 1%}，
      * 实际伤害 = {@code 基数 × 本值 ÷ 100}。
+     *
+     * <p>{@code divineKeyType} / {@code flameMothType} 均为<b>行为类型</b>（如 {@code Imer.class} /
+     * {@code Kalpas.class}），不是物品类，原样透传给 {@link #installedHostResistance}。</p>
      */
     public static OptionalDouble installedHostDamagePercent(@Nullable LivingEntity bearer,
                                                             @Nullable Class<?> divineKeyType,

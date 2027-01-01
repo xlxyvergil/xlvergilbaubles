@@ -76,6 +76,19 @@ public final class XlvbModLookup {
                 instanceof com.xlxyvergil.xlvergilbaubles.items.XlBoundModItem behavior ? behavior : null;
     }
 
+    /**
+     * 行为类型判断：已安装改装件的当前生效行为是否为 {@code behaviorType} 的实例。
+     *
+     * <p>已安装栈的 {@code getItem()} 恒为通用载体（{@code flame_moth} / {@code divine_key} /
+     * {@code event_record}），宿主身份由按变体 id 注册的行为对象承载，因此宿主/配对判断只能对
+     * {@link #behaviorOf} 的结果判类型，不能对物品判类型。传入的 {@code behaviorType}
+     * 是行为类（如 {@code Imer.class}、{@code Kalpas.class}）；{@code behaviorOf} 返回 {@code null}
+     * （空栈、无效安装件或非 XLVB 家族行为）时恒为 {@code false}。</p>
+     */
+    public static boolean hasBehavior(ItemStack stack, Class<?> behaviorType) {
+        return behaviorType != null && behaviorType.isInstance(behaviorOf(stack));
+    }
+
     public static List<ItemStack> equippedStacks(LivingEntity entity) {
         if (entity == null) {
             return List.of();

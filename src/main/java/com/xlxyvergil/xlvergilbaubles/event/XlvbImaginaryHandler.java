@@ -33,7 +33,7 @@ import java.util.Set;
 /**
  * 虚数体系的<b>唯一</b>事件聚合点：转伤、抗性结算、施感染、治疗否决、效果施加否决全在这里。
  *
- * <p>设计来自 {@code WORKBREAKDOWN.md} §2.2.3「虚数感染是全局单点」：旧工程把这些逻辑摊在
+ * <p>设计约定「虚数感染是全局单点」：旧工程把这些逻辑摊在
  * {@code TccAttributeEvents} 里，与吸血/溢疗、效果保护混在一起；本类只收虚数部分。</p>
  *
  * <p><b>吸血 / 溢疗完全由 xlvlib 的 {@code LifeStealOverhealHandler} 统一处理，本类不参与。</b>

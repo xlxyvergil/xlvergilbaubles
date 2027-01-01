@@ -11,6 +11,7 @@ import com.xlxyvergil.xlvlib.weapon.api.InstalledWeaponMods;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModItem;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModProfile;
 import com.xlxyvergil.xlvlib.workbench.menu.TeshinShopMenu;
+import com.xlxyvergil.xlvergilbaubles.util.XlvbModLookup;
 import com.xlxyvergil.xlvergilbaubles.weapon.XlvbModInstallRules;
 
 import net.minecraft.client.Minecraft;
@@ -19,7 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * xlvb 自持的客户端 tooltip 小工具（xlvlib 0.3.0 已删除旧饰品 tooltip 链后的等价替代）。
+ * xlvb 自持的客户端 tooltip 小工具（xlvlib 0.3.0 移除旧版 tooltip 链后的等价替代）。
  */
 public final class LibClientTooltip {
 
@@ -105,6 +106,10 @@ public final class LibClientTooltip {
      * tooltip 用权威来源解析：若工作台改装页正打开且悬停的改装件正安装在该页的武器上，优先从该菜单的已安装槽
      * 找同组对应逐火之蛾件；否则检查当前客户端持有者（玩家，或女仆界面绑定的女仆）主手武器。返回实际安装的
      * 逐火件副本（保留其自身 NBT，可支持未来单件成长）。独立物品栏、未持有对应武器或没有实际配对件时返回空栈。
+     *
+     * <p>{@code flameMothType} 是逐火之蛾的<b>行为类型</b>（如 {@code Kalpas.class}），不是物品类：
+     * 已安装栈的物品恒为通用载体，配对件按当前生效行为经 {@link XlvbModLookup#hasBehavior} 判类型，
+     * 命中后仍返回实际安装的改装件栈。</p>
      */
     public static ItemStack resolveInstalledPair(ItemStack stack, Class<?> flameMothType) {
         if (stack == null || stack.isEmpty() || flameMothType == null) {
@@ -128,6 +133,7 @@ public final class LibClientTooltip {
     /**
      * 工作台改装页悬停的是左侧武器槽绑定武器上的已安装件：从客户端菜单镜像的已安装槽里找同组逐火之蛾件。
      * 工具提示的物品不在该菜单已安装槽里（同物品同变体）时返回空栈，继续走主手持有者解析。
+     * {@code flameMothType} 为行为类型（不是物品类），按槽内改装件的当前生效行为判定。
      */
     private static ItemStack resolvePairFromOpenWorkbench(ItemStack stack, Class<?> flameMothType, int group) {
         Minecraft mc = Minecraft.getInstance();
@@ -145,7 +151,7 @@ public final class LibClientTooltip {
             if (isSameModVariant(mod, stack)) {
                 tooltipIsInstalled = true;
             }
-            if (paired.isEmpty() && flameMothType.isInstance(mod.getItem())
+            if (paired.isEmpty() && XlvbModLookup.hasBehavior(mod, flameMothType)
                     && XlvbModInstallRules.groupOf(mod) == group) {
                 paired = mod;
             }
@@ -153,10 +159,11 @@ public final class LibClientTooltip {
         return tooltipIsInstalled ? paired : ItemStack.EMPTY;
     }
 
+    /** 从已安装列表中找行为类型为 {@code flameMothType}（行为类型，不是物品类）且同组的逐火之蛾件。 */
     private static ItemStack findPairedFlameMoth(List<InstalledWeaponMod> installed, Class<?> flameMothType, int group) {
         for (InstalledWeaponMod entry : installed) {
             ItemStack candidate = entry.stack();
-            if (flameMothType.isInstance(candidate.getItem())
+            if (XlvbModLookup.hasBehavior(candidate, flameMothType)
                     && XlvbModInstallRules.groupOf(candidate) == group) {
                 return candidate;
             }

@@ -43,9 +43,11 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.DistExecutor;
 
 /**
- * xlvb 武器改装件基类（逐火之蛾 / 神之键 26 个宿主共用）。
+ * xlvb 逐火之蛾 / 神之键 26 个系列的行为基类。
  *
- * <p>本类继承 XLVLib 的 {@link WeaponModItem}。物品只安装进武器 {@code xlvlib_mods}，属性分两条通道：</p>
+ * <p>本类实现 XLVLib 的 {@link VariantBehavior}，按变体 id 注册到行为表，<b>不是 Item / {@link WeaponModItem}</b>；
+ * 通用载体物品由 {@code XlItems} 注册的 {@link WeaponModItem}（{@code flame_moth} / {@code divine_key} /
+ * {@code event_record}）承担。安装件只安装进武器 {@code xlvlib_mods}，属性分两条通道：</p>
  * <ul>
  *   <li><b>原生物品属性通道</b>：不依赖使用者的固定属性由子类覆写 {@link #collectNativeModifiers}，
  *       XLVLib 从实际安装件收集并施加，面板展示同源。</li>

@@ -80,11 +80,18 @@ public final class XlvbFluidWalk {
         return !entity.level().getFluidState(pos.above()).getType().isSame(feet.getType());
     }
 
-    /** 该实体的武器是否装有可走该流体的改装件。 */
+    /**
+     * 该实体的武器是否装有可走该流体的改装件。
+     * <p>
+     * 已安装件是统一载体（flame_moth / divine_key / event_record 的 WeaponModItem），
+     * 规则由按变体 id 注册的行为对象（Aponia / Kosma / ZhenWo）实现；必须经
+     * {@link XlvbModLookup#behaviorOf(ItemStack)} 取行为对象后判 {@link IFluidWalk}。
+     */
     private static boolean isWalkable(LivingEntity entity, FluidState state) {
         if (state.isEmpty() || (!state.is(FluidTags.WATER) && !state.is(FluidTags.LAVA))) return false;
         for (ItemStack stack : XlvbModLookup.equippedStacks(entity)) {
-            if (stack.getItem() instanceof IFluidWalk rule && rule.canStandOnFluid(entity, state)) {
+            if (XlvbModLookup.behaviorOf(stack) instanceof IFluidWalk rule
+                    && rule.canStandOnFluid(entity, state)) {
                 return true;
             }
         }
