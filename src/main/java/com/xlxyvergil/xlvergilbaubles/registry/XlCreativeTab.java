@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -99,8 +100,10 @@ public final class XlCreativeTab {
      */
     private static List<ItemStack> collectStacks() {
         List<ItemStack> stacks = new ArrayList<>();
+        Item[] hostOrder = XlItems.orderedHosts().stream().map(holder -> holder.get()).toArray(Item[]::new);
         for (CreativeTabWeaponMods.CardEntry entry : CreativeTabWeaponMods.sortedVariants(
-                WeaponModDefinitions.source(), XlCreativeTab::isNormalVariant, XlCreativeTab::createVariantStack)) {
+                WeaponModDefinitions.source(), XlCreativeTab::isNormalVariant,
+                XlCreativeTab::createVariantStack, hostOrder)) {
             stacks.add(entry.stack());
         }
         List<ItemStack> items = new ArrayList<>();
@@ -118,7 +121,8 @@ public final class XlCreativeTab {
         stacks.addAll(items);
         // 主条件记录排在记录残片之后。
         for (CreativeTabWeaponMods.CardEntry entry : CreativeTabWeaponMods.sortedVariants(
-                WeaponModDefinitions.source(), XlCreativeTab::isPrimaryRecordVariant, XlCreativeTab::createVariantStack)) {
+                WeaponModDefinitions.source(), XlCreativeTab::isPrimaryRecordVariant,
+                XlCreativeTab::createVariantStack, hostOrder)) {
             stacks.add(entry.stack());
         }
         List<ItemStack> tail = new ArrayList<>();
