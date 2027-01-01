@@ -63,14 +63,14 @@ public final class XlBlocks {
                     .build(null));
 
     public static final RegistryObject<Item> ALTAR_ITEM =
-            ITEMS.register("altar", () -> new LibBlockItem(ALTAR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+            ITEMS.register("altar", () -> new LibBlockItem(ALTAR.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     /** 祭坛基座：12 个环绕祭坛摆放，每个容纳一件材料。 */
     public static final RegistryObject<Block> PEDESTAL =
             BLOCKS.register("pedestal", AltarPedestalBlock::new);
 
     public static final RegistryObject<Item> PEDESTAL_ITEM =
-            ITEMS.register("pedestal", () -> new LibBlockItem(PEDESTAL.get(), new Item.Properties().rarity(Rarity.COMMON)));
+            ITEMS.register("pedestal", () -> new LibBlockItem(PEDESTAL.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     /**
      * 泰辛工作台：右键打开事件改装件商店。

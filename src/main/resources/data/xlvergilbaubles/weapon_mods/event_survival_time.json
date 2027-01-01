@@ -3,7 +3,7 @@
   "slotGroup": "xlvergilbaubles:event_record",
   "group": "event_charm",
   "translationKey": "item.xlvergilbaubles.event_survival_time",
-  "rarity": "minecraft:uncommon",
+  "rarity": "minecraft:rare",
   "icon": "xlvergilbaubles:event_charm",
   "eventType": "survival_time",
   "shopPrice": 4,

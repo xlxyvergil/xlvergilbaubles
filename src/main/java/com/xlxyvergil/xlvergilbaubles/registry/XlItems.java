@@ -121,7 +121,7 @@ public final class XlItems {
      */
     public static final RegistryObject<Item> RECORD_FRAGMENT =
             ITEMS.register("record_fragment",
-                    () -> new RecordFragment(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+                    () -> new RecordFragment(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
     private XlItems() {
     }
