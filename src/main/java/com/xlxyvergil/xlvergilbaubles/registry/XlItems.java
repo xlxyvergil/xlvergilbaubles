@@ -69,9 +69,20 @@ public final class XlItems {
     public static final DeferredHolder<Item, Item> DIVINE_KEY =
             ITEMS.register("divine_key", () -> new WeaponModItem(new Item.Properties().stacksTo(1)));
 
-    /** 事件记录宿主（槽组 xlvergilbaubles:event_record）；事件卡可交易，保留火焰抗性。 */
-    public static final DeferredHolder<Item, Item> EVENT_RECORD =
-            ITEMS.register("event_record", () -> new WeaponModItem(new Item.Properties().stacksTo(1).fireResistant()));
+    /**
+     * 记录残片：一件物品承载全部残片，具体是哪一片写在自定义 NBT 的 {@code xlvb_fragment} 上。
+     *
+     * <p><b>stack 上限 16：</b>残片与变体宿主不同 —— 它们没有逐件进度，同一种残片本质上是
+     * 可叠加的消耗品；上限取 16 而不是 64，是为了让商店按「单片 6 碎片」卖货时仍显得稀有，
+     * 同时不会因为玩家一次买 8 片就散成 8 个格子。</p>
+     *
+     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code weapon_mods}
+     * 定义），混进去会让创造页填充与客户端变体谓词去查不存在的变体。创造页由
+     * {@link XlCreativeTab} 按数据包里的残片表逐片追加。</p>
+     */
+    public static final DeferredHolder<Item, Item> RECORD_FRAGMENT =
+            ITEMS.register("record_fragment",
+                    () -> new RecordFragment(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
     /** 空白刻印：普通道具，无任务数据，不能安装或计数；与主条件记录一起参与祭坛合成。 */
     public static final DeferredHolder<Item, Item> BLANK_INSCRIPTION =
@@ -111,19 +122,13 @@ public final class XlItems {
     // ---------------------------------------------------------------- 记录残片（消耗品，不是变体宿主）
 
     /**
-     * 记录残片：一件物品承载全部残片，具体是哪一片写在自定义 NBT 的 {@code xlvb_fragment} 上。
+     * 事件记录宿主（槽组 xlvergilbaubles:event_record）；事件卡可交易，保留火焰抗性。
      *
-     * <p><b>stack 上限 16：</b>残片与变体宿主不同 —— 它们没有逐件进度，同一种残片本质上是
-     * 可叠加的消耗品；上限取 16 而不是 64，是为了让商店按「单片 6 碎片」卖货时仍显得稀有，
-     * 同时不会因为玩家一次买 8 片就散成 8 个格子。</p>
-     *
-     * <p><b>不写进 {@link #orderedHosts()}：</b>它不是变体宿主（没有 {@code weapon_mods}
-     * 定义），混进去会让创造页填充与客户端变体谓词去查不存在的变体。创造页由
-     * {@link XlCreativeTab} 按数据包里的残片表逐片追加。</p>
+     * <p>注册位置刻意放在 {@link #RECORD_FRAGMENT} 之后：创造页统一按物品注册顺序排序，
+     * 这样主条件记录自然排在记录残片之后。</p>
      */
-    public static final DeferredHolder<Item, Item> RECORD_FRAGMENT =
-            ITEMS.register("record_fragment",
-                    () -> new RecordFragment(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+    public static final DeferredHolder<Item, Item> EVENT_RECORD =
+            ITEMS.register("event_record", () -> new WeaponModItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     private XlItems() {
     }

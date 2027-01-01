@@ -91,43 +91,34 @@ public final class XlCreativeTab {
     }
 
     /**
-     * 收集创造页的全部物品栈：卡牌段交由 {@link CreativeTabWeaponMods#sortedVariants} 排序，
-     * 普通道具段按固定顺序追加（原版创造页本身不按稀有度重排，两段不交叉混排）。
+     * 收集创造页的全部物品栈，统一交给 {@link CreativeTabWeaponMods#sortedStacks} 排序；
+     * 本模组不再分段或自定义顺序。条目先后完全由物品注册顺序（事件记录与记录残片的注册位置）
+     * 与 Lib 的稀有度/限定/变体规则决定。
      *
-     * <p>主条件记录（事件变体）为商店在售的出厂形态（带出厂条件、计数归零，不带安装标记与安装条件），
-     * 注册位置放在记录残片之后。</p>
+     * <p>主条件记录（事件变体）为商店在售的出厂形态（带出厂条件、计数归零，不带安装标记与安装条件）。</p>
      */
     private static List<ItemStack> collectStacks() {
         List<ItemStack> stacks = new ArrayList<>();
         for (CreativeTabWeaponMods.CardEntry entry : CreativeTabWeaponMods.sortedVariants(
-                WeaponModDefinitions.source(), XlCreativeTab::isNormalVariant, XlCreativeTab::createVariantStack)) {
+                WeaponModDefinitions.source(), XlCreativeTab::isDisplayedVariant, XlCreativeTab::createVariantStack)) {
             stacks.add(entry.stack());
         }
-        List<ItemStack> items = new ArrayList<>();
-        items.add(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get()));
-        items.add(new ItemStack(XlBlocks.ALTAR_ITEM.get()));
-        items.add(new ItemStack(XlBlocks.PEDESTAL_ITEM.get()));
-        items.add(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get()));
-        items.add(new ItemStack(XlItems.BLANK_INSCRIPTION.get()));
+        stacks.add(new ItemStack(XlItems.COLLAPSE_CRYSTAL.get()));
+        stacks.add(new ItemStack(XlBlocks.ALTAR_ITEM.get()));
+        stacks.add(new ItemStack(XlBlocks.PEDESTAL_ITEM.get()));
+        stacks.add(new ItemStack(XlBlocks.COUNTING_BENCH_ITEM.get()));
+        stacks.add(new ItemStack(XlItems.BLANK_INSCRIPTION.get()));
         for (RecordFragmentRegistry.Fragment fragment : RecordFragmentRegistry.all()) {
             ItemStack stack = RecordFragmentRegistry.stack(fragment.id());
             if (!stack.isEmpty()) {
-                items.add(stack);
+                stacks.add(stack);
             }
         }
-        stacks.addAll(items);
-        // 主条件记录排在记录残片之后。
-        for (CreativeTabWeaponMods.CardEntry entry : CreativeTabWeaponMods.sortedVariants(
-                WeaponModDefinitions.source(), XlCreativeTab::isPrimaryRecordVariant, XlCreativeTab::createVariantStack)) {
-            stacks.add(entry.stack());
-        }
-        List<ItemStack> tail = new ArrayList<>();
-        tail.add(new ItemStack(XlItems.ALTAR_BLUEPRINT.get()));
+        stacks.add(new ItemStack(XlItems.ALTAR_BLUEPRINT.get()));
         if (net.neoforged.fml.ModList.get().isLoaded("patchouli")) {
-            tail.add(vazkii.patchouli.common.item.ItemModBook.forBook(Xlvergilbaubles.id("altar_guide")));
+            stacks.add(vazkii.patchouli.common.item.ItemModBook.forBook(Xlvergilbaubles.id("altar_guide")));
         }
-        stacks.addAll(tail);
-        return stacks;
+        return CreativeTabWeaponMods.sortedStacks(stacks);
     }
 
     private static boolean isOwnedVariant(ItemVariantDefinition def) {
@@ -138,13 +129,12 @@ public final class XlCreativeTab {
         return header != null && HOST_IDS.contains(header.identity().hostItemId());
     }
 
-    private static boolean isNormalVariant(ItemVariantDefinition def) {
-        return isOwnedVariant(def) && !isEventVariant(def.id());
-    }
-
-    private static boolean isPrimaryRecordVariant(ItemVariantDefinition def) {
-        return isOwnedVariant(def) && isEventVariant(def.id())
-                && XlEventVariantDefinition.shopPriceOf(def.id()) > 0;
+    private static boolean isDisplayedVariant(ItemVariantDefinition def) {
+        if (!isOwnedVariant(def)) {
+            return false;
+        }
+        return !isEventVariant(def.id())
+                || XlEventVariantDefinition.shopPriceOf(def.id()) > 0;
     }
 
     private static ItemStack createVariantStack(ResourceLocation id) {
