@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",xlcc_series:\"event_charm\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -32,7 +32,8 @@
             "healthMax": 10
           },
           "target": "entity:minecraft:wither"
-        }
+        },
+        "xlcc_series": "event_charm"
       }
     }
   }

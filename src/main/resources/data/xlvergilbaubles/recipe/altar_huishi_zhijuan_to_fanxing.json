@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:griseo_to_huishi_zhijuan",
   "target": {
     "item": "xlvergilbaubles:flame_moth",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:huishi_zhijuan\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:huishi_zhijuan\",xlcc_series:\"griseo\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10800
       }

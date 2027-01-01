@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -27,7 +27,8 @@
           "distance": {
             "min": 100
           }
-        }
+        },
+        "xlcc_series": "event_charm"
       }
     }
   }

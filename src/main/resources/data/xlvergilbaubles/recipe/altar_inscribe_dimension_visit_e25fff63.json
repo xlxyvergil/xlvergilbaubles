@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_dimension_visit\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_dimension_visit\",xlcc_series:\"event_charm\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -25,7 +25,8 @@
         "event_count": 0,
         "eventCond": {
           "dimension": "minecraft:the_nether"
-        }
+        },
+        "xlcc_series": "event_charm"
       }
     }
   }

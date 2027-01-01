@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_headshot\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_headshot\",xlcc_series:\"event_charm\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -30,7 +30,8 @@
               "minecraft:invisibility"
             ]
           }
-        }
+        },
+        "xlcc_series": "event_charm"
       }
     }
   }

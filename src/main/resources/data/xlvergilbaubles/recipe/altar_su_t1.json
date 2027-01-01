@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"rifle\"]},eventCond:{target:\"mob_type:undead\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"rifle\"]},eventCond:{target:\"mob_type:undead\"}}",
       "nbt_min": {
         "event_count": 100
       }
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 1800
       }

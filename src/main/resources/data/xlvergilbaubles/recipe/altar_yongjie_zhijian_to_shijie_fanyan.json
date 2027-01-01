@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:qianjie_to_yongjie_zhijian",
   "target": {
     "item": "xlvergilbaubles:divine_key",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:yongjie_zhijian\"}"
+    "nbt": "{xlcc_variant:\"xlvergilbaubles:yongjie_zhijian\",xlcc_series:\"qianjie_yicheng\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10800
       }

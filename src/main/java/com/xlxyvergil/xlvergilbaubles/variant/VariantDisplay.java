@@ -72,6 +72,14 @@ public final class VariantDisplay {
             return;
         }
         CompoundTag written = extra.copy();
+        if (written.contains(XlvbVariantNbt.KEY_VARIANT) && !written.contains(XlvbVariantNbt.KEY_SERIES)) {
+            net.minecraft.resources.ResourceLocation variant = net.minecraft.resources.ResourceLocation.tryParse(
+                    written.getString(XlvbVariantNbt.KEY_VARIANT));
+            var header = com.xlxyvergil.xlvlib.weapon.api.WeaponModHosts.header(variant);
+            if (header != null) {
+                written.putString(XlvbVariantNbt.KEY_SERIES, header.groupKey().getPath());
+            }
+        }
         ItemNbtHelper.updateTag(stack, custom -> custom.merge(written));
     }
 }

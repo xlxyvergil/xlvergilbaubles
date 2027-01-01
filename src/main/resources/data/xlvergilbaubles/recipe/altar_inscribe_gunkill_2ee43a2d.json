@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\"}"
+      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -33,7 +33,8 @@
         "event_count": 0,
         "eventCond": {
           "target": "entity:minecraft:wither"
-        }
+        },
+        "xlcc_series": "event_charm"
       }
     }
   }
