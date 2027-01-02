@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:jielv",
-          "xlcc_series": "aponia"
+          "xlvlib_variant": "xlvergilbaubles:jielv",
+          "xlvlib_series": "aponia"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:jielv",
-                "xlcc_series": "aponia"
+                "xlvlib_variant": "xlvergilbaubles:jielv",
+                "xlvlib_series": "aponia"
               }
             }
           }

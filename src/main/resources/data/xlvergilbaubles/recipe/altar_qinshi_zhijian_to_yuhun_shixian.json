@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:dizang_yuhun_to_qinshi_zhijian",
   "target": {
     "item": "xlvergilbaubles:divine_key",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:qinshi_zhijian\",xlcc_series:\"dizang_yuhun\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:qinshi_zhijian\",xlvlib_series:\"dizang_yuhun\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_kill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:yuhun_shixian",
-        "xlcc_series": "dizang_yuhun"
+        "xlvlib_variant": "xlvergilbaubles:yuhun_shixian",
+        "xlvlib_series": "dizang_yuhun"
       }
     }
   }

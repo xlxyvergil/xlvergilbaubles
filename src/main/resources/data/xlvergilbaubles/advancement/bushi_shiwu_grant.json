@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:bushi_shiwu",
-          "xlcc_series": "yuduchen"
+          "xlvlib_variant": "xlvergilbaubles:bushi_shiwu",
+          "xlvlib_series": "yuduchen"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:bushi_shiwu",
-                "xlcc_series": "yuduchen"
+                "xlvlib_variant": "xlvergilbaubles:bushi_shiwu",
+                "xlvlib_series": "yuduchen"
               }
             }
           }

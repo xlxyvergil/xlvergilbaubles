@@ -51,7 +51,7 @@ import java.util.Map;
  *   '#minecraft:swords'                                            // 物品标签（字符串简写）
  *   Item.of('xlvergilbaubles:event_charm', '{custom_data:{...}}')   // 物品 + 数据组件
  *   { item: 'xlvergilbaubles:event_charm', nbt_min: { event_count: 50 } }  // 带数值下限
- *   { item: 'xlvergilbaubles:kalpas', nbt: '{xlcc_variant:"kalpas"}' }      // 带自定义 NBT
+ *   { item: 'xlvergilbaubles:kalpas', nbt: '{xlvlib_variant:"kalpas"}' }      // 带自定义 NBT
  *   { tag: 'minecraft:swords', nbt: '{RepairCost:0}' }              // 标签 + NBT 叠加
  * </pre>
  *

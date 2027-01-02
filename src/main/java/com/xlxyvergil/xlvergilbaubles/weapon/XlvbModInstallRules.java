@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
  * xlvb 自己的武器改装件系列配对规则（双端通用安装校验器，不改动 XLVLib）。
  *
  * <p><b>判定粒度是载体变体 NBT 的变体 path</b>：逐火之蛾 / 神之键安装件共用通用宿主物品
- * （{@code flame_moth} / {@code divine_key}），具体变体记录在载体上的变体 NBT（{@code xlcc_variant}）里；
+ * （{@code flame_moth} / {@code divine_key}），具体变体记录在载体上的变体 NBT（{@code xlvlib_variant}）里；
  * 本规则读取该变体 id 的 path，经 {@link XlvbSeriesTable} 的 {@code BY_VARIANT} 绑定查 13 组
  * （旧宿主物品 path 仅作兼容回落），同组内允许任意档位/变体互相搭配；不使用等级或系列字符串参与判定。
  * 逐火之蛾与神之键按主题及武器限制配成 13 组：</p>
@@ -69,7 +69,7 @@ public final class XlvbModInstallRules {
 
     /**
      * 载体上的变体 path → 系列组号；非 xlvb 载体、事件记录件或尚未绑定的变体返回 0（本规则不限制）。
-     * 读取载体上的变体 NBT（{@code xlcc_variant}）取变体 path，经 {@code BY_VARIANT} 绑定查 13 组；
+     * 读取载体上的变体 NBT（{@code xlvlib_variant}）取变体 path，经 {@code BY_VARIANT} 绑定查 13 组；
      * 旧宿主物品 path 仅作兼容回落。
      */
     public static int groupOf(ItemStack stack) {
@@ -77,7 +77,7 @@ public final class XlvbModInstallRules {
     }
 
     /**
-     * 载体上的变体 NBT（{@code xlcc_variant}）中变体 id 的 path 部分（仅 xlvb 命名空间）；
+     * 载体上的变体 NBT（{@code xlvlib_variant}）中变体 id 的 path 部分（仅 xlvb 命名空间）；
      * 空栈、非 {@code WeaponModItem} 载体，或变体 id 缺失/属其它命名空间时返回 {@code null}。
      * 只读取物品栈现成的变体 id，不修改物品栈。
      */

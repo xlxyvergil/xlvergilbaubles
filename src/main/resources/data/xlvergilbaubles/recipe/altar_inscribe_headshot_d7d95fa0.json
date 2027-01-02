@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_headshot\",xlcc_series:\"event_charm\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_headshot\",xlvlib_series:\"event_charm\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -17,7 +17,7 @@
     "id": "xlvergilbaubles:event_record",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:event_headshot",
+        "xlvlib_variant": "xlvergilbaubles:event_headshot",
         "event_inscribed": true,
         "event_install": {
           "weapon": "gun"
@@ -28,7 +28,7 @@
             "healthMax": 8
           }
         },
-        "xlcc_series": "event_charm"
+        "xlvlib_series": "event_charm"
       }
     }
   }

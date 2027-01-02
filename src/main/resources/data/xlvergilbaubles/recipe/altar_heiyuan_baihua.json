@@ -6,59 +6,59 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\",xlcc_series:\"yuduchen\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:bushi_shiwu\",xlvlib_series:\"yuduchen\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\",xlcc_series:\"heaven_fire_judgment\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:heaven_fire_apocalypse_endless\",xlvlib_series:\"heaven_fire_judgment\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\",xlcc_series:\"seven_thunders\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:judgement_key\",xlvlib_series:\"seven_thunders\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:la_zhi_yan\",xlcc_series:\"wangshi_de_huanmeng\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:la_zhi_yan\",xlvlib_series:\"wangshi_de_huanmeng\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:meta_morph\",xlcc_series:\"imer\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:meta_morph\",xlvlib_series:\"imer\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:qidian_chonggou\",xlcc_series:\"eden_star\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:qidian_chonggou\",xlvlib_series:\"eden_star\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:shenen_jiejie\",xlcc_series:\"wangshi_de_kuqiu\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:shenen_jiejie\",xlvlib_series:\"wangshi_de_kuqiu\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\",xlcc_series:\"wangshi_de_sheying\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:shesha\",xlvlib_series:\"wangshi_de_sheying\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\",xlcc_series:\"qianjie_yicheng\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:shijie_fanyan\",xlvlib_series:\"qianjie_yicheng\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:xukong_wancang_yzth\",xlcc_series:\"xukong_wancang\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:xukong_wancang_yzth\",xlvlib_series:\"xukong_wancang\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:yinguo_zhuanlun\",xlcc_series:\"wanwu_xiumian\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:yinguo_zhuanlun\",xlvlib_series:\"wanwu_xiumian\"}"
     },
     {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:yuhun_shixian\",xlcc_series:\"dizang_yuhun\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:yuhun_shixian\",xlvlib_series:\"dizang_yuhun\"}"
     }
   ],
   "result": {
     "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:heiyuan_baihua",
-        "xlcc_series": "heiyuan_baihua"
+        "xlvlib_variant": "xlvergilbaubles:heiyuan_baihua",
+        "xlvlib_series": "heiyuan_baihua"
       }
     }
   },

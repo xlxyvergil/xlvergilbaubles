@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:wangshi_de_sheying_grant",
   "target": {
     "item": "xlvergilbaubles:divine_key",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_sheying\",xlcc_series:\"wangshi_de_sheying\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:wangshi_de_sheying\",xlvlib_series:\"wangshi_de_sheying\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]},eventCond:{dimension:\"minecraft:the_nether\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_gunkill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]},eventCond:{dimension:\"minecraft:the_nether\"}}",
       "nbt_min": {
         "event_count": 125
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:si_zhi_yi",
-        "xlcc_series": "wangshi_de_sheying"
+        "xlvlib_variant": "xlvergilbaubles:si_zhi_yi",
+        "xlvlib_series": "wangshi_de_sheying"
       }
     }
   }

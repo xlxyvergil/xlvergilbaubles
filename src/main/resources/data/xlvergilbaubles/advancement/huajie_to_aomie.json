@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:aomie",
-          "xlcc_series": "kalpas"
+          "xlvlib_variant": "xlvergilbaubles:aomie",
+          "xlvlib_series": "kalpas"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:aomie",
-                "xlcc_series": "kalpas"
+                "xlvlib_variant": "xlvergilbaubles:aomie",
+                "xlvlib_series": "kalpas"
               }
             }
           }

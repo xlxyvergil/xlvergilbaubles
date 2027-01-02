@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_trade\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_trade\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:arthropod\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_kill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:arthropod\"}}",
       "nbt_min": {
         "event_count": 20
       }
@@ -41,8 +41,8 @@
     "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:xukong_wancang",
-        "xlcc_series": "xukong_wancang"
+        "xlvlib_variant": "xlvergilbaubles:xukong_wancang",
+        "xlvlib_series": "xukong_wancang"
       }
     }
   }

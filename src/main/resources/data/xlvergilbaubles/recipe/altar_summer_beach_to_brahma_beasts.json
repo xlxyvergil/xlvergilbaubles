@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:summer_beach_grant",
   "target": {
     "item": "xlvergilbaubles:flame_moth",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:summer_beach\",xlcc_series:\"summer_beach\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:summer_beach\",xlvlib_series:\"summer_beach\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"pistol\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_gunkill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"pistol\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:flame_moth",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:brahma_beasts",
-        "xlcc_series": "summer_beach"
+        "xlvlib_variant": "xlvergilbaubles:brahma_beasts",
+        "xlvlib_series": "summer_beach"
       }
     }
   }

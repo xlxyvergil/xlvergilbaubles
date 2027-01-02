@@ -57,7 +57,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * [
  *   {"advancement": "xlvergilbaubles:obtain_kalpas_t2",
  *    "item": "xlvergilbaubles:kalpas",
- *    "nbt": "{xlcc_variant:\"huajie_zhiyan\"}"}
+ *    "nbt": "{xlvlib_variant:\"huajie_zhiyan\"}"}
  * ]
  * </pre>
  *
@@ -143,7 +143,7 @@ public final class XlItemAchievements {
             JsonObject sample = new JsonObject();
             sample.addProperty("advancement", "xlvergilbaubles:obtain_example");
             sample.addProperty("item", "minecraft:stone");
-            sample.addProperty("nbt", "{xlcc_variant:\"example\"}");
+            sample.addProperty("nbt", "{xlvlib_variant:\"example\"}");
             arr.add(sample);
             Files.writeString(path, GSON.toJson(arr), StandardCharsets.UTF_8);
             Xlvergilbaubles.LOGGER.info("[XLVB] 已生成 item_achievements.json 模板: {}", path);

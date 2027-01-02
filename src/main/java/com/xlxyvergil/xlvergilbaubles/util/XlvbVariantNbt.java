@@ -8,13 +8,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * xlvb 的通用变体 NBT 兼容包装：读 {@code xlcc_variant}/{@code xlcc_series}（键与 {@code WeaponModNbt} 一致）。
+ * xlvb 的通用变体 NBT 兼容包装：读 {@code xlvlib_variant}/{@code xlvlib_series}（键与 {@code WeaponModNbt} 一致）。
  * 底层直接委托 xlvlib 的普通变体 NBT 助手 {@link ItemVariantNbt}。
  */
 public record XlvbVariantNbt(ResourceLocation variantId, @Nullable String series) {
 
-    public static final String KEY_SERIES = "xlcc_series";
-    public static final String KEY_VARIANT = "xlcc_variant";
+    public static final String KEY_SERIES = "xlvlib_series";
+    public static final String KEY_VARIANT = "xlvlib_variant";
 
     @Nullable
     public static XlvbVariantNbt read(ItemStack stack) {

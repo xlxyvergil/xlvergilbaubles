@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:wangshi_de_sheying",
-          "xlcc_series": "wangshi_de_sheying"
+          "xlvlib_variant": "xlvergilbaubles:wangshi_de_sheying",
+          "xlvlib_series": "wangshi_de_sheying"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:wangshi_de_sheying",
-                "xlcc_series": "wangshi_de_sheying"
+                "xlvlib_variant": "xlvergilbaubles:wangshi_de_sheying",
+                "xlvlib_series": "wangshi_de_sheying"
               }
             }
           }

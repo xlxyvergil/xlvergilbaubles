@@ -46,7 +46,7 @@ import java.util.List;
  * 武器改装件通用载体与普通物品的注册表。
  *
  * <p>当前模型用 3 个通用 {@link WeaponModItem} 载体（flame_moth / divine_key / event_record）
- * 承载全部改装件：具体系列与档位由物品 NBT（{@code xlcc_variant} / {@code xlcc_series}）和
+ * 承载全部改装件：具体系列与档位由物品 NBT（{@code xlvlib_variant} / {@code xlvlib_series}）和
  * {@code data/xlvergilbaubles/weapon_mods/} 数据包定义区分，行为对象由 {@code XlvbBehaviors} 按完整变体 id 注册。</p>
  *
  * <p><b>Properties 里不写稀有度：</b>稀有度由变体定义的 {@code rarity} 字段决定

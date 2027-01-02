@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:xiora_mission",
   "target": {
     "item": "xlvergilbaubles:flame_moth",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:xiora\",xlcc_series:\"xiora\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:xiora\",xlvlib_series:\"xiora\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]},eventCond:{attacker:{effects:[\"xlvlib:qi_xi_zhe_bi\",\"minecraft:invisibility\"]},target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_gunkill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]},eventCond:{attacker:{effects:[\"xlvlib:qi_xi_zhe_bi\",\"minecraft:invisibility\"]},target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:flame_moth",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:raven",
-        "xlcc_series": "xiora"
+        "xlvlib_variant": "xlvergilbaubles:raven",
+        "xlvlib_series": "xiora"
       }
     }
   }

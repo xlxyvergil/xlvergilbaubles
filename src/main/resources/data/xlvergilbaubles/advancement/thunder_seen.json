@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:seven_thunders_thunder_seen",
-          "xlcc_series": "seven_thunders"
+          "xlvlib_variant": "xlvergilbaubles:seven_thunders_thunder_seen",
+          "xlvlib_series": "seven_thunders"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:seven_thunders_thunder_seen",
-                "xlcc_series": "seven_thunders"
+                "xlvlib_variant": "xlvergilbaubles:seven_thunders_thunder_seen",
+                "xlvlib_series": "seven_thunders"
               }
             }
           }

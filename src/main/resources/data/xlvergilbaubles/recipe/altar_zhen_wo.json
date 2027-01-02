@@ -6,59 +6,59 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:aomie\",xlcc_series:\"kalpas\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:aomie\",xlvlib_series:\"kalpas\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:fanxing\",xlvlib_series:\"griseo\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:fusheng\",xlvlib_series:\"hua\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:huangjin\",xlcc_series:\"eden\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:huangjin\",xlvlib_series:\"eden\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:island_boom_raven\",xlcc_series:\"xiora\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:island_boom_raven\",xlvlib_series:\"xiora\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:jielv\",xlcc_series:\"aponia\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:jielv\",xlvlib_series:\"aponia\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_philipis\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:kongmeng\",xlvlib_series:\"pado_philipis\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:luoxuan\",xlcc_series:\"vill_v\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:luoxuan\",xlvlib_series:\"vill_v\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:salvation\",xlcc_series:\"summer_beach\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:salvation\",xlvlib_series:\"summer_beach\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:tianhui\",xlvlib_series:\"su\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:wuxian\",xlcc_series:\"mebius\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:wuxian\",xlvlib_series:\"mebius\"}"
     },
     {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:xuguang\",xlcc_series:\"kosma\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:xuguang\",xlvlib_series:\"kosma\"}"
     }
   ],
   "result": {
     "id": "xlvergilbaubles:flame_moth",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:zhen_wo",
-        "xlcc_series": "zhen_wo"
+        "xlvlib_variant": "xlvergilbaubles:zhen_wo",
+        "xlvlib_series": "zhen_wo"
       }
     }
   },

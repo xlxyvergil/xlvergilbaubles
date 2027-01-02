@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:huangjin",
-          "xlcc_series": "eden"
+          "xlvlib_variant": "xlvergilbaubles:huangjin",
+          "xlvlib_series": "eden"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:huangjin",
-                "xlcc_series": "eden"
+                "xlvlib_variant": "xlvergilbaubles:huangjin",
+                "xlvlib_series": "eden"
               }
             }
           }

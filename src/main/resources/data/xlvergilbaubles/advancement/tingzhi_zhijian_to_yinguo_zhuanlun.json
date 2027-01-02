@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:yinguo_zhuanlun",
-          "xlcc_series": "wanwu_xiumian"
+          "xlvlib_variant": "xlvergilbaubles:yinguo_zhuanlun",
+          "xlvlib_series": "wanwu_xiumian"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:yinguo_zhuanlun",
-                "xlcc_series": "wanwu_xiumian"
+                "xlvlib_variant": "xlvergilbaubles:yinguo_zhuanlun",
+                "xlvlib_series": "wanwu_xiumian"
               }
             }
           }

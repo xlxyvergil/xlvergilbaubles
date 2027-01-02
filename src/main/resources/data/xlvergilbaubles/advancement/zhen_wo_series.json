@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:heiyuan_baihua",
-          "xlcc_series": "heiyuan_baihua"
+          "xlvlib_variant": "xlvergilbaubles:heiyuan_baihua",
+          "xlvlib_series": "heiyuan_baihua"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:aomie",
-                "xlcc_series": "kalpas"
+                "xlvlib_variant": "xlvergilbaubles:aomie",
+                "xlvlib_series": "kalpas"
               }
             }
           }
@@ -48,8 +48,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:bushi_shiwu",
-                "xlcc_series": "yuduchen"
+                "xlvlib_variant": "xlvergilbaubles:bushi_shiwu",
+                "xlvlib_series": "yuduchen"
               }
             }
           }
@@ -64,8 +64,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:fanxing",
-                "xlcc_series": "griseo"
+                "xlvlib_variant": "xlvergilbaubles:fanxing",
+                "xlvlib_series": "griseo"
               }
             }
           }
@@ -80,8 +80,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:fusheng",
-                "xlcc_series": "hua"
+                "xlvlib_variant": "xlvergilbaubles:fusheng",
+                "xlvlib_series": "hua"
               }
             }
           }
@@ -96,8 +96,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:heaven_fire_apocalypse_endless",
-                "xlcc_series": "heaven_fire_judgment"
+                "xlvlib_variant": "xlvergilbaubles:heaven_fire_apocalypse_endless",
+                "xlvlib_series": "heaven_fire_judgment"
               }
             }
           }
@@ -112,8 +112,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:huangjin",
-                "xlcc_series": "eden"
+                "xlvlib_variant": "xlvergilbaubles:huangjin",
+                "xlvlib_series": "eden"
               }
             }
           }
@@ -128,8 +128,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:island_boom_raven",
-                "xlcc_series": "xiora"
+                "xlvlib_variant": "xlvergilbaubles:island_boom_raven",
+                "xlvlib_series": "xiora"
               }
             }
           }
@@ -144,8 +144,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:jielv",
-                "xlcc_series": "aponia"
+                "xlvlib_variant": "xlvergilbaubles:jielv",
+                "xlvlib_series": "aponia"
               }
             }
           }
@@ -160,8 +160,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:judgement_key",
-                "xlcc_series": "seven_thunders"
+                "xlvlib_variant": "xlvergilbaubles:judgement_key",
+                "xlvlib_series": "seven_thunders"
               }
             }
           }
@@ -176,8 +176,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:kongmeng",
-                "xlcc_series": "pado_philipis"
+                "xlvlib_variant": "xlvergilbaubles:kongmeng",
+                "xlvlib_series": "pado_philipis"
               }
             }
           }
@@ -192,8 +192,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:la_zhi_yan",
-                "xlcc_series": "wangshi_de_huanmeng"
+                "xlvlib_variant": "xlvergilbaubles:la_zhi_yan",
+                "xlvlib_series": "wangshi_de_huanmeng"
               }
             }
           }
@@ -208,8 +208,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:luoxuan",
-                "xlcc_series": "vill_v"
+                "xlvlib_variant": "xlvergilbaubles:luoxuan",
+                "xlvlib_series": "vill_v"
               }
             }
           }
@@ -224,8 +224,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:meta_morph",
-                "xlcc_series": "imer"
+                "xlvlib_variant": "xlvergilbaubles:meta_morph",
+                "xlvlib_series": "imer"
               }
             }
           }
@@ -240,8 +240,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:qidian_chonggou",
-                "xlcc_series": "eden_star"
+                "xlvlib_variant": "xlvergilbaubles:qidian_chonggou",
+                "xlvlib_series": "eden_star"
               }
             }
           }
@@ -256,8 +256,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:salvation",
-                "xlcc_series": "summer_beach"
+                "xlvlib_variant": "xlvergilbaubles:salvation",
+                "xlvlib_series": "summer_beach"
               }
             }
           }
@@ -272,8 +272,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:shenen_jiejie",
-                "xlcc_series": "wangshi_de_kuqiu"
+                "xlvlib_variant": "xlvergilbaubles:shenen_jiejie",
+                "xlvlib_series": "wangshi_de_kuqiu"
               }
             }
           }
@@ -288,8 +288,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:shesha",
-                "xlcc_series": "wangshi_de_sheying"
+                "xlvlib_variant": "xlvergilbaubles:shesha",
+                "xlvlib_series": "wangshi_de_sheying"
               }
             }
           }
@@ -304,8 +304,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:shijie_fanyan",
-                "xlcc_series": "qianjie_yicheng"
+                "xlvlib_variant": "xlvergilbaubles:shijie_fanyan",
+                "xlvlib_series": "qianjie_yicheng"
               }
             }
           }
@@ -320,8 +320,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:tianhui",
-                "xlcc_series": "su"
+                "xlvlib_variant": "xlvergilbaubles:tianhui",
+                "xlvlib_series": "su"
               }
             }
           }
@@ -336,8 +336,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:wuxian",
-                "xlcc_series": "mebius"
+                "xlvlib_variant": "xlvergilbaubles:wuxian",
+                "xlvlib_series": "mebius"
               }
             }
           }
@@ -352,8 +352,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:xuguang",
-                "xlcc_series": "kosma"
+                "xlvlib_variant": "xlvergilbaubles:xuguang",
+                "xlvlib_series": "kosma"
               }
             }
           }
@@ -368,8 +368,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:xukong_wancang_yzth",
-                "xlcc_series": "xukong_wancang"
+                "xlvlib_variant": "xlvergilbaubles:xukong_wancang_yzth",
+                "xlvlib_series": "xukong_wancang"
               }
             }
           }
@@ -384,8 +384,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:yinguo_zhuanlun",
-                "xlcc_series": "wanwu_xiumian"
+                "xlvlib_variant": "xlvergilbaubles:yinguo_zhuanlun",
+                "xlvlib_series": "wanwu_xiumian"
               }
             }
           }
@@ -400,8 +400,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:yuhun_shixian",
-                "xlcc_series": "dizang_yuhun"
+                "xlvlib_variant": "xlvergilbaubles:yuhun_shixian",
+                "xlvlib_series": "dizang_yuhun"
               }
             }
           }

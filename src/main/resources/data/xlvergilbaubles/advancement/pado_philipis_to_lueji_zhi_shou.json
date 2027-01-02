@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:lueji_zhi_shou",
-          "xlcc_series": "pado_philipis"
+          "xlvlib_variant": "xlvergilbaubles:lueji_zhi_shou",
+          "xlvlib_series": "pado_philipis"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:lueji_zhi_shou",
-                "xlcc_series": "pado_philipis"
+                "xlvlib_variant": "xlvergilbaubles:lueji_zhi_shou",
+                "xlvlib_series": "pado_philipis"
               }
             }
           }

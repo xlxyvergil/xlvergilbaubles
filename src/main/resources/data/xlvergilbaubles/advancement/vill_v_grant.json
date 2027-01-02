@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:vill_v",
-          "xlcc_series": "vill_v"
+          "xlvlib_variant": "xlvergilbaubles:vill_v",
+          "xlvlib_series": "vill_v"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:flame_moth",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:vill_v",
-                "xlcc_series": "vill_v"
+                "xlvlib_variant": "xlvergilbaubles:vill_v",
+                "xlvlib_series": "vill_v"
               }
             }
           }

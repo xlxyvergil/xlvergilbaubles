@@ -5,8 +5,8 @@
       "id": "xlvergilbaubles:divine_key",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:ye_zhi_tong",
-          "xlcc_series": "wangshi_de_huanmeng"
+          "xlvlib_variant": "xlvergilbaubles:ye_zhi_tong",
+          "xlvlib_series": "wangshi_de_huanmeng"
         }
       }
     },
@@ -32,8 +32,8 @@
             "items": "xlvergilbaubles:divine_key",
             "predicates": {
               "minecraft:custom_data": {
-                "xlcc_variant": "xlvergilbaubles:ye_zhi_tong",
-                "xlcc_series": "wangshi_de_huanmeng"
+                "xlvlib_variant": "xlvergilbaubles:ye_zhi_tong",
+                "xlvlib_series": "wangshi_de_huanmeng"
               }
             }
           }

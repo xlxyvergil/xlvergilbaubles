@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_dimension_visit\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_nether\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_dimension_visit\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_nether\"}}",
       "nbt_min": {
         "event_count": 1
       }
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill_shorter\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_kill_shorter\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10
       }
@@ -41,8 +41,8 @@
     "id": "xlvergilbaubles:divine_key",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:qianjie_yicheng",
-        "xlcc_series": "qianjie_yicheng"
+        "xlvlib_variant": "xlvergilbaubles:qianjie_yicheng",
+        "xlvlib_series": "qianjie_yicheng"
       }
     }
   }

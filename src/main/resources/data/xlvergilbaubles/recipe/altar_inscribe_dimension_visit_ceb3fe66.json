@@ -6,7 +6,7 @@
   "ingredients": [
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_dimension_visit\",xlcc_series:\"event_charm\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_dimension_visit\",xlvlib_series:\"event_charm\"}"
     },
     {
       "item": "xlvergilbaubles:record_fragment",
@@ -17,7 +17,7 @@
     "id": "xlvergilbaubles:event_record",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:event_dimension_visit",
+        "xlvlib_variant": "xlvergilbaubles:event_dimension_visit",
         "event_inscribed": true,
         "event_install": {
           "weapon": "any"
@@ -26,7 +26,7 @@
         "eventCond": {
           "dimension": "minecraft:the_end"
         },
-        "xlcc_series": "event_charm"
+        "xlvlib_series": "event_charm"
       }
     }
   }

@@ -4,8 +4,8 @@
       "id": "xlvergilbaubles:flame_moth",
       "components": {
         "minecraft:custom_data": {
-          "xlcc_variant": "xlvergilbaubles:xiora",
-          "xlcc_series": "xiora"
+          "xlvlib_variant": "xlvergilbaubles:xiora",
+          "xlvlib_series": "xiora"
         }
       }
     },

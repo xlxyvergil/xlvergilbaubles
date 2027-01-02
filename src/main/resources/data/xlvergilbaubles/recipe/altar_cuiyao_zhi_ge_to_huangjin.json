@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:eden_to_cuiyao_zhi_ge",
   "target": {
     "item": "xlvergilbaubles:flame_moth",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:cuiyao_zhi_ge\",xlcc_series:\"eden\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:cuiyao_zhi_ge\",xlvlib_series:\"eden\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"pistol\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_gunkill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"pistol\"]},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -36,8 +36,8 @@
     "id": "xlvergilbaubles:flame_moth",
     "components": {
       "minecraft:custom_data": {
-        "xlcc_variant": "xlvergilbaubles:huangjin",
-        "xlcc_series": "eden"
+        "xlvlib_variant": "xlvergilbaubles:huangjin",
+        "xlvlib_series": "eden"
       }
     }
   }

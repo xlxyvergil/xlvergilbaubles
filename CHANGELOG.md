@@ -18,7 +18,7 @@
 
 - 适配 XLVLib 重构后的武器改装件系统：迁移至完整定义 ID、槽组数据与行为注册，修复改装件适配和战斗后效。
 - 普通道具与改装卡接入 XLVLib 统一 tooltip 与稀有度；创造页排序完全交由 Lib 统一处理，按宿主分组并统一稀有度。
-- 补齐祭坛配方与 JEI 预览的 `xlcc_series`，修复变体数据缺失，并在解析变体档位时忽略外部命名空间变体。
+- 补齐祭坛配方与 JEI 预览的 `xlvlib_series`，修复变体数据缺失，并在解析变体档位时忽略外部命名空间变体。
 
 ### English
 
@@ -26,7 +26,7 @@ For NeoForge 1.21.1 (Java 21). Built with XLVLib 0.5.6.
 
 - Adapted to XLVLib's refactored weapon modification system: migrated to full definition IDs, slot-group data and behavior registration, and fixed mod adaptation and on-hit effects.
 - Standard items and mod cards now use XLVLib's unified tooltips and rarity; creative tab ordering is handled entirely by Lib, grouped by host and unified by rarity.
-- Added the `xlcc_series` data for altar recipes and JEI previews, fixed missing variant data, and ignored foreign-namespace variants when resolving variant tiers.
+- Added the `xlvlib_series` data for altar recipes and JEI previews, fixed missing variant data, and ignored foreign-namespace variants when resolving variant tiers.
 
 ## v1.2.5-1.21.1
 
@@ -68,7 +68,7 @@ For NeoForge 1.21.1 (Java 21). Recommended with XLVLib 0.5.3.
 
 适用于 NeoForge 1.21.1，需要 XLVLib 0.5.1。
 
-- **依赖库更名为 XLVLib**：库的 modid 由 `tcclib` 改为 `xlvlib`，本模组同步迁移全部包名、资源命名空间、模型谓词、语言键与 NBT 字段（变体键改为 `xlcc_variant` / `xlcc_series`，已安装改装件列表改为 `xlvlib_mods`）。旧存档中的 `tcclib:` 物品与旧 NBT 键不自动迁移，升级前请先备份。
+- **依赖库更名为 XLVLib**：库的 modid 由 `tcclib` 改为 `xlvlib`，本模组同步迁移全部包名、资源命名空间、模型谓词、语言键与 NBT 字段（变体键改为 `xlvlib_variant` / `xlvlib_series`，已安装改装件列表改为 `xlvlib_mods`）。旧存档中的 `tcclib:` 物品与旧 NBT 键不自动迁移，升级前请先备份。
 - **战斗结算统一走 XLVLib 共享 combat API**：减伤结算、真我屏障与黑渊白花改用库的统一接口，不再自带混入式减伤挂钩；真我屏障激活期间不会被清除。
 - **运行时效果改读已安装改装件**：免疫、减伤与联动效果按武器上实际安装的改装件实时计算；取消安装者属性快照，主手临时属性与事件计数实时求值，卸下或替换逐火之蛾时会联动卸下神之键。
 - **神之键联动比例**：未搭配时显示配置值，搭配逐火之蛾后按实际逐火之蛾件属性计算；tooltip 改为功能说明。
@@ -81,7 +81,7 @@ For NeoForge 1.21.1 (Java 21). Recommended with XLVLib 0.5.3.
 
 For NeoForge 1.21.1; requires XLVLib 0.5.1.
 
-- **Dependency renamed to XLVLib**: the library mod id changed from `tcclib` to `xlvlib`; all packages, resource namespaces, model predicates, language keys and NBT fields were migrated (variant keys are now `xlcc_variant` / `xlcc_series`, installed weapon mods are stored under `xlvlib_mods`). Old `tcclib:` items and NBT keys are not migrated automatically; back up saves before upgrading.
+- **Dependency renamed to XLVLib**: the library mod id changed from `tcclib` to `xlvlib`; all packages, resource namespaces, model predicates, language keys and NBT fields were migrated (variant keys are now `xlvlib_variant` / `xlvlib_series`, installed weapon mods are stored under `xlvlib_mods`). Old `tcclib:` items and NBT keys are not migrated automatically; back up saves before upgrading.
 - **Combat resolution routed through the shared XLVLib combat API**: damage mitigation, the Zhen Wo barrier and Heiyuan Baihua now use the library's unified combat interface instead of bundled mitigation mixins; an active Zhen Wo barrier is protected from removal.
 - **Runtime effects read installed weapon mods**: immunity, mitigation and synergy effects are computed in real time from the mods actually installed on the weapon. Installer attribute snapshots were removed; temporary main-hand attributes and event counters are evaluated live, and removing or replacing a Flame-Chaser mod uninstalls the linked Divine Key.
 - **Divine Key synergy ratio**: shows the configured value when unpaired and is derived from the actual Flame-Chaser piece stats when paired; tooltips now describe the function.
