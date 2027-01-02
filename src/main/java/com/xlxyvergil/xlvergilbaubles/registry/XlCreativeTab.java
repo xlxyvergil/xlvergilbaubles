@@ -1,8 +1,8 @@
 package com.xlxyvergil.xlvergilbaubles.registry;
 
 import com.xlxyvergil.xlvlib.client.CreativeTabWeaponMods;
+import com.xlxyvergil.xlvlib.client.LibCreativeTabs;
 import com.xlxyvergil.xlvlib.util.ItemNbtHelper;
-import com.xlxyvergil.xlvlib.util.TabFillingRegistry;
 import com.xlxyvergil.xlvlib.variant.plain.ItemVariantDefinition;
 import com.xlxyvergil.xlvlib.weapon.WeaponModDefinitions;
 import com.xlxyvergil.xlvlib.weapon.api.WeaponModHosts;
@@ -18,10 +18,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,22 +25,18 @@ import java.util.List;
 /**
  * 本模组唯一的创造页（{@code xlvergilbaubles:main}）。
  *
- * <p><b>为什么不在 {@code displayItems} 里直接 {@code accept}：</b>创造页的条目是「带变体 NBT 的
- * stack」，而变体定义来自数据包，可能晚于创造页构建；xlvlib 的 {@code TabFillingRegistry} 用的是
- * {@code Supplier}，每次页面重开都重新求值，数据包重载后自动生效。</p>
+ * <p><b>登记：</b>页本身、页内排序与页间相邻全部交给 xlvlib 的 {@link LibCreativeTabs}。
+ * 本模组只在构造期登记「页 id + 标题/图标 + 条目收集器」，不写排序规则，
+ * 也不写 {@code withTabsBefore/withTabsAfter}。</p>
  *
- * <p><b>排序：</b>完全由 xlvlib 的 {@link CreativeTabWeaponMods} 接管。本模组只负责收集要展示的
- * 物品栈（变体栈与普通道具），不在这里写任何排序规则。</p>
+ * <p><b>为什么用 Supplier：</b>创造页的条目是「带变体 NBT 的 stack」，
+ * 而变体定义来自数据包，可能晚于创造页构建；Lib 会在每次重建页时重新调用条目收集器，
+ * 数据包重载后自动生效。</p>
  */
 public final class XlCreativeTab {
 
-    /** 创造页注册器。 */
-    public static final DeferredRegister<CreativeModeTab> TABS =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Xlvergilbaubles.MODID);
-
     /** 创造页 id：{@code xlvergilbaubles:main}。 */
-    public static final RegistryObject<CreativeModeTab> MAIN =
-            TABS.register("main", XlCreativeTab::buildTab);
+    public static final ResourceLocation TAB_ID = Xlvergilbaubles.id("main");
 
     /** 本模组三个变体宿主物品 id。 */
     private static final List<ResourceLocation> HOST_IDS = List.of(
@@ -55,25 +47,18 @@ public final class XlCreativeTab {
     private XlCreativeTab() {
     }
 
-    /** 挂 mod 总线；填充注册要等物品注册完成（common setup）后再做。 */
-    public static void register(IEventBus modBus) {
-        TABS.register(modBus);
-        modBus.addListener(XlCreativeTab::onCommonSetup);
+    /** 在 {@link Xlvergilbaubles} 构造期调用：把本页登记进 XLVLib 的统一创造页表。 */
+    public static void register() {
+        LibCreativeTabs.register(TAB_ID,
+                builder -> builder
+                        .title(Component.translatable("itemGroup.xlvergilbaubles.main"))
+                        .icon(XlCreativeTab::tabIcon),
+                XlCreativeTab::collectStacks);
     }
 
-    /** 创造页的 key，供 {@link TabFillingRegistry} 与调试查询共用。 */
+    /** 创造页的 key，供调试查询共用。 */
     public static ResourceKey<CreativeModeTab> key() {
-        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, Xlvergilbaubles.id("main"));
-    }
-
-    private static CreativeModeTab buildTab() {
-        return CreativeModeTab.builder()
-                .title(Component.translatable("itemGroup.xlvergilbaubles.main"))
-                .icon(XlCreativeTab::tabIcon)
-                // 条目统一由 TabFillingRegistry 在 BuildCreativeModeTabContentsEvent 里追加
-                .displayItems((parameters, output) -> {
-                })
-                .build();
+        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, TAB_ID);
     }
 
     private static ItemStack tabIcon() {
@@ -81,19 +66,9 @@ public final class XlCreativeTab {
         return stack.isEmpty() ? new ItemStack(XlItems.FLAME_MOTH.get()) : stack;
     }
 
-    private static void onCommonSetup(FMLCommonSetupEvent event) {
-        // 物品此时已注册（RegistryObject#get 可用）；enqueueWork 避免在并行阶段改静态表
-        event.enqueueWork(XlCreativeTab::fillMainTab);
-    }
-
-    private static void fillMainTab() {
-        TabFillingRegistry.register(key(), XlCreativeTab::collectStacks);
-    }
-
     /**
-     * 收集创造页的全部物品栈，统一交给 {@link CreativeTabWeaponMods#sortedStacks} 排序；
-     * 本模组不再分段或自定义顺序。条目先后完全由物品注册顺序（事件记录与记录残片的注册位置）
-     * 与 Lib 的稀有度/限定/变体规则决定。
+     * 收集创造页的全部物品栈，顺序完全由 Lib 决定；
+     * 本模组只负责收集要展示的物品栈（变体栈与普通道具），不写任何排序规则。
      *
      * <p>主条件记录（事件变体）为商店在售的出厂形态（带出厂条件、计数归零，不带安装标记与安装条件）。</p>
      */
@@ -118,7 +93,7 @@ public final class XlCreativeTab {
         if (net.minecraftforge.fml.ModList.get().isLoaded("patchouli")) {
             stacks.add(vazkii.patchouli.common.item.ItemModBook.forBook(Xlvergilbaubles.id("altar_guide")));
         }
-        return CreativeTabWeaponMods.sortedStacks(stacks);
+        return stacks;
     }
 
     private static boolean isOwnedVariant(ItemVariantDefinition def) {

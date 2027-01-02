@@ -81,7 +81,7 @@ public class Xlvergilbaubles {
 
         // 26 个变体改装件宿主与创造页
         XlItems.register(modBus);
-        XlCreativeTab.register(modBus);
+        XlCreativeTab.register();
 
         // Patchouli 手册（可选前置）：多方块结构图解 + 世界内半透明可视化 + 祭坛配方页。
         // 两层保护：外层 isLoaded 是软检测，没装手册的玩家连监听器都不注册、也绝不会触碰
