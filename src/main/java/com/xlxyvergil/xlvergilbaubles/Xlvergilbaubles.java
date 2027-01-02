@@ -86,7 +86,7 @@ public class Xlvergilbaubles {
 
         // 26 个变体改装件宿主与创造页
         XlItems.register(modBus);
-        XlCreativeTab.register(modBus);
+        XlCreativeTab.register();
 
         // 菜单类型（泰辛商店）。必须挂在 mod 总线上，且要早于任何 openScreen ——
         // 开屏包里含 menuType 的注册名，晚注册会在客户端抛 "Unknown menu type"。
