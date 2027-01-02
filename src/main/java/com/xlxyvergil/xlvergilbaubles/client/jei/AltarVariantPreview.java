@@ -77,7 +77,7 @@ public final class AltarVariantPreview {
         if (!(targetItem instanceof WeaponModItem host)) {
             return Preview.NONE;
         }
-        // target.nbt 显式写了 xlcc_variant / xlcc_series 时变体已被配方钉死，交给原来的
+        // target.nbt 显式写了 xlvlib_variant / xlvlib_series 时变体已被配方钉死，交给原来的
         // exampleStacks() 单栈/标签预览，不在这里重复推断。
         if (pinsVariant(target)) {
             return Preview.NONE;
@@ -107,13 +107,13 @@ public final class AltarVariantPreview {
                         // 数据包没有加载这条定义（或 path 不是合法 id）：不是可用输入。
                         return null;
                     }
-                    // 与游戏内同一条构造路径：写 xlcc_variant / xlcc_series 并回读校验。
+                    // 与游戏内同一条构造路径：写 xlvlib_variant / xlvlib_series 并回读校验。
                     ItemStack input = ItemVariantStacks.of(host, variantId);
                     if (input == null || input.isEmpty() || input.getItem() != host) {
                         return null;
                     }
                     // 目标槽还要求别的 NBT / 数值下限时，把那些必需项叠到真实变体栈上再判定；
-                    // xlcc_variant / xlcc_series 不覆盖，让 target.test 自己筛选匹配的变体。
+                    // xlvlib_variant / xlvlib_series 不覆盖，让 target.test 自己筛选匹配的变体。
                     applyRequirements(input, target);
                     return input;
                 },
@@ -129,7 +129,7 @@ public final class AltarVariantPreview {
         return new Preview(paired.inputs(), paired.outputs());
     }
 
-    /** 目标槽是否用 xlcc_variant / xlcc_series 钉死了变体身份。 */
+    /** 目标槽是否用 xlvlib_variant / xlvlib_series 钉死了变体身份。 */
     private static boolean pinsVariant(ItemReq target) {
         CompoundTag required = target.nbt();
         return required != null

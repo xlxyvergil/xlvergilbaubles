@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:qinshi_zhijian\",xlcc_series:\"dizang_yuhun\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:qinshi_zhijian\",xlvlib_series:\"dizang_yuhun\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.dizang_yuhun_to_qinshi_zhijian.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:qinshi_zhijian\",xlcc_series:\"dizang_yuhun\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:qinshi_zhijian\",xlvlib_series:\"dizang_yuhun\"}"
           }
         ]
       }

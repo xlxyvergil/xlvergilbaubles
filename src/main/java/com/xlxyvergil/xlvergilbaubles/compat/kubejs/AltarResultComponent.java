@@ -20,7 +20,7 @@ import java.util.Map;
  * <p>脚本里两类写法都支持：</p>
  * <pre>
  *   // ① 静态产物（与旧脚本完全一致）
- *   Item.of('xlvergilbaubles:aponia', '{xlcc_variant:"xlvergilbaubles:aponia"}')
+ *   Item.of('xlvergilbaubles:aponia', '{xlvlib_variant:"xlvergilbaubles:aponia"}')
  *   'minecraft:diamond'
  *
  *   // ② copy_target 动态产物：产出 = 投入的目标物本身，只叠加显式 NBT

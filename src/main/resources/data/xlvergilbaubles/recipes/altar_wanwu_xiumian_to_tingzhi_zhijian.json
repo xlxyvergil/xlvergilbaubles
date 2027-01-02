@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:wanwu_xiumian_grant",
   "target": {
     "item": "xlvergilbaubles:divine_key",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:wanwu_xiumian\",xlcc_series:\"wanwu_xiumian\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:wanwu_xiumian\",xlvlib_series:\"wanwu_xiumian\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_gunkill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"rifle\"]},eventCond:{target:\"entity:minecraft:wither\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_gunkill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"rifle\"]},eventCond:{target:\"entity:minecraft:wither\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:tingzhi_zhijian\",xlcc_series:\"wanwu_xiumian\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:tingzhi_zhijian\",xlvlib_series:\"wanwu_xiumian\"}"
   }
 }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:mebius\",xlcc_series:\"mebius\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:mebius\",xlvlib_series:\"mebius\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.mebius_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:mebius\",xlcc_series:\"mebius\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:mebius\",xlvlib_series:\"mebius\"}"
           }
         ]
       }

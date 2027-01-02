@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:su_grant",
   "target": {
     "item": "xlvergilbaubles:flame_moth",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:su\",xlcc_series:\"su\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:su\",xlvlib_series:\"su\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_raid\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_raid\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 10
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:flame_moth",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:juezhe\",xlcc_series:\"su\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:juezhe\",xlvlib_series:\"su\"}"
   }
 }

@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:kosma\",xlcc_series:\"kosma\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:kosma\",xlvlib_series:\"kosma\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.kosma_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:kosma\",xlcc_series:\"kosma\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:kosma\",xlvlib_series:\"kosma\"}"
           }
         ]
       }

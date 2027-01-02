@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:heaven_fire_judgment",
   "target": {
     "item": "xlvergilbaubles:divine_key",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_judgment\",xlcc_series:\"heaven_fire_judgment\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:heaven_fire_judgment\",xlvlib_series:\"heaven_fire_judgment\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:undead\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_kill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:undead\"}}",
       "nbt_min": {
         "event_count": 100
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:heaven_fire_apocalypse\",xlcc_series:\"heaven_fire_judgment\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:heaven_fire_apocalypse\",xlvlib_series:\"heaven_fire_judgment\"}"
   }
 }

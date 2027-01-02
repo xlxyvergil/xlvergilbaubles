@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
  * 变体宿主的「预览栈」工具。
  *
  * <p><b>为什么需要</b>：祭坛配方为了「任意变体通吃」，`target` / `result` 只写
- * {@code item} + {@code eventCond}，不带 {@code xlcc_variant}。这类裸栈在游戏里
+ * {@code item} + {@code eventCond}，不带 {@code xlvlib_variant}。这类裸栈在游戏里
  * 会被变体系统判成「数据缺失，此物品无效」（{@code tooltip.xlvlib.invalid_variant}），
  * JEI 预览、祭坛界面的虚影都长这样。真实合成不受影响（产物会继承祭坛槽里那件改装件的
  * 变体），只有「拿给人看」的栈需要补一个合法变体。</p>
@@ -32,7 +32,7 @@ public final class VariantDisplay {
     }
 
     /**
-     * 给缺 {@code xlcc_variant} 的变体宿主补一个有效变体，再把 {@code extra} 合上去。
+     * 给缺 {@code xlvlib_variant} 的变体宿主补一个有效变体，再把 {@code extra} 合上去。
      *
      * <p>不是变体宿主、或者原栈已经带变体时，行为等同 {@code new ItemStack(item) + extra}。</p>
      *

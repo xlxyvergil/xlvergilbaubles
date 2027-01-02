@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:island_boom_raven\",xlcc_series:\"xiora\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:island_boom_raven\",xlvlib_series:\"xiora\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.raven_to_island.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:island_boom_raven\",xlcc_series:\"xiora\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:island_boom_raven\",xlvlib_series:\"xiora\"}"
           }
         ]
       }

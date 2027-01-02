@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_headshot\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_headshot\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"gun\",gunTypes:[\"sniper\"]}}",
       "nbt_min": {
         "event_count": 30
       }
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:illager\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_kill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:illager\"}}",
       "nbt_min": {
         "event_count": 5
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:seven_thunders\",xlcc_series:\"seven_thunders\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:seven_thunders\",xlvlib_series:\"seven_thunders\"}"
   }
 }

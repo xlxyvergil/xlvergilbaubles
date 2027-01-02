@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\",xlcc_series:\"seven_thunders\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:judgement_key\",xlvlib_series:\"seven_thunders\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.judgement_key.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:judgement_key\",xlcc_series:\"seven_thunders\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:judgement_key\",xlvlib_series:\"seven_thunders\"}"
           }
         ]
       }

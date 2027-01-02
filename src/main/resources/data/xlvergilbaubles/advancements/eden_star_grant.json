@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:eden_star\",xlcc_series:\"eden_star\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:eden_star\",xlvlib_series:\"eden_star\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.eden_star_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:eden_star\",xlcc_series:\"eden_star\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:eden_star\",xlvlib_series:\"eden_star\"}"
           }
         ]
       }

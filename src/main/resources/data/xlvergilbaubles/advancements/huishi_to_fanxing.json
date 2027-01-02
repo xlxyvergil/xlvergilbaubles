@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:fanxing\",xlvlib_series:\"griseo\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.huishi_to_fanxing.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:fanxing\",xlcc_series:\"griseo\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:fanxing\",xlvlib_series:\"griseo\"}"
           }
         ]
       }

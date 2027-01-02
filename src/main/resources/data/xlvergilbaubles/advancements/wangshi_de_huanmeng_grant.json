@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_huanmeng\",xlcc_series:\"wangshi_de_huanmeng\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:wangshi_de_huanmeng\",xlvlib_series:\"wangshi_de_huanmeng\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.wangshi_de_huanmeng_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:wangshi_de_huanmeng\",xlcc_series:\"wangshi_de_huanmeng\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:wangshi_de_huanmeng\",xlvlib_series:\"wangshi_de_huanmeng\"}"
           }
         ]
       }

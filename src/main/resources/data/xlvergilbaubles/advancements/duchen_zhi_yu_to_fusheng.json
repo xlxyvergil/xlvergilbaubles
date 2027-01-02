@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:fusheng\",xlvlib_series:\"hua\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.duchen_zhi_yu_to_fusheng.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:fusheng\",xlcc_series:\"hua\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:fusheng\",xlvlib_series:\"hua\"}"
           }
         ]
       }

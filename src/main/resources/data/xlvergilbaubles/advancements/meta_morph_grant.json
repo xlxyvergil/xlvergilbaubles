@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:meta_morph\",xlcc_series:\"imer\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:meta_morph\",xlvlib_series:\"imer\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.meta_morph_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:meta_morph\",xlcc_series:\"imer\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:meta_morph\",xlvlib_series:\"imer\"}"
           }
         ]
       }

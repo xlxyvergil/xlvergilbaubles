@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:yuduchen_to_fanchen_nandu",
   "target": {
     "item": "xlvergilbaubles:divine_key",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:fanchen_nandu\",xlcc_series:\"yuduchen\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:fanchen_nandu\",xlvlib_series:\"yuduchen\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_kill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"entity:minecraft:ender_dragon\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:bushi_shiwu\",xlcc_series:\"yuduchen\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:bushi_shiwu\",xlvlib_series:\"yuduchen\"}"
   }
 }

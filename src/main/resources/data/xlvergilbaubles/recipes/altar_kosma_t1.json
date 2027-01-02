@@ -24,14 +24,14 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:overworld\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_kill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:overworld\"}}",
       "nbt_min": {
         "event_count": 200
       }
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:illager\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_kill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{target:\"mob_type:illager\"}}",
       "nbt_min": {
         "event_count": 5
       }
@@ -40,6 +40,6 @@
   "result": {
     "item": "xlvergilbaubles:flame_moth",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:kosma\",xlcc_series:\"kosma\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:kosma\",xlvlib_series:\"kosma\"}"
   }
 }

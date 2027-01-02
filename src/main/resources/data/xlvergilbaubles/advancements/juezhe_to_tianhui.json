@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:tianhui\",xlvlib_series:\"su\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.juezhe_to_tianhui.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:tianhui\",xlcc_series:\"su\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:tianhui\",xlvlib_series:\"su\"}"
           }
         ]
       }

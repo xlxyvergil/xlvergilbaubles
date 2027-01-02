@@ -20,7 +20,7 @@ import dev.latvian.mods.kubejs.recipe.schema.RegisterRecipeSchemasEvent;
  *   ServerEvents.recipes(event =&gt; {
  *     event.recipes.xlvergilbaubles.altar(
  *       ['minecraft:diamond', { item: 'xlvergilbaubles:event_charm', nbt_min: { event_count: 50 } }],
- *       Item.of('xlvergilbaubles:aponia', '{xlcc_variant:"xlvergilbaubles:aponia"}'),
+ *       Item.of('xlvergilbaubles:aponia', '{xlvlib_variant:"xlvergilbaubles:aponia"}'),
  *       'minecraft:netherite_ingot'
  *     ).id('mypack:custom_aponia')
  *   })

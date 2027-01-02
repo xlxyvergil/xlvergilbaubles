@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:aponia\",xlcc_series:\"aponia\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:aponia\",xlvlib_series:\"aponia\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.aponia_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:aponia\",xlcc_series:\"aponia\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:aponia\",xlvlib_series:\"aponia\"}"
           }
         ]
       }

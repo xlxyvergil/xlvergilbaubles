@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 /**
  * 祭坛 JEI「变体目标 → 对应产物」配对核心（纯 JDK，不引用任何 Minecraft 类型）。
  *
- * <p>背景：铭刻类配方的 target 只写 {@code item: event_charm}，不带 {@code xlcc_variant}；
+ * <p>背景：铭刻类配方的 target 只写 {@code item: event_charm}，不带 {@code xlvlib_variant}；
  * 真实合成时产物无条件继承投入底符的变体（只追加 {@code eventCond} 等铭刻条件）。旧预览
  * 只塞了一个默认示例栈（{@link com.xlxyvergil.xlvergilbaubles.variant.VariantDisplay} 兜底的
  * {@code event_kill}），让玩家误以为 {@code event_gunkill} / {@code event_headshot} 等底符

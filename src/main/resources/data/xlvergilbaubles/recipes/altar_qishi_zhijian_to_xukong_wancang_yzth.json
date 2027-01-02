@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:qishi_zhijian_grant",
   "target": {
     "item": "xlvergilbaubles:divine_key",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:qishi_zhijian\",xlcc_series:\"xukong_wancang\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:qishi_zhijian\",xlvlib_series:\"xukong_wancang\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_survival_time\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_survival_time\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"}}",
       "nbt_min": {
         "event_count": 21600
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:xukong_wancang_yzth\",xlcc_series:\"xukong_wancang\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:xukong_wancang_yzth\",xlvlib_series:\"xukong_wancang\"}"
   }
 }

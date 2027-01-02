@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\",xlcc_series:\"qianjie_yicheng\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:shijie_fanyan\",xlvlib_series:\"qianjie_yicheng\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.shijie_fanyan_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:shijie_fanyan\",xlcc_series:\"qianjie_yicheng\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:shijie_fanyan\",xlvlib_series:\"qianjie_yicheng\"}"
           }
         ]
       }

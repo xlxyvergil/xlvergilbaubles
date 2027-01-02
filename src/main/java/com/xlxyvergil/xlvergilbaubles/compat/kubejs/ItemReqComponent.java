@@ -28,7 +28,7 @@ import java.util.Map;
  * <p>脚本里四种写法都支持：</p>
  * <pre>
  *   'minecraft:diamond'                                            // 纯物品 id
- *   Item.of('xlvergilbaubles:event_charm', '{xlcc_variant:"..."}')   // 物品 + 完整 NBT
+ *   Item.of('xlvergilbaubles:event_charm', '{xlvlib_variant:"..."}')   // 物品 + 完整 NBT
  *   { item: 'xlvergilbaubles:event_charm', nbt_min: { event_count: 50 } }  // 带数值下限
  *   '#minecraft:swords'                                            // 标签（任意剑）
  *   { tag: 'forge:armors/helmets', nbt_min: { event_count: 64 } }  // 标签 + 下限

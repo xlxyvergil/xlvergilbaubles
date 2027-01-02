@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:xiora\",xlcc_series:\"xiora\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:xiora\",xlvlib_series:\"xiora\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.xiora_mission.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:xiora\",xlcc_series:\"xiora\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:xiora\",xlvlib_series:\"xiora\"}"
           }
         ]
       }

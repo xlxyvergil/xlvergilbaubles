@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
  * 记录残片：往事件计数改装件上「盖条件」的祭坛配方材料。
  *
  * <p>一件物品承载全部残片，具体是哪一片由栈 NBT 的 {@link #TAG_FRAGMENT} 决定 ——
- * 与 {@code event_charm} + {@code xlcc_variant} 同一套思路，避免为 20 多种条件的排列组合
+ * 与 {@code event_charm} + {@code xlvlib_variant} 同一套思路，避免为 20 多种条件的排列组合
  * 各注册一个物品 id。</p>
  *
  * <p>用法：在祭坛上以事件计数改装件为核心目标、放入记录残片，产物是带上这段条件的事件改装件；

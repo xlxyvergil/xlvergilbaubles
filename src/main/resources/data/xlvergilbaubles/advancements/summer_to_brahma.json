@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:brahma_beasts\",xlcc_series:\"summer_beach\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:brahma_beasts\",xlvlib_series:\"summer_beach\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.summer_to_brahma.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:brahma_beasts\",xlcc_series:\"summer_beach\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:brahma_beasts\",xlvlib_series:\"summer_beach\"}"
           }
         ]
       }

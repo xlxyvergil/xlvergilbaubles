@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:imer\",xlcc_series:\"imer\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:imer\",xlvlib_series:\"imer\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.imer_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:imer\",xlcc_series:\"imer\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:imer\",xlvlib_series:\"imer\"}"
           }
         ]
       }

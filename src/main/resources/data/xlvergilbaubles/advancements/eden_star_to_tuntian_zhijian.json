@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:tuntian_zhijian\",xlcc_series:\"eden_star\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:tuntian_zhijian\",xlvlib_series:\"eden_star\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.eden_star_to_tuntian_zhijian.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:tuntian_zhijian\",xlcc_series:\"eden_star\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:tuntian_zhijian\",xlvlib_series:\"eden_star\"}"
           }
         ]
       }

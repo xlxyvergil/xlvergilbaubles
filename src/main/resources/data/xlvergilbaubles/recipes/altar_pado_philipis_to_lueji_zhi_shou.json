@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:pado_philipis_grant",
   "target": {
     "item": "xlvergilbaubles:flame_moth",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:pado_philipis\",xlcc_series:\"pado_philipis\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:pado_philipis\",xlvlib_series:\"pado_philipis\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_kill\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_kill\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
       "nbt_min": {
         "event_count": 100
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:flame_moth",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:lueji_zhi_shou\",xlcc_series:\"pado_philipis\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:lueji_zhi_shou\",xlvlib_series:\"pado_philipis\"}"
   }
 }

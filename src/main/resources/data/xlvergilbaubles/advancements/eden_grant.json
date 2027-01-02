@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:eden\",xlcc_series:\"eden\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:eden\",xlvlib_series:\"eden\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.eden_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:eden\",xlcc_series:\"eden\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:eden\",xlvlib_series:\"eden\"}"
           }
         ]
       }

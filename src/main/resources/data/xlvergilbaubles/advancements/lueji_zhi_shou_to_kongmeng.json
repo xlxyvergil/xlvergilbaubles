@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_philipis\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:kongmeng\",xlvlib_series:\"pado_philipis\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.lueji_zhi_shou_to_kongmeng.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:kongmeng\",xlcc_series:\"pado_philipis\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:kongmeng\",xlvlib_series:\"pado_philipis\"}"
           }
         ]
       }

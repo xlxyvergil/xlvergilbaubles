@@ -3,7 +3,7 @@
   "advancement": "xlvergilbaubles:qianjie_yicheng_grant",
   "target": {
     "item": "xlvergilbaubles:divine_key",
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:qianjie_yicheng\",xlcc_series:\"qianjie_yicheng\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:qianjie_yicheng\",xlvlib_series:\"qianjie_yicheng\"}"
   },
   "ingredients": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "item": "xlvergilbaubles:event_record",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:event_dimension_visit\",xlcc_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:event_dimension_visit\",xlvlib_series:\"event_charm\",event_inscribed:1b,event_install:{weapon:\"any\"},eventCond:{dimension:\"minecraft:the_end\"}}",
       "nbt_min": {
         "event_count": 1
       }
@@ -35,6 +35,6 @@
   "result": {
     "item": "xlvergilbaubles:divine_key",
     "count": 1,
-    "nbt": "{xlcc_variant:\"xlvergilbaubles:yongjie_zhijian\",xlcc_series:\"qianjie_yicheng\"}"
+    "nbt": "{xlvlib_variant:\"xlvergilbaubles:yongjie_zhijian\",xlvlib_series:\"qianjie_yicheng\"}"
   }
 }

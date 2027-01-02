@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:seven_thunders\",xlcc_series:\"seven_thunders\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:seven_thunders\",xlvlib_series:\"seven_thunders\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.my_island.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:seven_thunders\",xlcc_series:\"seven_thunders\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:seven_thunders\",xlvlib_series:\"seven_thunders\"}"
           }
         ]
       }

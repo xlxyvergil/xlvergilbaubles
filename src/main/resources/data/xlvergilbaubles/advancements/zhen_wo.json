@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:zhen_wo\",xlcc_series:\"zhen_wo\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:zhen_wo\",xlvlib_series:\"zhen_wo\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.zhen_wo.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:zhen_wo\",xlcc_series:\"zhen_wo\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:zhen_wo\",xlvlib_series:\"zhen_wo\"}"
           }
         ]
       }

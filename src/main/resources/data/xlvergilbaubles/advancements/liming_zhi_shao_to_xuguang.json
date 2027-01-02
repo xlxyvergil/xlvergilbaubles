@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:flame_moth",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:xuguang\",xlcc_series:\"kosma\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:xuguang\",xlvlib_series:\"kosma\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.liming_zhi_shao_to_xuguang.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:flame_moth"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:xuguang\",xlcc_series:\"kosma\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:xuguang\",xlvlib_series:\"kosma\"}"
           }
         ]
       }

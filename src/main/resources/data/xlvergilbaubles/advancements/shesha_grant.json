@@ -3,7 +3,7 @@
   "display": {
     "icon": {
       "item": "xlvergilbaubles:divine_key",
-      "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\",xlcc_series:\"wangshi_de_sheying\"}"
+      "nbt": "{xlvlib_variant:\"xlvergilbaubles:shesha\",xlvlib_series:\"wangshi_de_sheying\"}"
     },
     "title": {
       "translate": "advancement.xlvergilbaubles.shesha_grant.title"
@@ -27,7 +27,7 @@
             "items": [
               "xlvergilbaubles:divine_key"
             ],
-            "nbt": "{xlcc_variant:\"xlvergilbaubles:shesha\",xlcc_series:\"wangshi_de_sheying\"}"
+            "nbt": "{xlvlib_variant:\"xlvergilbaubles:shesha\",xlvlib_series:\"wangshi_de_sheying\"}"
           }
         ]
       }
