@@ -10,6 +10,24 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.2.7-1.21.1
+
+### 中文
+
+适用于 NeoForge 1.21.1 (Java 21)。本次构建使用 XLVLib 0.5.8。
+
+- 存储键与命名统一改用 `xlvlib` 命名，不兼容旧存档。
+- 创造页改向 XLVLib 的 `LibCreativeTabs` 登记，页 id 使用 `xlfam_` 家族前缀，页内排序与页间相邻链由 Lib 统一管理。
+- 适配 XLVLib 0.5.8。
+
+### English
+
+For NeoForge 1.21.1 (Java 21). Built with XLVLib 0.5.8.
+
+- Storage keys and naming now use `xlvlib` naming; old saves are not compatible.
+- Creative tabs register with XLVLib's `LibCreativeTabs` and use `xlfam_` family page ids; within-page sorting and inter-page adjacency are managed by Lib.
+- Updated for XLVLib 0.5.8.
+
 ## v1.2.6-1.21.1
 
 ### 中文
