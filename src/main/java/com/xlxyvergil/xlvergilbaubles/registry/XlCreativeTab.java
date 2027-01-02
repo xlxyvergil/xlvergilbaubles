@@ -35,8 +35,8 @@ import java.util.List;
  */
 public final class XlCreativeTab {
 
-    /** 创造页 id：{@code xlvergilbaubles:main}。 */
-    public static final ResourceLocation TAB_ID = Xlvergilbaubles.id("main");
+    /** 创造页 id：{@code xlvergilbaubles:xlfam_main}（family path 前缀，见 LibCreativeTabs）。 */
+    public static final ResourceLocation TAB_ID = LibCreativeTabs.pageId(Xlvergilbaubles.MODID, "main");
 
     /** 本模组三个变体宿主物品 id。 */
     private static final List<ResourceLocation> HOST_IDS = List.of(
