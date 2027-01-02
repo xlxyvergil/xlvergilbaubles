@@ -1,12 +1,12 @@
 # 更新日志
 
-发布到 Modrinth / CurseForge 时优先使用本文件里的版本小节，匹配顺序：
+发布到 CurseForge 时优先使用本文件里的版本小节，匹配顺序：
 
 1. tag 全名，例如 `## v0.1.0-1.20.1`
 2. 去掉前导 `v` 的 tag，例如 `## 0.1.0-1.20.1`
 3. gradle.properties 里的 `mod_version`，例如 `## 0.1.0`
 
-同一段落同时用于 GitHub Release、Modrinth 与 CurseForge 的更新说明：发布前改这里就够了，不再从提交历史拼文案。
+同一段落同时用于 GitHub Release 与 CurseForge 的更新说明：发布前改这里就够了，不再从提交历史拼文案。
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
