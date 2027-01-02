@@ -10,6 +10,24 @@
 
 发布文件名为 `xlvergilbaubles-<mod_version>.jar`；tag 写成 `v<mod_version>-<minecraft_version>`。
 
+## v1.2.6-1.20.1
+
+### 中文
+
+适用于 Forge 1.20.1 (Java 17)。本次构建使用 XLVLib 0.5.6。
+
+- 适配 XLVLib 重构后的武器改装件系统：迁移至完整定义 ID、槽组数据与行为注册，修复改装件适配和战斗后效。
+- 普通道具与改装卡接入 XLVLib 统一 tooltip 与稀有度；创造页排序完全交由 Lib 统一处理，按宿主分组并统一稀有度。
+- 补齐祭坛配方与 JEI 预览的 `xlcc_series`，修复变体数据缺失，并在解析变体档位时忽略外部命名空间变体。
+
+### English
+
+For Forge 1.20.1 (Java 17). Built with XLVLib 0.5.6.
+
+- Adapted to XLVLib's refactored weapon modification system: migrated to full definition IDs, slot-group data and behavior registration, and fixed mod adaptation and on-hit effects.
+- Standard items and mod cards now use XLVLib's unified tooltips and rarity; creative tab ordering is handled entirely by Lib, grouped by host and unified by rarity.
+- Added the `xlcc_series` data for altar recipes and JEI previews, fixed missing variant data, and ignored foreign-namespace variants when resolving variant tiers.
+
 ## v1.2.5-1.20.1
 
 ### 中文
